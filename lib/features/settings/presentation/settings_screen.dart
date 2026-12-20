@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/providers.dart';
 import '../../streams/domain/models/stream_model.dart';
 import '../../entitlements/presentation/payment_submission_flow.dart';
+import 'privacy_screen.dart';
 
 /// Settings screen for changing the Preferred Stream.
 ///
@@ -34,13 +36,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: const Text('Settings', style: AppTypography.typeHeading2),
       ),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: ListView(
           children: [
             const SizedBox(height: AppSpacing.spaceLg),
             const _PreferredStreamSection(),
             const Divider(height: 1, color: AppColors.colorBorder),
             const _OtherStreamsSection(),
+            const Divider(height: 1, color: AppColors.colorBorder),
+            ListTile(
+              title: const Text('Privacy', style: AppTypography.typeBody),
+              subtitle: const Text('What the app saves and sends'),
+              trailing: const Icon(Icons.arrow_forward_ios,
+                  size: AppIconSize.iconSizeMd),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+              ),
+            ),
+            const ListTile(
+              title: Text('Version', style: AppTypography.typeBody),
+              subtitle: Text(AppConfig.currentAppVersion),
+            ),
             const Divider(height: 1, color: AppColors.colorBorder),
             const SizedBox(height: AppSpacing.spaceXl),
             Padding(

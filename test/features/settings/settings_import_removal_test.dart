@@ -37,4 +37,19 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Reset Preferred Stream'), findsOneWidget);
   });
+
+  testWidgets('the privacy policy opens from Settings', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(database)],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Privacy'));
+    await tester.tap(find.text('Privacy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('What stays on your phone'), findsOneWidget);
+  });
 }
