@@ -22,21 +22,22 @@ import '../models/content_pack_file.dart';
 class ContentChecksum {
   const ContentChecksum._();
 
-  static const String _offsetBasis = '14695981039346656037';
-  static const String _prime = '1099511628211';
+  // 14695981039346656037 as a signed 64-bit int.
+  static const int _offsetBasis = -3750763034362895579;
+  static const int _prime = 1099511628211;
 
   static String compute(ContentPackFile pack) {
     final canonical = _canonicalJson(pack);
     final bytes = utf8.encode(canonical);
-    var hash = BigInt.parse(_offsetBasis);
-    final prime = BigInt.parse(_prime);
-    final mask = (BigInt.one << 64) - BigInt.one;
-
+    // Native ints wrap at 64 bits, which is exactly FNV-1a's modulus. BigInt
+    // is too slow here: packs with images run to megabytes.
+    var hash = _offsetBasis;
     for (final byte in bytes) {
-      hash = ((hash ^ BigInt.from(byte)) * prime) & mask;
+      hash = (hash ^ byte) * _prime;
     }
 
-    return 'fnv1a64:${hash.toRadixString(16).padLeft(16, '0')}';
+    final hex = BigInt.from(hash).toUnsigned(64).toRadixString(16);
+    return 'fnv1a64:${hex.padLeft(16, '0')}';
   }
 
   /// Produce the canonical JSON string used for checksum computation.

@@ -105,15 +105,15 @@ class _HomeBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardAsync = ref.watch(homeDashboardProvider(streamId));
-    final entitlementAsync =
-        ref.watch(activeEntitlementForStreamProvider(streamId));
+    final accessAsync = ref.watch(streamAccessProvider(streamId));
 
     return dashboardAsync.when(
       loading: () => const _HomeSkeleton(),
       error: (e, _) => Center(child: Text('Error: $e')),
       data: (dashboard) {
         final preview = subjects.take(3).toList(growable: false);
-        final isEntitled = entitlementAsync.valueOrNull != null;
+        final isEntitled = accessAsync.valueOrNull ??
+                !ref.watch(paymentsEnabledProvider);
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(

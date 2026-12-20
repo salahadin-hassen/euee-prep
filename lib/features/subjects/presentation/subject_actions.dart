@@ -84,18 +84,7 @@ Future<void> openPaperPractice(
     ..sort((a, b) => (indexById[a.id] ?? 0).compareTo(indexById[b.id] ?? 0));
 
   final uiModels = sorted
-      .map(
-        (q) => QuestionUiModel(
-          dbQuestionId: q.id,
-          questionId: q.packLocalId,
-          topicIds: const [],
-          prompt: q.prompt,
-          options: decodeChoicesJson(q.choicesJson),
-          correctIndex: q.correctChoiceIndex,
-          explanation: q.explanation ?? '',
-          textbookReference: q.textbookReference,
-        ),
-      )
+      .map(questionUiModelFrom)
       .toList(growable: false);
 
   if (uiModels.isEmpty) return;

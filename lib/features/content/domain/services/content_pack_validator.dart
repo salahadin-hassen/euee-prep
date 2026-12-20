@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../models/content_pack_file.dart';
 import 'content_import_issue.dart';
 
@@ -11,6 +13,19 @@ class ContentPackValidator {
 
   static const supportedSchemaVersion = '3';
   static const _validStreams = {'natural_science', 'social_science'};
+
+  static final _imageUri =
+      RegExp(r'^data:image/(png|jpeg|webp|gif);base64,');
+
+  static bool _isValidImage(String value) {
+    final header = _imageUri.firstMatch(value);
+    if (header == null) return false;
+    try {
+      return base64Decode(value.substring(header.end)).isNotEmpty;
+    } on FormatException {
+      return false;
+    }
+  }
 
   List<ContentImportIssue> validate(ContentPackFile pack) {
     final issues = <ContentImportIssue>[];
@@ -113,6 +128,13 @@ class ContentPackValidator {
         issues.add(
           ContentImportIssue(
             'question "${question.id}" prompt must be non-empty',
+          ),
+        );
+      }
+      if (question.image != null && !_isValidImage(question.image!)) {
+        issues.add(
+          ContentImportIssue(
+            'question "${question.id}" image must be a base64 image data URI',
           ),
         );
       }

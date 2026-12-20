@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../../core/utilities/semver.dart';
 import '../../../streams/domain/repositories/stream_repository.dart';
 import '../../../subjects/domain/repositories/subject_repository.dart';
+import '../../../subjects/domain/services/subject_catalog.dart';
 import '../../../subjects/domain/models/subject.dart';
 import '../../../streams/domain/models/stream_model.dart';
 import '../models/content_pack.dart';
@@ -236,6 +237,7 @@ class ContentImportService {
           correctChoiceIndex: questionFile.correctChoiceIndex,
           topicIds: const [],
           explanation: questionFile.explanation,
+          imageReference: questionFile.image,
         ),
       );
       questionIdByPackLocal[questionFile.id] = questionId;
@@ -255,6 +257,8 @@ class ContentImportService {
         examYearEc: pack.paper.year,
         questionIds: examQuestionIds,
         title: pack.paper.title,
+        durationSeconds:
+            SubjectCatalog.officialDurationSeconds(pack.subject.slug),
       ),
     );
 

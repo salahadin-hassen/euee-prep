@@ -261,6 +261,31 @@ void main() {
     expect(find.text('Update'), findsNothing);
   });
 
+  testWidgets('an installed paper can be started as a timed exam',
+      (tester) async {
+    await seedExam(sourcePackId: 'bio-2018#1.0.0');
+    final remote = _FakeRemote([
+      _paper(packId: 'bio-2018', packVersion: '1.0.0'),
+    ]);
+
+    await tester.pumpWidget(buildDetail(
+      remote: remote,
+      service: _FakeDownloadService(),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open'), findsOneWidget);
+    expect(find.text('Download'), findsNothing);
+    expect(find.text('Update'), findsNothing);
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start Practice'), findsOneWidget);
+    await tester.tap(find.textContaining('Timed Exam'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Question navigator'), findsOneWidget);
+  });
+
   testWidgets('a failed download surfaces Retry without losing the row',
       (tester) async {
     final remote = _FakeRemote([

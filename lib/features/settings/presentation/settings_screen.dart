@@ -62,6 +62,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _resetPreferredStream() async {
     final db = ref.read(databaseProvider);
     await db.setSetting('preferred_stream_id', '');
+    ref.invalidate(preferredStreamIdProvider);
     if (!mounted) return;
     Navigator.of(context).pop();
   }
@@ -183,11 +184,11 @@ class _OtherStreamsSection extends ConsumerWidget {
                       final isEntitled = installId != null
                           ? ref
                               .watch(
-                                  activeEntitlementForStreamProvider(stream.id))
+                                  streamAccessProvider(stream.id))
                               .when(
                                 loading: () => false,
                                 error: (_, __) => false,
-                                data: (e) => e != null,
+                                data: (open) => open,
                               )
                           : false;
 
@@ -265,10 +266,10 @@ Padding(
               ),
             ...otherStreams.map((stream) {
               final isEntitled =
-                  ref.watch(activeEntitlementForStreamProvider(stream.id)).when(
+                  ref.watch(streamAccessProvider(stream.id)).when(
                         loading: () => false,
                         error: (_, __) => false,
-                        data: (e) => e != null,
+                        data: (open) => open,
                       );
               return ListTile(
                 title: Text(streamDisplayName(stream.slug)),
@@ -304,6 +305,7 @@ Future<void> _setPreferredStream(
 ) async {
   final db = ref.read(databaseProvider);
   await db.setSetting('preferred_stream_id', stream.id.toString());
+  ref.invalidate(preferredStreamIdProvider);
   if (context.mounted) {
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(

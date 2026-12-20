@@ -51,7 +51,7 @@ String subjectIconForSlug(String slug) {
       return '\u{1F9EC}';
     case 'english':
       return '\u{1F4D6}';
-    case 'sat_aptitude':
+    case 'sat-aptitude':
       return '\u{1F9E9}';
     case 'geography':
       return '\u{1F30D}';

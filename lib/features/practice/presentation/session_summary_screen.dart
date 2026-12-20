@@ -14,7 +14,7 @@ class SessionSummaryScreen extends StatelessWidget {
     required this.totalTimeSeconds,
     this.timeRemainingSeconds,
     required this.onRetryWrong,
-    required this.onReviewResources,
+    required this.onReviewAnswers,
     required this.onBackToChapter,
   });
 
@@ -28,7 +28,7 @@ class SessionSummaryScreen extends StatelessWidget {
   final int? timeRemainingSeconds;
 
   final ValueChanged<List<QuestionUiModel>> onRetryWrong;
-  final VoidCallback onReviewResources;
+  final VoidCallback onReviewAnswers;
   final VoidCallback onBackToChapter;
 
   int get _correctCount {
@@ -145,10 +145,10 @@ class SessionSummaryScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.spaceXl),
               AppButton(
-                label: 'Review Resources',
+                label: 'Review Answers',
                 variant: AppButtonVariant.secondary,
                 isFullWidth: true,
-                onPressed: onReviewResources,
+                onPressed: onReviewAnswers,
               ),
               const SizedBox(height: AppSpacing.spaceSm),
               AppButton(
@@ -161,7 +161,7 @@ class SessionSummaryScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.spaceSm),
               AppButton(
-                label: 'Back to Chapter',
+                label: 'Back to Papers',
                 variant: AppButtonVariant.text,
                 isFullWidth: true,
                 onPressed: onBackToChapter,

@@ -63,6 +63,7 @@ void main() {
     return ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(withDatabase),
+        paymentsEnabledProvider.overrideWithValue(true),
         if (installIdRepo != null)
           installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
         if (entitlementRepo != null)

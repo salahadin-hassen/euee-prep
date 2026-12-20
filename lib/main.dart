@@ -6,6 +6,7 @@ import 'core/providers.dart';
 import 'features/streams/domain/models/stream_model.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'features/streams/presentation/onboarding_screen.dart';
+import 'features/subjects/domain/services/subject_catalog.dart';
 
 void main() {
   runApp(
@@ -52,7 +53,7 @@ class EueePrepApp extends StatelessWidget {
   }
 }
 
-/// Seeds default streams if they don't exist, then returns null.
+/// Seeds the streams and subjects if they don't exist.
 final _seedStreamsProvider = FutureProvider<void>((ref) async {
   final streamRepo = ref.read(streamRepositoryProvider);
   final streams = await streamRepo.getAll();
@@ -64,6 +65,10 @@ final _seedStreamsProvider = FutureProvider<void>((ref) async {
       const StreamModel(id: 2, slug: 'social_science'),
     );
   }
+  await SubjectCatalog.ensureSeeded(
+    streamRepo,
+    ref.read(subjectRepositoryProvider),
+  );
 });
 
 /// Routes to OnboardingScreen on first launch (no Preferred Stream),

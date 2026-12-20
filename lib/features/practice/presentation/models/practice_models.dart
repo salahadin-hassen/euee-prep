@@ -5,6 +5,8 @@
 // transient presentation state for one on-screen session — it is NOT
 // the Attempt record itself.
 
+import 'dart:typed_data';
+
 /// Three interaction experiences over one underlying practice engine.
 /// See the Practice/Exam UX spec (v3) for full reasoning per mode.
 enum PracticeMode { learn, practice, exam }
@@ -19,6 +21,7 @@ class QuestionUiModel {
     required this.correctIndex,
     required this.explanation,
     this.textbookReference,
+    this.image,
   });
 
   /// SQLite primary key — used for attempt persistence.
@@ -40,6 +43,9 @@ class QuestionUiModel {
   /// Optional per PRD's Textbook-Based References requirement — degrades
   /// gracefully (line simply doesn't render) when absent.
   final String? textbookReference;
+
+  /// Decoded question figure, or null when the question has none.
+  final Uint8List? image;
 }
 
 /// Transient, session-scoped state for one question during a single

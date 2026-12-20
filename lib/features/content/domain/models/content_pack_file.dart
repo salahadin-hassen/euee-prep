@@ -152,6 +152,7 @@ class QuestionFile {
     required this.correctChoiceIndex,
     this.explanation,
     this.sourcePage,
+    this.image,
   });
 
   final String id;
@@ -162,6 +163,10 @@ class QuestionFile {
   final String? explanation;
   final int? sourcePage;
 
+  /// Figure the question depends on, as a base64 `data:image/...` URI so it
+  /// travels inside the checksummed pack and works offline.
+  final String? image;
+
   factory QuestionFile.fromJson(Map<String, dynamic> json) {
     return QuestionFile(
       id: _string(json, 'id'),
@@ -171,6 +176,7 @@ class QuestionFile {
       correctChoiceIndex: _int(json, 'correct_choice_index'),
       explanation: _nullableString(json, 'explanation'),
       sourcePage: _nullableInt(json, 'source_page'),
+      image: _nullableString(json, 'image'),
     );
   }
 
@@ -182,6 +188,7 @@ class QuestionFile {
         'correct_choice_index': correctChoiceIndex,
         if (explanation != null) 'explanation': explanation,
         if (sourcePage != null) 'source_page': sourcePage,
+        if (image != null) 'image': image,
       };
 }
 

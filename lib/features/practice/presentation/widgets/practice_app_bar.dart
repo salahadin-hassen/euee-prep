@@ -76,7 +76,8 @@ class PracticeAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
             title: Text(positionLabel, style: AppTypography.typeHeading3),
             actions: [
-              if (mode == PracticeMode.learn || mode == PracticeMode.practice)
+              // Hidden until bookmarks are actually stored.
+              if (onToggleBookmark != null)
                 IconButton(
                   icon: Icon(
                       isBookmarked ? Icons.bookmark : Icons.bookmark_outline),

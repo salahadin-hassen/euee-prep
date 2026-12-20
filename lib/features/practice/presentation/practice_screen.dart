@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +8,7 @@ import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/providers.dart';
 import '../../progress/domain/models/attempt.dart';
+import 'answer_review_screen.dart';
 import 'exam_navigator_sheet.dart';
 import 'exam_review_screen.dart';
 import 'models/practice_models.dart';
@@ -29,6 +31,7 @@ class PracticeScreen extends ConsumerStatefulWidget {
     required this.chapterTitle,
     this.examId,
     this.subjectId,
+    this.durationSeconds,
   });
 
   final PracticeMode mode;
@@ -37,6 +40,9 @@ class PracticeScreen extends ConsumerStatefulWidget {
   final String chapterTitle;
   final int? examId;
   final int? subjectId;
+
+  /// Paper duration; null falls back to [ExamPacingConfig].
+  final int? durationSeconds;
 
   @override
   ConsumerState<PracticeScreen> createState() => _PracticeScreenState();
@@ -52,9 +58,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   bool _examTimerCollapsed = false;
 
   Timer? _countdownTicker;
-  late int _remainingSeconds =
+  late final int _totalSeconds = widget.durationSeconds ??
       ExamPacingConfig.sessionTimeSeconds(widget.questions.length);
-  final Stopwatch _sessionStopwatch = Stopwatch()..start();
+  late int _remainingSeconds = _totalSeconds;
+  final DateTime _startedAt = clock.now();
+  bool _isFinished = false;
 
   @override
   void initState() {
@@ -70,21 +78,25 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
   void _startCountdown() {
     _countdownTicker?.cancel();
+    // Count against a deadline, not ticks: timers pause in the background.
+    final deadline = clock.now().add(Duration(seconds: _remainingSeconds));
     _countdownTicker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_remainingSeconds <= 0) {
-        _countdownTicker?.cancel();
-        if (widget.mode == PracticeMode.exam) _handleTimeUp();
-        return;
-      }
-      setState(() => _remainingSeconds -= 1);
+      final left = deadline.difference(clock.now()).inMilliseconds;
+      setState(() => _remainingSeconds = left <= 0 ? 0 : (left / 1000).ceil());
+      if (left > 0) return;
+      _countdownTicker?.cancel();
+      if (widget.mode == PracticeMode.exam) _handleTimeUp();
     });
   }
 
   void _handleTimeUp() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Time's up — submitting your exam.")),
+      const SnackBar(content: Text("Time's up — exam submitted.")),
     );
-    Future<void>.delayed(const Duration(seconds: 1), _submitExam);
+    // Close the navigator, review screen or leave dialog if one is open.
+    final route = ModalRoute.of(context);
+    Navigator.of(context).popUntil((r) => r == route);
+    _submitExam();
   }
 
   // --- Learn/Practice: select then explicit submit ---
@@ -94,22 +106,22 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     setState(() {
       _states[_currentIndex].selectedIndex = index;
       if (mode == PracticeMode.exam) {
+        // Answers stay revisable, so attempts are recorded on submit.
         _states[_currentIndex].isSubmitted = true;
-        _persistCurrentAttempt();
       }
     });
   }
 
   void _handleSubmitAnswer() {
     setState(() => _states[_currentIndex].isSubmitted = true);
-    _persistCurrentAttempt();
+    _persistAttempt(_currentIndex);
   }
 
-  void _persistCurrentAttempt() {
-    final state = _states[_currentIndex];
+  void _persistAttempt(int index) {
+    final state = _states[index];
     if (state.selectedIndex == null) return;
 
-    final question = widget.questions[_currentIndex];
+    final question = widget.questions[index];
     final isCorrect = state.selectedIndex == question.correctIndex;
 
     final attemptRepo = ref.read(attemptRepositoryProvider);
@@ -120,7 +132,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         selectedChoiceIndex: state.selectedIndex!,
         isCorrect: isCorrect,
         attemptedAt: DateTime.now().toUtc().toIso8601String(),
-        mode: widget.mode.name,
+        // Decision 030: the stored value set is practice | simulation.
+        mode: widget.mode == PracticeMode.exam ? 'simulation' : 'practice',
         subjectId: widget.subjectId,
         examId: widget.examId,
       ),
@@ -162,21 +175,20 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         ),
       ),
     );
-    if (action == _ReviewAction.submit) _submitExam();
+    if (action == _ReviewAction.submit && mounted) _submitExam();
   }
 
   void _submitExam() {
+    if (_isFinished) return;
+    _isFinished = true;
     _countdownTicker?.cancel();
+    for (var i = 0; i < _states.length; i++) {
+      _persistAttempt(i);
+    }
     _goToSummary();
   }
 
-  // --- Bookmark (Learn/Practice) & Mark for Review (Exam) ---
-
-  void _toggleBookmark() {
-    setState(() {
-      // Bookmark toggling — kept as in-memory for now.
-    });
-  }
+  // --- Mark for Review (Exam) ---
 
   void _toggleFlag() {
     setState(() {
@@ -190,12 +202,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final hasAnyProgress = _states.any((s) => s.isAnswered);
     if (!hasAnyProgress) return true;
 
+    final isExam = widget.mode == PracticeMode.exam;
     final shouldLeave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Leave Practice?'),
-        content: const Text(
-          'Your answers in this session will be shown in the results.',
+        title: Text(isExam ? 'Leave exam?' : 'Leave practice?'),
+        content: Text(
+          isExam
+              ? 'This attempt will be discarded and your answers lost.'
+              : 'The answers you submitted are saved.',
         ),
         actions: [
           TextButton(
@@ -219,14 +234,14 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           mode: widget.mode,
           questions: widget.questions,
           states: _states,
-          totalTimeSeconds: _sessionStopwatch.elapsed.inSeconds,
+          totalTimeSeconds: clock.now().difference(_startedAt).inSeconds,
           timeRemainingSeconds:
               widget.mode == PracticeMode.exam ? _remainingSeconds : null,
           onRetryWrong: (wrongQuestions) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (context) => PracticeScreen(
-                  mode: widget.mode,
+                  mode: PracticeMode.practice,
                   questions: wrongQuestions,
                   chapterId: widget.chapterId,
                   chapterTitle: widget.chapterTitle,
@@ -236,7 +251,18 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               ),
             );
           },
-          onReviewResources: () => Navigator.of(context).pop(),
+          onReviewAnswers: () {
+            // The time's-up message would cover the review buttons.
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AnswerReviewScreen(
+                  questions: widget.questions,
+                  states: _states,
+                ),
+              ),
+            );
+          },
           onBackToChapter: () => Navigator.of(context).pop(),
         ),
       ),
@@ -266,8 +292,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     if (widget.mode == PracticeMode.exam) {
       timerWidget = PracticeTimer(
         remainingSeconds: _remainingSeconds,
-        totalSeconds:
-            ExamPacingConfig.sessionTimeSeconds(widget.questions.length),
+        totalSeconds: _totalSeconds,
         isCollapsed: _examTimerCollapsed,
         onToggleCollapsed: () =>
             setState(() => _examTimerCollapsed = !_examTimerCollapsed),
@@ -276,8 +301,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       timerWidget = _practiceTimerOn
           ? PracticeTimer(
               remainingSeconds: _remainingSeconds,
-              totalSeconds:
-                  ExamPacingConfig.sessionTimeSeconds(widget.questions.length),
+              totalSeconds: _totalSeconds,
               isCollapsed: false,
               onToggleCollapsed: () {
                 setState(() => _practiceTimerOn = false);
@@ -305,8 +329,6 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         if (await _handleBackPressed() && mounted) Navigator.of(context).pop();
       },
       timerWidget: timerWidget,
-      isBookmarked: false,
-      onToggleBookmark: _toggleBookmark,
       isCurrentFlagged: _states[_currentIndex].isFlagged,
       onToggleFlag: _toggleFlag,
       onOpenNavigator: _openNavigator,

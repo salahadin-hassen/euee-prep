@@ -212,6 +212,20 @@ final activeEntitlementForStreamProvider = FutureProvider.autoDispose
   return repo.getActiveByInstallIdAndStreamId(installId, streamId);
 });
 
+/// See [AppConfig.paymentsEnabled]; a provider so tests can cover both.
+final paymentsEnabledProvider =
+    Provider<bool>((ref) => AppConfig.paymentsEnabled);
+
+/// Whether a stream's content is fully open on this install: always while
+/// payments are off, otherwise only with an active entitlement. Screens ask
+/// this rather than reading entitlements directly.
+final streamAccessProvider =
+    FutureProvider.autoDispose.family<bool, int>((ref, streamId) async {
+  if (!ref.watch(paymentsEnabledProvider)) return true;
+  return await ref.watch(activeEntitlementForStreamProvider(streamId).future) !=
+      null;
+});
+
 /// Human-readable name for a stream slug.
 String streamDisplayName(String slug) {
   switch (slug) {

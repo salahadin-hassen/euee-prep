@@ -108,6 +108,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          paymentsEnabledProvider.overrideWithValue(true),
           installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
         ],
       );
@@ -131,6 +132,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          paymentsEnabledProvider.overrideWithValue(true),
           installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
         ],
       );
@@ -163,6 +165,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          paymentsEnabledProvider.overrideWithValue(true),
           installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
           entitlementRepositoryProvider.overrideWithValue(entitlementRepo),
         ],
@@ -196,6 +199,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          paymentsEnabledProvider.overrideWithValue(true),
           installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
           entitlementRepositoryProvider.overrideWithValue(entitlementRepo),
         ],
@@ -231,6 +235,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          paymentsEnabledProvider.overrideWithValue(true),
           installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
           entitlementRepositoryProvider.overrideWithValue(entitlementRepo),
         ],
@@ -263,6 +268,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          paymentsEnabledProvider.overrideWithValue(true),
           installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
           entitlementRepositoryProvider.overrideWithValue(entitlementRepo),
         ],
@@ -284,6 +290,7 @@ void main() {
       return ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          paymentsEnabledProvider.overrideWithValue(true),
           if (installIdRepo != null)
             installIdentityRepositoryProvider.overrideWithValue(installIdRepo),
           if (entitlementRepo != null)

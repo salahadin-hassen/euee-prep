@@ -7,6 +7,7 @@ import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/providers.dart';
 import '../../content/domain/models/exam.dart';
+import '../../content/domain/models/question.dart';
 import '../../exams/domain/models/published_paper.dart';
 import '../../exams/presentation/paper_download_controller.dart';
 import '../../practice/presentation/models/practice_models.dart';
@@ -42,6 +43,20 @@ List<String> decodeChoicesJson(String choicesJson) {
   }).toList();
 }
 
+/// Maps a stored question to what the practice screens render.
+QuestionUiModel questionUiModelFrom(Question q) => QuestionUiModel(
+      dbQuestionId: q.id,
+      questionId: q.packLocalId,
+      topicIds: const [],
+      prompt: q.prompt,
+      options: decodeChoicesJson(q.choicesJson),
+      correctIndex: q.correctChoiceIndex,
+      explanation: q.explanation ?? '',
+      textbookReference: q.textbookReference,
+      image: q.imageReference == null
+          ? null
+          : UriData.parse(q.imageReference!).contentAsBytes(),
+    );
 
 /// Subject Detail screen — shows past papers for one subject.
 ///
@@ -271,12 +286,12 @@ class _PaperList extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.radiusLg)),
       ),
-      builder: (context) => _PaperStartSheet(
+      builder: (sheetContext) => _PaperStartSheet(
         exam: exam,
         subjectName: subjectName,
-        onStart: () {
-          Navigator.of(context).pop();
-          _openPractice(context, exam, subjectName);
+        onStart: (mode) {
+          Navigator.of(sheetContext).pop();
+          _openPractice(context, exam, subjectName, mode);
         },
       ),
     );
@@ -286,6 +301,7 @@ class _PaperList extends ConsumerWidget {
     BuildContext context,
     Exam exam,
     String subjectName,
+    PracticeMode mode,
   ) async {
     final questionRepo =
         ProviderScope.containerOf(context).read(questionRepositoryProvider);
@@ -303,25 +319,15 @@ class _PaperList extends ConsumerWidget {
       ..sort((a, b) =>
           (idToIndex[a.id] ?? 0).compareTo(idToIndex[b.id] ?? 0));
 
-    final uiModels = sorted.map((q) {
-      return QuestionUiModel(
-        dbQuestionId: q.id,
-        questionId: q.packLocalId,
-        topicIds: const [],
-        prompt: q.prompt,
-        options: decodeChoicesJson(q.choicesJson),
-        correctIndex: q.correctChoiceIndex,
-        explanation: q.explanation ?? '',
-        textbookReference: q.textbookReference,
-      );
-    }).toList();
+    final uiModels = sorted.map(questionUiModelFrom).toList();
 
     if (!context.mounted) return;
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => PracticeScreen(
-          mode: PracticeMode.practice,
+          mode: mode,
+          durationSeconds: exam.durationSeconds,
           questions: uiModels,
           chapterId: exam.packLocalId,
           chapterTitle: '$subjectName ${exam.examYearEc}',
@@ -343,12 +349,16 @@ class _PaperStartSheet extends StatelessWidget {
 
   final Exam exam;
   final String subjectName;
-  final VoidCallback onStart;
+  final ValueChanged<PracticeMode> onStart;
 
   @override
   Widget build(BuildContext context) {
     final year = exam.examYearEc;
     final questionCount = exam.questionIds.length;
+    final minutes = ((exam.durationSeconds ??
+                ExamPacingConfig.sessionTimeSeconds(questionCount)) /
+            60)
+        .round();
 
     return SafeArea(
       child: Padding(
@@ -379,7 +389,14 @@ class _PaperStartSheet extends StatelessWidget {
             AppButton(
               label: 'Start Practice',
               isFullWidth: true,
-              onPressed: onStart,
+              onPressed: () => onStart(PracticeMode.practice),
+            ),
+            const SizedBox(height: AppSpacing.spaceSm),
+            AppButton(
+              label: 'Timed Exam ($minutes min)',
+              variant: AppButtonVariant.secondary,
+              isFullWidth: true,
+              onPressed: () => onStart(PracticeMode.exam),
             ),
             const SizedBox(height: AppSpacing.spaceSm),
           ],

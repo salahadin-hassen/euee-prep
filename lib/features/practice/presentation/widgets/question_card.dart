@@ -58,6 +58,20 @@ class QuestionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(question.prompt, style: AppTypography.typeHeading2),
+          if (question.image != null) ...[
+            const SizedBox(height: AppSpacing.spaceMd),
+            InteractiveViewer(
+              child: Image.memory(
+                question.image!,
+                width: double.infinity,
+                fit: BoxFit.contain,
+                gaplessPlayback: true,
+                semanticLabel: 'Figure for this question',
+                errorBuilder: (_, __, ___) =>
+                    const Text('This figure could not be displayed.'),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.spaceMd),
           for (var i = 0; i < question.options.length; i++)
             AnswerOption(
@@ -73,7 +87,7 @@ class QuestionCard extends StatelessWidget {
               textbookReference: question.textbookReference,
               yourAnswerLabel: attemptState.selectedIndex != null
                   ? '${_optionLabels[attemptState.selectedIndex!]}. ${question.options[attemptState.selectedIndex!]}'
-                  : '',
+                  : 'Not answered',
               correctAnswerLabel:
                   '${_optionLabels[question.correctIndex]}. ${question.options[question.correctIndex]}',
             ),

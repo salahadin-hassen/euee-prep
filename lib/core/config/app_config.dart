@@ -16,6 +16,12 @@ class AppConfig {
   /// instead of guessing a URL.
   static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
+  /// Whether locked content and the payment flow are shown.
+  ///
+  /// Off for launch: the payment flow has no backend yet, so every paper is
+  /// open. Turn on with `--dart-define=PAYMENTS_ENABLED=true` once it does.
+  static const bool paymentsEnabled = bool.fromEnvironment('PAYMENTS_ENABLED');
+
   /// The running app version, compared against each pack's
   /// `minimum_app_version` before and during import.
   static const String currentAppVersion = '1.0.0';

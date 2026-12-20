@@ -92,8 +92,7 @@ class _StreamSubjectsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final subjectsAsync = ref.watch(subjectsByStreamProvider(streamId));
     final statsAsync = ref.watch(subjectStatsForStreamProvider(streamId));
-    final entitlementAsync =
-        ref.watch(activeEntitlementForStreamProvider(streamId));
+    final accessAsync = ref.watch(streamAccessProvider(streamId));
     final streams = ref.watch(allStreamsProvider).valueOrNull ?? const [];
     final stream = streams.where((s) => s.id == streamId).toList();
     final streamName =
@@ -109,7 +108,8 @@ class _StreamSubjectsView extends ConsumerWidget {
           loading: () => const _SubjectListSkeleton(),
           error: (e, _) => Center(child: Text('Error: $e')),
           data: (stats) {
-            final isEntitled = entitlementAsync.valueOrNull != null;
+            final isEntitled = accessAsync.valueOrNull ??
+                !ref.watch(paymentsEnabledProvider);
             return _SubjectListView(
               subjects: subjects,
               stats: stats,
