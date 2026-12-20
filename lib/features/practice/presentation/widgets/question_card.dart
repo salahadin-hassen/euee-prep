@@ -5,6 +5,20 @@ import '../models/practice_models.dart';
 import 'answer_option.dart';
 import 'explanation_block.dart';
 
+/// Packs have no separate passage field, so a reading question carries its
+/// passage in the prompt, ending with this marker before the question itself.
+const _questionMarker = '\n\nQuestion: ';
+
+/// The shared reading passage, if the prompt has one, and the question.
+(String?, String) splitPassage(String prompt) {
+  final at = prompt.lastIndexOf(_questionMarker);
+  if (at < 0) return (null, prompt);
+  return (
+    prompt.substring(0, at),
+    prompt.substring(at + _questionMarker.length)
+  );
+}
+
 /// Question prompt + answer options + conditional feedback.
 ///
 /// [showFeedback] controls whether ExplanationBlock and answer
@@ -51,13 +65,29 @@ class QuestionCard extends StatelessWidget {
     // and throughout an Exam session where answers are freely
     // revisable until the whole exam is submitted).
     final optionsInteractive = !showFeedback;
+    final (passage, ask) = splitPassage(question.prompt);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.spaceMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(question.prompt, style: AppTypography.typeHeading2),
+          if (passage != null) ...[
+            // Keyed by passage: stays folded across questions that share it,
+            // and opens again for a new one.
+            ExpansionTile(
+              key: ValueKey(passage),
+              initiallyExpanded: true,
+              tilePadding: EdgeInsets.zero,
+              childrenPadding:
+                  const EdgeInsets.only(bottom: AppSpacing.spaceMd),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              title: const Text('Passage', style: AppTypography.typeHeading3),
+              children: [Text(passage, style: AppTypography.typeBody)],
+            ),
+            const SizedBox(height: AppSpacing.spaceMd),
+          ],
+          Text(ask, style: AppTypography.typeHeading2),
           if (question.image != null) ...[
             const SizedBox(height: AppSpacing.spaceMd),
             InteractiveViewer(
