@@ -1,6 +1,15 @@
 # Minimal baseline for now. Expanded with the custom rule set described in
 # 07_CODING_STANDARDS.md (layering enforcement, etc.) in Milestone 0, Task 7 —
 # not duplicated here to keep this task's diff focused on the skeleton only.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

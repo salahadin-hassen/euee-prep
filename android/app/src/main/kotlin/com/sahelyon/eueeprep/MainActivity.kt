@@ -1,4 +1,4 @@
-package com.example.euee_prep
+package com.sahelyon.eueeprep
 
 import io.flutter.embedding.android.FlutterActivity
 

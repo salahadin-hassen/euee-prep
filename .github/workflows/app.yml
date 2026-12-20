@@ -1,0 +1,65 @@
+name: App
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.47.6"
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+
+  # Manual only: builds the signed Play Store bundle.
+  bundle:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.47.6"
+          cache: true
+      - name: Write signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          test -n "$KEYSTORE_BASE64" && test -n "$KEY_PROPERTIES"
+          echo "$KEYSTORE_BASE64" | base64 -d > android/upload.jks
+          printf '%s\n' "$KEY_PROPERTIES" > android/key.properties
+      - name: Build bundle
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          test -n "$API_BASE_URL"
+          flutter build appbundle --release \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define=API_BASE_URL="$API_BASE_URL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: euee-prep-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
