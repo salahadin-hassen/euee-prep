@@ -2,7 +2,7 @@ name: App
 
 on:
   push:
-    branches: [master]
+    branches: [master, release-prep]
   pull_request:
   workflow_dispatch:
 
@@ -23,6 +23,33 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
+
+  # Debug-signed APK for trying the app on a phone, so nobody has to run
+  # Gradle on a small laptop. Not for distribution.
+  test-apk:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.47.6"
+          cache: true
+      - run: >-
+          flutter build apk --release --target-platform android-arm64
+          --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://euee-prep-ajd8.vercel.app' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: euee-prep-test-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
 
   # Manual only: builds the signed Play Store bundle.
   bundle:
