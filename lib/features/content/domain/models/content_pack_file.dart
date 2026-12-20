@@ -48,8 +48,10 @@ class ContentPackFile {
   final PaperDescriptor paper;
   final List<QuestionFile> questions;
 
-  /// Version-independent pack identity: `{stream}-{subject_slug}`.
-  String get packKey => '$stream-${subject.slug}';
+  /// Version-independent pack identity. This is the paper's `pack_id`, which
+  /// names the subject, the year and the stream, so several years of one
+  /// subject can be installed side by side.
+  String get packKey => packId;
 
   /// Version-specific row identity: `{pack_id}#{pack_version}`.
   String get id => '$packId#$packVersion';

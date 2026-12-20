@@ -38,7 +38,7 @@ Every content object carries an `id`: a stable, pack-scoped string (e.g. `"ch-ph
 }
 ```
 
-Pack identity is `(stream, subject.slug)` — the version-independent `pack_key`; `pack_version` distinguishes published versions of that identity.
+Pack identity is the paper's `pack_id` (subject, year and stream) — stored on the device as the version-independent `pack_key`, so several years of one subject can be installed together; `pack_version` distinguishes published versions of that identity.
 
 ## Chapter object
 

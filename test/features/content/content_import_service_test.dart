@@ -67,7 +67,7 @@ void main() {
       expect(result.isSuccess, isTrue);
       expect(result.alreadyImported, isFalse);
       expect(result.pack!.id, 'physics-2015-natural-science#1.0.0');
-      expect(result.pack!.packKey, 'natural_science-physics');
+      expect(result.pack!.packKey, 'physics-2015-natural-science');
       expect(result.pack!.schemaVersion, '3');
 
       final stream = await streamRepo.getBySlug('natural_science');
@@ -289,7 +289,7 @@ void main() {
       expect(second.alreadyImported, isFalse);
       expect(await contentPackRepo.getAll(), hasLength(2));
       expect(
-          (await contentPackRepo.getLatestForPackKey('natural_science-physics'))
+          (await contentPackRepo.getLatestForPackKey('physics-2015-natural-science'))
               ?.packVersion,
           '1.1.0');
 
@@ -300,6 +300,21 @@ void main() {
   });
 
   group('cross-system import chain', () {
+    test('papers of one subject from different years coexist', () async {
+      final older = _mutateFixture((map) {
+        map['pack_id'] = 'physics-2014-natural-science';
+        (map['paper'] as Map<String, dynamic>)['year'] = 2014;
+      });
+
+      expect((await service.import(_fixture())).isSuccess, isTrue);
+      expect((await service.import(older)).isSuccess, isTrue);
+
+      expect(await contentPackRepo.getAll(), hasLength(2));
+      final exams = await examRepo.getAll();
+      expect(exams.map((e) => e.examYearEc), unorderedEquals([2014, 2015]));
+      expect(exams.map((e) => e.subjectId).toSet(), hasLength(1));
+    });
+
     test('imports a pack exported by Content Studio', () async {
       final result = await service.import(_readFile(_exportFixturePath));
 
@@ -310,7 +325,7 @@ void main() {
       );
       expect(result.alreadyImported, isFalse);
       expect(result.pack!.id, 'biology-2018-natural_science#1.0.0');
-      expect(result.pack!.packKey, 'natural_science-biology');
+      expect(result.pack!.packKey, 'biology-2018-natural_science');
       expect(result.pack!.schemaVersion, '3');
 
       expect(await contentPackRepo.getAll(), hasLength(1));

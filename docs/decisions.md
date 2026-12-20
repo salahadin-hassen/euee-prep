@@ -990,3 +990,19 @@ Previous-year exam years are represented as Ethiopian Calendar (EC) years everyw
 Reason:
 
 Students identify EUEE papers by EC year. Storing Gregorian years and converting ad hoc invites off-by-seven/eight-year errors and label drift across schema, packs, API, and UI. Keeping event timestamps in a separate, clearly-named namespace prevents the two concepts from being conflated (e.g. "attempted_at's year == exam year").
+
+---
+
+# Decision 040 (NEW)
+
+## The device's pack key includes the year
+
+Status: Accepted
+
+Decision:
+
+`content_packs.pack_key` holds the paper's `pack_id` (subject, year and stream) instead of stream + subject slug. This changes the meaning of "pack identity" in Decision 034: versions coexist per paper, not per subject.
+
+Reason:
+
+Each pack holds one exam paper. With a key of stream + subject only, two years of the same subject at version 1.0.0 broke `UNIQUE(pack_key, pack_version)`, so a student could install just one year of each subject. Rows imported with the old key stay valid, and no migration is needed.

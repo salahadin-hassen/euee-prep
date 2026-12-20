@@ -279,7 +279,7 @@ Content Pack
 
 The app downloads and imports packs. Each pack declares which stream it belongs to as top-level metadata, not inferred from subject name. Packs are immutable once published (Decision 015, 021) — a content fix ships as a new `pack_version`, never as a silent edit to an already-published pack. The import step should verify `checksum` and refuse packs whose `minimum_app_version` exceeds the installed app version.
 
-Pack identity and version coexistence (Decisions 034/035): a pack's identity is its `pack_key` (stream + subject slug) — version-independent. Import is insert-only; multiple versions of the same `pack_key` coexist on the device, and content queries resolve the newest imported version as the active one. Rows from an older version are removed only when nothing references them (specifically, no Attempt references any of that version's questions), and superseded questions stay fully readable while attempts depend on them.
+Pack identity and version coexistence (Decisions 034/035): a pack's identity is its `pack_key` (the paper's `pack_id`: subject, year and stream) — version-independent. Import is insert-only; multiple versions of the same `pack_key` coexist on the device, and content queries resolve the newest imported version as the active one. Rows from an older version are removed only when nothing references them (specifically, no Attempt references any of that version's questions), and superseded questions stay fully readable while attempts depend on them.
 
 ---
 

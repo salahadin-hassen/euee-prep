@@ -166,13 +166,13 @@ migration does not implement the later content-pack import system.
 
 ```sql
 -- A row per *imported version*. pack_key is the version-independent identity
--- (stream + subject slug); id is unique per version, so multiple versions of the
+-- (the paper's pack_id: subject, year and stream); id is unique per version, so multiple versions of the
 -- same pack_key coexist on one device. Import is insert-only; rows are never
 -- updated. Content queries resolve the newest imported_at per pack_key as the
 -- active version; older versions' rows are removed only when unreferenced.
 CREATE TABLE content_packs (
-  id                    TEXT PRIMARY KEY,  -- '{pack_key}#{pack_version}' e.g. 'natural_science-physics#1.2.0'
-  pack_key              TEXT NOT NULL,     -- '{stream_slug}-{subject_slug}' — version-independent identity
+  id                    TEXT PRIMARY KEY,  -- '{pack_key}#{pack_version}' e.g. 'physics-2015-natural_science#1.2.0'
+  pack_key              TEXT NOT NULL,     -- the paper's pack_id — version-independent identity
   subject_id            INTEGER NOT NULL REFERENCES subjects(id),
   pack_version          TEXT NOT NULL,
   schema_version        TEXT NOT NULL,
