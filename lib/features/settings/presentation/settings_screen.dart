@@ -128,15 +128,13 @@ class _PreferredStreamSection extends ConsumerWidget {
   }
 }
 
-/// Shows other streams and their entitlement status.
+/// Shows other streams and whether they are open.
 class _OtherStreamsSection extends ConsumerWidget {
   const _OtherStreamsSection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final preferredStreamAsync = ref.watch(preferredStreamIdProvider);
-    final streamsFuture = ref.watch(streamRepositoryProvider).getAll();
-    final installIdFuture = ref.watch(installIdProvider.future);
+    final preferredId = ref.watch(preferredStreamIdProvider).valueOrNull;
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.spaceMd),
@@ -148,87 +146,56 @@ class _OtherStreamsSection extends ConsumerWidget {
             style: AppTypography.typeHeading3,
           ),
           const SizedBox(height: AppSpacing.spaceSm),
-          FutureBuilder<List<StreamModel>>(
-            future: streamsFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const CircularProgressIndicator();
-              }
-              if (snapshot.hasError || !snapshot.hasData) {
-                return const Text('Unable to load streams.');
-              }
-              final streams = snapshot.data!;
-              final streamId = preferredStreamAsync.valueOrNull;
-              final otherStreams =
-                  streams.where((s) => s.id != streamId).toList();
-
-              if (otherStreams.isEmpty) {
-                return const Text('No other streams available.');
-              }
-
-              return FutureBuilder<String?>(
-                future: installIdFuture,
-                builder: (context, installSnapshot) {
-                  final installId = installSnapshot.data;
-
-                  return ListView.separated(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: otherStreams.length,
-                    separatorBuilder: (_, __) =>
-                        const Divider(height: 1, color: AppColors.colorBorder),
-                    itemBuilder: (context, index) {
-                      final stream = otherStreams[index];
-                      final isPreferred = stream.id == streamId;
-                      final isEntitled = installId != null
-                          ? ref
-                              .watch(
-                                  streamAccessProvider(stream.id))
-                              .when(
-                                loading: () => false,
-                                error: (_, __) => false,
-                                data: (open) => open,
-                              )
-                          : false;
-
-                      return ListTile(
-                        title: Text(
-                          streamDisplayName(stream.slug),
-                          style: AppTypography.typeBody,
-                        ),
-                        subtitle: isPreferred
-                            ? const Text('Currently preferred')
-                            : isEntitled
-                                ? const Text(
-                                    'Unlocked — tap to set as preferred')
-                                : const Text('Locked — unlock required'),
-                        trailing: isPreferred
-                            ? const Icon(Icons.check_circle,
-                                color: AppColors.colorPrimary)
-                            : isEntitled
-                                ? const Icon(Icons.lock_open,
-                                    color: AppColors.colorSuccess)
-                                : const Icon(Icons.lock_outline,
-                                    color: AppColors.colorTextSecondary),
-                        onTap: isPreferred
-                            ? null
-                            : isEntitled
-                                ? () {
-                                    _setPreferredStream(context, ref, stream);
-                                  }
-                                : () {
-                                    _navigateToUnlock(context, ref, stream);
-                                  },
-                      );
-                    },
+          ref.watch(allStreamsProvider).when(
+                loading: () => const CircularProgressIndicator(),
+                error: (_, __) => const Text('Unable to load streams.'),
+                data: (streams) {
+                  final others =
+                      streams.where((s) => s.id != preferredId).toList();
+                  if (others.isEmpty) {
+                    return const Text('No other streams available.');
+                  }
+                  return Column(
+                    children: [
+                      for (final stream in others) _OtherStreamTile(stream),
+                    ],
                   );
                 },
-              );
-            },
-          ),
+              ),
         ],
       ),
+    );
+  }
+}
+
+class _OtherStreamTile extends ConsumerWidget {
+  const _OtherStreamTile(this.stream);
+
+  final StreamModel stream;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Fails closed: locked while loading or on error.
+    final isOpen =
+        ref.watch(streamAccessProvider(stream.id)).valueOrNull ?? false;
+
+    return ListTile(
+      title: Text(
+        streamDisplayName(stream.slug),
+        style: AppTypography.typeBody,
+      ),
+      subtitle: Text(
+        isOpen
+            ? 'Unlocked — tap to set as preferred'
+            : 'Locked — unlock required',
+      ),
+      trailing: Icon(
+        isOpen ? Icons.lock_open : Icons.lock_outline,
+        color: isOpen ? AppColors.colorSuccess : AppColors.colorTextSecondary,
+      ),
+      onTap: () => isOpen
+          ? _setPreferredStream(context, ref, stream)
+          : _navigateToUnlock(context, ref, stream),
     );
   }
 }
