@@ -66,6 +66,7 @@ export interface ExportQuestion {
   status: string;
   verified_by: string | null;
   verified_at: string | null;
+  image_path?: string | null;
 }
 
 export function slugify(value: string): string {
@@ -93,12 +94,16 @@ export function assertProjectReady(project: ExportProject): ContentPackStream {
  * verification metadata, has no correct answer, or would produce a duplicate
  * or out-of-range `correct_choice_index`.
  *
+ * `images` maps question id to its data URI; a question with an `image_path`
+ * but no entry throws, so a paper never ships with a missing figure.
+ *
  * `generatedAt` is injectable so tests can build a deterministic pack.
  */
 export function buildContentPack(
   project: ExportProject,
   questions: ExportQuestion[],
   generatedAt: string = new Date().toISOString(),
+  images: ReadonlyMap<string, string> = new Map(),
 ): Record<string, unknown> {
   const stream = assertProjectReady(project);
 
@@ -135,6 +140,10 @@ export function buildContentPack(
         `Question ${q.order_index + 1} correct answer "${q.correct_answer}" is not one of its choices.`,
       );
     }
+    const image = images.get(q.id);
+    if (q.image_path && !image) {
+      throw new Error(`Question ${q.order_index + 1} image could not be loaded.`);
+    }
     return {
       id: `${packId}-q${index + 1}`,
       number: index + 1,
@@ -143,6 +152,7 @@ export function buildContentPack(
       correct_choice_index: correctChoiceIndex,
       explanation: q.explanation || q.explanation_draft || "",
       ...(q.source_pdf_page != null ? { source_page: q.source_pdf_page } : {}),
+      ...(image ? { image } : {}),
     };
   });
 

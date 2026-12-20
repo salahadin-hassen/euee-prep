@@ -8,6 +8,7 @@ import {
   type ExportProject,
   type ExportQuestion,
 } from "@/lib/export-pack";
+import { loadQuestionImages } from "@/lib/question-images";
 import {
   PUBLISHED_PAPERS_BUCKET,
   buildPublishedPaperRow,
@@ -73,7 +74,7 @@ export async function publishContentPack(formData: FormData): Promise<PublishRes
 
   const { data: questions, error: questionsError } = await supabase
     .from("questions")
-    .select("id, order_index, question_text, choices, correct_answer, explanation, explanation_draft, source_pdf_page, status, verified_by, verified_at")
+    .select("id, order_index, question_text, choices, correct_answer, explanation, explanation_draft, source_pdf_page, image_path, status, verified_by, verified_at")
     .eq("project_id", projectId)
     .order("order_index", { ascending: true });
 
@@ -83,7 +84,8 @@ export async function publishContentPack(formData: FormData): Promise<PublishRes
 
   let pack: Record<string, unknown>;
   try {
-    pack = buildContentPack(typed, typedQuestions);
+    const images = await loadQuestionImages(supabase, typedQuestions);
+    pack = buildContentPack(typed, typedQuestions, undefined, images);
   } catch (e) {
     return failed((e as Error).message);
   }

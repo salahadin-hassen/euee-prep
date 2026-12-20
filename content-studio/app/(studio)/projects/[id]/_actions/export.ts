@@ -9,6 +9,7 @@ import {
   type ExportProject,
   type ExportQuestion,
 } from "@/lib/export-pack";
+import { loadQuestionImages } from "@/lib/question-images";
 
 export async function exportContentPack(formData: FormData): Promise<{ error: string | null; filename: string | null; blob: Blob | null }> {
   const projectId = formData.get("project_id") as string;
@@ -45,7 +46,7 @@ export async function exportContentPack(formData: FormData): Promise<{ error: st
 
   const { data: questions, error: questionsError } = await supabase
     .from("questions")
-    .select("id, order_index, question_text, choices, correct_answer, explanation, explanation_draft, source_pdf_page, status, verified_by, verified_at")
+    .select("id, order_index, question_text, choices, correct_answer, explanation, explanation_draft, source_pdf_page, image_path, status, verified_by, verified_at")
     .eq("project_id", projectId)
     .order("order_index", { ascending: true });
 
@@ -56,7 +57,8 @@ export async function exportContentPack(formData: FormData): Promise<{ error: st
   let pack: Record<string, unknown>;
   let filename: string;
   try {
-    pack = buildContentPack(typed, typedQuestions);
+    const images = await loadQuestionImages(supabase, typedQuestions);
+    pack = buildContentPack(typed, typedQuestions, undefined, images);
     filename = packZipFilename(typed);
   } catch (e) {
     return { error: (e as Error).message, filename: null, blob: null };

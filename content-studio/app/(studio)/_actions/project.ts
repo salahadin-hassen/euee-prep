@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { SUBJECTS_BY_STREAM } from "@/lib/subjects";
 import { canAccessAdminSurface, type AppRole } from "@/lib/auth/roles";
 
 export type CreateProjectState = {
@@ -55,6 +56,10 @@ export async function createProject(
 
   if (stream !== "natural_science" && stream !== "social_science") {
     return { error: "Stream must be natural science or social science." };
+  }
+
+  if (!SUBJECTS_BY_STREAM[stream].includes(subject.trim())) {
+    return { error: "That subject is not part of the selected stream." };
   }
 
   const { data: projectId, error } = await supabase.rpc("create_project", {

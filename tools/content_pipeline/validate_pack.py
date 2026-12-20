@@ -34,6 +34,8 @@ Exit status is ``0`` when every pack validates, ``1`` otherwise.
 
 from __future__ import annotations
 
+import base64
+import re
 import argparse
 import json
 import sys
@@ -70,7 +72,9 @@ QUESTION_FIELDS = {
     "correct_choice_index",
     "explanation",
     "source_page",
+    "image",
 }
+IMAGE_URI = re.compile(r"data:image/(png|jpeg|webp|gif);base64,(.+)", re.DOTALL)
 
 
 def validate(pack: Any) -> List[str]:
@@ -238,11 +242,27 @@ def _validate_questions(pack: Dict[str, Any], errors: List[str]) -> None:
                 'question "%s" explanation must be a string or null' % label
             )
 
+        image = question.get("image")
+        if image is not None and not _is_image_uri(image):
+            errors.append(
+                'question "%s" image must be a base64 image data URI' % label
+            )
+
         source_page = question.get("source_page")
         if source_page is not None and not _is_int(source_page):
             errors.append(
                 'question "%s" source_page must be an integer or null' % label
             )
+
+
+def _is_image_uri(value: object) -> bool:
+    match = IMAGE_URI.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
+        return False
+    try:
+        return len(base64.b64decode(match.group(2), validate=True)) > 0
+    except ValueError:
+        return False
 
 
 def _reject_unknown_fields(
