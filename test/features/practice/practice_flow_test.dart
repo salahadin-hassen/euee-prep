@@ -107,7 +107,7 @@ void main() {
       (tester) async {
     await pump(tester, initialIndex: 20);
     expect(find.text('21 of 40'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Question 21')).dy, lessThan(120));
+    expect(tester.getTopLeft(find.text('21')).dy, lessThan(170));
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
     await tester.pump(const Duration(seconds: 1));
@@ -189,11 +189,71 @@ void main() {
     expect(find.text('1 of 40 answered'), findsOneWidget);
     expect(find.byTooltip('Remove flag'), findsOneWidget);
 
-    await tester.tap(find.text('Review and hand in'));
+    await tester.tap(find.text('Hand in'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hand in exam'));
     await tester.pumpAndSettle();
     expect(attempts.inserted, hasLength(1));
     expect(await store.examDraft(), isNull);
+  });
+
+  testWidgets('next and previous step through the paper', (tester) async {
+    await pump(tester);
+    expect(find.text('1 of 40'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next question'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Next question'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 of 40'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous question'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 40'), findsOneWidget);
+  });
+
+  testWidgets('dragging along the answer strip jumps to that question',
+      (tester) async {
+    await pump(tester);
+    final strip = find.bySemanticsLabel(RegExp('answered. Opens the question'));
+    final box = tester.getRect(strip);
+    // Three quarters along a 40 question strip is question 31.
+    await tester.dragFrom(
+      Offset(box.left + 10, box.center.dy),
+      Offset(box.width * 0.75 + 0.5 * box.width / 40 - 10, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('31 of 40'), findsOneWidget);
+    expect(find.text('Ask 31'), findsOneWidget);
+  });
+
+  testWidgets('the question list filters blank and flagged questions',
+      (tester) async {
+    await pump(tester, mode: PracticeMode.exam, count: 5);
+    await tester.tap(find.text('b1'));
+    await tester.tap(find.byTooltip('Flag for later').first);
+    await tester.pump();
+    await tester.tap(find.byTooltip('Question navigator'));
+    await tester.pumpAndSettle();
+    expect(find.text('Blank 4'), findsOneWidget);
+    await tester.tap(find.text('Flagged 1'));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('1')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('2')), findsNothing);
+    await tester.tap(find.text('Blank 4'));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: sheet, matching: find.text('1')), findsNothing);
+    expect(find.descendant(of: sheet, matching: find.text('5')), findsOneWidget);
+  });
+
+  testWidgets('an exam answer can be cleared again', (tester) async {
+    await pump(tester, mode: PracticeMode.exam, count: 5);
+    expect(find.text('Clear answer'), findsNothing);
+    await tester.tap(find.text('b1'));
+    await tester.pump();
+    expect(find.text('1 of 5 answered'), findsOneWidget);
+    await tester.tap(find.text('Clear answer'));
+    await tester.pump();
+    expect(find.text('0 of 5 answered'), findsOneWidget);
+    expect(find.text('Clear answer'), findsNothing);
   });
 }

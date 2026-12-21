@@ -1054,3 +1054,20 @@ The SAT (aptitude) subject is `sat` with the title "SAT" in the app catalog and 
 Reason:
 
 The published packs use `sat`, so the app, which asked the catalog for `sat-aptitude`, never listed a SAT paper.
+
+---
+
+# Decision 044 (NEW)
+
+## The paper screen: question sheets under an answer strip
+
+Status: Accepted
+
+Decision:
+
+While answering, each question is its own white sheet on the cream page. A navy header carries the paper's name, the clock and the answer strip, which draws every question as one mark and can be dragged along to jump. A bottom bar steps between questions and finishes. The question list filters to blank, flagged or wrong questions, and the screen before handing in counts answered, blank and flagged questions, each a way back to the first of them.
+
+Reason:
+
+On one long page the questions ran together and the student could not see the whole paper without opening a sheet. The strip shows the gaps at all times and gives a fast way through a 100 question paper.
+

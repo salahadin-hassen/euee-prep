@@ -1,79 +1,116 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/design/tokens.dart';
-import '../../../../core/design/widgets/progress_bar.dart';
+import 'answer_strip.dart';
 
-/// Where the student is in the set, with the clock and the question list.
-class PracticeAppBar extends StatelessWidget implements PreferredSizeWidget {
+/// The navy band over a paper: what it is, where the student is, the clock,
+/// and the whole paper as an [AnswerStrip].
+class PracticeAppBar extends StatelessWidget {
   const PracticeAppBar({
     super.key,
+    required this.title,
     required this.currentIndex,
     required this.totalQuestions,
-    required this.answeredCount,
-    required this.subtitle,
+    required this.marks,
     required this.onClose,
     required this.onOpenNavigator,
+    required this.onJump,
     this.timer,
   });
 
+  /// e.g. "Biology 2017".
+  final String title;
   final int currentIndex; // 0-based
   final int totalQuestions;
-  final int answeredCount;
-  final String subtitle;
+  final List<StripMark> marks;
   final VoidCallback onClose;
   final VoidCallback onOpenNavigator;
+  final ValueChanged<int> onJump;
   final Widget? timer;
 
   @override
-  Size get preferredSize => const Size.fromHeight(64);
-
-  @override
   Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.colorBackground,
-      foregroundColor: AppColors.colorPrimary,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      toolbarHeight: 60,
-      titleSpacing: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.close_rounded),
-        tooltip: 'Close',
-        onPressed: onClose,
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${currentIndex + 1} of $totalQuestions',
-            semanticsLabel: 'Question ${currentIndex + 1} of $totalQuestions',
-            maxLines: 1,
-            style: AppTypography.typeHeading3
-                .copyWith(fontFeatures: AppTypography.tabularFigures),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Material(
+        color: AppColors.colorPrimary,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.spaceXs,
+              AppSpacing.spaceXs,
+              AppSpacing.spaceXs,
+              AppSpacing.spaceSm,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      color: Colors.white,
+                      tooltip: 'Close',
+                      onPressed: onClose,
+                    ),
+                    const SizedBox(width: AppSpacing.spaceXs),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.typeHeading3.copyWith(
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
+                          ),
+                          Text(
+                            '${currentIndex + 1} of $totalQuestions',
+                            semanticsLabel: 'Question ${currentIndex + 1} '
+                                'of $totalQuestions',
+                            maxLines: 1,
+                            style: AppTypography.typeCaption.copyWith(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              fontFeatures: AppTypography.tabularFigures,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (timer != null) ...[
+                      const SizedBox(width: AppSpacing.spaceSm),
+                      timer!,
+                    ],
+                    IconButton(
+                      icon: const Icon(Icons.grid_view_rounded),
+                      color: Colors.white,
+                      tooltip: 'Question navigator',
+                      onPressed: onOpenNavigator,
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.spaceMd,
+                    AppSpacing.spaceXs,
+                    AppSpacing.spaceMd,
+                    0,
+                  ),
+                  child: AnswerStrip(
+                    marks: marks,
+                    currentIndex: currentIndex,
+                    onJump: onJump,
+                    onOpenList: onOpenNavigator,
+                  ),
+                ),
+              ],
+            ),
           ),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.typeCaption,
-          ),
-        ],
-      ),
-      actions: [
-        if (timer != null) timer!,
-        IconButton(
-          icon: const Icon(Icons.apps_rounded),
-          tooltip: 'Question navigator',
-          onPressed: onOpenNavigator,
-        ),
-        const SizedBox(width: AppSpacing.spaceXs),
-      ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(4),
-        child: ProgressBar(
-          progress: totalQuestions == 0 ? 0 : answeredCount / totalQuestions,
-          height: 4,
         ),
       ),
     );

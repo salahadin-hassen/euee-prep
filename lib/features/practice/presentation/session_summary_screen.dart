@@ -81,6 +81,7 @@ class SessionSummaryScreen extends StatelessWidget {
         backgroundColor: AppColors.colorBackground,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           tooltip: 'Close',
@@ -99,32 +100,15 @@ class SessionSummaryScreen extends StatelessWidget {
                 AppSpacing.spaceLg,
               ),
               children: [
-                Text.rich(
-                  TextSpan(
-                    text: '$correct',
-                    style: AppTypography.typeDisplay.copyWith(
-                      fontSize: 64,
-                      height: 1,
-                      letterSpacing: -2,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: ' of $total correct',
-                        style: AppTypography.typeHeading1,
-                      ),
-                    ],
-                  ),
+                _ScoreHero(
+                  correct: correct,
+                  wrong: wrong,
+                  blank: blank,
+                  total: total,
+                  percent: percent,
+                  timeSeconds: totalTimeSeconds,
                 ),
-                const SizedBox(height: AppSpacing.spaceSm),
-                Text(
-                  totalTimeSeconds == null
-                      ? '$percent%'
-                      : '$percent%, finished in '
-                          '${formatClock(totalTimeSeconds!)}',
-                  style: AppTypography.typeBody
-                      .copyWith(color: AppColors.colorTextSecondary),
-                ),
-                const SizedBox(height: AppSpacing.spaceLg),
+                const SizedBox(height: AppSpacing.spaceMd),
                 AppCard(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.spaceMs,
@@ -240,6 +224,166 @@ class _Key extends StatelessWidget {
               .copyWith(color: AppColors.colorTextPrimary),
         ),
       ],
+    );
+  }
+}
+
+/// The score: a ring of the share right, the count, and how it splits.
+class _ScoreHero extends StatelessWidget {
+  const _ScoreHero({
+    required this.correct,
+    required this.wrong,
+    required this.blank,
+    required this.total,
+    required this.percent,
+    required this.timeSeconds,
+  });
+
+  final int correct;
+  final int wrong;
+  final int blank;
+  final int total;
+  final int percent;
+  final int? timeSeconds;
+
+  String get _verdict => switch (percent) {
+        >= 80 => 'Excellent work',
+        >= 60 => 'Good result',
+        >= 40 => 'Getting there',
+        _ => 'Keep practising',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final white70 = Colors.white.withValues(alpha: 0.72);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.screen),
+      decoration: BoxDecoration(
+        color: AppColors.colorPrimary,
+        borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 104,
+                height: 104,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: total == 0 ? 0 : correct / total,
+                      strokeWidth: 9,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: Colors.white.withValues(alpha: 0.14),
+                      color: const Color(0xFF6FD3A0),
+                    ),
+                    Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '$percent%',
+                          style: AppTypography.typeHeading1.copyWith(
+                            color: Colors.white,
+                            fontFeatures: AppTypography.tabularFigures,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.screen),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$correct of $total correct',
+                      style: AppTypography.typeHeading2.copyWith(
+                        color: Colors.white,
+                        fontFeatures: AppTypography.tabularFigures,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.spaceXs),
+                    Text(
+                      timeSeconds == null
+                          ? _verdict
+                          : '$_verdict, finished in '
+                              '${formatClock(timeSeconds!)}',
+                      style: AppTypography.typeBody.copyWith(color: white70),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.screen),
+          Row(
+            children: [
+              _Split(
+                  value: correct,
+                  label: 'Right',
+                  color: const Color(0xFF6FD3A0)),
+              _Split(
+                  value: wrong, label: 'Wrong', color: const Color(0xFFFF8F84)),
+              _Split(value: blank, label: 'Blank', color: white70),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Split extends StatelessWidget {
+  const _Split({required this.value, required this.label, required this.color});
+
+  final int value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 30,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.spaceSm),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$value',
+                  style: AppTypography.typeHeading3.copyWith(
+                    color: Colors.white,
+                    height: 1.1,
+                    fontFeatures: AppTypography.tabularFigures,
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.typeCaption.copyWith(
+                    color: Colors.white.withValues(alpha: 0.72),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

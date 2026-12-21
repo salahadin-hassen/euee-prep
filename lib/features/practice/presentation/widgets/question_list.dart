@@ -13,6 +13,9 @@ class QuestionListController {
   /// Puts a question at the top of the screen.
   void jumpTo(int index) => _state?._jumpTo(index);
 
+  /// Glides to a question when it is close by, otherwise jumps.
+  void showQuestion(int index) => _state?._show(index);
+
   /// Call just before a question grows its explanation, so that the list can
   /// follow it once it is laid out.
   void followGrowth(int index) => _state?._followGrowth(index);
@@ -70,6 +73,10 @@ class _QuestionListState extends State<QuestionList> {
   late int _anchor = widget.initialIndex;
   late int _current = widget.initialIndex;
 
+  /// Questions from more than one paper, such as a set of mistakes.
+  late final bool _isMixed =
+      widget.questions.map((q) => q.examId).toSet().length > 1;
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +101,21 @@ class _QuestionListState extends State<QuestionList> {
     _setCurrent(index);
     setState(() => _anchor = index);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _show(int index) {
+    if (index < 0 || index >= widget.questions.length) return;
+    final target = _built[index];
+    if (target == null || !target.mounted) return _jumpTo(index);
+    _setCurrent(index);
+    Scrollable.ensureVisible(
+      target,
+      alignment: 0,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppDuration.durationSlow,
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _setCurrent(int index) {
@@ -160,30 +182,26 @@ class _QuestionListState extends State<QuestionList> {
       key: ValueKey(index),
       index: index,
       built: _built,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: index == 0
-              ? null
-              : const Border(top: BorderSide(color: AppColors.colorBorder)),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.spaceMs,
+          index == 0 ? AppSpacing.spaceMs : AppSpacing.spaceSm,
+          AppSpacing.spaceMs,
+          index == widget.questions.length - 1
+              ? AppSpacing.spaceXl
+              : AppSpacing.spaceSm,
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screen,
-            AppSpacing.spaceMs,
-            AppSpacing.screen,
-            AppSpacing.spaceLg,
-          ),
-          child: QuestionCard(
-            question: widget.questions[index],
-            attemptState: widget.states[index],
-            showFeedback: widget.showFeedback(index),
-            onSelectOption: (option) =>
-                widget.onSelectOption?.call(index, option),
-            number: index + 1,
-            mark: widget.markBuilder(index),
-            footer: widget.footerBuilder?.call(index),
-            isPassageShownAbove: passage != null && passage == previous,
-          ),
+        child: QuestionCard(
+          question: widget.questions[index],
+          attemptState: widget.states[index],
+          showFeedback: widget.showFeedback(index),
+          onSelectOption: (option) =>
+              widget.onSelectOption?.call(index, option),
+          number: index + 1,
+          mark: widget.markBuilder(index),
+          footer: widget.footerBuilder?.call(index),
+          isPassageShownAbove: passage != null && passage == previous,
+          showSource: _isMixed,
         ),
       ),
     );

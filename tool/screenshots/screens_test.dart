@@ -157,7 +157,7 @@ void main() {
       await shot('13-results');
       await tap(find.bySemanticsLabel(RegExp('Question 2, wrong')));
       await shot('14-review');
-      await tap(find.byTooltip('Back'));
+      await tap(find.byTooltip('Close'));
       await tap(find.byTooltip('Close'));
       await tap(find.text('Biology 2017'));
       await shot('15-sheet-progress');
@@ -181,6 +181,7 @@ void main() {
       await tap(find.byTooltip('Flag for later').hitTestable());
       await shot('21-exam');
       await tap(find.byTooltip('Question navigator'));
+      await shot('21b-exam-navigator');
       await tap(find.text('Review and hand in').hitTestable());
       await shot('22-exam-review');
       await tap(find.text('Hand in exam'));

@@ -163,9 +163,13 @@ class AnswerSheetGrid extends StatelessWidget {
     this.onTap,
     this.isScrollable = false,
     this.padding = EdgeInsets.zero,
+    this.indices,
   });
 
   final List<SheetEntry> entries;
+
+  /// Where each entry sits in the paper, when only some are shown.
+  final List<int>? indices;
   final ValueChanged<int>? onTap;
   final bool isScrollable;
   final EdgeInsets padding;
@@ -184,16 +188,17 @@ class AnswerSheetGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final entry = entries[index];
+        final at = indices?[index] ?? index;
         return Semantics(
-          label: 'Question ${index + 1}, ${entry.semanticState}',
+          label: 'Question ${at + 1}, ${entry.semanticState}',
           button: onTap != null,
           excludeSemantics: true,
           child: InkResponse(
-            onTap: onTap == null ? null : () => onTap!(index),
+            onTap: onTap == null ? null : () => onTap!(at),
             radius: 24,
             child: Center(
               child: AnswerBubble(
-                label: '${index + 1}',
+                label: '${at + 1}',
                 state: entry.state,
                 isCurrent: entry.isCurrent,
                 isMarked: entry.isMarked,

@@ -10,37 +10,69 @@ String formatClock(int seconds) {
   return hours > 0 ? '$hours:$minutes:$secs' : '$minutes:$secs';
 }
 
-/// The clock in the app bar: time left in an exam, time spent in practice.
-/// The screen owns the ticking.
+/// The clock: time left in an exam, time spent in practice. The screen owns
+/// the ticking.
+///
+/// Counting down, it turns gold in the last tenth of the time and red in the
+/// last five minutes.
 class PracticeTimer extends StatelessWidget {
-  const PracticeTimer({super.key, required this.seconds, this.totalSeconds});
+  const PracticeTimer({
+    super.key,
+    required this.seconds,
+    this.totalSeconds,
+    this.onDark = false,
+  });
 
   final int seconds;
 
-  /// Set when counting down. The last tenth of it is shown in red.
+  /// Set when counting down.
   final int? totalSeconds;
+
+  /// On the navy paper header.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
     final total = totalSeconds;
+    final isLast = total != null && seconds <= 5 * 60;
     final isLow = total != null && seconds < total / 10;
+    final (Color background, Color foreground) = isLast
+        ? (AppColors.colorError, Colors.white)
+        : isLow
+            ? (AppColors.colorAccent, AppColors.colorPrimary)
+            : onDark
+                ? (Colors.white.withValues(alpha: 0.14), Colors.white)
+                : (AppColors.colorTint, AppColors.colorPrimary);
     final text = formatClock(seconds);
     return Semantics(
       label: total == null ? 'Time spent $text' : 'Time left $text',
       excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: AnimatedContainer(
+        duration: AppDuration.durationMedium,
+        padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
         decoration: BoxDecoration(
-          color: isLow ? AppColors.colorErrorTint : AppColors.colorTint,
+          color: background,
           borderRadius: BorderRadius.circular(AppRadius.radiusFull),
         ),
-        child: Text(
-          text,
-          style: AppTypography.typeCaption.copyWith(
-            fontWeight: FontWeight.w600,
-            fontFeatures: AppTypography.tabularFigures,
-            color: isLow ? AppColors.colorError : AppColors.colorPrimary,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              total == null ? Icons.timer_outlined : Icons.schedule_rounded,
+              size: AppIconSize.iconSizeSm,
+              color: foreground,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              text,
+              style: AppTypography.typeBody.copyWith(
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+                fontFeatures: AppTypography.tabularFigures,
+                color: foreground,
+              ),
+            ),
+          ],
         ),
       ),
     );

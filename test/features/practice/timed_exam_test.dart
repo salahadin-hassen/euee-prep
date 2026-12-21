@@ -71,7 +71,7 @@ void main() {
     expect(attempts.inserted, isEmpty);
     expect(find.text('Because 1'), findsNothing);
 
-    await tester.tap(find.text('Review and hand in'));
+    await tester.tap(find.text('Hand in'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hand in exam'));
     await tester.pumpAndSettle();
@@ -89,7 +89,7 @@ void main() {
     await pumpExam(tester);
     await tester.tap(find.text('one').first);
     await tester.pump();
-    await tester.tap(find.text('Review and hand in'));
+    await tester.tap(find.text('Hand in'));
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 62; i++) {

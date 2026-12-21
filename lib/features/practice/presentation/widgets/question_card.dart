@@ -34,6 +34,7 @@ class QuestionCard extends StatelessWidget {
     this.mark,
     this.footer,
     this.isPassageShownAbove = false,
+    this.showSource = false,
   });
 
   final QuestionUiModel question;
@@ -56,6 +57,9 @@ class QuestionCard extends StatelessWidget {
   /// behind a button instead of being printed again.
   final bool isPassageShownAbove;
 
+  /// Names the paper the question is from, in a set drawn from several.
+  final bool showSource;
+
   static const _optionLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   AnswerOptionVisualState _stateFor(int index) {
@@ -75,75 +79,166 @@ class QuestionCard extends StatelessWidget {
         : AnswerOptionVisualState.unselected;
   }
 
+  AnswerOutcome? get _outcome {
+    if (!showFeedback) return null;
+    final selected = attemptState.selectedIndex;
+    if (selected == null) return AnswerOutcome.notAnswered;
+    return selected == question.correctIndex
+        ? AnswerOutcome.correct
+        : AnswerOutcome.wrong;
+  }
+
   @override
   Widget build(BuildContext context) {
     final selected = attemptState.selectedIndex;
     final (passage, ask) = splitPassage(question.prompt);
+    final outcome = _outcome;
+    final isFlagged = attemptState.isFlagged && !showFeedback;
+    final (Color edge, double edgeWidth) = switch (outcome) {
+      AnswerOutcome.correct => (AppColors.colorSuccess, 1.5),
+      AnswerOutcome.wrong => (AppColors.colorError, 1.5),
+      _ when isFlagged => (AppColors.colorAccent, 1.5),
+      _ => (AppColors.colorBorder, 1.0),
+    };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (number != null)
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Question $number',
-                    style: AppTypography.typeBody.copyWith(
+    return AnimatedContainer(
+      duration: AppDuration.durationMedium,
+      decoration: BoxDecoration(
+        color: AppColors.colorSurface,
+        borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+        border: Border.all(color: edge, width: edgeWidth),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A142A4E),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.spaceMd,
+        number == null ? AppSpacing.spaceMd : AppSpacing.spaceXs,
+        AppSpacing.spaceMd,
+        AppSpacing.spaceMd,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (number != null)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  Text(
+                    '$number',
+                    semanticsLabel: 'Question $number',
+                    style: const TextStyle(
+                      fontFamily: AppTypography.fontReading,
+                      fontSize: 26,
+                      height: 1.1,
                       fontWeight: FontWeight.w600,
                       color: AppColors.colorSecondary,
+                      fontFeatures: AppTypography.tabularFigures,
                     ),
                   ),
-                ),
-                if (mark != null)
-                  Transform.translate(
-                    offset: const Offset(12, 0),
-                    child: mark,
-                  ),
-              ],
+                  const SizedBox(width: AppSpacing.spaceSm),
+                  if (outcome == AnswerOutcome.correct)
+                    const _Tag(
+                      label: 'Correct',
+                      color: AppColors.colorSuccess,
+                      tint: AppColors.colorSuccessTint,
+                    )
+                  else if (outcome == AnswerOutcome.wrong)
+                    const _Tag(
+                      label: 'Wrong',
+                      color: AppColors.colorError,
+                      tint: AppColors.colorErrorTint,
+                    )
+                  else if (isFlagged)
+                    const _Tag(
+                      label: 'Flagged',
+                      color: AppColors.colorWarning,
+                      tint: AppColors.colorAccentTint,
+                    ),
+                  const Spacer(),
+                  if (mark != null)
+                    Transform.translate(
+                      offset: const Offset(10, 0),
+                      child: mark,
+                    ),
+                ],
+              ),
             ),
-          ),
-        if (passage != null) ...[
-          if (isPassageShownAbove)
-            AppButton(
-              label: 'Read the passage again',
-              icon: Icons.article_outlined,
-              variant: AppButtonVariant.tonal,
-              isCompact: true,
-              onPressed: () => _showPassage(context, passage),
-            )
-          else
-            _Passage(text: passage),
+          if (showSource && question.source != null) ...[
+            Text(question.source!, style: AppTypography.typeCaption),
+            const SizedBox(height: AppSpacing.spaceSm),
+          ],
+          if (passage != null) ...[
+            if (isPassageShownAbove)
+              AppButton(
+                label: 'Read the passage again',
+                icon: Icons.article_outlined,
+                variant: AppButtonVariant.tonal,
+                isCompact: true,
+                onPressed: () => _showPassage(context, passage),
+              )
+            else
+              _Passage(text: passage),
+            const SizedBox(height: AppSpacing.spaceMd),
+          ],
+          Text(ask, style: AppTypography.typeQuestion),
+          if (question.image != null) ...[
+            const SizedBox(height: AppSpacing.spaceMd),
+            _Figure(bytes: question.image!),
+          ],
           const SizedBox(height: AppSpacing.spaceMd),
+          for (var i = 0; i < question.options.length; i++)
+            AnswerOption(
+              label: _optionLabels[i],
+              text: question.options[i],
+              state: _stateFor(i),
+              isDimmed:
+                  showFeedback && i != question.correctIndex && i != selected,
+              onTap: showFeedback ? null : () => onSelectOption(i),
+            ),
+          if (footer != null) footer!,
+          if (outcome != null)
+            ExplanationBlock(
+              outcome: outcome,
+              correctLabel: _optionLabels[question.correctIndex],
+              chosenLabel: selected == null ? null : _optionLabels[selected],
+              explanation: question.explanation,
+              textbookReference: question.textbookReference,
+            ),
         ],
-        Text(ask, style: AppTypography.typeQuestion),
-        if (question.image != null) ...[
-          const SizedBox(height: AppSpacing.spaceMd),
-          _Figure(bytes: question.image!),
-        ],
-        const SizedBox(height: AppSpacing.spaceMd),
-        for (var i = 0; i < question.options.length; i++)
-          AnswerOption(
-            label: _optionLabels[i],
-            text: question.options[i],
-            state: _stateFor(i),
-            onTap: showFeedback ? null : () => onSelectOption(i),
-          ),
-        if (footer != null) footer!,
-        if (showFeedback)
-          ExplanationBlock(
-            outcome: selected == null
-                ? AnswerOutcome.notAnswered
-                : selected == question.correctIndex
-                    ? AnswerOutcome.correct
-                    : AnswerOutcome.wrong,
-            correctLabel: _optionLabels[question.correctIndex],
-            explanation: question.explanation,
-            textbookReference: question.textbookReference,
-          ),
-      ],
+      ),
+    );
+  }
+}
+
+/// A word beside the question number: how the answer went, or a flag.
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, required this.color, required this.tint});
+
+  final String label;
+  final Color color;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.typeCaption.copyWith(
+          color: color,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
@@ -190,7 +285,7 @@ class _Passage extends StatelessWidget {
       side: const BorderSide(color: AppColors.colorBorder),
     );
     return Material(
-      color: AppColors.colorSurface,
+      color: const Color(0xFFFAF8F3),
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
@@ -207,6 +302,8 @@ class _Passage extends StatelessWidget {
           AppSpacing.spaceMd,
         ),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        leading:
+            const Icon(Icons.article_outlined, size: AppIconSize.iconSizeMd),
         title: const Text('Passage', style: AppTypography.typeHeading3),
         children: [Text(text, style: AppTypography.typeReading)],
       ),

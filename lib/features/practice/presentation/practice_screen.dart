@@ -14,6 +14,7 @@ import 'exam_navigator_sheet.dart';
 import 'exam_review_screen.dart';
 import 'models/practice_models.dart';
 import 'session_summary_screen.dart';
+import 'widgets/answer_strip.dart';
 import 'widgets/bottom_actions.dart';
 import 'widgets/practice_app_bar.dart';
 import 'widgets/practice_timer.dart';
@@ -266,7 +267,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   Future<void> _openReview() async {
     final result = await Navigator.of(context).push<ExamReviewResult>(
       MaterialPageRoute(
-        builder: (_) => ExamReviewScreen(states: _states, deadline: _deadline),
+        builder: (_) => ExamReviewScreen(
+          states: _states,
+          deadline: _deadline,
+          totalSeconds: _totalSeconds,
+        ),
       ),
     );
     if (!mounted || result == null) return;
@@ -372,10 +377,24 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     );
   }
 
+  List<StripMark> _marks() => [
+        for (var i = 0; i < _states.length; i++)
+          () {
+            final state = _states[i];
+            if (state.isFlagged) return StripMark.flagged;
+            if (!state.isSubmitted) return StripMark.blank;
+            if (_isExam) return StripMark.answered;
+            return state.selectedIndex == widget.questions[i].correctIndex
+                ? StripMark.correct
+                : StripMark.wrong;
+          }(),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final total = widget.questions.length;
     final answered = _states.where((s) => s.isSubmitted).length;
+    final last = total - 1;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -383,28 +402,29 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
-        appBar: PracticeAppBar(
-          currentIndex: _currentIndex,
-          totalQuestions: total,
-          answeredCount: answered,
-          subtitle: widget.examId == null
-              ? widget.questions[_currentIndex].source ?? widget.title
-              : widget.title,
-          onClose: _leave,
-          onOpenNavigator: _openNavigator,
-          timer: _isExam
-              ? PracticeTimer(
-                  seconds: _remainingSeconds,
-                  totalSeconds: _totalSeconds,
-                )
-              : _showElapsed
-                  ? PracticeTimer(
-                      seconds: clock.now().difference(_startedAt).inSeconds,
-                    )
-                  : null,
-        ),
         body: Column(
           children: [
+            PracticeAppBar(
+              title: widget.title,
+              currentIndex: _currentIndex,
+              totalQuestions: total,
+              marks: _marks(),
+              onClose: _leave,
+              onOpenNavigator: _openNavigator,
+              onJump: _goTo,
+              timer: _isExam
+                  ? PracticeTimer(
+                      seconds: _remainingSeconds,
+                      totalSeconds: _totalSeconds,
+                      onDark: true,
+                    )
+                  : _showElapsed
+                      ? PracticeTimer(
+                          seconds: clock.now().difference(_startedAt).inSeconds,
+                          onDark: true,
+                        )
+                      : null,
+            ),
             Expanded(
               child: QuestionList(
                 controller: _list,
@@ -418,27 +438,28 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                     : SaveQuestionButton(
                         questionId: widget.questions[i].dbQuestionId,
                       ),
-                footerBuilder: (i) => _isExam ||
-                        _states[i].isSubmitted ||
-                        !_states[i].isAnswered
-                    ? null
-                    : Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.spaceXs),
-                        child: AppButton(
-                          label: 'Check answer',
-                          isFullWidth: true,
-                          onPressed: () => _checkAnswer(i),
-                        ),
-                      ),
+                footerBuilder: (i) => _isExam
+                    ? _examFooter(i)
+                    : _states[i].isSubmitted || !_states[i].isAnswered
+                        ? null
+                        : _checkFooter(i),
                 onCurrentChanged: (i) => setState(() => _currentIndex = i),
                 onScrollEnd: _saveDraft,
               ),
             ),
             BottomActions(
               status: '$answered of $total answered',
+              onPrevious: _currentIndex > 0
+                  ? () => _list.showQuestion(_currentIndex - 1)
+                  : null,
+              onNext: _currentIndex < last
+                  ? () => _list.showQuestion(_currentIndex + 1)
+                  : null,
               primary: AppButton(
-                label: _isExam ? 'Review and hand in' : 'Finish',
-                variant: _isExam
+                label: _isExam ? 'Hand in' : 'Finish',
+                icon: _isExam ? Icons.outbox_rounded : null,
+                isCompact: true,
+                variant: _isExam || answered == total
                     ? AppButtonVariant.primary
                     : AppButtonVariant.secondary,
                 onPressed: _isExam ? _openReview : _finish,
@@ -450,15 +471,64 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     );
   }
 
+  /// Practice: the chosen letter and the button that marks it.
+  Widget _checkFooter(int index) {
+    final letter = String.fromCharCode(65 + _states[index].selectedIndex!);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.spaceXs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'You chose $letter. Check it, or pick another.',
+              style: AppTypography.typeCaption,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.spaceSm),
+          AppButton(
+            label: 'Check answer',
+            isCompact: true,
+            onPressed: () => _checkAnswer(index),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Exam: rub an answer out again.
+  Widget? _examFooter(int index) {
+    if (!_states[index].isAnswered) return null;
+    return Align(
+      alignment: Alignment.centerRight,
+      child: TextButton.icon(
+        onPressed: () => _selectOption(index, _states[index].selectedIndex!),
+        icon:
+            const Icon(Icons.backspace_outlined, size: AppIconSize.iconSizeSm),
+        label: const Text('Clear answer'),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.colorTextSecondary,
+          visualDensity: VisualDensity.compact,
+        ),
+      ),
+    );
+  }
+
   Widget _flagButton(int index) {
     final isFlagged = _states[index].isFlagged;
-    return IconButton(
-      icon: Icon(
-        isFlagged ? Icons.flag_rounded : Icons.outlined_flag,
-        color: isFlagged ? AppColors.colorAccent : AppColors.colorTextSecondary,
+    return Tooltip(
+      message: isFlagged ? 'Remove flag' : 'Flag for later',
+      child: TextButton.icon(
+        onPressed: () => _toggleFlag(index),
+        icon: Icon(
+          isFlagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
+          size: AppIconSize.iconSizeMd,
+        ),
+        label: Text(isFlagged ? 'Unflag' : 'Flag'),
+        style: TextButton.styleFrom(
+          foregroundColor:
+              isFlagged ? AppColors.colorWarning : AppColors.colorTextSecondary,
+        ),
       ),
-      tooltip: isFlagged ? 'Remove flag' : 'Flag for later',
-      onPressed: () => _toggleFlag(index),
     );
   }
 }

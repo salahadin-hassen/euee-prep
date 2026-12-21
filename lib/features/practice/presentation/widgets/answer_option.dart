@@ -19,6 +19,7 @@ class AnswerOption extends StatelessWidget {
     required this.text,
     required this.state,
     required this.onTap,
+    this.isDimmed = false,
   });
 
   /// "A", "B", "C"…
@@ -28,6 +29,13 @@ class AnswerOption extends StatelessWidget {
 
   /// Null once the answer has been checked.
   final VoidCallback? onTap;
+
+  /// Neither chosen nor right, once the answer is shown: set back so the
+  /// two that matter stand out.
+  final bool isDimmed;
+
+  /// Unchosen options sit on the white question sheet in a paper tone.
+  static const _paper = Color(0xFFFAF8F3);
 
   String get _semanticLabel {
     final base = 'Option $label, $text';
@@ -48,7 +56,7 @@ class AnswerOption extends StatelessWidget {
     final (bubble, Color background, Color border, icon) = switch (state) {
       AnswerOptionVisualState.unselected => (
           BubbleState.empty,
-          AppColors.colorSurface,
+          _paper,
           AppColors.colorBorder,
           null,
         ),
@@ -73,10 +81,10 @@ class AnswerOption extends StatelessWidget {
           Icons.close_rounded,
         ),
     };
-    final radius = BorderRadius.circular(AppRadius.radiusCard);
+    final radius = BorderRadius.circular(AppRadius.radiusMd);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpacing.spaceSm),
       child: Semantics(
         label: _semanticLabel,
         button: onTap != null,
@@ -84,37 +92,43 @@ class AnswerOption extends StatelessWidget {
             state != AnswerOptionVisualState.correctUnselected,
         excludeSemantics: true,
         onTap: onTap,
-        child: Material(
-          color: background,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(
-              color: border,
-              width: state == AnswerOptionVisualState.unselected
-                  ? AppStroke.strokeThin
-                  : AppStroke.strokeSelected,
-            ),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: radius,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: AppSpacing.spaceMs,
+        child: AnimatedOpacity(
+          opacity: isDimmed ? 0.55 : 1,
+          duration: AppDuration.durationMedium,
+          child: Material(
+            color: background,
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(
+                color: border,
+                width: state == AnswerOptionVisualState.unselected
+                    ? AppStroke.strokeThin
+                    : AppStroke.strokeSelected,
               ),
-              child: Row(
-                children: [
-                  AnswerBubble(label: label, state: bubble),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(text, style: AppTypography.typeReading),
-                  ),
-                  if (icon != null) ...[
-                    const SizedBox(width: AppSpacing.spaceSm),
-                    Icon(icon, size: 22, color: border),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: radius,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.spaceMs,
+                  10,
+                  AppSpacing.spaceMs,
+                  10,
+                ),
+                child: Row(
+                  children: [
+                    AnswerBubble(label: label, state: bubble, size: 32),
+                    const SizedBox(width: AppSpacing.spaceMs),
+                    Expanded(
+                      child: Text(text, style: AppTypography.typeReading),
+                    ),
+                    if (icon != null) ...[
+                      const SizedBox(width: AppSpacing.spaceSm),
+                      Icon(icon, size: 22, color: border),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

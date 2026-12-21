@@ -4,12 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/tokens.dart';
 import '../../../../core/providers.dart';
 
-/// The bar under the questions: how many are answered, and the way out.
+/// The bar under the questions: a step back or forward, how far along the
+/// student is, and the way out.
 class BottomActions extends StatelessWidget {
-  const BottomActions({super.key, this.status, required this.primary});
+  const BottomActions({
+    super.key,
+    this.status,
+    required this.primary,
+    this.onPrevious,
+    this.onNext,
+  });
 
   final String? status;
+
   final Widget primary;
+
+  /// Null hides the step buttons; a step is turned off at either end.
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  bool get _hasSteps => onPrevious != null || onNext != null;
 
   @override
   Widget build(BuildContext context) {
@@ -21,29 +35,79 @@ class BottomActions extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screen,
-            vertical: AppSpacing.spaceMs,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.spaceMs,
+            AppSpacing.spaceSm,
+            AppSpacing.spaceMs,
+            AppSpacing.spaceSm,
           ),
           child: Row(
             children: [
+              if (_hasSteps) ...[
+                _StepButton(
+                  icon: Icons.keyboard_arrow_up_rounded,
+                  tooltip: 'Previous question',
+                  onPressed: onPrevious,
+                ),
+                const SizedBox(width: AppSpacing.spaceXs),
+                _StepButton(
+                  icon: Icons.keyboard_arrow_down_rounded,
+                  tooltip: 'Next question',
+                  onPressed: onNext,
+                ),
+                const SizedBox(width: AppSpacing.spaceMs),
+              ],
               if (status != null) ...[
                 Expanded(
-                  child: Text(
-                    status!,
-                    style: AppTypography.typeBody.copyWith(
-                      color: AppColors.colorTextSecondary,
-                      fontFeatures: AppTypography.tabularFigures,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      status!,
+                      maxLines: 1,
+                      style: AppTypography.typeCaption.copyWith(
+                        color: AppColors.colorTextPrimary,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: AppTypography.tabularFigures,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.spaceMs),
+                const SizedBox(width: AppSpacing.spaceSm),
                 primary,
               ] else
                 Expanded(child: primary),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(icon),
+      tooltip: tooltip,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        foregroundColor: AppColors.colorPrimary,
+        disabledForegroundColor: AppColors.colorDisabled,
+        backgroundColor: AppColors.colorTint,
+        disabledBackgroundColor: AppColors.colorSurfaceMuted,
+        fixedSize: const Size(44, 44),
       ),
     );
   }

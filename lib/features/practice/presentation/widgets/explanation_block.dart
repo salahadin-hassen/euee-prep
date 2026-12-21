@@ -11,6 +11,7 @@ class ExplanationBlock extends StatelessWidget {
     required this.outcome,
     required this.correctLabel,
     required this.explanation,
+    this.chosenLabel,
     this.textbookReference,
   });
 
@@ -18,32 +19,83 @@ class ExplanationBlock extends StatelessWidget {
 
   /// Letter of the right option.
   final String correctLabel;
+
+  /// Letter the student picked, if any.
+  final String? chosenLabel;
   final String explanation;
   final String? textbookReference;
 
   @override
   Widget build(BuildContext context) {
-    final (title, color) = switch (outcome) {
-      AnswerOutcome.correct => ('Correct', AppColors.colorSuccess),
+    final (title, detail, icon, Color color, Color tint) = switch (outcome) {
+      AnswerOutcome.correct => (
+          'Correct',
+          null,
+          Icons.check_rounded,
+          AppColors.colorSuccess,
+          AppColors.colorSuccessTint,
+        ),
       AnswerOutcome.wrong => (
           'The answer is $correctLabel',
+          chosenLabel == null ? null : 'You chose $chosenLabel.',
+          Icons.close_rounded,
           AppColors.colorError,
+          AppColors.colorErrorTint,
         ),
       AnswerOutcome.notAnswered => (
           'Not answered',
+          'The answer is $correctLabel.',
+          Icons.remove_rounded,
           AppColors.colorTextSecondary,
+          AppColors.colorSurfaceMuted,
         ),
     };
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.spaceMs),
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.spaceXs),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.spaceMd,
+        AppSpacing.spaceMs,
+        AppSpacing.spaceMd,
+        AppSpacing.spaceMd,
+      ),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(
-              title,
-              style: AppTypography.typeHeading3.copyWith(color: color),
+            child: Row(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration:
+                      BoxDecoration(color: color, shape: BoxShape.circle),
+                  child: Icon(icon, size: 17, color: Colors.white),
+                ),
+                const SizedBox(width: AppSpacing.spaceSm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style:
+                            AppTypography.typeHeading3.copyWith(color: color),
+                      ),
+                      if (detail != null)
+                        Text(
+                          detail,
+                          style: AppTypography.typeCaption
+                              .copyWith(color: AppColors.colorTextPrimary),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           if (explanation.isNotEmpty) ...[

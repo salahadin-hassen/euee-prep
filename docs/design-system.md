@@ -69,11 +69,21 @@ the navy card and sheets 20, bubbles round.
 ## Behaviour
 
 * A paper is one page that scrolls from its first question to its last, in
-  practice and in a timed exam alike. The number grid jumps anywhere.
+  practice and in a timed exam alike. Each question is a white sheet with
+  its number printed large in the reading face.
+* The navy header names the paper, holds the clock and draws the whole paper
+  as the answer strip: one mark per question (white answered, green right,
+  red wrong, gold flagged). Dragging along it jumps to a question; tapping it
+  opens the question list, which filters to blank, flagged or wrong ones.
+* The bar at the bottom steps to the previous or next question, counts the
+  answers and finishes or hands in.
 * Practice: tapping an option shows "Check answer" under it; the answer and
-  explanation then open in place.
-* Exam: tapping again takes an answer back; the clock and a draft of the
-  answers survive the app being closed.
+  explanation then open in place, the sheet's edge turns green or red and the
+  other options fade back.
+* Exam: tapping again or "Clear answer" takes an answer back; "Flag" marks a
+  question for later. The clock turns gold in the last tenth of the time and
+  red in the last five minutes; it and a draft of the answers survive the app
+  being closed.
 * Motion only answers the student: a bubble filling, the list following an
   explanation. It is skipped when the phone asks for reduced motion.
 * Every screen is checked at 320×640 and at 160% text by
