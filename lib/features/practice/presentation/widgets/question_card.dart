@@ -108,8 +108,8 @@ class QuestionCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.only(
-          top: number == null ? AppSpacing.spaceMd : AppSpacing.spaceXs,
-          bottom: AppSpacing.spaceSm,
+          top: number == null ? AppSpacing.spaceMd : 0,
+          bottom: AppSpacing.spaceXs,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,36 +118,17 @@ class QuestionCard extends StatelessWidget {
               Padding(
                 padding: side,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
+                  constraints: const BoxConstraints(minHeight: 40),
                   child: Row(
                     children: [
                       Text(
                         '$number',
                         semanticsLabel: 'Question $number',
-                        style: AppTypography.typeHeading1.copyWith(
+                        style: AppTypography.typeHeading2.copyWith(
                           fontWeight: FontWeight.w700,
                           fontFeatures: AppTypography.tabularFigures,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.spaceSm),
-                      if (outcome == AnswerOutcome.correct)
-                        const _Tag(
-                          label: 'Correct',
-                          color: AppColors.colorSuccess,
-                          tint: AppColors.colorSuccessTint,
-                        )
-                      else if (outcome == AnswerOutcome.wrong)
-                        const _Tag(
-                          label: 'Wrong',
-                          color: AppColors.colorError,
-                          tint: AppColors.colorErrorTint,
-                        )
-                      else if (isFlagged)
-                        const _Tag(
-                          label: 'Flagged',
-                          color: AppColors.colorWarning,
-                          tint: AppColors.colorAccentTint,
-                        ),
                       const Spacer(),
                       if (mark != null)
                         Transform.translate(
@@ -166,7 +147,7 @@ class QuestionCard extends StatelessWidget {
                 ),
                 color: rule,
               ),
-              const SizedBox(height: AppSpacing.spaceMs),
+              const SizedBox(height: AppSpacing.spaceSm),
             ],
             if (showSource && question.source != null) ...[
               Padding(
@@ -198,7 +179,7 @@ class QuestionCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.spaceMd),
               Padding(padding: side, child: _Figure(bytes: question.image!)),
             ],
-            const SizedBox(height: AppSpacing.spaceSm),
+            const SizedBox(height: AppSpacing.spaceXs),
             for (var i = 0; i < question.options.length; i++)
               AnswerOption(
                 label: _optionLabels[i],
@@ -227,33 +208,6 @@ class QuestionCard extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A word beside the question number: how the answer went, or a flag.
-class _Tag extends StatelessWidget {
-  const _Tag({required this.label, required this.color, required this.tint});
-
-  final String label;
-  final Color color;
-  final Color tint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tint,
-        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.typeCaption.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
         ),
       ),
     );

@@ -93,53 +93,57 @@ class AnswerOption extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.spaceMd,
-                vertical: AppSpacing.spaceMs,
+                vertical: 7,
               ),
-              child: Row(
-                children: [
-                  _Radio(
-                    color: ring,
-                    isFilled: isFilled,
-                    icon: state == AnswerOptionVisualState.correctUnselected
-                        ? null
-                        : icon,
-                  ),
-                  const SizedBox(width: AppSpacing.spaceMs),
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 26),
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: Text(
-                              '$label.',
-                              softWrap: false,
-                              style: AppTypography.typeOption.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: isFilled
-                                    ? ring
-                                    : AppColors.colorTextSecondary,
+              // Short options keep a full finger's height.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 30),
+                child: Row(
+                  children: [
+                    _Radio(
+                      color: ring,
+                      isFilled: isFilled,
+                      icon: state == AnswerOptionVisualState.correctUnselected
+                          ? null
+                          : icon,
+                    ),
+                    const SizedBox(width: AppSpacing.spaceMs),
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 24),
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: Text(
+                                '$label.',
+                                softWrap: false,
+                                style: AppTypography.typeOption.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: isFilled
+                                      ? ring
+                                      : AppColors.colorTextSecondary,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Expanded(
-                          child: Text(text, style: AppTypography.typeOption),
-                        ),
-                      ],
+                          Expanded(
+                            child: Text(text, style: AppTypography.typeOption),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (state == AnswerOptionVisualState.correctUnselected) ...[
-                    const SizedBox(width: AppSpacing.spaceSm),
-                    const Icon(
-                      Icons.check_rounded,
-                      size: 22,
-                      color: AppColors.colorSuccess,
-                    ),
+                    if (state == AnswerOptionVisualState.correctUnselected) ...[
+                      const SizedBox(width: AppSpacing.spaceSm),
+                      const Icon(
+                        Icons.check_rounded,
+                        size: 22,
+                        color: AppColors.colorSuccess,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -164,8 +168,8 @@ class _Radio extends StatelessWidget {
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : AppDuration.durationFast,
-      width: 26,
-      height: 26,
+      width: 22,
+      height: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: icon != null && isFilled ? color : null,
@@ -173,13 +177,13 @@ class _Radio extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: icon != null && isFilled
-          ? Icon(icon, size: 17, color: Colors.white)
+          ? Icon(icon, size: 15, color: Colors.white)
           : AnimatedScale(
               scale: isFilled ? 1 : 0,
               duration: AppDuration.durationFast,
               child: Container(
-                width: 12,
-                height: 12,
+                width: 10,
+                height: 10,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: color),
               ),
             ),

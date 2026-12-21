@@ -33,6 +33,7 @@ class SaveQuestionButton extends ConsumerWidget {
         color: isSaved ? AppColors.colorAccent : AppColors.colorTextSecondary,
       ),
       tooltip: isSaved ? 'Remove from saved' : 'Save question',
+      visualDensity: VisualDensity.compact,
       onPressed: () => _toggle(ref, isSaved),
     );
   }

@@ -497,6 +497,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         style: TextButton.styleFrom(
           foregroundColor:
               isFlagged ? AppColors.colorWarning : AppColors.colorTextSecondary,
+          visualDensity: VisualDensity.compact,
         ),
       ),
     );

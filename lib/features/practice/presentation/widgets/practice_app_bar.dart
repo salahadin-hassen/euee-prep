@@ -58,9 +58,9 @@ class PracticeAppBar extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.spaceXs,
-              AppSpacing.spaceSm,
               AppSpacing.spaceXs,
-              AppSpacing.spaceMs,
+              AppSpacing.spaceXs,
+              AppSpacing.spaceSm,
             ),
             child: Row(
               children: [

@@ -127,8 +127,8 @@ class AppTypography {
   /// The question itself.
   static const TextStyle typeQuestion = TextStyle(
     fontFamily: fontUi,
-    fontSize: 19,
-    height: 1.4,
+    fontSize: 17,
+    height: 1.35,
     fontWeight: FontWeight.w500,
     color: AppColors.colorTextPrimary,
   );
@@ -136,8 +136,8 @@ class AppTypography {
   /// An answer option's text.
   static const TextStyle typeOption = TextStyle(
     fontFamily: fontUi,
-    fontSize: 17,
-    height: 1.4,
+    fontSize: 16,
+    height: 1.35,
     color: AppColors.colorTextPrimary,
   );
 }
