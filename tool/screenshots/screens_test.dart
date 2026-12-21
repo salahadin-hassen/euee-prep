@@ -157,7 +157,7 @@ void main() {
       await shot('13-results');
       await tap(find.bySemanticsLabel(RegExp('Question 2, wrong')));
       await shot('14-review');
-      await tap(find.byTooltip('Close'));
+      await tap(find.byTooltip('Back'));
       await tap(find.byTooltip('Close'));
       await tap(find.text('Biology 2017'));
       await shot('15-sheet-progress');

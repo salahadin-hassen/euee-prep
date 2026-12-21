@@ -115,7 +115,7 @@ class AppTypography {
     fontWeight: FontWeight.w600,
   );
 
-  /// Passages, answer options and explanations.
+  /// Reading passages.
   static const TextStyle typeReading = TextStyle(
     fontFamily: fontReading,
     fontSize: 17,
@@ -126,10 +126,18 @@ class AppTypography {
 
   /// The question itself.
   static const TextStyle typeQuestion = TextStyle(
-    fontFamily: fontReading,
+    fontFamily: fontUi,
     fontSize: 19,
-    height: 1.45,
+    height: 1.4,
     fontWeight: FontWeight.w500,
+    color: AppColors.colorTextPrimary,
+  );
+
+  /// An answer option's text.
+  static const TextStyle typeOption = TextStyle(
+    fontFamily: fontUi,
+    fontSize: 17,
+    height: 1.4,
     color: AppColors.colorTextPrimary,
   );
 }

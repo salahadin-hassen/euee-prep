@@ -90,7 +90,7 @@ void main() {
       await pump(tester, mode: mode);
       // Two questions are on one page, not one screen each.
       expect(find.text('Ask 1'), findsOneWidget);
-      expect(find.text('1 of 40'), findsOneWidget);
+      expect(find.textContaining('1 of 40,'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text('Ask 40'),
@@ -99,14 +99,14 @@ void main() {
       );
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('40 of 40'), findsOneWidget);
+      expect(find.textContaining('40 of 40,'), findsOneWidget);
     });
   }
 
   testWidgets('opens at a question in the middle and scrolls both ways',
       (tester) async {
     await pump(tester, initialIndex: 20);
-    expect(find.text('21 of 40'), findsOneWidget);
+    expect(find.textContaining('21 of 40,'), findsOneWidget);
     expect(tester.getTopLeft(find.text('21')).dy, lessThan(170));
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
@@ -120,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('33'));
     await tester.pumpAndSettle();
-    expect(find.text('33 of 40'), findsOneWidget);
+    expect(find.textContaining('33 of 40,'), findsOneWidget);
     expect(find.text('Ask 33'), findsOneWidget);
   });
 
@@ -136,7 +136,7 @@ void main() {
 
     expect(find.text('Because 1'), findsOneWidget);
     expect(find.text('The answer is B'), findsOneWidget);
-    expect(find.text('1 of 40 answered'), findsOneWidget);
+    expect(find.text('1 of 40, 1 answered'), findsOneWidget);
     expect(attempts.inserted.single.isCorrect, isFalse);
     expect(await container.read(studyStoreProvider).runStarts(), contains(7));
   });
@@ -186,43 +186,15 @@ void main() {
     // The app is closed and opened again.
     await tester.pumpWidget(const SizedBox());
     await pump(tester, mode: PracticeMode.exam, draft: draft);
-    expect(find.text('1 of 40 answered'), findsOneWidget);
+    expect(find.text('1 of 40, 1 answered'), findsOneWidget);
     expect(find.byTooltip('Remove flag'), findsOneWidget);
 
-    await tester.tap(find.text('Hand in'));
+    await tester.tap(find.byTooltip('Hand in'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hand in exam'));
     await tester.pumpAndSettle();
     expect(attempts.inserted, hasLength(1));
     expect(await store.examDraft(), isNull);
-  });
-
-  testWidgets('next and previous step through the paper', (tester) async {
-    await pump(tester);
-    expect(find.text('1 of 40'), findsOneWidget);
-    await tester.tap(find.byTooltip('Next question'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Next question'));
-    await tester.pumpAndSettle();
-    expect(find.text('3 of 40'), findsOneWidget);
-    await tester.tap(find.byTooltip('Previous question'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 of 40'), findsOneWidget);
-  });
-
-  testWidgets('dragging along the answer strip jumps to that question',
-      (tester) async {
-    await pump(tester);
-    final strip = find.bySemanticsLabel(RegExp('answered. Opens the question'));
-    final box = tester.getRect(strip);
-    // Three quarters along a 40 question strip is question 31.
-    await tester.dragFrom(
-      Offset(box.left + 10, box.center.dy),
-      Offset(box.width * 0.75 + 0.5 * box.width / 40 - 10, 0),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('31 of 40'), findsOneWidget);
-    expect(find.text('Ask 31'), findsOneWidget);
   });
 
   testWidgets('the question list filters blank and flagged questions',
@@ -250,10 +222,10 @@ void main() {
     expect(find.text('Clear answer'), findsNothing);
     await tester.tap(find.text('b1'));
     await tester.pump();
-    expect(find.text('1 of 5 answered'), findsOneWidget);
+    expect(find.text('1 of 5, 1 answered'), findsOneWidget);
     await tester.tap(find.text('Clear answer'));
     await tester.pump();
-    expect(find.text('0 of 5 answered'), findsOneWidget);
+    expect(find.text('1 of 5, 0 answered'), findsOneWidget);
     expect(find.text('Clear answer'), findsNothing);
   });
 }

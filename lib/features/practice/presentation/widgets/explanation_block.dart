@@ -100,7 +100,7 @@ class ExplanationBlock extends StatelessWidget {
           ),
           if (explanation.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.spaceSm),
-            Text(explanation, style: AppTypography.typeReading),
+            Text(explanation, style: AppTypography.typeOption),
           ],
           if (textbookReference != null) ...[
             const SizedBox(height: AppSpacing.spaceMs),

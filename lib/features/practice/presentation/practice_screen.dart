@@ -14,10 +14,8 @@ import 'exam_navigator_sheet.dart';
 import 'exam_review_screen.dart';
 import 'models/practice_models.dart';
 import 'session_summary_screen.dart';
-import 'widgets/answer_strip.dart';
-import 'widgets/bottom_actions.dart';
+import 'widgets/save_question_button.dart';
 import 'widgets/practice_app_bar.dart';
-import 'widgets/practice_timer.dart';
 import 'widgets/question_list.dart';
 
 /// Answering questions, in practice (feedback after each one) or under exam
@@ -79,6 +77,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       ExamPacingConfig.sessionTimeSeconds(widget.questions.length);
 
   bool _showElapsed = false;
+  bool _isClockHidden = false;
   bool _runStarted = false;
   bool _isFinished = false;
   Timer? _ticker;
@@ -146,6 +145,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 
   void _toggleElapsed() {
+    if (_isExam) {
+      // The exam clock keeps running; only its figures are hidden.
+      setState(() => _isClockHidden = !_isClockHidden);
+      return;
+    }
     setState(() => _showElapsed = !_showElapsed);
     _ticker?.cancel();
     if (_showElapsed) {
@@ -377,24 +381,10 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     );
   }
 
-  List<StripMark> _marks() => [
-        for (var i = 0; i < _states.length; i++)
-          () {
-            final state = _states[i];
-            if (state.isFlagged) return StripMark.flagged;
-            if (!state.isSubmitted) return StripMark.blank;
-            if (_isExam) return StripMark.answered;
-            return state.selectedIndex == widget.questions[i].correctIndex
-                ? StripMark.correct
-                : StripMark.wrong;
-          }(),
-      ];
-
   @override
   Widget build(BuildContext context) {
     final total = widget.questions.length;
     final answered = _states.where((s) => s.isSubmitted).length;
-    final last = total - 1;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -408,61 +398,41 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               title: widget.title,
               currentIndex: _currentIndex,
               totalQuestions: total,
-              marks: _marks(),
+              answeredCount: answered,
               onClose: _leave,
               onOpenNavigator: _openNavigator,
-              onJump: _goTo,
-              timer: _isExam
-                  ? PracticeTimer(
-                      seconds: _remainingSeconds,
-                      totalSeconds: _totalSeconds,
-                      onDark: true,
-                    )
-                  : _showElapsed
-                      ? PracticeTimer(
-                          seconds: clock.now().difference(_startedAt).inSeconds,
-                          onDark: true,
-                        )
-                      : null,
+              seconds: _isExam
+                  ? _remainingSeconds
+                  : clock.now().difference(_startedAt).inSeconds,
+              totalSeconds: _isExam ? _totalSeconds : null,
+              isTimerShown: _isExam ? !_isClockHidden : _showElapsed,
+              onToggleTimer: _toggleElapsed,
+              onFinish: _isExam ? _openReview : _finish,
+              finishTooltip: _isExam ? 'Hand in' : 'Finish',
             ),
             Expanded(
-              child: QuestionList(
-                controller: _list,
-                questions: widget.questions,
-                states: _states,
-                initialIndex: _currentIndex,
-                showFeedback: (i) => !_isExam && _states[i].isSubmitted,
-                onSelectOption: _selectOption,
-                markBuilder: (i) => _isExam
-                    ? _flagButton(i)
-                    : SaveQuestionButton(
-                        questionId: widget.questions[i].dbQuestionId,
-                      ),
-                footerBuilder: (i) => _isExam
-                    ? _examFooter(i)
-                    : _states[i].isSubmitted || !_states[i].isAnswered
-                        ? null
-                        : _checkFooter(i),
-                onCurrentChanged: (i) => setState(() => _currentIndex = i),
-                onScrollEnd: _saveDraft,
-              ),
-            ),
-            BottomActions(
-              status: '$answered of $total answered',
-              onPrevious: _currentIndex > 0
-                  ? () => _list.showQuestion(_currentIndex - 1)
-                  : null,
-              onNext: _currentIndex < last
-                  ? () => _list.showQuestion(_currentIndex + 1)
-                  : null,
-              primary: AppButton(
-                label: _isExam ? 'Hand in' : 'Finish',
-                icon: _isExam ? Icons.outbox_rounded : null,
-                isCompact: true,
-                variant: _isExam || answered == total
-                    ? AppButtonVariant.primary
-                    : AppButtonVariant.secondary,
-                onPressed: _isExam ? _openReview : _finish,
+              child: SafeArea(
+                top: false,
+                child: QuestionList(
+                  controller: _list,
+                  questions: widget.questions,
+                  states: _states,
+                  initialIndex: _currentIndex,
+                  showFeedback: (i) => !_isExam && _states[i].isSubmitted,
+                  onSelectOption: _selectOption,
+                  markBuilder: (i) => _isExam
+                      ? _flagButton(i)
+                      : SaveQuestionButton(
+                          questionId: widget.questions[i].dbQuestionId,
+                        ),
+                  footerBuilder: (i) => _isExam
+                      ? _examFooter(i)
+                      : _states[i].isSubmitted || !_states[i].isAnswered
+                          ? null
+                          : _checkFooter(i),
+                  onCurrentChanged: (i) => setState(() => _currentIndex = i),
+                  onScrollEnd: _saveDraft,
+                ),
               ),
             ),
           ],

@@ -1059,15 +1059,14 @@ The published packs use `sat`, so the app, which asked the catalog for `sat-apti
 
 # Decision 044 (NEW)
 
-## The paper screen: question sheets under an answer strip
+## The paper screen: question cards under a clock header
 
 Status: Accepted
 
 Decision:
 
-While answering, each question is its own white sheet on the cream page. A navy header carries the paper's name, the clock and the answer strip, which draws every question as one mark and can be dragged along to jump. A bottom bar steps between questions and finishes. The question list filters to blank, flagged or wrong questions, and the screen before handing in counts answered, blank and flagged questions, each a way back to the first of them.
+While answering, each question is a white card on the page: its number over a coloured rule, the question, and the options as full-width radio rows tinted when chosen. A navy header carries the clock in large figures, the position and answered count, and the actions (clock on or off, hand in or finish, question list). There is no bar at the bottom. The question list filters to blank, flagged or wrong questions, and the screen before handing in counts answered, blank and flagged questions, each a way back to the first of them.
 
 Reason:
 
-On one long page the questions ran together and the student could not see the whole paper without opening a sheet. The strip shows the gaps at all times and gives a fast way through a 100 question paper.
-
+The student asked for the plain layout of familiar online exam apps: on one long page the questions must be easy to tell apart and the options quick to tap, and the whole height of the screen goes to the paper.

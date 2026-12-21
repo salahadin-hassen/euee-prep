@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
-import '../../../../core/design/widgets/answer_bubble.dart';
 
 enum AnswerOptionVisualState {
   unselected,
@@ -11,7 +10,8 @@ enum AnswerOptionVisualState {
   correctUnselected,
 }
 
-/// One answer: a lettered bubble, filled in when chosen, beside its text.
+/// One answer: a radio ring and its lettered text, on a row that is tinted
+/// across the whole question when chosen.
 class AnswerOption extends StatelessWidget {
   const AnswerOption({
     super.key,
@@ -34,9 +34,6 @@ class AnswerOption extends StatelessWidget {
   /// two that matter stand out.
   final bool isDimmed;
 
-  /// Unchosen options sit on the white question sheet in a paper tone.
-  static const _paper = Color(0xFFFAF8F3);
-
   String get _semanticLabel {
     final base = 'Option $label, $text';
     return switch (state) {
@@ -53,87 +50,139 @@ class AnswerOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bubble, Color background, Color border, icon) = switch (state) {
+    final (Color ring, Color? background, icon) = switch (state) {
       AnswerOptionVisualState.unselected => (
-          BubbleState.empty,
-          _paper,
-          AppColors.colorBorder,
+          AppColors.colorOutline,
+          null,
           null,
         ),
       AnswerOptionVisualState.selected => (
-          BubbleState.filled,
-          AppColors.colorTint,
           AppColors.colorSecondary,
+          AppColors.colorTint,
           null,
         ),
       AnswerOptionVisualState.correctSelected ||
       AnswerOptionVisualState.correctUnselected =>
         (
-          BubbleState.correct,
-          AppColors.colorSuccessTint,
           AppColors.colorSuccess,
+          AppColors.colorSuccessTint,
           Icons.check_rounded,
         ),
       AnswerOptionVisualState.incorrectSelected => (
-          BubbleState.wrong,
-          AppColors.colorErrorTint,
           AppColors.colorError,
+          AppColors.colorErrorTint,
           Icons.close_rounded,
         ),
     };
-    final radius = BorderRadius.circular(AppRadius.radiusMd);
+    final isFilled = state != AnswerOptionVisualState.unselected &&
+        state != AnswerOptionVisualState.correctUnselected;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.spaceSm),
-      child: Semantics(
-        label: _semanticLabel,
-        button: onTap != null,
-        selected: state != AnswerOptionVisualState.unselected &&
-            state != AnswerOptionVisualState.correctUnselected,
-        excludeSemantics: true,
-        onTap: onTap,
-        child: AnimatedOpacity(
-          opacity: isDimmed ? 0.55 : 1,
-          duration: AppDuration.durationMedium,
-          child: Material(
-            color: background,
-            shape: RoundedRectangleBorder(
-              borderRadius: radius,
-              side: BorderSide(
-                color: border,
-                width: state == AnswerOptionVisualState.unselected
-                    ? AppStroke.strokeThin
-                    : AppStroke.strokeSelected,
+    return Semantics(
+      label: _semanticLabel,
+      button: onTap != null,
+      selected: isFilled,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: AnimatedOpacity(
+        opacity: isDimmed ? 0.5 : 1,
+        duration: AppDuration.durationMedium,
+        child: Material(
+          color: background ?? Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.spaceMd,
+                vertical: AppSpacing.spaceMs,
               ),
-            ),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: radius,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.spaceMs,
-                  10,
-                  AppSpacing.spaceMs,
-                  10,
-                ),
-                child: Row(
-                  children: [
-                    AnswerBubble(label: label, state: bubble, size: 32),
-                    const SizedBox(width: AppSpacing.spaceMs),
-                    Expanded(
-                      child: Text(text, style: AppTypography.typeReading),
+              child: Row(
+                children: [
+                  _Radio(
+                    color: ring,
+                    isFilled: isFilled,
+                    icon: state == AnswerOptionVisualState.correctUnselected
+                        ? null
+                        : icon,
+                  ),
+                  const SizedBox(width: AppSpacing.spaceMs),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minWidth: 26),
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: Text(
+                              '$label.',
+                              softWrap: false,
+                              style: AppTypography.typeOption.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: isFilled
+                                    ? ring
+                                    : AppColors.colorTextSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(text, style: AppTypography.typeOption),
+                        ),
+                      ],
                     ),
-                    if (icon != null) ...[
-                      const SizedBox(width: AppSpacing.spaceSm),
-                      Icon(icon, size: 22, color: border),
-                    ],
+                  ),
+                  if (state == AnswerOptionVisualState.correctUnselected) ...[
+                    const SizedBox(width: AppSpacing.spaceSm),
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 22,
+                      color: AppColors.colorSuccess,
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The round button before an option: an empty ring, or filled when chosen.
+/// Once marked, a check or a cross sits in it.
+class _Radio extends StatelessWidget {
+  const _Radio({required this.color, required this.isFilled, this.icon});
+
+  final Color color;
+  final bool isFilled;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppDuration.durationFast,
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: icon != null && isFilled ? color : null,
+        border: Border.all(color: color, width: 2),
+      ),
+      alignment: Alignment.center,
+      child: icon != null && isFilled
+          ? Icon(icon, size: 17, color: Colors.white)
+          : AnimatedScale(
+              scale: isFilled ? 1 : 0,
+              duration: AppDuration.durationFast,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+              ),
+            ),
     );
   }
 }

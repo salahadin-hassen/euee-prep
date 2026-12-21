@@ -94,123 +94,140 @@ class QuestionCard extends StatelessWidget {
     final (passage, ask) = splitPassage(question.prompt);
     final outcome = _outcome;
     final isFlagged = attemptState.isFlagged && !showFeedback;
-    final (Color edge, double edgeWidth) = switch (outcome) {
-      AnswerOutcome.correct => (AppColors.colorSuccess, 1.5),
-      AnswerOutcome.wrong => (AppColors.colorError, 1.5),
-      _ when isFlagged => (AppColors.colorAccent, 1.5),
-      _ => (AppColors.colorBorder, 1.0),
+    final rule = switch (outcome) {
+      AnswerOutcome.correct => AppColors.colorSuccess,
+      AnswerOutcome.wrong => AppColors.colorError,
+      _ when isFlagged => AppColors.colorAccent,
+      _ => AppColors.colorSecondary,
     };
+    const side = EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd);
 
-    return AnimatedContainer(
-      duration: AppDuration.durationMedium,
-      decoration: BoxDecoration(
-        color: AppColors.colorSurface,
-        borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-        border: Border.all(color: edge, width: edgeWidth),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A142A4E),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.spaceMd,
-        number == null ? AppSpacing.spaceMd : AppSpacing.spaceXs,
-        AppSpacing.spaceMd,
-        AppSpacing.spaceMd,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (number != null)
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                children: [
-                  Text(
-                    '$number',
-                    semanticsLabel: 'Question $number',
-                    style: const TextStyle(
-                      fontFamily: AppTypography.fontReading,
-                      fontSize: 26,
-                      height: 1.1,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.colorSecondary,
-                      fontFeatures: AppTypography.tabularFigures,
-                    ),
+    return Material(
+      color: AppColors.colorSurface,
+      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: number == null ? AppSpacing.spaceMd : AppSpacing.spaceXs,
+          bottom: AppSpacing.spaceSm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (number != null) ...[
+              Padding(
+                padding: side,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    children: [
+                      Text(
+                        '$number',
+                        semanticsLabel: 'Question $number',
+                        style: AppTypography.typeHeading1.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTypography.tabularFigures,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.spaceSm),
+                      if (outcome == AnswerOutcome.correct)
+                        const _Tag(
+                          label: 'Correct',
+                          color: AppColors.colorSuccess,
+                          tint: AppColors.colorSuccessTint,
+                        )
+                      else if (outcome == AnswerOutcome.wrong)
+                        const _Tag(
+                          label: 'Wrong',
+                          color: AppColors.colorError,
+                          tint: AppColors.colorErrorTint,
+                        )
+                      else if (isFlagged)
+                        const _Tag(
+                          label: 'Flagged',
+                          color: AppColors.colorWarning,
+                          tint: AppColors.colorAccentTint,
+                        ),
+                      const Spacer(),
+                      if (mark != null)
+                        Transform.translate(
+                          offset: const Offset(10, 0),
+                          child: mark,
+                        ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.spaceSm),
-                  if (outcome == AnswerOutcome.correct)
-                    const _Tag(
-                      label: 'Correct',
-                      color: AppColors.colorSuccess,
-                      tint: AppColors.colorSuccessTint,
-                    )
-                  else if (outcome == AnswerOutcome.wrong)
-                    const _Tag(
-                      label: 'Wrong',
-                      color: AppColors.colorError,
-                      tint: AppColors.colorErrorTint,
-                    )
-                  else if (isFlagged)
-                    const _Tag(
-                      label: 'Flagged',
-                      color: AppColors.colorWarning,
-                      tint: AppColors.colorAccentTint,
-                    ),
-                  const Spacer(),
-                  if (mark != null)
-                    Transform.translate(
-                      offset: const Offset(10, 0),
-                      child: mark,
-                    ),
-                ],
+                ),
               ),
+              AnimatedContainer(
+                duration: AppDuration.durationMedium,
+                height: 2,
+                margin: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.spaceMs,
+                ),
+                color: rule,
+              ),
+              const SizedBox(height: AppSpacing.spaceMs),
+            ],
+            if (showSource && question.source != null) ...[
+              Padding(
+                padding: side,
+                child: Text(question.source!, style: AppTypography.typeCaption),
+              ),
+              const SizedBox(height: AppSpacing.spaceSm),
+            ],
+            if (passage != null) ...[
+              Padding(
+                padding: side,
+                child: isPassageShownAbove
+                    ? AppButton(
+                        label: 'Read the passage again',
+                        icon: Icons.article_outlined,
+                        variant: AppButtonVariant.tonal,
+                        isCompact: true,
+                        onPressed: () => _showPassage(context, passage),
+                      )
+                    : _Passage(text: passage),
+              ),
+              const SizedBox(height: AppSpacing.spaceMd),
+            ],
+            Padding(
+              padding: side,
+              child: Text(ask, style: AppTypography.typeQuestion),
             ),
-          if (showSource && question.source != null) ...[
-            Text(question.source!, style: AppTypography.typeCaption),
+            if (question.image != null) ...[
+              const SizedBox(height: AppSpacing.spaceMd),
+              Padding(padding: side, child: _Figure(bytes: question.image!)),
+            ],
             const SizedBox(height: AppSpacing.spaceSm),
+            for (var i = 0; i < question.options.length; i++)
+              AnswerOption(
+                label: _optionLabels[i],
+                text: question.options[i],
+                state: _stateFor(i),
+                isDimmed:
+                    showFeedback && i != question.correctIndex && i != selected,
+                onTap: showFeedback ? null : () => onSelectOption(i),
+              ),
+            if (footer != null) Padding(padding: side, child: footer),
+            if (outcome != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.spaceMs,
+                  AppSpacing.spaceSm,
+                  AppSpacing.spaceMs,
+                  AppSpacing.spaceXs,
+                ),
+                child: ExplanationBlock(
+                  outcome: outcome,
+                  correctLabel: _optionLabels[question.correctIndex],
+                  chosenLabel:
+                      selected == null ? null : _optionLabels[selected],
+                  explanation: question.explanation,
+                  textbookReference: question.textbookReference,
+                ),
+              ),
           ],
-          if (passage != null) ...[
-            if (isPassageShownAbove)
-              AppButton(
-                label: 'Read the passage again',
-                icon: Icons.article_outlined,
-                variant: AppButtonVariant.tonal,
-                isCompact: true,
-                onPressed: () => _showPassage(context, passage),
-              )
-            else
-              _Passage(text: passage),
-            const SizedBox(height: AppSpacing.spaceMd),
-          ],
-          Text(ask, style: AppTypography.typeQuestion),
-          if (question.image != null) ...[
-            const SizedBox(height: AppSpacing.spaceMd),
-            _Figure(bytes: question.image!),
-          ],
-          const SizedBox(height: AppSpacing.spaceMd),
-          for (var i = 0; i < question.options.length; i++)
-            AnswerOption(
-              label: _optionLabels[i],
-              text: question.options[i],
-              state: _stateFor(i),
-              isDimmed:
-                  showFeedback && i != question.correctIndex && i != selected,
-              onTap: showFeedback ? null : () => onSelectOption(i),
-            ),
-          if (footer != null) footer!,
-          if (outcome != null)
-            ExplanationBlock(
-              outcome: outcome,
-              correctLabel: _optionLabels[question.correctIndex],
-              chosenLabel: selected == null ? null : _optionLabels[selected],
-              explanation: question.explanation,
-              textbookReference: question.textbookReference,
-            ),
-        ],
+        ),
       ),
     );
   }

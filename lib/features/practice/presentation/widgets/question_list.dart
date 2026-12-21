@@ -184,9 +184,9 @@ class _QuestionListState extends State<QuestionList> {
       built: _built,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.spaceMs,
-          index == 0 ? AppSpacing.spaceMs : AppSpacing.spaceSm,
-          AppSpacing.spaceMs,
+          AppSpacing.spaceSm,
+          AppSpacing.spaceSm,
+          AppSpacing.spaceSm,
           index == widget.questions.length - 1
               ? AppSpacing.spaceXl
               : AppSpacing.spaceSm,

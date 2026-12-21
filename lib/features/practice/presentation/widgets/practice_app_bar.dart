@@ -2,35 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/design/tokens.dart';
-import 'answer_strip.dart';
+import 'practice_timer.dart';
 
-/// The navy band over a paper: what it is, where the student is, the clock,
-/// and the whole paper as an [AnswerStrip].
+/// The navy band over a paper: the clock in large figures, where the
+/// student is, and the actions.
+///
+/// With the clock hidden, or none running, the paper's name takes its place.
 class PracticeAppBar extends StatelessWidget {
   const PracticeAppBar({
     super.key,
     required this.title,
     required this.currentIndex,
     required this.totalQuestions,
-    required this.marks,
+    required this.answeredCount,
     required this.onClose,
     required this.onOpenNavigator,
-    required this.onJump,
-    this.timer,
+    this.seconds,
+    this.totalSeconds,
+    this.onToggleTimer,
+    this.isTimerShown = false,
+    this.onFinish,
+    this.finishTooltip = 'Finish',
   });
 
   /// e.g. "Biology 2017".
   final String title;
   final int currentIndex; // 0-based
   final int totalQuestions;
-  final List<StripMark> marks;
+  final int answeredCount;
   final VoidCallback onClose;
   final VoidCallback onOpenNavigator;
-  final ValueChanged<int> onJump;
-  final Widget? timer;
+
+  /// What the clock reads: time left with [totalSeconds], else time spent.
+  final int? seconds;
+  final int? totalSeconds;
+
+  /// Shows or hides the clock. Null leaves out the button.
+  final VoidCallback? onToggleTimer;
+  final bool isTimerShown;
+
+  /// Hand in or finish. Null leaves out the button.
+  final VoidCallback? onFinish;
+  final String finishTooltip;
 
   @override
   Widget build(BuildContext context) {
+    final showClock = isTimerShown && seconds != null;
+    final faded = Colors.white.withValues(alpha: 0.72);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Material(
@@ -40,73 +58,75 @@ class PracticeAppBar extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.spaceXs,
-              AppSpacing.spaceXs,
-              AppSpacing.spaceXs,
               AppSpacing.spaceSm,
+              AppSpacing.spaceXs,
+              AppSpacing.spaceMs,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      color: Colors.white,
-                      tooltip: 'Close',
-                      onPressed: onClose,
-                    ),
-                    const SizedBox(width: AppSpacing.spaceXs),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.typeHeading3.copyWith(
-                              color: Colors.white,
-                              height: 1.2,
-                            ),
-                          ),
-                          Text(
-                            '${currentIndex + 1} of $totalQuestions',
-                            semanticsLabel: 'Question ${currentIndex + 1} '
-                                'of $totalQuestions',
-                            maxLines: 1,
-                            style: AppTypography.typeCaption.copyWith(
-                              color: Colors.white.withValues(alpha: 0.72),
-                              fontFeatures: AppTypography.tabularFigures,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (timer != null) ...[
-                      const SizedBox(width: AppSpacing.spaceSm),
-                      timer!,
-                    ],
-                    IconButton(
-                      icon: const Icon(Icons.grid_view_rounded),
-                      color: Colors.white,
-                      tooltip: 'Question navigator',
-                      onPressed: onOpenNavigator,
-                    ),
-                  ],
+                IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  color: Colors.white,
+                  tooltip: 'Close',
+                  onPressed: onClose,
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.spaceMd,
-                    AppSpacing.spaceXs,
-                    AppSpacing.spaceMd,
-                    0,
+                const SizedBox(width: AppSpacing.spaceXs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showClock)
+                        PracticeTimer(
+                          seconds: seconds!,
+                          totalSeconds: totalSeconds,
+                          isLarge: true,
+                        )
+                      else
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.typeHeading2.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                      Text(
+                        '${currentIndex + 1} of $totalQuestions, '
+                        '$answeredCount answered',
+                        semanticsLabel: 'Question ${currentIndex + 1} of '
+                            '$totalQuestions, $answeredCount answered',
+                        maxLines: 2,
+                        style: AppTypography.typeCaption.copyWith(
+                          color: faded,
+                          fontFeatures: AppTypography.tabularFigures,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: AnswerStrip(
-                    marks: marks,
-                    currentIndex: currentIndex,
-                    onJump: onJump,
-                    onOpenList: onOpenNavigator,
+                ),
+                if (onToggleTimer != null)
+                  IconButton(
+                    icon: Icon(
+                      isTimerShown
+                          ? Icons.timer_off_outlined
+                          : Icons.timer_outlined,
+                    ),
+                    color: Colors.white,
+                    tooltip: isTimerShown ? 'Hide timer' : 'Show timer',
+                    onPressed: onToggleTimer,
                   ),
+                if (onFinish != null)
+                  IconButton(
+                    icon: const Icon(Icons.check_rounded, size: 28),
+                    color: Colors.white,
+                    tooltip: finishTooltip,
+                    onPressed: onFinish,
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.grid_view_rounded),
+                  color: Colors.white,
+                  tooltip: 'Question navigator',
+                  onPressed: onOpenNavigator,
                 ),
               ],
             ),

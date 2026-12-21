@@ -4,9 +4,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/design/widgets/answer_bubble.dart';
 import 'exam_navigator_sheet.dart';
 import 'models/practice_models.dart';
-import 'widgets/answer_strip.dart';
-import 'widgets/bottom_actions.dart';
-import 'widgets/practice_app_bar.dart';
+import 'widgets/save_question_button.dart';
 import 'widgets/question_list.dart';
 
 /// A finished set on one page: the student's answers, the right ones and the
@@ -48,42 +46,38 @@ class _AnswerReviewScreenState extends State<AnswerReviewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      body: Column(
-        children: [
-          PracticeAppBar(
-            title: 'Your answers',
-            currentIndex: _current,
-            totalQuestions: widget.questions.length,
-            marks: [
-              for (var i = 0; i < widget.states.length; i++)
-                !widget.states[i].isAnswered
-                    ? StripMark.blank
-                    : widget.states[i].selectedIndex ==
-                            widget.questions[i].correctIndex
-                        ? StripMark.correct
-                        : StripMark.wrong,
-            ],
-            onClose: () => Navigator.of(context).pop(),
-            onOpenNavigator: _openNavigator,
-            onJump: _list.jumpTo,
+      appBar: AppBar(
+        backgroundColor: AppColors.colorBackground,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(
+          'Answer ${_current + 1} of ${widget.questions.length}',
+          style: AppTypography.typeHeading3
+              .copyWith(fontFeatures: AppTypography.tabularFigures),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.apps_rounded),
+            tooltip: 'Question navigator',
+            onPressed: _openNavigator,
           ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: QuestionList(
-                controller: _list,
-                questions: widget.questions,
-                states: widget.states,
-                initialIndex: widget.initialIndex,
-                showFeedback: (_) => true,
-                markBuilder: (i) => SaveQuestionButton(
-                  questionId: widget.questions[i].dbQuestionId,
-                ),
-                onCurrentChanged: (i) => setState(() => _current = i),
-              ),
-            ),
-          ),
+          const SizedBox(width: AppSpacing.spaceXs),
         ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: QuestionList(
+          controller: _list,
+          questions: widget.questions,
+          states: widget.states,
+          initialIndex: widget.initialIndex,
+          showFeedback: (_) => true,
+          markBuilder: (i) => SaveQuestionButton(
+            questionId: widget.questions[i].dbQuestionId,
+          ),
+          onCurrentChanged: (i) => setState(() => _current = i),
+        ),
       ),
     );
   }
