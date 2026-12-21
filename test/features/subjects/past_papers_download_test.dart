@@ -280,8 +280,8 @@ void main() {
 
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    expect(find.text('Start Practice'), findsOneWidget);
-    await tester.tap(find.textContaining('Timed Exam'));
+    expect(find.text('Start practice'), findsOneWidget);
+    await tester.tap(find.text('Timed exam'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Question navigator'), findsOneWidget);
   });

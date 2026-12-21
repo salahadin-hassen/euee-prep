@@ -1006,3 +1006,51 @@ Decision:
 Reason:
 
 Each pack holds one exam paper. With a key of stream + subject only, two years of the same subject at version 1.0.0 broke `UNIQUE(pack_key, pack_version)`, so a student could install just one year of each subject. Rows imported with the old key stay valid, and no migration is needed.
+
+---
+
+# Decision 041 (NEW)
+
+## One design language, built on the answer sheet
+
+Status: Accepted
+
+Decision:
+
+The whole app uses the navy, blue and cream palette first drawn for Home and Subjects, replacing the green placeholder of Decision 018. Its one signature is the EUEE answer sheet: lettered bubbles for options, a numbered bubble sheet for moving around a paper and for results. Questions are set in STIX Two Text, the interface in Hanken Grotesk, both bundled. A paper is one continuous page in practice and in exams. Details are in `docs/design-system.md`.
+
+Reason:
+
+Two design systems had grown side by side, and the screens without a theme fell back to Flutter's default purple. Students already know the answer sheet from the exam hall, so it explains itself, and it shows a whole paper at a glance. Students asked to scroll a paper like an online exam instead of seeing one question per screen.
+
+---
+
+# Decision 042 (NEW)
+
+## Study facts kept in the settings table
+
+Status: Accepted
+
+Decision:
+
+Saved questions, the time each paper was last started over, and the draft of an unfinished timed exam are kept as JSON in the `settings` table (`StudyStore`), not in new tables. Starting a paper again records a time; only answers after it count towards that paper, while subject statistics use every question's latest answer. All progress numbers are derived on read (`StudyOverview`), and screens refresh through `studyRevisionProvider`.
+
+Reason:
+
+Attempts are append-only (Decision 016), so "start again" can't delete answers. These facts are small, local only (Decision 017), and need no queries beyond reading them whole, so they don't justify a schema migration.
+
+---
+
+# Decision 043 (NEW)
+
+## The SAT subject's slug is `sat`
+
+Status: Accepted
+
+Decision:
+
+The SAT (aptitude) subject is `sat` with the title "SAT" in the app catalog and in Content Studio. Schema version 13 renames an existing `sat-aptitude` row, or removes it when a `sat` row already exists in its stream.
+
+Reason:
+
+The published packs use `sat`, so the app, which asked the catalog for `sat-aptitude`, never listed a SAT paper.

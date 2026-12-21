@@ -1,157 +1,146 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/answer_bubble.dart';
 import 'models/practice_models.dart';
 
-/// Grid of numbered tiles for jumping directly to any question in an
-/// Exam session. Deliberately plain (number + state icon only, no
-/// question previews) so it stays usable even at 180 questions.
-///
-/// Shown via [showExamNavigator]; returns the selected index (or null
-/// if dismissed without a selection) to the caller.
-///
-/// BUGFIX: the sheet is now `isScrollControlled` with a bounded,
-/// internally-scrolling grid. The previous version used
-/// `shrinkWrap: true` + `NeverScrollableScrollPhysics` inside a plain
-/// (non-scrolling) Column with no outer scroll container — fine at
-/// chapter scale (a handful of questions) but guaranteed to overflow
-/// and clip content at full-exam scale (up to 180 questions), since
-/// neither the grid nor its parent could scroll to fit everything.
-Future<int?> showExamNavigator({
+/// What the student chose in the question list.
+sealed class NavigatorAction {
+  const NavigatorAction();
+}
+
+class GoToQuestion extends NavigatorAction {
+  const GoToQuestion(this.index);
+  final int index;
+}
+
+class FinishSession extends NavigatorAction {
+  const FinishSession();
+}
+
+class ToggleTimer extends NavigatorAction {
+  const ToggleTimer();
+}
+
+/// The session's answer sheet: every question at once, to jump to any of them
+/// or to finish.
+Future<NavigatorAction?> showQuestionNavigator({
   required BuildContext context,
+  required bool isExam,
+  required List<QuestionUiModel> questions,
   required List<QuestionAttemptState> states,
   required int currentIndex,
+  bool isTimerShown = false,
+  BubbleState unanswered = BubbleState.empty,
+  bool showActions = true,
 }) {
-  return showModalBottomSheet<int>(
+  return showModalBottomSheet<NavigatorAction>(
     context: context,
     backgroundColor: AppColors.colorSurface,
     isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius:
           BorderRadius.vertical(top: Radius.circular(AppRadius.radiusLg)),
     ),
-    builder: (context) => _ExamNavigatorContent(
-      states: states,
-      currentIndex: currentIndex,
-    ),
+    builder: (context) {
+      final answered = states.where((s) => s.isSubmitted).length;
+      final flagged = states.where((s) => s.isFlagged).length;
+      return SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              0,
+              AppSpacing.screen,
+              AppSpacing.spaceMd,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Questions', style: AppTypography.typeHeading2),
+                const SizedBox(height: AppSpacing.spaceXs),
+                Text(
+                  '$answered of ${states.length} answered'
+                  '${flagged > 0 ? ', $flagged flagged' : ''}',
+                  style: AppTypography.typeBody
+                      .copyWith(color: AppColors.colorTextSecondary),
+                ),
+                const SizedBox(height: AppSpacing.spaceMd),
+                Flexible(
+                  child: AnswerSheetGrid(
+                    isScrollable: true,
+                    entries: sheetEntries(
+                      questions,
+                      states,
+                      isExam: isExam,
+                      currentIndex: currentIndex,
+                      unanswered: unanswered,
+                    ),
+                    onTap: (i) => Navigator.of(context).pop(GoToQuestion(i)),
+                  ),
+                ),
+                if (showActions) ...[
+                  const SizedBox(height: AppSpacing.spaceMd),
+                  AppButton(
+                    label: isExam ? 'Review and hand in' : 'Finish practice',
+                    isFullWidth: true,
+                    onPressed: () =>
+                        Navigator.of(context).pop(const FinishSession()),
+                  ),
+                  if (!isExam)
+                    AppButton(
+                      label: isTimerShown ? 'Hide timer' : 'Show timer',
+                      variant: AppButtonVariant.text,
+                      isFullWidth: true,
+                      onPressed: () =>
+                          Navigator.of(context).pop(const ToggleTimer()),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 
-class _ExamNavigatorContent extends StatelessWidget {
-  const _ExamNavigatorContent({
-    required this.states,
-    required this.currentIndex,
-  });
-
-  final List<QuestionAttemptState> states;
-  final int currentIndex;
-
-  @override
-  Widget build(BuildContext context) {
-    // Bounded to a fraction of screen height so the sheet never exceeds
-    // the viewport regardless of question count — the grid scrolls
-    // internally beyond that, rather than the sheet trying to grow to
-    // fit every tile unscrolled.
-    final maxHeight = MediaQuery.of(context).size.height * 0.7;
-
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.spaceMd),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Jump to Question', style: AppTypography.typeHeading3),
-              const SizedBox(height: AppSpacing.spaceMd),
-              Flexible(
-                child: GridView.builder(
-                  itemCount: states.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 5,
-                    mainAxisSpacing: AppSpacing.spaceSm,
-                    crossAxisSpacing: AppSpacing.spaceSm,
-                  ),
-                  itemBuilder: (context, index) {
-                    return _NavigatorTile(
-                      number: index + 1,
-                      isCurrent: index == currentIndex,
-                      isAnswered: states[index].isAnswered,
-                      isFlagged: states[index].isFlagged,
-                      onTap: () => Navigator.of(context).pop(index),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavigatorTile extends StatelessWidget {
-  const _NavigatorTile({
-    required this.number,
-    required this.isCurrent,
-    required this.isAnswered,
-    required this.isFlagged,
-    required this.onTap,
-  });
-
-  final int number;
-  final bool isCurrent;
-  final bool isAnswered;
-  final bool isFlagged;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final semanticState = [
-      if (isCurrent) 'current question',
-      isAnswered ? 'answered' : 'unanswered',
-      if (isFlagged) 'flagged for review',
-    ].join(', ');
-
-    return Semantics(
-      label: 'Question $number, $semanticState. Double tap to open.',
-      button: true,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isAnswered
-                ? AppColors.colorPrimary.withOpacity(0.12)
-                : AppColors.colorSurface,
-            borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-            border: Border.all(
-              color: isCurrent ? AppColors.colorPrimary : AppColors.colorBorder,
-              width: isCurrent ? 2 : AppStroke.strokeThin,
-            ),
-          ),
-          child: Stack(
-            children: [
-              Center(
-                child: Text('$number', style: AppTypography.typeBody),
-              ),
-              if (isFlagged)
-                const Positioned(
-                  top: 2,
-                  right: 2,
-                  child: Icon(
-                    Icons.flag,
-                    size: AppIconSize.iconSizeSm,
-                    color: AppColors.colorWarning,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+/// Draws [states] as answer sheet circles. With [isExam] false, checked
+/// answers also show whether they were right.
+List<SheetEntry> sheetEntries(
+  List<QuestionUiModel> questions,
+  List<QuestionAttemptState> states, {
+  required bool isExam,
+  int? currentIndex,
+  BubbleState unanswered = BubbleState.empty,
+}) =>
+    [
+      for (var i = 0; i < states.length; i++)
+        () {
+          final state = states[i];
+          final (bubble, text) = !state.isSubmitted
+              ? (unanswered, 'not answered')
+              : isExam
+                  ? (BubbleState.filled, 'answered')
+                  : state.selectedIndex == questions[i].correctIndex
+                      ? (BubbleState.correct, 'correct')
+                      : (BubbleState.missed, 'wrong');
+          return SheetEntry(
+            state: bubble,
+            isCurrent: i == currentIndex,
+            isMarked: state.isFlagged,
+            semanticState: [
+              text,
+              if (state.isFlagged) 'flagged',
+              if (i == currentIndex) 'on screen now',
+            ].join(', '),
+          );
+        }(),
+    ];

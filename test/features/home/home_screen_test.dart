@@ -83,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome to EUEE Prep'), findsOneWidget);
-    expect(find.text('Select Stream'), findsOneWidget);
+    expect(find.text('Choose stream'), findsOneWidget);
   });
 
   testWidgets('shows the empty state when the stream has no subjects',
@@ -110,25 +110,20 @@ void main() {
     await tester.pumpWidget(buildHome(withDatabase: database));
     await tester.pumpAndSettle();
 
-    expect(find.text('CONTINUE STUDYING'), findsOneWidget);
-    // Once on the Continue card, once in the subject preview.
-    expect(find.text('Biology'), findsNWidgets(2));
-    expect(find.text('2017 E.C. paper'), findsOneWidget);
-    expect(find.text('Next: question 3 of 4'), findsOneWidget);
-    // Shown on the Continue card and on the Biology preview row.
-    expect(find.text('50%'), findsNWidgets(2));
+    expect(find.text('Biology 2017'), findsOneWidget);
+    expect(find.text('Question 3 of 4 is next'), findsOneWidget);
+    expect(find.text('Biology'), findsOneWidget);
 
-    expect(find.text('Questions answered'), findsOneWidget);
-    expect(find.text('Papers started'), findsOneWidget);
-    expect(find.text('Active subjects'), findsOneWidget);
+    expect(find.text('Answered'), findsOneWidget);
+    expect(find.text('Papers'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
 
-    expect(find.text('YOUR SUBJECTS'), findsOneWidget);
+    expect(find.text('Your subjects'), findsOneWidget);
     expect(find.text('View all'), findsOneWidget);
     expect(find.text('2 of 4 questions'), findsOneWidget);
 
     expect(find.text('1 paper is ready offline'), findsOneWidget);
     expect(find.text('Unlock all subjects'), findsOneWidget);
-    expect(find.text('Offline video on how to unlock all'), findsOneWidget);
   });
 
   testWidgets('renders without layout overflow on a small phone screen',
@@ -142,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('CONTINUE STUDYING'), findsOneWidget);
+    expect(find.text('Biology 2017'), findsOneWidget);
 
     // Scroll to the bottom of the dashboard to surface any overflow there.
     await tester.drag(find.byType(ListView), const Offset(0, -1200));
@@ -180,7 +175,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Unlock all subjects'), findsNothing);
-    expect(find.text('Offline video on how to unlock all'), findsNothing);
     expect(find.text('Biology'), findsOneWidget);
   });
 }

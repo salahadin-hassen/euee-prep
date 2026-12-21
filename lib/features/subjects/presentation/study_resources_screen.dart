@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../practice/presentation/models/practice_models.dart';
 import '../../practice/presentation/mock/mock_practice_questions.dart';
@@ -100,8 +99,7 @@ class _StudyResourcesScreenState extends State<StudyResourcesScreen> {
         builder: (context) => PracticeScreen(
           mode: mode,
           questions: MockPracticeQuestions.forChapter(widget.chapterId),
-          chapterId: widget.chapterId,
-          chapterTitle: widget.chapterTitle,
+          title: widget.chapterTitle,
         ),
       ),
     );

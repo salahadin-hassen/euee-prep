@@ -2,76 +2,45 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
 
-/// Purely presentational countdown display. Owns no ticking logic —
-/// PracticeScreen owns the Timer.periodic and passes remainingSeconds
-/// down, so this widget stays cheap to rebuild every second (per the
-/// spec's performance note: timer ticking should update only the timer
-/// display, not trigger a full-screen rebuild).
+/// "1:05:09", or "05:09" under an hour.
+String formatClock(int seconds) {
+  final hours = seconds ~/ 3600;
+  final minutes = (seconds % 3600 ~/ 60).toString().padLeft(2, '0');
+  final secs = (seconds % 60).toString().padLeft(2, '0');
+  return hours > 0 ? '$hours:$minutes:$secs' : '$minutes:$secs';
+}
+
+/// The clock in the app bar: time left in an exam, time spent in practice.
+/// The screen owns the ticking.
 class PracticeTimer extends StatelessWidget {
-  const PracticeTimer({
-    super.key,
-    required this.remainingSeconds,
-    required this.totalSeconds,
-    required this.isCollapsed,
-    required this.onToggleCollapsed,
-  });
+  const PracticeTimer({super.key, required this.seconds, this.totalSeconds});
 
-  final int remainingSeconds;
-  final int totalSeconds;
+  final int seconds;
 
-  /// Exam Mode: collapsed = small clock icon only, still running.
-  /// Practice Mode: this widget is only built at all when the student
-  /// has toggled the timer on — see PracticeAppBar for that distinction.
-  final bool isCollapsed;
-  final VoidCallback onToggleCollapsed;
-
-  double get _fractionRemaining =>
-      totalSeconds == 0 ? 0 : (remainingSeconds / totalSeconds).clamp(0, 1);
-
-  Color get _color {
-    final fraction = _fractionRemaining;
-    if (fraction < 0.10) return AppColors.colorError;
-    if (fraction < 0.25) return AppColors.colorWarning;
-    return AppColors.colorSuccess;
-  }
-
-  String get _formatted {
-    final minutes = (remainingSeconds ~/ 60).toString().padLeft(2, '0');
-    final seconds = (remainingSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
+  /// Set when counting down. The last tenth of it is shown in red.
+  final int? totalSeconds;
 
   @override
   Widget build(BuildContext context) {
-    final color = _color;
-
+    final total = totalSeconds;
+    final isLow = total != null && seconds < total / 10;
+    final text = formatClock(seconds);
     return Semantics(
-      label: 'Time remaining $_formatted',
-      button: true,
+      label: total == null ? 'Time spent $text' : 'Time left $text',
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onToggleCollapsed,
-        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.spaceXs),
-          child: isCollapsed
-              ? Icon(Icons.timer_outlined,
-                  color: color, size: AppIconSize.iconSizeMd)
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.timer_outlined,
-                        color: color, size: AppIconSize.iconSizeSm),
-                    const SizedBox(width: AppSpacing.spaceXs),
-                    Text(
-                      _formatted,
-                      style: AppTypography.typeCaption.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isLow ? AppColors.colorErrorTint : AppColors.colorTint,
+          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+        ),
+        child: Text(
+          text,
+          style: AppTypography.typeCaption.copyWith(
+            fontWeight: FontWeight.w600,
+            fontFeatures: AppTypography.tabularFigures,
+            color: isLow ? AppColors.colorError : AppColors.colorPrimary,
+          ),
         ),
       ),
     );

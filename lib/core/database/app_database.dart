@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.connection);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -92,8 +92,29 @@ class AppDatabase extends _$AppDatabase {
           if (from < 12) {
             await m.createTable(settings);
           }
+          if (from < 13 && await _hasTable('subjects')) {
+            // Earlier builds listed this subject under a slug no published
+            // paper uses, so its papers never appeared.
+            await customStatement(
+              "DELETE FROM subjects WHERE slug = 'sat-aptitude' AND EXISTS "
+              "(SELECT 1 FROM subjects AS s WHERE s.slug = 'sat' "
+              "AND s.stream_id = subjects.stream_id)",
+            );
+            await customStatement(
+              "UPDATE subjects SET slug = 'sat', title = 'SAT' "
+              "WHERE slug = 'sat-aptitude'",
+            );
+          }
         },
       );
+}
+
+extension on AppDatabase {
+  Future<bool> _hasTable(String name) async => (await customSelect(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        variables: [Variable.withString(name)],
+      ).get())
+          .isNotEmpty;
 }
 
 class Grades extends Table {

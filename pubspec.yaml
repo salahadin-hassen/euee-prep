@@ -26,3 +26,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/HankenGrotesk-OFL.txt
+    - assets/fonts/STIXTwoText-OFL.txt
+  fonts:
+    - family: HankenGrotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk.ttf
+    - family: STIXTwoText
+      fonts:
+        - asset: assets/fonts/STIXTwoText.ttf

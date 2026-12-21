@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../content/domain/models/content_pack.dart';
 import '../../../core/providers.dart';
 import '../domain/models/published_paper.dart';
 import '../domain/services/paper_download_service.dart';
@@ -22,6 +21,7 @@ class PaperDownloadState {
     this.message,
     this.installedVersion,
     this.alreadyInstalled = false,
+    this.queued = const {},
   });
 
   const PaperDownloadState.idle() : this._(phase: PaperDownloadPhase.idle);
@@ -79,56 +79,116 @@ class PaperDownloadState {
   }
 
   bool get isDownloading => phase == PaperDownloadPhase.downloading;
+
+  /// `packVersionId`s waiting for their turn in a "Download all".
+  final Set<String> queued;
+
+  PaperDownloadState withQueue(Set<String> queued) => PaperDownloadState._(
+        phase: phase,
+        paper: paper,
+        receivedBytes: receivedBytes,
+        totalBytes: totalBytes,
+        failure: failure,
+        message: message,
+        installedVersion: installedVersion,
+        alreadyInstalled: alreadyInstalled,
+        queued: queued,
+      );
+
+  /// What went wrong, in words a student can act on.
+  String? get failureText => switch (failure) {
+        null => null,
+        PaperDownloadFailure.network =>
+          'No connection. Check your internet, then try again.',
+        PaperDownloadFailure.http =>
+          'The download server did not answer. Try again in a moment.',
+        PaperDownloadFailure.insufficientStorage =>
+          'Your phone is out of space. Free some, then try again.',
+        PaperDownloadFailure.incompatibleAppVersion =>
+          'This paper needs a newer version of the app.',
+        _ => 'The paper could not be saved. Try downloading it again.',
+      };
 }
 
-/// Drives a paper download and exposes it as Riverpod state.
+/// Drives paper downloads and exposes them as Riverpod state.
 ///
-/// One download at a time: starting a new one replaces the current state.
-/// Success invalidates the catalog and the affected subject's exams so the
-/// learner path (Subjects → Past Papers → Practice) sees the new content
-/// immediately.
+/// One download at a time. Success bumps [studyRevisionProvider], so every
+/// screen that counts or lists papers sees the new one immediately.
 class PaperDownloadController extends Notifier<PaperDownloadState> {
+  Set<String> _queued = const {};
+
   @override
   PaperDownloadState build() => const PaperDownloadState.idle();
 
-  Future<PaperDownloadResult> download(PublishedPaper paper) async {
-    final service = ref.read(paperDownloadServiceProvider);
-    state = PaperDownloadState.downloading(paper);
+  /// Downloads [papers] one after another and stops at the first failure.
+  Future<void> downloadAll(List<PublishedPaper> papers) async {
+    for (var i = 0; i < papers.length; i++) {
+      _queued = {for (final p in papers.skip(i + 1)) p.packVersionId};
+      final result = await download(papers[i]);
+      if (!result.isSuccess) break;
+    }
+    _queued = const {};
+    state = state.withQueue(const {});
+  }
 
-    final result = await service.download(
-      paper,
-      onProgress: (progress) {
-        state = PaperDownloadState.downloading(
-          paper,
-          receivedBytes: progress.receivedBytes,
-          totalBytes: progress.totalBytes,
-        );
-      },
-    );
+  Future<PaperDownloadResult> download(PublishedPaper paper) async {
+    _show(PaperDownloadState.downloading(paper));
+
+    var result = await _attempt(paper);
+    if (result.failure == PaperDownloadFailure.http) {
+      // Download links last an hour. If the list has been open for longer,
+      // ask for a fresh link once.
+      final fresh = await _refetch(paper);
+      if (fresh != null) result = await _attempt(fresh);
+    }
 
     if (result.isSuccess) {
       final pack = result.pack!;
-      state = PaperDownloadState.installed(
-        paper,
-        installedVersion: pack.packVersion,
-        alreadyInstalled: result.alreadyInstalled,
+      _show(
+        PaperDownloadState.installed(
+          paper,
+          installedVersion: pack.packVersion,
+          alreadyInstalled: result.alreadyInstalled,
+        ),
       );
-      if (!result.alreadyInstalled) _invalidateAfterInstall(pack);
+      ref.read(studyRevisionProvider.notifier).state++;
     } else {
-      state = PaperDownloadState.failed(
-        paper,
-        failure: result.failure ?? PaperDownloadFailure.unknown,
-        message: result.message ?? 'Download failed.',
+      _show(
+        PaperDownloadState.failed(
+          paper,
+          failure: result.failure ?? PaperDownloadFailure.unknown,
+          message: result.message ?? 'Download failed.',
+        ),
       );
     }
     return result;
   }
 
-  /// Returns to idle (e.g. after the UI has shown the outcome).
-  void reset() => state = const PaperDownloadState.idle();
+  void _show(PaperDownloadState next) => state = next.withQueue(_queued);
 
-  void _invalidateAfterInstall(ContentPack pack) {
-    ref.invalidate(papersWithStatusProvider);
-    ref.invalidate(examsBySubjectProvider(pack.subjectId));
+  Future<PaperDownloadResult> _attempt(PublishedPaper paper) =>
+      ref.read(paperDownloadServiceProvider).download(
+            paper,
+            onProgress: (progress) => _show(
+              PaperDownloadState.downloading(
+                paper,
+                receivedBytes: progress.receivedBytes,
+                totalBytes: progress.totalBytes,
+              ),
+            ),
+          );
+
+  Future<PublishedPaper?> _refetch(PublishedPaper paper) async {
+    try {
+      final papers =
+          await ref.read(publishedPaperRepositoryProvider).fetchPapers(
+                stream: paper.stream,
+                subjectSlug: paper.subjectSlug,
+                year: paper.year,
+              );
+      return papers.where((p) => p == paper).firstOrNull;
+    } catch (_) {
+      return null;
+    }
   }
 }

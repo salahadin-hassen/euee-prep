@@ -1,7 +1,3 @@
-// TODO(design-system): MINIMAL PLACEHOLDER for Milestone 4's real
-// core/design/input_fields.dart. Just enough styling to use real tokens
-// at the call site — not a final input component spec.
-
 import 'package:flutter/material.dart';
 import 'tokens.dart';
 
@@ -44,7 +40,10 @@ class AppTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-          borderSide: const BorderSide(color: AppColors.colorPrimary),
+          borderSide: const BorderSide(
+            color: AppColors.colorSecondary,
+            width: AppStroke.strokeSelected,
+          ),
         ),
       ),
     );

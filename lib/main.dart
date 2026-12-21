@@ -1,19 +1,27 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/design/app_theme.dart';
+import 'core/design/widgets/status_message.dart';
 import 'core/navigation/app_shell.dart';
 import 'core/providers.dart';
 import 'features/streams/domain/models/stream_model.dart';
-import 'features/settings/presentation/settings_screen.dart';
 import 'features/streams/presentation/onboarding_screen.dart';
 import 'features/subjects/domain/services/subject_catalog.dart';
 
 void main() {
-  runApp(
-    const ProviderScope(
-      child: EueePrepApp(),
-    ),
-  );
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    for (final font in ['HankenGrotesk', 'STIXTwoText']) {
+      yield LicenseEntryWithLineBreaks(
+        [font],
+        await rootBundle.loadString('assets/fonts/$font-OFL.txt'),
+      );
+    }
+  });
+  runApp(const ProviderScope(child: EueePrepApp()));
 }
 
 class EueePrepApp extends StatelessWidget {
@@ -24,31 +32,8 @@ class EueePrepApp extends StatelessWidget {
     return MaterialApp(
       title: 'EUEE Prep',
       debugShowCheckedModeBanner: false,
-      initialRoute: '/',
-      onGenerateRoute: (settings) {
-        switch (settings.name) {
-          case '/':
-            return MaterialPageRoute(
-              builder: (_) => const _AppHome(),
-            );
-          case '/settings':
-            return MaterialPageRoute(
-              builder: (_) => const SettingsScreen(),
-            );
-          case '/onboarding':
-            return MaterialPageRoute(
-              builder: (_) => const OnboardingScreen(),
-            );
-          case '/subjects':
-            return MaterialPageRoute(
-              builder: (_) => const AppShell(initialIndex: 1),
-            );
-          default:
-            return MaterialPageRoute(
-              builder: (_) => const AppShell(),
-            );
-        }
-      },
+      theme: buildAppTheme(),
+      home: const _AppHome(),
     );
   }
 }
@@ -71,48 +56,33 @@ final _seedStreamsProvider = FutureProvider<void>((ref) async {
   );
 });
 
-/// Routes to OnboardingScreen on first launch (no Preferred Stream),
-/// or to the Home/Subjects shell when a Preferred Stream exists.
+/// Onboarding until a Preferred Stream is chosen, then the tabs.
 class _AppHome extends ConsumerWidget {
   const _AppHome();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final seedAsync = ref.watch(_seedStreamsProvider);
-    return seedAsync.when(
-      loading: () => const Scaffold(
+    final seeded = ref.watch(_seedStreamsProvider);
+    final streamId = ref.watch(preferredStreamIdProvider);
+    if (seeded.hasError || streamId.hasError) {
+      return Scaffold(
+        body: StatusMessage(
+          icon: Icons.refresh_rounded,
+          title: 'The app could not open its data',
+          message: 'Check that your phone has free space, then try again.',
+          actionLabel: 'Try again',
+          onAction: () {
+            ref.invalidate(_seedStreamsProvider);
+            ref.invalidate(preferredStreamIdProvider);
+          },
+        ),
+      );
+    }
+    if (!seeded.hasValue || !streamId.hasValue) {
+      return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, _) => Scaffold(
-        body: Center(child: Text('Error: $e')),
-      ),
-      data: (_) => const _AppHomeContent(),
-    );
-  }
-}
-
-/// Routes to OnboardingScreen on first launch (no Preferred Stream),
-/// or to the Home tab of the shell when a Preferred Stream has been
-/// established.
-class _AppHomeContent extends ConsumerWidget {
-  const _AppHomeContent();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final preferredStreamAsync = ref.watch(preferredStreamIdProvider);
-    return preferredStreamAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, _) => Scaffold(
-        body: Center(child: Text('Error: $e')),
-      ),
-      data: (streamId) {
-        if (streamId == null) {
-          return const OnboardingScreen();
-        }
-        return const AppShell();
-      },
-    );
+      );
+    }
+    return streamId.value == null ? const OnboardingScreen() : const AppShell();
   }
 }

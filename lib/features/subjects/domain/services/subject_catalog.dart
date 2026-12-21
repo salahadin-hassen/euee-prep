@@ -14,7 +14,7 @@ class SubjectCatalog {
   static const _shared = {
     'english': 'English',
     'mathematics': 'Mathematics',
-    'sat-aptitude': 'SAT (Aptitude)',
+    'sat': 'SAT',
   };
 
   static const byStream = <String, Map<String, String>>{
@@ -35,7 +35,7 @@ class SubjectCatalog {
   /// "Time allowed" printed on the official 2016 E.C. EAES papers, in seconds.
   /// Null for a subject outside the catalog.
   static int? officialDurationSeconds(String slug) => switch (slug) {
-        'english' || 'sat-aptitude' => 120 * 60,
+        'english' || 'sat' => 120 * 60,
         'mathematics' => 180 * 60,
         'physics' ||
         'chemistry' ||

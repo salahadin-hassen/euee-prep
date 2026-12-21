@@ -2,268 +2,371 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/providers.dart';
+import '../../progress/data/study_store.dart';
 import '../../progress/domain/models/attempt.dart';
-import 'answer_review_screen.dart';
 import 'exam_navigator_sheet.dart';
 import 'exam_review_screen.dart';
 import 'models/practice_models.dart';
 import 'session_summary_screen.dart';
+import 'widgets/bottom_actions.dart';
 import 'widgets/practice_app_bar.dart';
 import 'widgets/practice_timer.dart';
-import 'widgets/question_card.dart';
+import 'widgets/question_list.dart';
 
-/// One practice engine, three interaction experiences (Learn/Practice/
-/// Exam) — see the Practice/Exam UX spec (v3) for full mode reasoning.
+/// Answering questions, in practice (feedback after each one) or under exam
+/// conditions (a clock, and answers only at the end).
 ///
-/// Question data comes from the real database via the caller.
-/// Each submitted answer is persisted via [AttemptRepository].
+/// Both modes show the whole paper on one page to scroll through. Practice answers
+/// are stored as they are checked; exam answers when the exam is handed in,
+/// with a draft kept on the phone until then.
 class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({
     super.key,
     required this.mode,
     required this.questions,
-    required this.chapterId,
-    required this.chapterTitle,
+    required this.title,
     this.examId,
     this.subjectId,
     this.durationSeconds,
+    this.initialStates,
+    this.initialIndex = 0,
+    this.startsNewRun = false,
+    this.draft,
   });
 
   final PracticeMode mode;
   final List<QuestionUiModel> questions;
-  final String chapterId;
-  final String chapterTitle;
+
+  /// What is being practised, e.g. "Biology 2017".
+  final String title;
+
+  /// The paper and subject, for questions that don't name their own.
   final int? examId;
   final int? subjectId;
 
   /// Paper duration; null falls back to [ExamPacingConfig].
   final int? durationSeconds;
 
+  /// Answers already given, when a paper is picked up again.
+  final List<QuestionAttemptState>? initialStates;
+  final int initialIndex;
+
+  /// The first stored answer starts the paper over (see [StudyStore]).
+  final bool startsNewRun;
+
+  /// An interrupted exam to carry on with.
+  final ExamDraft? draft;
+
   @override
   ConsumerState<PracticeScreen> createState() => _PracticeScreenState();
 }
 
 class _PracticeScreenState extends ConsumerState<PracticeScreen> {
-  late final List<QuestionAttemptState> _states =
-      List.generate(widget.questions.length, (_) => QuestionAttemptState());
-
-  int _currentIndex = 0;
-
-  bool _practiceTimerOn = false;
-  bool _examTimerCollapsed = false;
-
-  Timer? _countdownTicker;
+  late final List<QuestionAttemptState> _states;
+  final _list = QuestionListController();
+  late int _currentIndex;
+  late final DateTime _startedAt;
+  late final DateTime _deadline;
+  late int _remainingSeconds;
   late final int _totalSeconds = widget.durationSeconds ??
       ExamPacingConfig.sessionTimeSeconds(widget.questions.length);
-  late int _remainingSeconds = _totalSeconds;
-  final DateTime _startedAt = clock.now();
+
+  bool _showElapsed = false;
+  bool _runStarted = false;
   bool _isFinished = false;
+  Timer? _ticker;
+
+  bool get _isExam => widget.mode == PracticeMode.exam;
 
   @override
   void initState() {
     super.initState();
-    if (widget.mode == PracticeMode.exam) _startCountdown();
+    final draft = widget.draft;
+    _states = widget.initialStates ??
+        [
+          for (final q in widget.questions)
+            QuestionAttemptState(
+              selectedIndex: draft?.answers[q.dbQuestionId],
+              isSubmitted: draft?.answers.containsKey(q.dbQuestionId) ?? false,
+              isFlagged:
+                  draft?.flaggedQuestionIds.contains(q.dbQuestionId) ?? false,
+            ),
+        ];
+    _currentIndex = (draft?.currentIndex ?? widget.initialIndex)
+        .clamp(0, widget.questions.length - 1);
+    _startedAt = draft?.startedAt ?? clock.now();
+    _deadline =
+        draft?.deadline ?? _startedAt.add(Duration(seconds: _totalSeconds));
+    _remainingSeconds = _secondsLeft();
+    if (_isExam) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+      _saveDraft();
+    }
   }
 
   @override
   void dispose() {
-    _countdownTicker?.cancel();
+    _ticker?.cancel();
     super.dispose();
   }
 
-  void _startCountdown() {
-    _countdownTicker?.cancel();
-    // Count against a deadline, not ticks: timers pause in the background.
-    final deadline = clock.now().add(Duration(seconds: _remainingSeconds));
-    _countdownTicker = Timer.periodic(const Duration(seconds: 1), (_) {
-      final left = deadline.difference(clock.now()).inMilliseconds;
-      setState(() => _remainingSeconds = left <= 0 ? 0 : (left / 1000).ceil());
-      if (left > 0) return;
-      _countdownTicker?.cancel();
-      if (widget.mode == PracticeMode.exam) _handleTimeUp();
-    });
+  // --- Clock ---
+
+  /// Counted against a deadline, not ticks: timers pause in the background.
+  int _secondsLeft() {
+    final left = _deadline.difference(clock.now()).inMilliseconds;
+    return left <= 0 ? 0 : (left / 1000).ceil();
+  }
+
+  void _tick() {
+    if (!_isExam) {
+      setState(() {});
+      return;
+    }
+    setState(() => _remainingSeconds = _secondsLeft());
+    if (_remainingSeconds == 0) _handleTimeUp();
   }
 
   void _handleTimeUp() {
+    _ticker?.cancel();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Time's up — exam submitted.")),
+      const SnackBar(content: Text('Time is up. Your exam was handed in.')),
     );
-    // Close the navigator, review screen or leave dialog if one is open.
+    // Close the question list, review screen or leave dialog if one is open.
     final route = ModalRoute.of(context);
     Navigator.of(context).popUntil((r) => r == route);
     _submitExam();
   }
 
-  // --- Learn/Practice: select then explicit submit ---
+  void _toggleElapsed() {
+    setState(() => _showElapsed = !_showElapsed);
+    _ticker?.cancel();
+    if (_showElapsed) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    }
+  }
 
-  void _handleSelectOption(int index) {
-    final mode = widget.mode;
+  // --- Answering ---
+
+  void _selectOption(int index, int option) {
+    HapticFeedback.selectionClick();
     setState(() {
-      _states[_currentIndex].selectedIndex = index;
-      if (mode == PracticeMode.exam) {
-        // Answers stay revisable, so attempts are recorded on submit.
-        _states[_currentIndex].isSubmitted = true;
-      }
+      final state = _states[index];
+      // In an exam an answer can be taken back, as it can be rubbed out on
+      // the real sheet.
+      state.selectedIndex =
+          _isExam && state.selectedIndex == option ? null : option;
+      // Exam answers stay revisable, so they are recorded on submit.
+      if (_isExam) state.isSubmitted = state.isAnswered;
     });
+    _saveDraft();
   }
 
-  void _handleSubmitAnswer() {
-    setState(() => _states[_currentIndex].isSubmitted = true);
-    _persistAttempt(_currentIndex);
+  void _checkAnswer(int index) {
+    final state = _states[index];
+    final isCorrect =
+        state.selectedIndex == widget.questions[index].correctIndex;
+    isCorrect ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact();
+    _list.followGrowth(index);
+    setState(() => state.isSubmitted = true);
+    _persist(index);
   }
 
-  void _persistAttempt(int index) {
+  void _persist(int index) {
     final state = _states[index];
     if (state.selectedIndex == null) return;
-
     final question = widget.questions[index];
-    final isCorrect = state.selectedIndex == question.correctIndex;
 
-    final attemptRepo = ref.read(attemptRepositoryProvider);
-    attemptRepo.insert(
-      Attempt(
-        id: 0, // auto-increment
-        questionId: question.dbQuestionId,
-        selectedChoiceIndex: state.selectedIndex!,
-        isCorrect: isCorrect,
-        attemptedAt: DateTime.now().toUtc().toIso8601String(),
-        // Decision 030: the stored value set is practice | simulation.
-        mode: widget.mode == PracticeMode.exam ? 'simulation' : 'practice',
-        subjectId: widget.subjectId,
-        examId: widget.examId,
-      ),
-    );
+    _startRunOnce();
+    ref.read(attemptRepositoryProvider).insert(
+          Attempt(
+            id: 0, // auto-increment
+            questionId: question.dbQuestionId,
+            selectedChoiceIndex: state.selectedIndex!,
+            isCorrect: state.selectedIndex == question.correctIndex,
+            attemptedAt: clock.now().toUtc().toIso8601String(),
+            // Decision 030: the stored value set is practice | simulation.
+            mode: _isExam ? 'simulation' : 'practice',
+            subjectId: question.subjectId ?? widget.subjectId,
+            examId: question.examId ?? widget.examId,
+          ),
+        );
   }
 
-  void _handleContinue() {
-    if (_currentIndex >= widget.questions.length - 1) {
-      _goToSummary();
-      return;
-    }
-    setState(() => _currentIndex += 1);
+  void _startRunOnce() {
+    if (!widget.startsNewRun || _runStarted || widget.examId == null) return;
+    _runStarted = true;
+    ref.read(studyStoreProvider).startRun(widget.examId!, _startedAt);
   }
 
-  // --- Exam: free navigation ---
+  void _saveDraft() {
+    if (!_isExam || _isFinished || widget.examId == null) return;
+    ref.read(studyStoreProvider).setExamDraft(
+          ExamDraft(
+            examId: widget.examId!,
+            startedAt: _startedAt,
+            deadline: _deadline,
+            currentIndex: _currentIndex,
+            answers: {
+              for (var i = 0; i < _states.length; i++)
+                if (_states[i].isAnswered)
+                  widget.questions[i].dbQuestionId: _states[i].selectedIndex!,
+            },
+            flaggedQuestionIds: {
+              for (var i = 0; i < _states.length; i++)
+                if (_states[i].isFlagged) widget.questions[i].dbQuestionId,
+            },
+          ),
+        );
+  }
 
-  void _goToIndex(int index) {
-    setState(() => _currentIndex = index.clamp(0, widget.questions.length - 1));
+  /// Lets the tabs underneath pick up what was just stored.
+  void _refreshProgress() => ref.read(studyRevisionProvider.notifier).state++;
+
+  // --- Moving around ---
+
+  void _goTo(int index) {
+    _list.jumpTo(index);
+    _saveDraft();
+  }
+
+  void _toggleFlag(int index) {
+    setState(() => _states[index].isFlagged = !_states[index].isFlagged);
+    _saveDraft();
   }
 
   Future<void> _openNavigator() async {
-    final selected = await showExamNavigator(
+    final action = await showQuestionNavigator(
       context: context,
+      isExam: _isExam,
+      questions: widget.questions,
       states: _states,
       currentIndex: _currentIndex,
+      isTimerShown: _showElapsed,
     );
-    if (selected != null) _goToIndex(selected);
+    if (!mounted || action == null) return;
+    switch (action) {
+      case GoToQuestion(:final index):
+        _goTo(index);
+      case FinishSession():
+        _isExam ? _openReview() : _finish();
+      case ToggleTimer():
+        _toggleElapsed();
+    }
   }
 
+  // --- Finishing ---
+
   Future<void> _openReview() async {
-    final action = await Navigator.of(context).push<_ReviewAction>(
+    final result = await Navigator.of(context).push<ExamReviewResult>(
       MaterialPageRoute(
-        builder: (context) => ExamReviewScreen(
-          states: _states,
-          remainingSeconds: _remainingSeconds,
-          onReviewQuestions: () =>
-              Navigator.of(context).pop(_ReviewAction.reviewQuestions),
-          onSubmitExam: () => Navigator.of(context).pop(_ReviewAction.submit),
-        ),
+        builder: (_) => ExamReviewScreen(states: _states, deadline: _deadline),
       ),
     );
-    if (action == _ReviewAction.submit && mounted) _submitExam();
+    if (!mounted || result == null) return;
+    switch (result) {
+      case ReviewQuestion(:final index):
+        _goTo(index);
+      case SubmitExam():
+        _submitExam();
+    }
   }
 
   void _submitExam() {
     if (_isFinished) return;
     _isFinished = true;
-    _countdownTicker?.cancel();
+    _ticker?.cancel();
+    // Recorded even when nothing was answered, so the score is this exam's.
+    _startRunOnce();
     for (var i = 0; i < _states.length; i++) {
-      _persistAttempt(i);
+      _persist(i);
+    }
+    ref.read(studyStoreProvider).setExamDraft(null);
+    _goToSummary();
+  }
+
+  Future<void> _finish() async {
+    final open = _states.where((s) => !s.isSubmitted).length;
+    if (open > 0) {
+      final finish = await _confirm(
+        title: 'Finish here?',
+        message: open == 1
+            ? '1 question has no answer yet. You can come back to it later.'
+            : '$open questions have no answer yet. You can come back to them '
+                'later.',
+        stay: 'Keep going',
+        leave: 'See results',
+      );
+      if (!finish || !mounted) return;
     }
     _goToSummary();
   }
 
-  // --- Mark for Review (Exam) ---
-
-  void _toggleFlag() {
-    setState(() {
-      _states[_currentIndex].isFlagged = !_states[_currentIndex].isFlagged;
-    });
+  Future<void> _leave() async {
+    if (_isExam) {
+      final leave = await _confirm(
+        title: 'Leave the exam?',
+        message: 'This exam will not be marked, and its answers are lost.',
+        stay: 'Stay',
+        leave: 'Leave exam',
+      );
+      if (!leave || !mounted) return;
+      _isFinished = true;
+      _ticker?.cancel();
+      await ref.read(studyStoreProvider).setExamDraft(null);
+      if (!mounted) return;
+    }
+    _refreshProgress();
+    Navigator.of(context).pop();
   }
 
-  // --- Exit / completion ---
-
-  Future<bool> _handleBackPressed() async {
-    final hasAnyProgress = _states.any((s) => s.isAnswered);
-    if (!hasAnyProgress) return true;
-
-    final isExam = widget.mode == PracticeMode.exam;
-    final shouldLeave = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isExam ? 'Leave exam?' : 'Leave practice?'),
-        content: Text(
-          isExam
-              ? 'This attempt will be discarded and your answers lost.'
-              : 'The answers you submitted are saved.',
+  Future<bool> _confirm({
+    required String title,
+    required String message,
+    required String stay,
+    required String leave,
+  }) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(stay),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(leave),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Stay'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Leave'),
-          ),
-        ],
-      ),
-    );
-    return shouldLeave ?? false;
-  }
+      ) ??
+      false;
 
   void _goToSummary() {
+    _refreshProgress();
+    final isResumed = widget.initialStates != null;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => SessionSummaryScreen(
-          mode: widget.mode,
+      MaterialPageRoute<void>(
+        builder: (_) => SessionSummaryScreen(
+          title: widget.title,
           questions: widget.questions,
-          states: _states,
-          totalTimeSeconds: clock.now().difference(_startedAt).inSeconds,
-          timeRemainingSeconds:
-              widget.mode == PracticeMode.exam ? _remainingSeconds : null,
-          onRetryWrong: (wrongQuestions) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => PracticeScreen(
-                  mode: PracticeMode.practice,
-                  questions: wrongQuestions,
-                  chapterId: widget.chapterId,
-                  chapterTitle: widget.chapterTitle,
-                  examId: widget.examId,
-                  subjectId: widget.subjectId,
-                ),
-              ),
-            );
-          },
-          onReviewAnswers: () {
-            // The time's-up message would cover the review buttons.
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AnswerReviewScreen(
-                  questions: widget.questions,
-                  states: _states,
-                ),
-              ),
-            );
-          },
-          onBackToChapter: () => Navigator.of(context).pop(),
+          // An option picked but never checked is not an answer.
+          states: [
+            for (final s in _states) s.isSubmitted ? s : QuestionAttemptState(),
+          ],
+          examId: widget.examId,
+          subjectId: widget.subjectId,
+          totalTimeSeconds:
+              isResumed ? null : clock.now().difference(_startedAt).inSeconds,
         ),
       ),
     );
@@ -271,131 +374,91 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final total = widget.questions.length;
+    final answered = _states.where((s) => s.isSubmitted).length;
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        if (await _handleBackPressed()) {
-          if (mounted) Navigator.of(context).pop();
-        }
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
       },
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
-        appBar: _buildAppBar(),
-        body: SafeArea(child: _buildBody()),
+        appBar: PracticeAppBar(
+          currentIndex: _currentIndex,
+          totalQuestions: total,
+          answeredCount: answered,
+          subtitle: widget.examId == null
+              ? widget.questions[_currentIndex].source ?? widget.title
+              : widget.title,
+          onClose: _leave,
+          onOpenNavigator: _openNavigator,
+          timer: _isExam
+              ? PracticeTimer(
+                  seconds: _remainingSeconds,
+                  totalSeconds: _totalSeconds,
+                )
+              : _showElapsed
+                  ? PracticeTimer(
+                      seconds: clock.now().difference(_startedAt).inSeconds,
+                    )
+                  : null,
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: QuestionList(
+                controller: _list,
+                questions: widget.questions,
+                states: _states,
+                initialIndex: _currentIndex,
+                showFeedback: (i) => !_isExam && _states[i].isSubmitted,
+                onSelectOption: _selectOption,
+                markBuilder: (i) => _isExam
+                    ? _flagButton(i)
+                    : SaveQuestionButton(
+                        questionId: widget.questions[i].dbQuestionId,
+                      ),
+                footerBuilder: (i) => _isExam ||
+                        _states[i].isSubmitted ||
+                        !_states[i].isAnswered
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.spaceXs),
+                        child: AppButton(
+                          label: 'Check answer',
+                          isFullWidth: true,
+                          onPressed: () => _checkAnswer(i),
+                        ),
+                      ),
+                onCurrentChanged: (i) => setState(() => _currentIndex = i),
+                onScrollEnd: _saveDraft,
+              ),
+            ),
+            BottomActions(
+              status: '$answered of $total answered',
+              primary: AppButton(
+                label: _isExam ? 'Review and hand in' : 'Finish',
+                variant: _isExam
+                    ? AppButtonVariant.primary
+                    : AppButtonVariant.secondary,
+                onPressed: _isExam ? _openReview : _finish,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  PracticeAppBar _buildAppBar() {
-    Widget? timerWidget;
-    if (widget.mode == PracticeMode.exam) {
-      timerWidget = PracticeTimer(
-        remainingSeconds: _remainingSeconds,
-        totalSeconds: _totalSeconds,
-        isCollapsed: _examTimerCollapsed,
-        onToggleCollapsed: () =>
-            setState(() => _examTimerCollapsed = !_examTimerCollapsed),
-      );
-    } else if (widget.mode == PracticeMode.practice) {
-      timerWidget = _practiceTimerOn
-          ? PracticeTimer(
-              remainingSeconds: _remainingSeconds,
-              totalSeconds: _totalSeconds,
-              isCollapsed: false,
-              onToggleCollapsed: () {
-                setState(() => _practiceTimerOn = false);
-                _countdownTicker?.cancel();
-              },
-            )
-          : IconButton(
-              icon: const Icon(Icons.timer_outlined,
-                  color: AppColors.colorTextSecondary),
-              tooltip: 'Show timer',
-              onPressed: () {
-                setState(() => _practiceTimerOn = true);
-                _startCountdown();
-              },
-            );
-    }
-
-    return PracticeAppBar(
-      mode: widget.mode,
-      currentIndex: _currentIndex,
-      totalQuestions: widget.questions.length,
-      answeredCount: _states.where((s) => s.isAnswered).length,
-      flaggedCount: _states.where((s) => s.isFlagged).length,
-      onBack: () async {
-        if (await _handleBackPressed() && mounted) Navigator.of(context).pop();
-      },
-      timerWidget: timerWidget,
-      isCurrentFlagged: _states[_currentIndex].isFlagged,
-      onToggleFlag: _toggleFlag,
-      onOpenNavigator: _openNavigator,
-      onOpenReview: _openReview,
-    );
-  }
-
-  Widget _buildBody() {
-    final question = widget.questions[_currentIndex];
-    final state = _states[_currentIndex];
-    final showFeedback = widget.mode != PracticeMode.exam && state.isSubmitted;
-
-    return Column(
-      children: [
-        Expanded(
-          child: QuestionCard(
-            question: question,
-            attemptState: state,
-            showFeedback: showFeedback,
-            onSelectOption: _handleSelectOption,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.spaceMd),
-          child: widget.mode == PracticeMode.exam
-              ? _buildExamNavRow()
-              : _buildLinearActionButton(state),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLinearActionButton(QuestionAttemptState state) {
-    return AppButton(
-      label: state.isSubmitted ? 'Continue →' : 'Submit Answer',
-      isFullWidth: true,
-      onPressed: state.isSubmitted
-          ? _handleContinue
-          : (state.isAnswered ? _handleSubmitAnswer : null),
-    );
-  }
-
-  Widget _buildExamNavRow() {
-    final isLast = _currentIndex == widget.questions.length - 1;
-    return Row(
-      children: [
-        Expanded(
-          child: AppButton(
-            label: 'Previous',
-            variant: AppButtonVariant.secondary,
-            isFullWidth: true,
-            onPressed:
-                _currentIndex > 0 ? () => _goToIndex(_currentIndex - 1) : null,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.spaceMd),
-        Expanded(
-          child: AppButton(
-            label: isLast ? 'Finish' : 'Next',
-            isFullWidth: true,
-            onPressed:
-                isLast ? _openReview : () => _goToIndex(_currentIndex + 1),
-          ),
-        ),
-      ],
+  Widget _flagButton(int index) {
+    final isFlagged = _states[index].isFlagged;
+    return IconButton(
+      icon: Icon(
+        isFlagged ? Icons.flag_rounded : Icons.outlined_flag,
+        color: isFlagged ? AppColors.colorAccent : AppColors.colorTextSecondary,
+      ),
+      tooltip: isFlagged ? 'Remove flag' : 'Flag for later',
+      onPressed: () => _toggleFlag(index),
     );
   }
 }
-
-enum _ReviewAction { reviewQuestions, submit }

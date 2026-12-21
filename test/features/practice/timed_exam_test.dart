@@ -34,18 +34,23 @@ QuestionUiModel _question(int n) => QuestionUiModel(
 
 void main() {
   late _RecordingAttempts attempts;
+  late db.AppDatabase database;
 
   Future<void> pumpExam(WidgetTester tester) async {
     attempts = _RecordingAttempts();
+    database = db.AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [attemptRepositoryProvider.overrideWithValue(attempts)],
+        overrides: [
+          attemptRepositoryProvider.overrideWithValue(attempts),
+          databaseProvider.overrideWithValue(database),
+        ],
         child: MaterialApp(
           home: PracticeScreen(
             mode: PracticeMode.exam,
             questions: [_question(1), _question(2)],
-            chapterId: 'c',
-            chapterTitle: 'Physics 2016',
+            title: 'Physics 2016',
             examId: 7,
             subjectId: 3,
             durationSeconds: 60,
@@ -59,16 +64,16 @@ void main() {
   testWidgets('records only the final answer, once, as a simulation',
       (tester) async {
     await pumpExam(tester);
-    await tester.tap(find.textContaining('one'));
+    await tester.tap(find.text('one').first);
     await tester.pump();
-    await tester.tap(find.textContaining('two'));
+    await tester.tap(find.text('two').first);
     await tester.pump();
     expect(attempts.inserted, isEmpty);
     expect(find.text('Because 1'), findsNothing);
 
-    await tester.tap(find.byTooltip('Review'));
+    await tester.tap(find.text('Review and hand in'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Submit Exam'));
+    await tester.tap(find.text('Hand in exam'));
     await tester.pumpAndSettle();
 
     expect(attempts.inserted, hasLength(1));
@@ -82,9 +87,9 @@ void main() {
   testWidgets('time running out submits even from the review screen, '
       'then every answer can be reviewed', (tester) async {
     await pumpExam(tester);
-    await tester.tap(find.textContaining('one'));
+    await tester.tap(find.text('one').first);
     await tester.pump();
-    await tester.tap(find.byTooltip('Review'));
+    await tester.tap(find.text('Review and hand in'));
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 62; i++) {
@@ -93,13 +98,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts.inserted, hasLength(1));
-    expect(find.text('Submit Exam'), findsNothing);
+    expect(find.text('Hand in exam'), findsNothing);
 
-    await tester.ensureVisible(find.text('Review Answers'));
-    await tester.tap(find.text('Review Answers'));
+    await tester.ensureVisible(find.text('Review answers'));
+    await tester.tap(find.text('Review answers'));
     await tester.pumpAndSettle();
     expect(find.text('Because 1'), findsOneWidget);
-    await tester.tap(find.text('Next'));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
     await tester.pumpAndSettle();
     expect(find.text('Not answered'), findsOneWidget);
     expect(find.text('Because 2'), findsOneWidget);

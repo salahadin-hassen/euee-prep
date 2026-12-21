@@ -1,7 +1,7 @@
 // Local UI models — presentation layer only.
 //
 // Not domain models. QuestionUiModel is built from the real Question
-// entity via a mapper in SubjectDetailScreen. QuestionAttemptState is
+// entity by question_mapper.dart. QuestionAttemptState is
 // transient presentation state for one on-screen session — it is NOT
 // the Attempt record itself.
 
@@ -22,6 +22,9 @@ class QuestionUiModel {
     required this.explanation,
     this.textbookReference,
     this.image,
+    this.examId,
+    this.subjectId,
+    this.source,
   });
 
   /// SQLite primary key — used for attempt persistence.
@@ -46,13 +49,24 @@ class QuestionUiModel {
 
   /// Decoded question figure, or null when the question has none.
   final Uint8List? image;
+
+  /// The paper and subject this question counts towards.
+  final int? examId;
+  final int? subjectId;
+
+  /// e.g. "Biology 2017, question 12".
+  final String? source;
 }
 
 /// Transient, session-scoped state for one question during a single
 /// PracticeScreen session. Not persisted beyond the session except via
 /// the Attempt repository write on submit.
 class QuestionAttemptState {
-  QuestionAttemptState();
+  QuestionAttemptState({
+    this.selectedIndex,
+    this.isSubmitted = false,
+    this.isFlagged = false,
+  });
 
   int? selectedIndex;
 
@@ -61,11 +75,11 @@ class QuestionAttemptState {
   /// exam questions have no separate submit step, selecting IS
   /// answering (Decision: matches real exam-taking behavior where you
   /// can change your answer freely until you submit the whole exam).
-  bool isSubmitted = false;
+  bool isSubmitted;
 
   /// Exam Mode only. Session-scoped — cleared automatically on submit,
   /// never persisted as domain data.
-  bool isFlagged = false;
+  bool isFlagged;
 
   bool get isAnswered => selectedIndex != null;
 }

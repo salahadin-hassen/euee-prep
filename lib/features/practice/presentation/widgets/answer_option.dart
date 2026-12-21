@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
+import '../../../../core/design/widgets/answer_bubble.dart';
 
 enum AnswerOptionVisualState {
   unselected,
@@ -10,9 +11,7 @@ enum AnswerOptionVisualState {
   correctUnselected,
 }
 
-/// Single answer row. Only the leading icon and option text carry state
-/// color — row background stays neutral in every state, per the "calm,
-/// never flooded with color" rule applied consistently across the app.
+/// One answer: a lettered bubble, filled in when chosen, beside its text.
 class AnswerOption extends StatelessWidget {
   const AnswerOption({
     super.key,
@@ -22,38 +21,13 @@ class AnswerOption extends StatelessWidget {
     required this.onTap,
   });
 
-  /// e.g. "A", "B", "C" — used in the accessible label.
+  /// "A", "B", "C"…
   final String label;
   final String text;
   final AnswerOptionVisualState state;
 
-  /// Null when the option can no longer be tapped (post-submit in
-  /// Learn/Practice; Exam Mode options remain tappable until the whole
-  /// exam is submitted, so this is rarely null there).
+  /// Null once the answer has been checked.
   final VoidCallback? onTap;
-
-  ({IconData icon, Color color}) get _visual => switch (state) {
-        AnswerOptionVisualState.unselected => (
-            icon: Icons.circle_outlined,
-            color: AppColors.colorBorder,
-          ),
-        AnswerOptionVisualState.selected => (
-            icon: Icons.circle,
-            color: AppColors.colorPrimary,
-          ),
-        AnswerOptionVisualState.correctSelected => (
-            icon: Icons.check_circle,
-            color: AppColors.colorSuccess,
-          ),
-        AnswerOptionVisualState.incorrectSelected => (
-            icon: Icons.cancel,
-            color: AppColors.colorError,
-          ),
-        AnswerOptionVisualState.correctUnselected => (
-            icon: Icons.check_circle_outline,
-            color: AppColors.colorSuccess,
-          ),
-      };
 
   String get _semanticLabel {
     final base = 'Option $label, $text';
@@ -71,37 +45,78 @@ class AnswerOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visual = _visual;
-    final textColor = switch (state) {
-      AnswerOptionVisualState.correctSelected => AppColors.colorSuccess,
-      AnswerOptionVisualState.incorrectSelected => AppColors.colorError,
-      _ => AppColors.colorTextPrimary,
+    final (bubble, Color background, Color border, icon) = switch (state) {
+      AnswerOptionVisualState.unselected => (
+          BubbleState.empty,
+          AppColors.colorSurface,
+          AppColors.colorBorder,
+          null,
+        ),
+      AnswerOptionVisualState.selected => (
+          BubbleState.filled,
+          AppColors.colorTint,
+          AppColors.colorSecondary,
+          null,
+        ),
+      AnswerOptionVisualState.correctSelected ||
+      AnswerOptionVisualState.correctUnselected =>
+        (
+          BubbleState.correct,
+          AppColors.colorSuccessTint,
+          AppColors.colorSuccess,
+          Icons.check_rounded,
+        ),
+      AnswerOptionVisualState.incorrectSelected => (
+          BubbleState.wrong,
+          AppColors.colorErrorTint,
+          AppColors.colorError,
+          Icons.close_rounded,
+        ),
     };
+    final radius = BorderRadius.circular(AppRadius.radiusCard);
 
-    return Semantics(
-      label: _semanticLabel,
-      button: onTap != null,
-      excludeSemantics: true,
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Semantics(
+        label: _semanticLabel,
+        button: onTap != null,
+        selected: state != AnswerOptionVisualState.unselected &&
+            state != AnswerOptionVisualState.correctUnselected,
+        excludeSemantics: true,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.spaceMd,
-            vertical: AppSpacing.spaceSm,
+        child: Material(
+          color: background,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: border,
+              width: state == AnswerOptionVisualState.unselected
+                  ? AppStroke.strokeThin
+                  : AppStroke.strokeSelected,
+            ),
           ),
-          child: Row(
-            children: [
-              Icon(visual.icon,
-                  size: AppIconSize.iconSizeMd, color: visual.color),
-              const SizedBox(width: AppSpacing.spaceMd),
-              Expanded(
-                child: Text(
-                  '$label. $text',
-                  style: AppTypography.typeBody.copyWith(color: textColor),
-                ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: AppSpacing.spaceMs,
               ),
-            ],
+              child: Row(
+                children: [
+                  AnswerBubble(label: label, state: bubble),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(text, style: AppTypography.typeReading),
+                  ),
+                  if (icon != null) ...[
+                    const SizedBox(width: AppSpacing.spaceSm),
+                    Icon(icon, size: 22, color: border),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

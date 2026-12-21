@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
+import '../../../../core/design/widgets/app_card.dart';
 
-/// Green-check row confirming how many papers are already on the device.
-///
-/// The app is offline-first (Decision 020) — imported content is local, so
-/// the count is simply every paper imported for the stream.
+/// How many papers can be studied without internet.
 class OfflineReadyRow extends StatelessWidget {
   const OfflineReadyRow({super.key, required this.paperCount});
 
@@ -13,34 +11,29 @@ class OfflineReadyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final noun = paperCount == 1 ? 'paper is' : 'papers are';
-    return _surface(
-      child: Row(
-        children: [
-          const Icon(
-            Icons.check_circle,
-            size: AppIconSize.iconSizeMd,
-            color: AppBrand.positive,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(
+          Icons.offline_pin_outlined,
+          size: 18,
+          color: AppColors.colorTextSecondary,
+        ),
+        const SizedBox(width: AppSpacing.spaceSm),
+        Flexible(
+          child: Text(
+            paperCount == 1
+                ? '1 paper is ready offline'
+                : '$paperCount papers are ready offline',
+            style: AppTypography.typeCaption,
           ),
-          const SizedBox(width: AppSpacing.spaceSm),
-          Expanded(
-            child: Text(
-              '$paperCount $noun ready offline',
-              style: AppTypography.typeBody.copyWith(
-                color: AppColors.colorTextPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// Navy unlock bar shown while the stream has no active entitlement.
-///
-/// Copy and price match the approved reference screen. Tapping it opens the
-/// existing payment submission flow.
+/// Shown while the stream has no active entitlement; opens the payment flow.
 class UnlockBar extends StatelessWidget {
   const UnlockBar({super.key, required this.onTap});
 
@@ -48,104 +41,14 @@ class UnlockBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _surface(
-      color: AppBrand.navy,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.spaceMd,
-        vertical: AppSpacing.spaceSm + 4,
-      ),
-      child: Semantics(
-        button: true,
-        label: 'Unlock all subjects, one-time payment, 200 birr',
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-          child: const Row(
-            children: [
-              Text('\u{1F513}', style: TextStyle(fontSize: 18)),
-              SizedBox(width: AppSpacing.spaceSm),
-              Expanded(
-                child: Text(
-                  'Unlock all subjects',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              Text(
-                '200 birr',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: AppListRow(
+        leading: const AppIconBadge(icon: Icons.lock_open_rounded),
+        title: 'Unlock all subjects',
+        subtitle: 'One payment of 200 birr',
+        onTap: onTap,
       ),
     );
   }
-}
-
-/// Pale-blue pointer to the offline unlock walkthrough.
-///
-/// Deliberately not tappable: there is no video asset or playback path in
-/// the app, so the row is rendered as the reference screen shows it but
-/// carries no invented behaviour.
-class UnlockVideoRow extends StatelessWidget {
-  const UnlockVideoRow({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return _surface(
-      color: AppBrand.blueTint,
-      child: const Row(
-        children: [
-          Icon(
-            Icons.ondemand_video_outlined,
-            size: AppIconSize.iconSizeMd,
-            color: AppBrand.blue,
-          ),
-          SizedBox(width: AppSpacing.spaceSm),
-          Expanded(
-            child: Text(
-              'Offline video on how to unlock all',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppBrand.blue,
-              ),
-            ),
-          ),
-          SizedBox(width: AppSpacing.spaceSm),
-          Icon(
-            Icons.chevron_right,
-            size: AppIconSize.iconSizeMd,
-            color: AppBrand.blue,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-Widget _surface({
-  required Widget child,
-  Color color = AppColors.colorSurface,
-  EdgeInsets padding = const EdgeInsets.symmetric(
-    horizontal: AppSpacing.spaceMd,
-    vertical: AppSpacing.spaceMd,
-  ),
-}) {
-  return Container(
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(padding: padding, child: child),
-  );
 }

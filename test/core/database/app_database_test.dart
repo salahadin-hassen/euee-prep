@@ -20,7 +20,7 @@ void main() {
     // Executing any query forces the connection (and migration) to run.
     await database.customSelect('SELECT 1').get();
 
-    expect(database.schemaVersion, 12);
+    expect(database.schemaVersion, 13);
   });
 
   test('database defines the current foundation tables', () {

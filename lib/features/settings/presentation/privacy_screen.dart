@@ -45,12 +45,13 @@ class PrivacyScreen extends StatelessWidget {
       backgroundColor: AppColors.colorBackground,
       appBar: AppBar(
         backgroundColor: AppColors.colorBackground,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Privacy', style: AppTypography.typeHeading2),
+        title: const Text('Privacy', style: AppTypography.typeHeading3),
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.spaceMd),
+          padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
             for (final (title, body) in _sections) ...[
               Text(title, style: AppTypography.typeHeading3),

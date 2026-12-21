@@ -3,7 +3,7 @@
  * `SubjectCatalog`: the published slug is derived from them, and the app only
  * looks up the slugs it knows.
  */
-const SHARED = ["English", "Mathematics", "SAT (Aptitude)"];
+const SHARED = ["English", "Mathematics", "SAT"];
 
 export const SUBJECTS_BY_STREAM: Record<string, readonly string[]> = {
   natural_science: [...SHARED, "Physics", "Chemistry", "Biology"],

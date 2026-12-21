@@ -3,319 +3,132 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/database/app_database.dart';
-import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/app_card.dart';
+import '../../../core/design/widgets/section_title.dart';
+import '../../../core/design/widgets/status_message.dart';
 import '../../../core/providers.dart';
 import '../../streams/domain/models/stream_model.dart';
-import '../../entitlements/presentation/payment_submission_flow.dart';
+import '../../subjects/presentation/subject_actions.dart';
 import 'privacy_screen.dart';
 
-/// Settings screen for changing the Preferred Stream.
+/// The Settings tab: the student's stream, and facts about the app.
 ///
-/// Displays the current Preferred Stream, other streams already unlocked
-/// (can become Preferred without payment), and streams that require
-/// unlocking (routes to the payment flow).
-///
-/// Changing Preferred Stream does NOT change Entitlement.
-/// Access is always determined by the Entitlement repository.
-class SettingsScreen extends ConsumerStatefulWidget {
+/// Changing the Preferred Stream does not change any Entitlement.
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      appBar: AppBar(
-        backgroundColor: AppColors.colorBackground,
-        elevation: 0,
-        title: const Text('Settings', style: AppTypography.typeHeading2),
-      ),
       body: SafeArea(
-        child: ListView(
-          children: [
-            const SizedBox(height: AppSpacing.spaceLg),
-            const _PreferredStreamSection(),
-            const Divider(height: 1, color: AppColors.colorBorder),
-            const _OtherStreamsSection(),
-            const Divider(height: 1, color: AppColors.colorBorder),
-            ListTile(
-              title: const Text('Privacy', style: AppTypography.typeBody),
-              subtitle: const Text('What the app saves and sends'),
-              trailing: const Icon(Icons.arrow_forward_ios,
-                  size: AppIconSize.iconSizeMd),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+        child: AsyncView(
+          value: ref.watch(allStreamsProvider),
+          onRetry: () => ref.invalidate(allStreamsProvider),
+          data: (streams) => ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              0,
+              AppSpacing.screen,
+              AppSpacing.spaceLg,
+            ),
+            children: [
+              const PageTitle(title: 'Settings'),
+              const SectionTitle(title: 'Your stream'),
+              AppListCard(
+                rows: [for (final stream in streams) _StreamRow(stream)],
               ),
-            ),
-            const ListTile(
-              title: Text('Version', style: AppTypography.typeBody),
-              subtitle: Text(AppConfig.currentAppVersion),
-            ),
-            const Divider(height: 1, color: AppColors.colorBorder),
-            const SizedBox(height: AppSpacing.spaceXl),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.spaceMd),
-              child: AppButton(
-                label: 'Reset Preferred Stream',
-                variant: AppButtonVariant.text,
-                onPressed: () {
-                  _resetPreferredStream();
-                },
+              const SizedBox(height: AppSpacing.spaceMs),
+              const SectionTitle(title: 'About'),
+              AppListCard(
+                rows: [
+                  AppListRow(
+                    title: 'Privacy',
+                    subtitle: 'What the app saves and sends',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PrivacyScreen(),
+                      ),
+                    ),
+                  ),
+                  AppListRow(
+                    title: 'Licences',
+                    subtitle: 'Open source software and fonts',
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: 'EUEE Prep',
+                      applicationVersion: AppConfig.currentAppVersion,
+                    ),
+                  ),
+                  const AppListRow(
+                    title: 'Version',
+                    trailing: Text(
+                      AppConfig.currentAppVersion,
+                      style: AppTypography.typeBody,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-
-  Future<void> _resetPreferredStream() async {
-    final db = ref.read(databaseProvider);
-    await db.setSetting('preferred_stream_id', '');
-    ref.invalidate(preferredStreamIdProvider);
-    if (!mounted) return;
-    Navigator.of(context).pop();
-  }
 }
 
-/// Shows the currently preferred stream and allows changing it.
-class _PreferredStreamSection extends ConsumerWidget {
-  const _PreferredStreamSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final preferredStreamAsync = ref.watch(preferredStreamIdProvider);
-    final streamsFuture = ref.watch(streamRepositoryProvider).getAll();
-
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.spaceMd),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Preferred Stream',
-            style: AppTypography.typeHeading3,
-          ),
-          const SizedBox(height: AppSpacing.spaceSm),
-          preferredStreamAsync.when(
-            loading: () => const CircularProgressIndicator(),
-            error: (e, _) => Text('Error: $e'),
-            data: (streamId) {
-              return FutureBuilder<List<StreamModel>>(
-                future: streamsFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const CircularProgressIndicator();
-                  }
-                  if (snapshot.hasError || !snapshot.hasData) {
-                    return const Text('Unable to load streams.');
-                  }
-                  final streams = snapshot.data!;
-                  final preferredStream = streams
-                      .where((s) => s.id == streamId)
-                      .toList()
-                      .firstOrNull;
-                  final preferredName = preferredStream != null
-                      ? streamDisplayName(preferredStream.slug)
-                      : 'Not set';
-
-                  return ListTile(
-                    title: Text(preferredName, style: AppTypography.typeBody),
-                    subtitle: const Text('Tap to change'),
-                    trailing: const Icon(Icons.arrow_forward_ios,
-                        size: AppIconSize.iconSizeMd),
-                    onTap: () {
-                      _showStreamPicker(context, ref, streams, streamId);
-                    },
-                  );
-                },
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Shows other streams and whether they are open.
-class _OtherStreamsSection extends ConsumerWidget {
-  const _OtherStreamsSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final preferredId = ref.watch(preferredStreamIdProvider).valueOrNull;
-
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.spaceMd),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Other Streams',
-            style: AppTypography.typeHeading3,
-          ),
-          const SizedBox(height: AppSpacing.spaceSm),
-          ref.watch(allStreamsProvider).when(
-                loading: () => const CircularProgressIndicator(),
-                error: (_, __) => const Text('Unable to load streams.'),
-                data: (streams) {
-                  final others =
-                      streams.where((s) => s.id != preferredId).toList();
-                  if (others.isEmpty) {
-                    return const Text('No other streams available.');
-                  }
-                  return Column(
-                    children: [
-                      for (final stream in others) _OtherStreamTile(stream),
-                    ],
-                  );
-                },
-              ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OtherStreamTile extends ConsumerWidget {
-  const _OtherStreamTile(this.stream);
+class _StreamRow extends ConsumerWidget {
+  const _StreamRow(this.stream);
 
   final StreamModel stream;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isCurrent =
+        ref.watch(preferredStreamIdProvider).valueOrNull == stream.id;
     // Fails closed: locked while loading or on error.
     final isOpen =
         ref.watch(streamAccessProvider(stream.id)).valueOrNull ?? false;
 
-    return ListTile(
-      title: Text(
-        streamDisplayName(stream.slug),
-        style: AppTypography.typeBody,
+    return Semantics(
+      selected: isCurrent,
+      child: AppListRow(
+        title: streamDisplayName(stream.slug),
+        subtitle: isCurrent
+            ? 'Shown on Home and Subjects'
+            : isOpen
+                ? 'Tap to switch'
+                : 'Locked. Tap to unlock',
+        trailing: Icon(
+          isCurrent
+              ? Icons.check_circle_rounded
+              : isOpen
+                  ? Icons.circle_outlined
+                  : Icons.lock_outline,
+          color: isCurrent ? AppColors.colorPrimary : AppColors.colorOutline,
+        ),
+        onTap: isCurrent
+            ? null
+            : isOpen
+                ? () => _switchTo(context, ref)
+                : () => openUnlock(context, ref, stream.id),
       ),
-      subtitle: Text(
-        isOpen
-            ? 'Unlocked — tap to set as preferred'
-            : 'Locked — unlock required',
-      ),
-      trailing: Icon(
-        isOpen ? Icons.lock_open : Icons.lock_outline,
-        color: isOpen ? AppColors.colorSuccess : AppColors.colorTextSecondary,
-      ),
-      onTap: () => isOpen
-          ? _setPreferredStream(context, ref, stream)
-          : _navigateToUnlock(context, ref, stream),
     );
   }
-}
 
-void _showStreamPicker(
-  BuildContext context,
-  WidgetRef ref,
-  List<StreamModel> streams,
-  int? currentStreamId,
-) {
-  final otherStreams = streams.where((s) => s.id != currentStreamId).toList();
-  if (otherStreams.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('No other streams available.')),
-    );
-    return;
-  }
-  showModalBottomSheet(
-    context: context,
-    backgroundColor: AppColors.colorBackground,
-    builder: (context) {
-      return SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-Padding(
-                padding: const EdgeInsets.all(AppSpacing.spaceMd),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Change Preferred Stream',
-                    style: AppTypography.typeHeading3,
-                  ),
-                ),
-              ),
-            ...otherStreams.map((stream) {
-              final isEntitled =
-                  ref.watch(streamAccessProvider(stream.id)).when(
-                        loading: () => false,
-                        error: (_, __) => false,
-                        data: (open) => open,
-                      );
-              return ListTile(
-                title: Text(streamDisplayName(stream.slug)),
-                subtitle: isEntitled
-                    ? const Text('Unlocked')
-                    : const Text('Requires unlock'),
-                trailing: isEntitled
-                    ? const Icon(Icons.radio_button_checked,
-                        color: AppColors.colorPrimary)
-                    : const Icon(Icons.radio_button_off,
-                        color: AppColors.colorDisabled),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  if (isEntitled) {
-                    _setPreferredStream(context, ref, stream);
-                  } else {
-                    _navigateToUnlock(context, ref, stream);
-                  }
-                },
-              );
-            }),
-          ],
+  Future<void> _switchTo(BuildContext context, WidgetRef ref) async {
+    await ref
+        .read(databaseProvider)
+        .setSetting('preferred_stream_id', '${stream.id}');
+    if (!context.mounted) return;
+    ref.invalidate(preferredStreamIdProvider);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Switched to ${streamDisplayName(stream.slug)}'),
         ),
       );
-    },
-  );
-}
-
-Future<void> _setPreferredStream(
-  BuildContext context,
-  WidgetRef ref,
-  StreamModel stream,
-) async {
-  final db = ref.read(databaseProvider);
-  await db.setSetting('preferred_stream_id', stream.id.toString());
-  ref.invalidate(preferredStreamIdProvider);
-  if (context.mounted) {
-    Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Preferred Stream updated to ${streamDisplayName(stream.slug)}',
-        ),
-      ),
-    );
   }
-}
-
-void _navigateToUnlock(
-  BuildContext context,
-  WidgetRef ref,
-  StreamModel stream,
-) {
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => PaymentSubmissionFlow(
-        streamName: streamDisplayName(stream.slug),
-        onFlowComplete: () {
-          if (context.mounted) {
-            Navigator.of(context).pop();
-            ref.invalidate(preferredStreamIdProvider);
-          }
-        },
-      ),
-    ),
-  );
 }

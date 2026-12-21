@@ -2,19 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens.dart';
 
-/// Destination shown in [AppBottomNav].
-enum AppNavItem { home, subjects, progress, more }
-
-/// Bottom tab bar for the Home / Subjects reference screens.
-///
-/// Four destinations, white surface, hairline top divider, icon over label.
-/// The active tab is brand blue, inactive tabs are neutral gray.
-///
-/// **Progress is intentionally inert.** The approved screens show a
-/// Progress tab, but no Progress screen exists in the codebase yet and
-/// inventing one would be out of scope — so the tab is rendered for visual
-/// parity and disabled until that screen is built. `more` opens Settings
-/// rather than switching tabs, so it is handled by the shell.
+/// Bottom tab bar: Home, Subjects, Progress, Settings.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -22,112 +10,89 @@ class AppBottomNav extends StatelessWidget {
     required this.onSelect,
   });
 
-  /// Index of the selected tab — one of 0 (home), 1 (subjects), 3 (more).
   final int currentIndex;
-
-  /// Called with 0, 1 or 3. Never called with 2 (Progress — inert).
   final ValueChanged<int> onSelect;
 
-  static const List<AppNavItem> _items = [
-    AppNavItem.home,
-    AppNavItem.subjects,
-    AppNavItem.progress,
-    AppNavItem.more,
+  static const _items = [
+    ('Home', Icons.home_outlined, Icons.home_rounded),
+    ('Subjects', Icons.auto_stories_outlined, Icons.auto_stories_rounded),
+    ('Progress', Icons.insights_outlined, Icons.insights_rounded),
+    ('Settings', Icons.settings_outlined, Icons.settings_rounded),
   ];
-
-  bool _isEnabled(int index) => index != 2;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.colorSurface,
-        border: Border(top: BorderSide(color: AppColors.colorBorder)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            children: [
-              for (var i = 0; i < _items.length; i++)
-                _NavItem(
-                  label: _labelOf(_items[i]),
-                  icon: _iconOf(_items[i]),
-                  selected: i == currentIndex,
-                  enabled: _isEnabled(i),
-                  onTap: _isEnabled(i) ? () => onSelect(i) : null,
-                ),
-            ],
+    return Material(
+      color: AppColors.colorSurface,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.colorBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < _items.length; i++)
+                    Expanded(child: _tab(i)),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  String _labelOf(AppNavItem item) => switch (item) {
-        AppNavItem.home => 'Home',
-        AppNavItem.subjects => 'Subjects',
-        AppNavItem.progress => 'Progress',
-        AppNavItem.more => 'More',
-      };
-
-  IconData _iconOf(AppNavItem item) => switch (item) {
-        AppNavItem.home => Icons.home_outlined,
-        AppNavItem.subjects => Icons.widgets_outlined,
-        AppNavItem.progress => Icons.show_chart,
-        AppNavItem.more => Icons.more_horiz,
-      };
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _tab(int index) {
+    final (label, icon, selectedIcon) = _items[index];
+    final selected = index == currentIndex;
     final color =
-        selected ? AppBrand.blue : AppBrand.inactive;
-
-    final child = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 22, color: color),
-        const SizedBox(height: 3),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: color,
+        selected ? AppColors.colorPrimary : AppColors.colorTextSecondary;
+    return Semantics(
+      label: label,
+      selected: selected,
+      button: true,
+      excludeSemantics: true,
+      onTap: () => onSelect(index),
+      child: InkWell(
+        onTap: () => onSelect(index),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: AppDuration.durationFast,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.colorTint : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+                ),
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  size: AppIconSize.iconSizeMd,
+                  color: color,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.typeCaption.copyWith(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: color,
+                ),
+              ),
+            ],
           ),
         ),
-      ],
-    );
-
-    if (!enabled) {
-      // No Progress screen exists yet — keep it visually present but
-      // hidden from assistive technology and non-interactive.
-      return Expanded(
-        child: ExcludeSemantics(child: child),
-      );
-    }
-
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Center(child: child),
       ),
     );
   }

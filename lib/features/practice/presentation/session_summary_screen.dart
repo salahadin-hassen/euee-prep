@@ -2,174 +2,244 @@ import 'package:flutter/material.dart';
 
 import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/answer_bubble.dart';
+import '../../../core/design/widgets/app_card.dart';
+import 'answer_review_screen.dart';
+import 'exam_navigator_sheet.dart';
 import 'models/practice_models.dart';
-import 'widgets/session_summary_widgets.dart';
+import 'practice_screen.dart';
+import 'widgets/practice_timer.dart';
 
+/// Results: the score over the marked answer sheet. Tapping a question shows
+/// its answer and explanation.
 class SessionSummaryScreen extends StatelessWidget {
   const SessionSummaryScreen({
     super.key,
-    required this.mode,
+    required this.title,
     required this.questions,
     required this.states,
-    required this.totalTimeSeconds,
-    this.timeRemainingSeconds,
-    required this.onRetryWrong,
-    required this.onReviewAnswers,
-    required this.onBackToChapter,
+    this.examId,
+    this.subjectId,
+    this.totalTimeSeconds,
   });
 
-  final PracticeMode mode;
+  final String title;
   final List<QuestionUiModel> questions;
   final List<QuestionAttemptState> states;
-  final int totalTimeSeconds;
+  final int? examId;
+  final int? subjectId;
 
-  /// Non-null only when [mode] is exam — replaces Average Time per the
-  /// spec's mode-dependent statistics rule.
-  final int? timeRemainingSeconds;
+  /// Null when the set was done over more than one sitting.
+  final int? totalTimeSeconds;
 
-  final ValueChanged<List<QuestionUiModel>> onRetryWrong;
-  final VoidCallback onReviewAnswers;
-  final VoidCallback onBackToChapter;
+  bool _isCorrect(int i) =>
+      states[i].selectedIndex == questions[i].correctIndex;
 
-  int get _correctCount {
-    var count = 0;
-    for (var i = 0; i < questions.length; i++) {
-      if (states[i].selectedIndex == questions[i].correctIndex) count++;
-    }
-    return count;
+  void _review(BuildContext context, int index) {
+    // The time's-up message would cover the buttons.
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnswerReviewScreen(
+          questions: questions,
+          states: states,
+          initialIndex: index,
+        ),
+      ),
+    );
   }
 
-  List<QuestionUiModel> get _wrongQuestions {
-    final wrong = <QuestionUiModel>[];
-    for (var i = 0; i < questions.length; i++) {
-      if (states[i].selectedIndex != questions[i].correctIndex) {
-        wrong.add(questions[i]);
-      }
-    }
-    return wrong;
-  }
-
-  /// Per-topic missed counts — Decision 011: a wrong answer counts
-  /// against every tagged topic, not just one.
-  Map<String, int> get _topicMissedCounts {
-    final counts = <String, int>{};
-    for (var i = 0; i < questions.length; i++) {
-      if (states[i].selectedIndex == questions[i].correctIndex) continue;
-      for (final topicId in questions[i].topicIds) {
-        counts[topicId] = (counts[topicId] ?? 0) + 1;
-      }
-    }
-    return counts;
-  }
-
-  /// Per-topic attempted counts (for strongest/weakest, which needs a
-  /// rate, not just a raw miss count).
-  Map<String, int> get _topicAttemptedCounts {
-    final counts = <String, int>{};
-    for (final q in questions) {
-      for (final topicId in q.topicIds) {
-        counts[topicId] = (counts[topicId] ?? 0) + 1;
-      }
-    }
-    return counts;
-  }
-
-  String _formatDuration(int seconds) {
-    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
-    final secs = (seconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$secs';
+  void _practiseMissed(BuildContext context, List<QuestionUiModel> missed) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => PracticeScreen(
+          mode: PracticeMode.practice,
+          questions: missed,
+          title: title,
+          examId: examId,
+          subjectId: subjectId,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final wrongQuestions = _wrongQuestions;
-    final missed = _topicMissedCounts;
-    final attempted = _topicAttemptedCounts;
-
-    final focusEntries = missed.entries
-        .map((e) => FocusAreaEntry(topicName: e.key, missedCount: e.value))
-        .toList()
-      ..sort((a, b) => b.missedCount.compareTo(a.missedCount));
-
-    // Strongest/weakest by accuracy rate per topic — graceful "—" when
-    // there isn't enough data to distinguish (e.g. a tie, or only one
-    // topic tested), per the spec's explicit degrade-gracefully note.
-    String strongest = '—';
-    String weakest = '—';
-    if (attempted.length > 1) {
-      final rates = <String, double>{
-        for (final topicId in attempted.keys)
-          topicId: 1 - ((missed[topicId] ?? 0) / attempted[topicId]!),
-      };
-      final sorted = rates.entries.toList()
-        ..sort((a, b) => b.value.compareTo(a.value));
-      if (sorted.first.value != sorted.last.value) {
-        strongest = sorted.first.key;
-        weakest = sorted.last.key;
-      }
-    }
-
-    final answeredCount = states.where((s) => s.isAnswered).length;
-    final avgTimeSeconds =
-        answeredCount == 0 ? 0 : (totalTimeSeconds / answeredCount).round();
-
-    final statEntries = <StatEntry>[
-      if (mode == PracticeMode.exam && timeRemainingSeconds != null)
-        StatEntry(
-            label: 'Time Remaining',
-            value: _formatDuration(timeRemainingSeconds!))
-      else
-        StatEntry(
-            label: 'Average Time per Question', value: '${avgTimeSeconds}s'),
-      StatEntry(label: 'Total Time', value: _formatDuration(totalTimeSeconds)),
-      StatEntry(label: 'Strongest Topic', value: strongest),
-      StatEntry(label: 'Weakest Topic', value: weakest),
+    final total = questions.length;
+    final missed = [
+      for (var i = 0; i < total; i++)
+        if (!_isCorrect(i)) questions[i],
     ];
+    final correct = total - missed.length;
+    final blank = states.where((s) => !s.isAnswered).length;
+    final wrong = missed.length - blank;
+    final percent = total == 0 ? 0 : (correct / total * 100).round();
 
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.spaceMd),
-          child: Column(
-            children: [
-              const SizedBox(height: AppSpacing.spaceLg),
-              ScoreCard(
-                  correctCount: _correctCount, totalCount: questions.length),
-              const SizedBox(height: AppSpacing.spaceLg),
-              StatisticsCard(entries: statEntries),
-              const SizedBox(height: AppSpacing.spaceLg),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FocusAreaList(entries: focusEntries),
-              ),
-              const SizedBox(height: AppSpacing.spaceXl),
-              AppButton(
-                label: 'Review Answers',
-                variant: AppButtonVariant.secondary,
-                isFullWidth: true,
-                onPressed: onReviewAnswers,
-              ),
-              const SizedBox(height: AppSpacing.spaceSm),
-              AppButton(
-                label: 'Retry Wrong (${wrongQuestions.length})',
-                variant: AppButtonVariant.secondary,
-                isFullWidth: true,
-                onPressed: wrongQuestions.isEmpty
-                    ? null
-                    : () => onRetryWrong(wrongQuestions),
-              ),
-              const SizedBox(height: AppSpacing.spaceSm),
-              AppButton(
-                label: 'Back to Papers',
-                variant: AppButtonVariant.text,
-                isFullWidth: true,
-                onPressed: onBackToChapter,
-              ),
-            ],
-          ),
+      appBar: AppBar(
+        backgroundColor: AppColors.colorBackground,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.close_rounded),
+          tooltip: 'Close',
+          onPressed: () => Navigator.of(context).pop(),
         ),
+        title: Text(title, style: AppTypography.typeHeading3),
       ),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.spaceSm,
+                AppSpacing.screen,
+                AppSpacing.spaceLg,
+              ),
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: '$correct',
+                    style: AppTypography.typeDisplay.copyWith(
+                      fontSize: 64,
+                      height: 1,
+                      letterSpacing: -2,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' of $total correct',
+                        style: AppTypography.typeHeading1,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.spaceSm),
+                Text(
+                  totalTimeSeconds == null
+                      ? '$percent%'
+                      : '$percent%, finished in '
+                          '${formatClock(totalTimeSeconds!)}',
+                  style: AppTypography.typeBody
+                      .copyWith(color: AppColors.colorTextSecondary),
+                ),
+                const SizedBox(height: AppSpacing.spaceLg),
+                AppCard(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.spaceMs,
+                    AppSpacing.spaceMs,
+                    AppSpacing.spaceMs,
+                    AppSpacing.spaceMd,
+                  ),
+                  child: Column(
+                    children: [
+                      AnswerSheetGrid(
+                        entries: sheetEntries(
+                          questions,
+                          [
+                            for (final s in states)
+                              QuestionAttemptState(
+                                selectedIndex: s.selectedIndex,
+                                isSubmitted: s.isAnswered,
+                              ),
+                          ],
+                          isExam: false,
+                          unanswered: BubbleState.skipped,
+                        ),
+                        onTap: (i) => _review(context, i),
+                      ),
+                      const SizedBox(height: AppSpacing.spaceMs),
+                      Wrap(
+                        spacing: AppSpacing.spaceMd,
+                        runSpacing: AppSpacing.spaceSm,
+                        children: [
+                          _Key(
+                            state: BubbleState.correct,
+                            label: '$correct correct',
+                          ),
+                          _Key(
+                            state: BubbleState.missed,
+                            label: '$wrong wrong',
+                          ),
+                          if (blank > 0)
+                            _Key(
+                              state: BubbleState.skipped,
+                              label: '$blank not answered',
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.spaceMs),
+                const Text(
+                  'Tap a number to see its answer and explanation.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.typeCaption,
+                ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.colorSurface,
+              border: Border(top: BorderSide(color: AppColors.colorBorder)),
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screen,
+              vertical: AppSpacing.spaceMs,
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppButton(
+                    label: 'Review answers',
+                    isFullWidth: true,
+                    onPressed: () => _review(context, 0),
+                  ),
+                  if (missed.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.spaceSm),
+                    AppButton(
+                      label: missed.length == 1
+                          ? 'Practise the 1 you missed'
+                          : 'Practise the ${missed.length} you missed',
+                      variant: AppButtonVariant.secondary,
+                      isFullWidth: true,
+                      onPressed: () => _practiseMissed(context, missed),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Key extends StatelessWidget {
+  const _Key({required this.state, required this.label});
+
+  final BubbleState state;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnswerBubble(label: '', state: state, size: 14),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: AppTypography.typeCaption
+              .copyWith(color: AppColors.colorTextPrimary),
+        ),
+      ],
     );
   }
 }

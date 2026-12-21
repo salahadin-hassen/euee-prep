@@ -8,7 +8,6 @@ import 'package:euee_prep/features/entitlements/data/local_data_sources/payment_
 import 'package:euee_prep/features/entitlements/data/repositories/install_identity_repository_impl.dart';
 import 'package:euee_prep/features/entitlements/data/repositories/payment_request_repository_impl.dart';
 import 'package:euee_prep/features/entitlements/domain/models/payment_request.dart';
-import 'package:euee_prep/features/entitlements/domain/repositories/payment_request_repository.dart';
 
 /// Integration test proving PaymentRequest schema end-to-end
 /// (Decisions 013, 017, 023, 036).

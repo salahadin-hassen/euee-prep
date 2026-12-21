@@ -4,20 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
-import '../../../core/providers.dart';
-import '../domain/models/stream_model.dart';
+import '../../../core/design/widgets/app_card.dart';
+import '../../../core/design/widgets/status_message.dart';
+import '../../../core/design/widgets/subject_icon_tile.dart';
 import '../../../core/navigation/app_shell.dart';
+import '../../../core/providers.dart';
+import '../../subjects/domain/services/subject_catalog.dart';
+import '../domain/models/stream_model.dart';
 
-/// Onboarding screen for first-launch Preferred Stream selection.
-///
-/// Shows Natural Science / Social Science options. The user selects a
-/// stream, the selection is persisted as Preferred Stream, and the user
-/// proceeds to the Subject List regardless of entitlement status.
-/// Locked subjects within unentitled streams still require payment,
-/// while entitled subjects are immediately accessible.
-///
-/// Presentation → Riverpod → Repository → Local Data Source → Drift.
-/// The onboarding screen never queries Drift directly.
+/// First launch: the student picks a stream, which is kept as the Preferred
+/// Stream, and goes on to Home whatever the entitlement status.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -26,31 +22,20 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  late Future<List<StreamModel>> _streamsFuture;
-  StreamModel? _selectedStream;
-
-  @override
-  void initState() {
-    super.initState();
-    _streamsFuture = ref.read(streamRepositoryProvider).getAll();
-  }
+  StreamModel? _selected;
 
   Future<void> _continue() async {
-    if (_selectedStream == null) return;
+    await ref
+        .read(databaseProvider)
+        .setSetting('preferred_stream_id', '${_selected!.id}');
 
-    final streamId = _selectedStream!.id;
-    final navigator = Navigator.of(context);
-
-    final db = ref.read(databaseProvider);
-    await db.setSetting('preferred_stream_id', streamId.toString());
-
-    // Preferred Stream is read through a cached FutureProvider — refresh it
-    // so the shell that is about to mount sees the value just written.
-    ref.invalidate(preferredStreamIdProvider);
-
+    // Read through a cached provider: refresh it so the shell about to open
+    // sees the value just written.
     if (!mounted) return;
-    navigator.pushReplacement(
-      MaterialPageRoute(builder: (_) => const AppShell()),
+    ref.invalidate(preferredStreamIdProvider);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const AppShell()),
+      (_) => false,
     );
   }
 
@@ -58,128 +43,67 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      appBar: AppBar(
-        backgroundColor: AppColors.colorBackground,
-        elevation: 0,
-        title: const Text('EUEE Prep', style: AppTypography.typeHeading2),
-      ),
       body: SafeArea(
-        child: FutureBuilder<List<StreamModel>>(
-          future: _streamsFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const _OnboardingLoading();
-            }
-            if (snapshot.hasError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.spaceLg),
-                  child: Text('Error: ${snapshot.error}'),
+        child: AsyncView(
+          value: ref.watch(allStreamsProvider),
+          onRetry: () => ref.invalidate(allStreamsProvider),
+          data: (streams) => Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.spaceXl,
+                    AppSpacing.screen,
+                    AppSpacing.spaceLg,
+                  ),
+                  children: [
+                    Text(
+                      'EUEE Prep',
+                      style: AppTypography.typeHeading3
+                          .copyWith(color: AppColors.colorSecondary),
+                    ),
+                    const SizedBox(height: AppSpacing.spaceSm),
+                    const Text(
+                      'Which stream are you in?',
+                      style: AppTypography.typeDisplay,
+                    ),
+                    const SizedBox(height: AppSpacing.spaceSm),
+                    Text(
+                      'You will get past entrance exam papers for its '
+                      'subjects. You can switch later in Settings.',
+                      style: AppTypography.typeBody
+                          .copyWith(color: AppColors.colorTextSecondary),
+                    ),
+                    const SizedBox(height: AppSpacing.spaceLg),
+                    for (final stream in streams) ...[
+                      _StreamOption(
+                        stream: stream,
+                        isSelected: _selected?.id == stream.id,
+                        onTap: () => setState(() => _selected = stream),
+                      ),
+                      const SizedBox(height: AppSpacing.spaceMs),
+                    ],
+                  ],
                 ),
-              );
-            }
-            final streams = snapshot.data ?? const [];
-            return _OnboardingContent(
-              streams: streams,
-              selectedStream: _selectedStream,
-              onSelect: (stream) {
-                setState(() => _selectedStream = stream);
-              },
-              onContinue: _continue,
-            );
-          },
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.screen),
+                child: AppButton(
+                  label: 'Continue',
+                  isFullWidth: true,
+                  onPressed: _selected == null ? null : _continue,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Loading state while streams load.
-class _OnboardingLoading extends StatelessWidget {
-  const _OnboardingLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
-  }
-}
-
-/// Stream selection content.
-class _OnboardingContent extends StatelessWidget {
-  const _OnboardingContent({
-    required this.streams,
-    required this.selectedStream,
-    required this.onSelect,
-    required this.onContinue,
-  });
-
-  final List<StreamModel> streams;
-  final StreamModel? selectedStream;
-  final ValueChanged<StreamModel> onSelect;
-  final VoidCallback onContinue;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.spaceMd,
-            AppSpacing.spaceLg,
-            AppSpacing.spaceMd,
-            AppSpacing.spaceSm,
-          ),
-          child: Text(
-            'Choose your stream',
-            style: AppTypography.typeDisplay,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.spaceSm),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd),
-          child: Text(
-            'Select the stream that matches your academic track. '
-            'You can change this later in Settings.',
-            style: AppTypography.typeBody,
-            textAlign: TextAlign.start,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.spaceMd),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.spaceMd),
-            itemCount: streams.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: AppSpacing.spaceMd),
-            itemBuilder: (context, index) {
-              final stream = streams[index];
-              final isSelected = selectedStream?.id == stream.id;
-              return _StreamOption(
-                stream: stream,
-                isSelected: isSelected,
-                onTap: () => onSelect(stream),
-              );
-            },
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.spaceMd),
-          child: AppButton(
-            label: 'Continue',
-            variant: AppButtonVariant.primary,
-            isFullWidth: true,
-            onPressed: selectedStream != null ? onContinue : null,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// One stream option card with selected/unselected states.
+/// One stream, shown by the subjects only it has.
 class _StreamOption extends StatelessWidget {
   const _StreamOption({
     required this.stream,
@@ -193,95 +117,63 @@ class _StreamOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final subjects = SubjectCatalog.byStream[stream.slug] ?? const {};
+    final own = subjects.keys
+        .where(
+          (slug) => SubjectCatalog.byStream.entries
+              .where((s) => s.key != stream.slug)
+              .every((s) => !s.value.containsKey(slug)),
+        )
+        .toList();
+
+    return Semantics(
+      label: streamDisplayName(stream.slug),
+      button: true,
+      selected: isSelected,
+      excludeSemantics: true,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-      child: Semantics(
-        label:
-            '${streamDisplayName(stream.slug)}, ${isSelected ? "selected" : "not selected"}',
-        button: true,
-        selected: isSelected,
-        excludeSemantics: true,
-        child: Container(
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.colorPrimary.withValues(alpha: 0.1)
-                : AppColors.colorSurface,
-            borderRadius: BorderRadius.circular(AppRadius.radiusLg),
-            border: Border.all(
-              color:
-                  isSelected ? AppColors.colorPrimary : AppColors.colorBorder,
-              width: isSelected ? 2 : 1,
-            ),
-          ),
-          padding: const EdgeInsets.all(AppSpacing.spaceMd),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.colorPrimary
-                      : AppColors.colorDisabled.withValues(alpha: 0.3),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
+      child: AppCard(
+        onTap: onTap,
+        color: isSelected ? AppColors.colorTint : AppColors.colorSurface,
+        borderColor:
+            isSelected ? AppColors.colorSecondary : AppColors.colorBorder,
+        borderWidth:
+            isSelected ? AppStroke.strokeSelected : AppStroke.strokeThin,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
                   child: Text(
-                    _iconForSlug(stream.slug),
-                    style: const TextStyle(fontSize: 24),
+                    streamDisplayName(stream.slug),
+                    style: AppTypography.typeHeading2,
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.spaceMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      streamDisplayName(stream.slug),
-                      style: AppTypography.typeHeading3,
-                    ),
-                    const SizedBox(height: AppSpacing.spaceXs),
-                    Text(
-                      _descriptionForSlug(stream.slug),
-                      style: AppTypography.typeCaption,
-                    ),
-                  ],
+                Icon(
+                  isSelected
+                      ? Icons.check_circle_rounded
+                      : Icons.circle_outlined,
+                  color: isSelected
+                      ? AppColors.colorPrimary
+                      : AppColors.colorOutline,
                 ),
-              ),
-              if (isSelected)
-                const Icon(
-                  Icons.check_circle,
-                  color: AppColors.colorPrimary,
-                  size: AppIconSize.iconSizeLg,
-                ),
-            ],
-          ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.spaceXs),
+            Text(subjects.values.join(', '), style: AppTypography.typeCaption),
+            const SizedBox(height: AppSpacing.spaceMd),
+            Row(
+              children: [
+                for (final slug in own) ...[
+                  SubjectIconTile(slug: slug, size: 40),
+                  const SizedBox(width: AppSpacing.spaceSm),
+                ],
+              ],
+            ),
+          ],
         ),
       ),
     );
-  }
-}
-
-String _iconForSlug(String slug) {
-  switch (slug) {
-    case 'natural_science':
-      return '\u{1F52C}';
-    case 'social_science':
-      return '\u{1F3DB}\u{FE0F}';
-    default:
-      return '\u{1F4DA}';
-  }
-}
-
-String _descriptionForSlug(String slug) {
-  switch (slug) {
-    case 'natural_science':
-      return 'Physics, Chemistry, Biology, Mathematics, English, SAT';
-    case 'social_science':
-      return 'Geography, History, Economics, Mathematics, English, SAT';
-    default:
-      return '';
   }
 }

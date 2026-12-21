@@ -308,7 +308,7 @@ void main() {
 
       // Preferred stream is null → shows _NoStreamSelected
       expect(find.text('Welcome to EUEE Prep'), findsOneWidget);
-      expect(find.text('Select Stream'), findsOneWidget);
+      expect(find.text('Choose stream'), findsOneWidget);
     });
 
     testWidgets('shows subjects when preferred stream and subjects exist',

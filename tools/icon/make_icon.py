@@ -1,10 +1,10 @@
-"""Draw the launcher icons: an open book with a check mark, in the app's green. Run from anywhere: python3 tools/icon/make_icon.py"""
+"""Draw the launcher icons: an open book with a check mark, in the app's navy. Run from anywhere: python3 tools/icon/make_icon.py"""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "android/app/src/main/res"
-GREEN, CREAM, SHADE, GOLD = (47, 111, 79, 255), (247, 247, 245, 255), (214, 226, 218, 255), (229, 163, 59, 255)
+NAVY, CREAM, SHADE, GOLD = (20, 42, 78, 255), (246, 243, 236, 255), (214, 224, 242, 255), (229, 163, 59, 255)
 N = 2048
 
 
@@ -15,9 +15,9 @@ def art(scale):
     p = lambda x, y: (N / 2 + x * N * scale, N / 2 + y * N * scale)
     for s in (-1, 1):
         d.polygon([p(0, -.16), p(s * .10, -.215), p(s * .33, -.215), p(s * .33, .205), p(s * .10, .205), p(0, .27)], fill=CREAM if s < 0 else SHADE)
-    d.line([p(0, -.16), p(0, .27)], fill=GREEN, width=int(N * .018 * scale))
+    d.line([p(0, -.16), p(0, .27)], fill=NAVY, width=int(N * .018 * scale))
     tick = [p(-.15, .01), p(-.035, .125), p(.20, -.125)]
-    for colour, w in ((GREEN, .115), (GOLD, .07)):
+    for colour, w in ((NAVY, .115), (GOLD, .07)):
         r = N * w * scale / 2
         d.line(tick, fill=colour, width=int(2 * r), joint="curve")
         for x, y in tick:
@@ -30,7 +30,7 @@ def save(im, path, px):
     im.resize((px, px), Image.LANCZOS).save(path, optimize=True)
 
 
-full = Image.new("RGBA", (N, N), GREEN)
+full = Image.new("RGBA", (N, N), NAVY)
 full.alpha_composite(art(1.05))
 rounded = Image.new("RGBA", (N, N), (0, 0, 0, 0))
 mask = Image.new("L", (N, N), 0)

@@ -31,6 +31,8 @@ import '../features/exams/domain/services/paper_download_service.dart';
 import '../features/exams/presentation/paper_download_controller.dart';
 import '../features/progress/data/local_data_sources/attempt_local_data_source.dart';
 import '../features/progress/data/repositories/attempt_repository_impl.dart';
+import '../features/progress/data/study_store.dart';
+import '../features/progress/domain/models/study_overview.dart';
 import '../features/progress/domain/repositories/attempt_repository.dart';
 import '../features/streams/data/local_data_sources/stream_local_data_source.dart';
 import '../features/streams/data/repositories/stream_repository_impl.dart';
@@ -75,64 +77,44 @@ final subjectsByStreamProvider =
   },
 );
 
-/// Real paper/question/progress counts for every subject in a stream.
-///
-/// Derived from the Exam and Attempt tables in a single pass — no
-/// per-subject query fan-out. Attempt history is append-only
-/// (Decision 016) and is recalculated on read, never cached.
-final subjectStatsForStreamProvider =
-    FutureProvider.autoDispose.family<Map<int, SubjectStats>, int>(
+// ---------------------------------------------------------------------------
+// Study progress
+// ---------------------------------------------------------------------------
+
+/// Bumped when answers are recorded, a paper is installed or a question is
+/// saved. Everything derived from those rows watches it, so the tabs, which
+/// stay mounted, never show old numbers.
+final studyRevisionProvider = StateProvider<int>((ref) => 0);
+
+final studyStoreProvider =
+    Provider<StudyStore>((ref) => StudyStore(ref.watch(databaseProvider)));
+
+/// Progress of one stream, derived from the Exam and Attempt tables on each
+/// read (Decision 016).
+final studyOverviewProvider =
+    FutureProvider.autoDispose.family<StudyOverview, int>(
   (ref, streamId) async {
-    final subjects =
-        await ref.watch(subjectRepositoryProvider).getByStreamId(streamId);
-    final exams = await ref.watch(examRepositoryProvider).getAll();
-    final attempts = await ref.watch(attemptRepositoryProvider).getAll();
-
-    final examsBySubject = <int, List<exam_model.Exam>>{};
-    for (final exam in exams) {
-      examsBySubject.putIfAbsent(exam.subjectId, () => []).add(exam);
-    }
-    final attemptedQuestionIds = attempts.map((a) => a.questionId).toSet();
-
-    final result = <int, SubjectStats>{};
-    for (final subject in subjects) {
-      final questionIds = <int>{};
-      final subjectExams = examsBySubject[subject.id] ?? const [];
-      for (final exam in subjectExams) {
-        questionIds.addAll(exam.questionIds);
-      }
-      result[subject.id] = SubjectStats(
-        paperCount: subjectExams.length,
-        questionCount: questionIds.length,
-        answeredCount: questionIds.intersection(attemptedQuestionIds).length,
-      );
-    }
-    return result;
+    ref.watch(studyRevisionProvider);
+    return StudyOverview.compute(
+      subjects: await ref.watch(subjectsByStreamProvider(streamId).future),
+      exams: await ref.watch(examRepositoryProvider).getAll(),
+      attempts: await ref.watch(attemptRepositoryProvider).getAll(),
+      runStarts: await ref.watch(studyStoreProvider).runStarts(),
+    );
   },
 );
 
-/// Paper / question / answered counts for one subject, derived from real
-/// Exam and Attempt rows.
-class SubjectStats {
-  const SubjectStats({
-    required this.paperCount,
-    required this.questionCount,
-    required this.answeredCount,
-  });
+/// The timed exam still to be handed in, if there is one.
+final examDraftProvider = FutureProvider<ExamDraft?>((ref) {
+  ref.watch(studyRevisionProvider);
+  return ref.watch(studyStoreProvider).examDraft();
+});
 
-  /// Number of imported exam papers ("papers") for the subject.
-  final int paperCount;
-
-  /// Distinct questions across the subject's papers.
-  final int questionCount;
-
-  /// Distinct questions from those papers that have been answered.
-  final int answeredCount;
-
-  /// 0.0–1.0, or `null` when the subject has no questions imported yet.
-  double? get progress =>
-      questionCount == 0 ? null : answeredCount / questionCount;
-}
+/// Ids of saved questions, newest first.
+final savedQuestionIdsProvider = FutureProvider<List<int>>((ref) {
+  ref.watch(studyRevisionProvider);
+  return ref.watch(studyStoreProvider).savedQuestionIds();
+});
 
 // ---------------------------------------------------------------------------
 // Streams
@@ -272,8 +254,9 @@ final questionRepositoryProvider = Provider<QuestionRepository>(
 final examsBySubjectProvider =
     FutureProvider.autoDispose.family<List<exam_model.Exam>, int>(
   (ref, subjectId) async {
+    ref.watch(studyRevisionProvider);
     final repo = ref.watch(examRepositoryProvider);
-    return repo.getBySubjectId(subjectId);
+    return latestVersions(await repo.getBySubjectId(subjectId));
   },
 );
 
@@ -337,20 +320,49 @@ final paperDownloadServiceProvider = Provider<PaperDownloadService>(
   ),
 );
 
+/// Published papers for a query, as the server lists them.
+final publishedPapersProvider = FutureProvider.autoDispose
+    .family<List<PublishedPaper>, PublishedPaperQuery>(
+  (ref, query) => ref.watch(publishedPaperRepositoryProvider).fetchPapers(
+        stream: query.stream,
+        subjectSlug: query.subjectSlug,
+        year: query.year,
+      ),
+);
+
 /// Catalog entries for a query, each joined with its install status — the
 /// list the Past Papers UI renders (Available / Installed / Update available).
+/// The status is read again after an install; the server is not asked twice.
 final papersWithStatusProvider = FutureProvider.autoDispose
     .family<List<PaperAvailability>, PublishedPaperQuery>(
   (ref, query) async {
-    final repository = ref.watch(publishedPaperRepositoryProvider);
-    final papers = await repository.fetchPapers(
-      stream: query.stream,
-      subjectSlug: query.subjectSlug,
-      year: query.year,
-    );
-    return repository.withInstallStatus(papers);
+    ref.watch(studyRevisionProvider);
+    final papers = await ref.watch(publishedPapersProvider(query).future);
+    return ref.watch(publishedPaperRepositoryProvider).withInstallStatus(papers);
   },
 );
+
+/// Papers on offer in a stream, by subject slug: every published one, or null
+/// while that isn't known (offline, or still loading).
+final publishedPaperCountsProvider =
+    Provider.autoDispose.family<Map<String, int>?, int>((ref, streamId) {
+  final slug = ref
+      .watch(allStreamsProvider)
+      .valueOrNull
+      ?.where((s) => s.id == streamId)
+      .firstOrNull
+      ?.slug;
+  if (slug == null) return null;
+  final papers = ref
+      .watch(publishedPapersProvider(PublishedPaperQuery(stream: slug)))
+      .valueOrNull;
+  if (papers == null) return null;
+  final counts = <String, int>{};
+  for (final paper in papers) {
+    counts[paper.subjectSlug] = (counts[paper.subjectSlug] ?? 0) + 1;
+  }
+  return counts;
+});
 
 /// Download lifecycle state (Downloading with progress / Installed / Failed).
 final paperDownloadControllerProvider =
