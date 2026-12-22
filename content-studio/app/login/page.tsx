@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeNextPath } from "@/lib/safe-next";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function LoginPage() {
       setPending(false);
       return;
     }
-    router.push(searchParams.get("next") || "/projects");
+    router.push(safeNextPath(searchParams.get("next")));
     router.refresh();
   }
 
