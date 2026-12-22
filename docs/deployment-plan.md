@@ -64,6 +64,8 @@ An admin signed in to a preview has a normal Supabase session in the browser. So
 
 ## Notification guard migration (S-11): production procedure
 
+> **Superseded by [security-migrations.md](security-migrations.md)**, which has the updated migration (fails closed with no user id; recognises the service role by database role), extra verification queries and the audit-log migration. The text below is kept for history.
+
 File: `content-studio/supabase/migrations/20261222000001_notification_sender_guard.sql`.
 
 **What it changes:** the two `create_notification` functions keep their names, arguments, return type, grants, `security definer` and `search_path`. Only the body changes: a check is added before the insert. Nothing else changes: no table, no data, no RLS policy. Callers now:
