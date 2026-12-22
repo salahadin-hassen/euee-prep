@@ -39,14 +39,16 @@ The app follows the redirect itself and sends the `Authorization` header only to
 Sign-in and purchase:
 
 ```
-POST /api/account/code    {email}         → emails a one-time code (students only; staff get the same answer and no email)
-POST /api/account/verify  {email, code}   → access token, refresh token, user id
+POST /api/account/code    {email, phone}       → emails a one-time code (students only; staff get the same answer and no email)
+POST /api/account/verify  {email, phone, code} → access token, refresh token, user id; stores the phone (no SMS)
 POST /api/account/refresh {refresh_token} → new tokens (the refresh token rotates)
 GET  /api/me/entitlements  (Bearer)       → what this account owns
-GET  /api/purchases/product               → price (null until set), available, test_mode
-POST /api/purchases {idempotency_key} (Bearer) → order + checkout instructions
-GET  /api/purchases/{orderId} (Bearer)    → order status
-POST /api/payments/webhook/{provider}     → verified provider event → apply_payment_event
+GET  /api/purchases/product               → price, available, payment_methods (only when available)
+POST /api/purchases {idempotency_key} (Bearer) → order: reference, amount, currency, status
+GET  /api/purchases/{orderId} (Bearer)    → the student's own order
+POST /api/purchases/{orderId}/submit (Bearer)  → report a transfer → status "submitted" (grants nothing)
+POST /api/purchases/{orderId}/cancel (Bearer)  → cancel an unpaid order
+Studio /admin/payments (owner/admin sign-in) → approve, reject, revoke (database-checked); see payments.md
 ```
 
 ## Tiers on the phone
@@ -65,13 +67,13 @@ Every way into a paper's questions goes through `practice_launcher.dart`: practi
 ## Entitlement model
 
 - One row per `(user_id, product_id)` in `user_entitlements`, status `active` or `revoked`.
-- Written only by the security-definer functions `apply_payment_event` (grant on a verified `completed` event, revoke on `refunded` or `revoked` unless another completed order exists) and `revoke_entitlement` (manual, reason required). No client role and not even `service_role` can write the table directly.
+- Written only by the security-definer functions `approve_payment` (an administrator's decision after checking the account statement; records `granted_by`) and `revoke_payment` (reason required; revokes unless another approved order exists). Both require a signed-in owner or admin (`require_payment_admin`). No client role and not even `service_role` can write the table directly, or call these functions.
 - Every change is audited through `content_audit_write` (`entitlement.granted`, `entitlement.changed`, `purchase_order.<status>`, `paper_tier.<op>`).
 - The app caches the server's answer in `account_entitlements`, replaced wholesale on every successful sync and cleared on sign-out or when another account signs in.
 
 ## Schema and migrations
 
-- **Server:** `content-studio/supabase/migrations/20261223000000_lifetime_unlock.sql` (not applied). It adds `paper_access_tiers`, `products` (seeded `all_papers_lifetime` with no price), `payment_providers` (seeded `mock`, disabled), `purchase_orders`, `payment_events`, `user_entitlements`, `rate_limit_events`, and the functions `paper_tier`, `has_entitlement`, `create_purchase_order`, `apply_payment_event`, `revoke_entitlement`, `account_kind` and `rate_limit_take`. It also changes `handle_new_user` so student accounts get no studio profile. Tested by `npm run test:db` (throwaway Postgres, `supabase/tests/access.sql`).
+- **Server:** `content-studio/supabase/migrations/20261223000000_lifetime_unlock.sql` (not applied). It adds `paper_access_tiers`, `products` (seeded `all_papers_lifetime` with no price), `payment_methods` (`telebirr`, `cbe`, seeded disabled with no details), `purchase_orders`, `user_entitlements`, `student_accounts` (phone), `rate_limit_events`, and the functions listed in `payments.md` plus `paper_tier`, `has_entitlement`, `account_kind`, `set_student_phone` and `rate_limit_take`. `20261223000001_pending_role.sql` and `20261223000002_least_privilege_signup.sql` give self-signups the `pending` role instead of `reviewer`, and let only an owner change administrator roles (never the service key, never one's own role). Tested by `npm run test:db` (throwaway Postgres, `supabase/tests/access.sql`).
 - **Trial list:** `content-studio/supabase/seed/trial_papers.sql`. This is a recommendation, not a migration. Apply it only once the list is approved.
 - **App:** Drift schema 13 → 14 adds `pack_access_tiers`, `account_sessions`, `account_entitlements` and `device_keys`. The migration only creates tables; existing rows are untouched.
 
@@ -87,7 +89,7 @@ One complete, representative paper per subject per stream: the 2016 paper, 12 of
 ## Restore
 
 Purchases belong to the account, not the phone. On a new phone, or after reinstalling:
-1. Account (side menu) → enter email → enter the emailed code.
+1. Account (side menu) → enter phone number and email → enter the emailed code.
 2. The app reads `/api/me/entitlements` and caches the answer.
 3. Paid papers download again (the server checks the entitlement each time).
 
@@ -98,11 +100,9 @@ If Android restores the app's database from a Google backup, the cached entitlem
 | Variable | Where | Meaning |
 |---|---|---|
 | `PAPER_ACCESS_MODE` | Vercel | `tiered` turns tiers on: the catalog sends `access`, paid downloads need the entitlement, and links go through the controlled endpoint. Unset or anything else: every paper is open, as today. |
-| `PAYMENTS_PROVIDER` | Vercel | Which adapter creates orders. Unset: buying is closed. Only `mock` exists. |
-| `MOCK_PAYMENTS_SECRET` | local only | HMAC key for the mock adapter. The adapter is refused when `VERCEL_ENV=production`. |
 | `DOWNLOAD_LOG_SECRET` | Vercel | Already exists; also keys the email pseudonyms used by the account rate limits. |
 
-The app needs no new build flags. It reads `access` from the catalog when present.
+The app needs no new build flags. It reads `access` from the catalog when present. Payments need no variables: the price and the Telebirr and CBE details are set in the studio and stored in the database.
 
 ## Threat model
 
@@ -110,9 +110,13 @@ The app needs no new build flags. It reads `access` from the catalog when presen
 |---|---|---|
 | Downloading a paid paper without paying | Server checks token and entitlement on every download; Storage bucket private; links signed after the check | DB tests, `lifetime-unlock.test.ts` |
 | Forging an entitlement from the client | No client write path; RLS lets users read only their own rows; writes only via security-definer functions | `access.sql` |
-| Faking a payment success in the app | The app never reports payment results; only verified provider webhooks move orders | `lifetime-unlock.test.ts`, app purchase tests |
-| Replayed or duplicated webhooks | `unique(provider, provider_event_id)`; result `duplicate` | `access.sql` |
-| Tampered amount or currency | The amount comes from `products` when the order is created; the event must match, else `amount_mismatch` | `access.sql` |
+| Faking a payment success in the app | A report only moves the order to `submitted`; only an administrator's `approve_payment` grants | `lifetime-unlock.test.ts`, `access.sql`, app tests |
+| A student approving their own payment | Approve/reject/revoke need a signed-in owner or admin, checked in the database; an admin cannot approve their own order; the service role cannot call them | `access.sql` |
+| Approving twice, or a replayed approval | `already_approved`, no second grant; one open order per student | `access.sql` |
+| Reusing a transaction reference | Unique per method among submitted, under-review and approved orders | `access.sql`, `lifetime-unlock.test.ts` |
+| Tampered amount or currency | The amount comes from `products` when the order is created; approval needs the verified amount to equal it | `access.sql` |
+| A self-signup getting studio rights | New non-student accounts get `pending`; the studio layout admits staff roles only | `access.sql`, `authorization.test.ts` |
+| A leaked service key minting an admin | The role guard refuses administrator role changes from the service role | `access.sql` |
 | Double orders from double taps | `unique(user_id, idempotency_key)`; the app keeps the key until the order settles | both suites |
 | Reusing a signed link | Short expiry; per-network and per-install limits; download log | existing download tests |
 | A student account gaining studio access | Students are created server-side with `account_type=student`; no profile; studio endpoints check profiles | `access.sql` |
@@ -129,7 +133,7 @@ Release, once approved (in this order):
 3. Turn off public sign-up in Supabase Auth if it is still on. Students are created by the server's admin API, so they are unaffected. Make sure the email template includes the code (`{{ .Token }}`), and check the email-sending limits (the built-in Supabase sender is rate-limited and not meant for production; a custom SMTP is needed).
 4. Ship the app build that reads `access`.
 5. Set `PAPER_ACCESS_MODE=tiered` on Vercel production.
-6. Only after a provider, price and terms are approved: build its adapter, set the price in `products`, enable the provider row, set `PAYMENTS_PROVIDER`.
+6. Only after the price, accounts and terms are approved: set them in the studio (Payments → Price and accounts) and enable the method. Buying opens at once; turning the method off closes it again.
 
 Rollback: unset `PAPER_ACCESS_MODE`. Every paper is open again at once, and no app update is needed. Entitlements and orders stay in the database. Paid papers already on phones keep their sealing and still open for entitled accounts. For signed-out students they stay locked until the server stops tiering and the paper is downloaded again (it is then recorded as `open`).
 
@@ -139,8 +143,7 @@ The per-stream, install-bound manual payment flow (Decisions 012, 013, 032 and 0
 
 ## Open decisions
 
-- Payment provider
-- Price and currency
+- Price and currency; Telebirr and CBE account details
 - Refund policy, and how long purchase records are kept
 - The final trial list
 - Account deletion process (the privacy text says "contact us")

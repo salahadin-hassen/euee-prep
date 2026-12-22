@@ -1,0 +1,61 @@
+# Physical-device test plan
+
+Nothing in this plan has been run yet for the manual payment flow. On 22 December 2026, an earlier build (all papers sealed, no manual payments) was installed on a TECNO KJ7 with `adb install -r`. Existing progress was kept and papers opened. It could not be checked that the data on the phone is actually sealed: the release build allows no storage access. Record each result below as you go, with the date, phone and build.
+
+## Setup
+
+- **Phones:** at least two Android phones, including one low-end (2–3 GB RAM, Android 10–12) and the TECNO KJ7.
+- **Server:** a throwaway Supabase project, never production, with:
+  - all migrations applied;
+  - a test price;
+  - a test method with obviously fake details ("TEST ACCOUNT", "0000000000").
+- **Studio:** a local studio pointed at that project (`npm run dev`), with an owner account and a second admin account.
+- **Build:** a release APK built with `--dart-define=API_BASE_URL=<the throwaway studio URL>`.
+- **Never** use real account details or move real money for these tests.
+
+## Keystore and sealing
+
+| # | Step | Expected | Result |
+|---|---|---|---|
+| 1 | Fresh install, download a free paper, open it | Opens; works in airplane mode | |
+| 2 | Debug build only: `adb shell run-as com.sahelyon.eueeprep` and read the database with `sqlite3` | Question text and choices start with `enc1:`; no readable question text | |
+| 3 | Upgrade over the previous build with progress | Progress kept; old papers open; step 2 shows them sealed after launch | |
+| 4 | Clear app storage | App starts fresh; no crash | |
+| 5 | Restore from a Google backup onto a second phone, if you can arrange it | App asks to sign in again; papers are re-downloaded, not shown broken | |
+| 6 | Reboot, then open a paper offline | Opens | |
+| 7 | Lock-screen security changed (PIN added or removed) | Papers still open, or the app asks to re-download; never crashes | |
+
+## Sign-in
+
+| # | Step | Expected | Result |
+|---|---|---|---|
+| 8 | Unlock screen while signed out | Phone field first, then email | |
+| 9 | Bad phone (`12345`) | "Enter your phone number…"; no email sent | |
+| 10 | `0911 223344` and a real test inbox | Code arrives within a minute | |
+| 11 | Wrong code, then right code | Wrong: error; right: signed in | |
+| 12 | The studio's `student_accounts` table | `+251911223344` stored | |
+
+## Manual payment
+
+| # | Step | Expected | Result |
+|---|---|---|---|
+| 13 | Before a price or method is set | "Buying is not open yet"; no account details shown | |
+| 14 | After setting them, tap "Buy lifetime access" twice quickly | One order, with reference `EUEE-…` | |
+| 15 | Copy buttons for the reference and number | Copied; snackbar shown | |
+| 16 | Submit an empty form | Error shown; nothing sent | |
+| 17 | Submit with a reference, amount and time | "We are checking your payment"; papers still locked | |
+| 18 | Close and reopen the app | Still "checking" | |
+| 19 | In the studio, reject with a reason; then "Check status" in the app | The reason is shown; "Buy lifetime access" is offered again | |
+| 20 | New order, submit, approve in the studio as the second admin | After "Check status", every paper unlocks; paid paper downloads | |
+| 21 | Airplane mode after approval | Downloaded paid papers open | |
+| 22 | Revoke in the studio; open the app online | Paid papers lock after sync | |
+| 23 | Second phone, same email | The unlock comes back after sign-in | |
+| 24 | Second student submits the same transaction reference | Refused: "already been reported" | |
+
+## Low-end and network
+
+| # | Step | Expected | Result |
+|---|---|---|---|
+| 25 | Slow 3G or a weak signal: download, then submit a report | Clear error on failure; retry works; no duplicate order | |
+| 26 | Low-end phone: open the unlock screen and the date picker | No jank that blocks use; keyboard does not hide the submit button | |
+| 27 | Font size at maximum | Text wraps; nothing is cut off | |

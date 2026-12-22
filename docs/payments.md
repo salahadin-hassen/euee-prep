@@ -1,76 +1,115 @@
-# Payments: provider-agnostic design
+# Payments: manual Telebirr and CBE transfer, checked by hand
 
-Decision 046. No provider is chosen and no real checkout is active. Only a development mock adapter exists. It is disabled in the database and refused on production deployments.
+Decision 047, which replaces the payment part of Decision 046. There is no payment gateway and no webhook. A student sends money to the founder's Telebirr or CBE account and reports the transfer. An administrator checks it against the real account statement, then approves or rejects it in the studio.
 
-## Principles
+Nothing is live. The migrations are not applied, buying stays closed until the founder sets a price and an account, and no real transaction has been made.
 
-1. **Only the server grants access.** It grants an entitlement only when it receives a provider event that is signature-verified, confirmed with the provider where the provider offers that, and matches an order in amount, currency, provider and reference.
-2. **The client is never trusted** for amount, product, currency or status. The app sends only an idempotency key. The server fixes the amount from `products` when it creates the order.
-3. **No secrets in the app or in the studio frontend.** Provider keys live only in Vercel server environment variables.
-4. **Every step is recorded.** `purchase_orders` holds the state. `payment_events` holds every event received, with its result and a SHA-256 hash of the payload. Changes are written to the audit log.
+## Rules
+
+1. **A report is not a payment.** Submitting a transfer moves the order to `submitted`. It grants nothing.
+2. **Only an administrator approves,** with their own studio sign-in. The database checks the role again (`require_payment_admin`), so the studio UI is not the guard. An administrator cannot approve their own order.
+3. **The server owns every commercial detail:** product, price, currency, account name and number, available methods and order status. The app sends an idempotency key to create an order, and the transfer details to report one. The server ignores any amount, product or status the app sends.
+4. **Nothing secret is collected.** There are no fields for a PIN, password, OTP or card. The app tells the student that nobody will ask for them.
+5. **Every decision is recorded:** who decided, when, the amount they saw arrive, and the reason for a rejection or revocation. Every status change, and every change to the price or accounts, is written to `content_audit_log`.
+6. **Buying is cleanly off until configured.** With no price, or no complete enabled method, the product reads `available: false`, shows no account details, and `create_purchase_order` returns `not_for_sale` or `no_payment_method`.
 
 ## Order states
 
 ```
-pending ──completed──▶ completed ──refunded──▶ refunded
-   │                        └──────revoked───▶ revoked
-   └──failed──▶ failed
+awaiting_payment ──student reports──▶ submitted ──admin opens──▶ under_review
+      │                                   │                          │
+      └─student cancels─▶ cancelled       ├──────── approve ─────────┤──▶ approved ──revoke──▶ revoked
+                                          └──────── reject ──────────┘──▶ rejected
 ```
 
-- `completed` grants `all_papers_lifetime`.
-- `refunded` and `revoked` revoke it, unless the user has another completed order.
-- `failed` grants nothing. The app's next attempt uses a new idempotency key.
-- Any other transition is recorded as `ignored_<status>` and changes nothing.
+- `approved` grants `all_papers_lifetime` (with `granted_by`). Approving again returns `already_approved` and changes nothing.
+- `approved` needs the verified amount to equal the order's amount (`amount_mismatch` otherwise). A partial payment is rejected with a reason, never approved.
+- `rejected` needs a reason, which the student sees. The student can then start a new order.
+- `revoked` (refund, chargeback or fraud) needs a reason and a confirmation. It revokes the entitlement unless the student has another approved order.
+- One open order per student (`purchase_orders_one_open`). The same transaction reference cannot be used twice for one method across open or approved orders (`purchase_orders_txn_once`).
 
-## Webhook handling (`POST /api/payments/webhook/{provider}`)
+## Student flow (app)
 
-1. Look up the adapter by path. An unknown or disabled provider gets 404.
-2. `verifyWebhook(rawBody, headers)` checks the provider's signature and timestamp tolerance and parses the payload. On failure it returns 400 and writes nothing.
-3. `confirm(event)` asks the provider's API whether the transaction really happened, where the provider supports that. Otherwise it returns 400.
-4. `apply_payment_event(...)` runs in one transaction:
-   - a duplicate `(provider, provider_event_id)` returns `duplicate`;
-   - an unknown order returns `unknown_order`, and the event is still recorded;
-   - a provider or reference mismatch returns `provider_mismatch` or `reference_mismatch`;
-   - an amount or currency mismatch returns `amount_mismatch`;
-   - otherwise it moves the order and grants or revokes.
-5. Return 200 with the result, so the provider stops retrying.
+1. **Unlock screen.** It explains the one-time lifetime unlock and shows the server's price.
+2. **Sign-in.** The student signs in with phone number, email, then the emailed code. The phone number is required, stored only, and never sent an SMS.
+3. **Buy lifetime access.** The server creates the order and returns:
+   - the order reference, `EUEE-XXXXXXXX`;
+   - the amount and currency;
+   - the enabled methods, with account name and number.
+4. **Send the money.** The student sends exactly that amount and writes the reference in the transfer's reason or note.
+5. **Report the transfer.** The form asks for:
+   - the method;
+   - the transaction reference;
+   - the amount sent;
+   - the date and time;
+   - the sender's name (optional).
 
-## What an adapter must provide (`lib/payments/provider.ts`)
+   No receipt upload: see "Not built" below.
+6. **"We are checking your payment."** The student can close the app. "Check status" asks the server again.
+7. **The outcome.**
+   - Approved: the app syncs entitlements, and papers unlock from the entitlement list only.
+   - Rejected: the student sees the reason and can start a new order.
 
-```ts
-interface PaymentProvider {
-  id: string;            // matches payment_providers.id
-  isTest: boolean;
-  startCheckout(order): Promise<{ kind: "redirect"; url } | { kind: "mock"; message }>;
-  verifyWebhook(rawBody, headers): Promise<VerifiedPaymentEvent | null>;
-  confirm(event): Promise<boolean>;
-}
-```
+## Administrator flow (studio, `/admin/payments`)
 
-## Requirements for choosing a provider
+Owners and admins only. The nav link and page are hidden from other roles, and every function checks again in the database.
 
-- It must support the chosen currency, and the payment methods students actually use (for example mobile money).
-- It must sign its webhooks (HMAC or asymmetric) and include a timestamp or nonce.
-- It must offer a server-side way to look up a transaction (for `confirm`).
-- Each transaction must have a stable unique reference and event id.
-- It must send refund and chargeback notifications, or offer an API for them.
-- It needs a sandbox for testing.
-- Its hosted checkout or redirect must work in the phone's browser, so the app holds no payment details. The app then needs `url_launcher` or a WebView to open `checkout.url`; this is not built yet, and the current build says it cannot open the payment page.
-- Its fees, and its settlement to the business account, must be acceptable.
+- **To check:** shows submitted and under-review orders, with:
+  - the student's email and phone;
+  - price, method, transaction reference, declared amount, transfer time and sender name;
+  - the student's other orders;
+  - flags: declared amount differs, transfer dated before the order, student already has access.
+- **I am checking this:** marks the order `under_review`, so two admins don't work on the same transfer.
+- **Approve and unlock:** needs the amount that actually arrived and a tick for "I found this transfer in the account records". An internal note is optional.
+- **Reject:** needs a reason for the student. An internal note is optional.
+- **Approved, then Revoke access:** needs a reason and a confirmation.
+- **History:** shows each order's audit trail.
+- **Price and accounts:** sets the price and currency, and for each method the account name, number, extra instructions and enabled. A method can't be enabled without a name and number.
 
-## The mock adapter (development only)
+## Reconciling (daily)
 
-- `PAYMENTS_PROVIDER=mock` plus `MOCK_PAYMENTS_SECRET`, on a local studio only.
-- `resolvePaymentProvider` refuses it when `VERCEL_ENV=production`.
-- The `payment_providers` row for `mock` is seeded with `enabled=false`, so `create_purchase_order` refuses it unless someone enables it in a local or throwaway database.
-- `tools/payments/mock-webhook.sh ORDER_ID completed AMOUNT CURRENCY` sends a signed event, and only to `http://localhost` or `127.0.0.1`.
+See `docs/operations-checklist.md`. In short:
+1. Open the Telebirr and CBE statements for the period.
+2. For each order under "To check", find the transfer by transaction reference, then confirm amount, time and order reference.
+3. Approve only what you found. Reject what you can't find after a reasonable wait, with a reason that tells the student what to check.
+4. Once a week, compare the "Approved" list with the statements.
 
-## Refunds and manual revocation
+## Tables and functions
 
-- A provider refund event revokes automatically.
-- A support case (chargeback, fraud) is handled with `select revoke_entitlement(user, 'all_papers_lifetime', 'reason')` from the SQL editor, by the service role. The reason is required and audited.
-- The app picks up a revocation the next time it syncs: at launch when online, on "Check access again", or when a paid download is refused. Papers already on the phone then lock.
+All are in migration `20261223000000_lifetime_unlock.sql` (not applied):
 
-## Open decisions
+- `products`: price and currency, set in the studio.
+- `payment_methods`: `telebirr` and `cbe`, seeded disabled with no details.
+- `purchase_orders`: orders and their review fields.
+- `student_accounts`: the phone number.
+- `user_entitlements`: who has access.
 
-Provider, price, currency, refund policy and record-keeping period.
+Functions:
+
+| Function | Who may call it | Purpose |
+|---|---|---|
+| `create_purchase_order` | server, service role | Create an order, or return the open one. |
+| `submit_payment` | server, service role | Record the student's transfer report. |
+| `cancel_purchase_order` | server, service role | Cancel an unpaid order. |
+| `start_payment_review` | administrator sign-in | Mark an order under review. |
+| `approve_payment` | administrator sign-in | Approve and grant the unlock. |
+| `reject_payment` | administrator sign-in | Reject, with a reason. |
+| `revoke_payment` | administrator sign-in | Revoke after a refund, chargeback or fraud. |
+| `payment_review_list` | administrator sign-in | The review queue. |
+
+The student functions are executable only by `service_role`, which the server holds. The admin functions are executable by `authenticated`, and each checks `is_admin_or_owner()` on `auth.uid()`. The service role cannot call them, so a leaked service key still can't approve a payment through them.
+
+Tests: `supabase/tests/access.sql` (run with `npm run test:db`), `tests/lifetime-unlock.test.ts`, and the app's `test/features/account/`.
+
+## Not built, on purpose
+
+- **Receipt upload.** A screenshot carries more personal data (balance, other transactions, phone number) than the reference and amount, and reconciliation works from the statement anyway. If disputes show it is needed, add it as a private bucket with short retention and admin-only read.
+- **Automatic confirmation.** Telebirr and CBE offer no merchant API we have access to. If one becomes available, it can fill `verified_amount_minor` and still leave approval to the same function.
+- **Partial payments and top-ups.** Reject with a reason. The student starts a new order for the full amount, and the founder refunds the partial transfer outside the app.
+
+## Founder decisions still open
+
+- Price and currency.
+- The Telebirr and CBE account names and numbers.
+- Refund policy, and how long payment records are kept.
+- Who besides the owner may approve.

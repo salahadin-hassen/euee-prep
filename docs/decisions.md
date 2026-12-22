@@ -1109,3 +1109,27 @@ Students get to try real papers with no friction. One simple, honest price is ea
 Tradeoff:
 
 Paid users need an email address and must be online once per phone to restore. Encryption on the phone stops casual copying of the app's files, not a determined user with a rooted phone, and nothing stops screenshots (docs/content-protection-offline.md). Provider, price, currency, refund policy and the final trial list are still open (docs/access-control.md).
+
+---
+
+# Decision 047 (NEW)
+
+## Manual Telebirr and CBE transfer, approved by an administrator; least-privilege studio sign-up
+
+Status: Proposed (built on `feature/production-readiness`; not deployed, migrations not applied)
+
+Decision:
+
+The lifetime unlock (Decision 046) is bought by manual transfer, not through a payment provider. The app shows the server's price, an order reference and the founder's Telebirr or CBE account. The student sends the money and reports the transfer: method, transaction reference, amount, time and, optionally, the sender's name. A report never grants access. An owner or administrator checks the real account statement and approves or rejects the order in the studio. The database checks their role, refuses an administrator's own order and records who decided, when and why. Price, currency and account details live in the database, are edited in the studio and are audited. Buying stays closed until they are set. The provider and webhook design of Decision 046 is removed.
+
+Student sign-in asks for a phone number before the email. The number is required, validated as an Ethiopian mobile number, and stored for the record only: no SMS is sent.
+
+New non-student sign-ups get the `pending` role, not `reviewer`. The studio admits only staff roles. Only an owner may grant or remove the owner and admin roles, nobody may change their own role, and the service key cannot change administrator roles.
+
+Reason:
+
+No affordable gateway is available yet, and students already pay this way. Approval by a person, checked in the database, is the honest trust boundary for a transfer nobody can verify automatically. Every new sign-up used to get a studio role, and public sign-up is on in production, which exposed the studio to anyone.
+
+Tradeoff:
+
+Approval is slow, from hours up to a day, and takes the founder's time every day. Fraud depends on careful checking: a forged screenshot means nothing, but approving without finding the transfer in the statement does. Payer names and phone numbers are personal data, so they are kept minimal and shown only to administrators. No receipt upload is built.
