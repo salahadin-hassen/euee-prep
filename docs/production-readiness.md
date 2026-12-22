@@ -67,15 +67,20 @@ Run on 22 December 2026:
 
 | Command | Result |
 |---|---|
-| `flutter test` (3 shards: `--total-shards 3 --shard-index 0..2`) | 281 passed, 0 failed (93 + 95 + 93) |
+| `flutter test` (3 shards: `--total-shards 3 --shard-index 0..2`) | 282 passed, 0 failed (93 + 96 + 93), re-run after the pre-deployment review |
 | `flutter analyze` | 0 errors, 0 warnings, 14 style notes |
-| `cd content-studio && npm test` | 174 passed, 0 failed |
+| `cd content-studio && npm test` | 181 passed, 0 failed (includes the end-to-end publish flow) |
 | `npm run typecheck` | Clean |
-| `npm run build` | Succeeds |
-| `npm run lint` | 2 errors, both pre-existing `setState`-in-effect (security-review S-9) |
+| `npm run build` | Succeeds. A local production server sends every security header and the report-only CSP. |
+| Access tests on a local copy of the schema | See security-review.md: one hole found (S-11), fixed in an unapplied migration |
+| `npm run lint` | Clean (S-9 fixed) |
 | `flutter build apk --release` without a key | Fails on purpose: "Release signing is not configured" |
 | `flutter build apk --release -Pallow-debug-signing=true` | Builds (24.6 MB, arm64). Not installed on a phone: none was connected. |
 | Signed `flutter build appbundle` | Not run: there is no upload key yet |
+
+## Pre-deployment review
+
+See [deployment-plan.md](deployment-plan.md) for the push and preview sequence, and [security-review.md](security-review.md) for S-11 to S-15, found on 22 December.
 
 ## Founder actions before upload
 

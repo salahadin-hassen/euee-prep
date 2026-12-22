@@ -15,6 +15,16 @@ Every paper has a **pack id**, made by `packIdFor` in `content-studio/lib/export
 - The round comes from `projects.exam_round`, which migration `content-studio/supabase/migrations/20261222000000_exam_round.sql` adds. **This migration has not been applied.** Until it is, every paper counts as round 1. The publish action reads the project with `select("*")`, so it works both before and after the migration.
 - Question ids inside a pack are `<pack id>-q<n>`, where n is the question's position. They stay the same across versions as long as the questions keep their order.
 
+### The re-sit migration
+
+Tested on a local copy of the schema with existing data (22 Dec):
+
+- It only adds a nullable `smallint` column with a `>= 1` check. Existing rows get `null`, which counts as the main sitting, so their pack ids don't change. A round of 0 is refused. Running it twice does nothing.
+- **Before it is applied:** the studio works as now. Every paper is round 1, and the collision guard refuses a second paper with the same subject, year and stream.
+- **After it is applied:** nothing changes until someone sets a round. There is no field for it in the studio yet (`create_project` doesn't take one), so a re-sit needs `update projects set exam_round = 2 where id = '…'` in the SQL editor before its first publish. Add a form field when the first re-sit paper arrives.
+- **App compatibility:** the app treats `…-r2` as an ordinary new pack id. No app change is needed.
+- **Never change the round of a paper that's already published.** Its pack id would change, and students would see it as a new paper while the old one stays installed.
+
 ### Collision guard
 
 Before publishing, the studio loads every project with the same exam year and refuses to publish if another project would get the same pack id (`packIdCollisions`). Without this guard, a second Biology 2017 natural-science paper would be published as a new *version* of the first and would replace it on students' phones. The error tells the admin to mark one paper as a re-sit or to merge the two.
@@ -56,5 +66,6 @@ The previous behaviour hard-coded `1.0.0` and overwrote the published ZIP in pla
 
 ## Tests
 
+- Studio: `content-studio/tests/publish-flow.test.ts`, the whole publish flow against an in-memory Supabase stand-in (first publish, unchanged republish writes nothing, a correction becomes 1.0.1 beside 1.0.0 with the same question ids, unreadable previous ZIP, collision refused, re-sit pack id, unapproved paper refused). There is no staging Supabase project, so this and the local schema tests are the end-to-end checks.
 - Studio: `content-studio/tests/pack-versioning.test.ts` (version order, fingerprint, next version, ZIP read-back, newest-per-pack, pack id and collisions) and `tests/export.test.ts` (version passed into the pack).
 - App: `test/features/progress/study_overview_test.dart` (pack updates group), `test/features/content/content_pack_validator_test.dart`, `test/features/content/content_import_service_test.dart` (versions coexist, failed import changes nothing), `test/features/exams/paper_download_service_test.dart` (update, failed update, dropped connection).

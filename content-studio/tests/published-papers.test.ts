@@ -23,10 +23,10 @@ const routeSource = readFileSync(
   resolve(process.cwd(), "app/api/published-papers/route.ts"),
   "utf8",
 );
-const publishActionSource = readFileSync(
-  resolve(process.cwd(), "app/(studio)/projects/[id]/_actions/publish.ts"),
-  "utf8",
-);
+// The action checks the role; lib/publish-pack.ts does the upload and upsert.
+const publishActionSource =
+  readFileSync(resolve(process.cwd(), "app/(studio)/projects/[id]/_actions/publish.ts"), "utf8") +
+  readFileSync(resolve(process.cwd(), "lib/publish-pack.ts"), "utf8");
 const pageSource = readFileSync(
   resolve(process.cwd(), "app/(studio)/projects/[id]/page.tsx"),
   "utf8",

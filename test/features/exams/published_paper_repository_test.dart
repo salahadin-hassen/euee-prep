@@ -71,6 +71,17 @@ void main() {
       expect(papers.single.downloadUrl, isNotEmpty);
     });
 
+    test('lists each paper once, at its newest version', () async {
+      final v2 = paperFromPackJson(fixtureJson(), packVersion: '1.0.10');
+      final v1 = paperFromPackJson(fixtureJson(), packVersion: '1.0.2');
+      network.catalogBody = catalogBody([physicsPaper, v2, v1]);
+
+      final papers = await repository.fetchPapers();
+
+      expect(papers, hasLength(1));
+      expect(papers.single.packVersion, '1.0.10');
+    });
+
     test('sends stream, subject, and year filters as query parameters',
         () async {
       network.catalogBody = catalogBody([physicsPaper]);

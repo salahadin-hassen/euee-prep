@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { inviteHelper, type InviteState } from "./_actions/invite";
 
@@ -18,22 +18,25 @@ interface InviteFormProps {
 const initialState: InviteState = { error: null, success: false };
 
 export function InviteForm({ projectId, reviewers, totalQuestions }: InviteFormProps) {
-  const [state, formAction, pending] = useActionState(inviteHelper, initialState);
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scope, setScope] = useState<"whole" | "range">("whole");
   const [startQ, setStartQ] = useState("");
   const [endQ, setEndQ] = useState("");
-
-  useEffect(() => {
-    if (state.success) {
-      router.refresh();
-      setOpen(false);
-      setScope("whole");
-      setStartQ("");
-      setEndQ("");
-    }
-  }, [router, state.success]);
+  const [state, formAction, pending] = useActionState(
+    async (previous: InviteState, formData: FormData) => {
+      const next = await inviteHelper(previous, formData);
+      if (next.success) {
+        router.refresh();
+        setOpen(false);
+        setScope("whole");
+        setStartQ("");
+        setEndQ("");
+      }
+      return next;
+    },
+    initialState,
+  );
 
   const startNum = startQ ? parseInt(startQ, 10) : null;
   const endNum = endQ ? parseInt(endQ, 10) : null;

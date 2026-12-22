@@ -7,17 +7,20 @@ import { revokeAssignment, type RevokeState } from "./_actions/revoke";
 const initialState: RevokeState = { error: null, success: false };
 
 export function RevokeButton({ assignmentId }: { assignmentId: string }) {
-  const [state, formAction, pending] = useActionState(revokeAssignment, initialState);
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    if (state.success) {
-      setConfirming(false);
-      router.refresh();
-    }
-  }, [router, state.success]);
+  const [state, formAction, pending] = useActionState(
+    async (previous: RevokeState, formData: FormData) => {
+      const next = await revokeAssignment(previous, formData);
+      if (next.success) {
+        setConfirming(false);
+        router.refresh();
+      }
+      return next;
+    },
+    initialState,
+  );
 
   useEffect(() => {
     if (confirming) dialogRef.current?.showModal();
