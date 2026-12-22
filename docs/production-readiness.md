@@ -74,7 +74,7 @@ Run on 22 December 2026:
 | `npm run build` | Succeeds |
 | `npm run lint` | 2 errors, both pre-existing `setState`-in-effect (security-review S-9) |
 | `flutter build apk --release` without a key | Fails on purpose: "Release signing is not configured" |
-| `flutter build apk --release -Pallow-debug-signing=true` | See the release candidate report |
+| `flutter build apk --release -Pallow-debug-signing=true` | Builds (24.6 MB, arm64). Not installed on a phone: none was connected. |
 | Signed `flutter build appbundle` | Not run: there is no upload key yet |
 
 ## Founder actions before upload
