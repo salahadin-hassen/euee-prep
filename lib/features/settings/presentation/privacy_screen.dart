@@ -30,11 +30,13 @@ class PrivacyScreen extends StatelessWidget {
     (
       'If you unlock every paper',
       'Free papers need no account. Unlocking every paper needs an email '
-          'address, so the unlock can come back on a new phone. We keep that '
-          'address, a record of each purchase and whether your account has '
-          'the unlock, and use them only to give and restore access. The '
-          'payment provider handles the payment; we do not see card or '
-          'mobile-money details.',
+          'address and a phone number, so the unlock can come back on a new '
+          'phone and we can reach you about a payment. We send no SMS. When '
+          'you report a Telebirr or CBE transfer we keep its method, '
+          'transaction reference, amount, time and, if you give it, the '
+          'sender\'s name, so we can match it to our account statement. We '
+          'never ask for your PIN, password or a code sent to your phone, and '
+          'never store them.',
     ),
     (
       'What we do not do',

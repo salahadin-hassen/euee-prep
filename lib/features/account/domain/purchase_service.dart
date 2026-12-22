@@ -4,25 +4,50 @@ import '../../../core/database/app_database.dart';
 import '../data/account_api.dart';
 import 'account_repository.dart';
 
-/// Where a purchase stands, as the server reports it.
-enum PurchaseStage { pending, completed, failed, refunded, revoked, unknown }
+/// Where an order stands, as the server reports it (docs/payments.md).
+enum PurchaseStage {
+  awaitingPayment,
+  submitted,
+  underReview,
+  approved,
+  rejected,
+  cancelled,
+  revoked,
+  unknown,
+}
 
 PurchaseStage purchaseStageOf(String status) => switch (status) {
-      'pending' => PurchaseStage.pending,
-      'completed' => PurchaseStage.completed,
-      'failed' => PurchaseStage.failed,
-      'refunded' => PurchaseStage.refunded,
+      'awaiting_payment' => PurchaseStage.awaitingPayment,
+      'submitted' => PurchaseStage.submitted,
+      'under_review' => PurchaseStage.underReview,
+      'approved' => PurchaseStage.approved,
+      'rejected' => PurchaseStage.rejected,
+      'cancelled' => PurchaseStage.cancelled,
       'revoked' => PurchaseStage.revoked,
       _ => PurchaseStage.unknown,
     };
 
-/// Starts the lifetime-unlock checkout and follows the order until the server
-/// settles it (Decision 046).
+extension PurchaseOrderStage on PurchaseOrder {
+  PurchaseStage get stage => purchaseStageOf(status);
+
+  /// The order is finished: the next purchase starts a new one.
+  bool get isClosed => switch (stage) {
+        PurchaseStage.approved ||
+        PurchaseStage.rejected ||
+        PurchaseStage.cancelled ||
+        PurchaseStage.revoked =>
+          true,
+        _ => false,
+      };
+}
+
+/// Buys the lifetime unlock by manual transfer (Decision 047).
 ///
-/// The app never reports a payment result. It creates an order (the server
-/// fixes the amount), sends the student to the provider, then reads the order
-/// status that the server derived from the provider's verified webhook. Access
-/// comes from [AccountRepository.syncEntitlements], never from this class.
+/// The server creates the order and fixes its amount and reference. The
+/// student sends the money by Telebirr or CBE, then reports the transfer
+/// here. An administrator checks it against the real account statement and
+/// approves it. Access then comes from [AccountRepository.syncEntitlements];
+/// nothing in this class, and nothing the student reports, unlocks a paper.
 class PurchaseService {
   PurchaseService({
     required AccountApi api,
@@ -44,16 +69,21 @@ class PurchaseService {
 
   Future<ProductOffer> offer() => _api.product();
 
-  /// The order still waiting on the provider, if one was started.
+  /// The order this phone started and has not seen closed, if any.
   Future<String?> pendingOrderId() => _db.getSetting(_orderSetting);
 
-  /// Creates the order, or returns the one already started: tapping "Unlock"
-  /// twice, or retrying after a dropped connection, never makes two orders.
-  Future<PurchaseOrder> start() async {
+  Future<String> _token() async {
     final token = await _account.accessToken();
     if (token == null) {
       throw const AccountApiException(AccountErrorKind.sessionExpired);
     }
+    return token;
+  }
+
+  /// Creates the order, or returns the one already open: tapping "Buy" twice,
+  /// or retrying after a dropped connection, never makes two orders.
+  Future<PurchaseOrder> start() async {
+    final token = await _token();
     var key = await _db.getSetting(_keySetting);
     if (key == null) {
       key = _newKey();
@@ -64,21 +94,33 @@ class PurchaseService {
     return order;
   }
 
-  /// Reads the order's status. When it settles, the next purchase gets a new
-  /// key, and a completed one refreshes access from the server.
-  Future<PurchaseStage> check(String orderId) async {
-    final token = await _account.accessToken();
-    if (token == null) {
-      throw const AccountApiException(AccountErrorKind.sessionExpired);
-    }
-    final stage = purchaseStageOf(await _api.orderStatus(token, orderId));
-    if (stage != PurchaseStage.pending && stage != PurchaseStage.unknown) {
-      await _forgetOrder();
-    }
-    if (stage == PurchaseStage.completed) {
+  /// Reads the order from the server. Once it is closed this phone forgets
+  /// it; an approved order refreshes access from the server.
+  Future<PurchaseOrder> refresh(String orderId) async {
+    final order = await _api.order(await _token(), orderId);
+    await _settle(order);
+    return order;
+  }
+
+  /// Reports the transfer. The order becomes "submitted"; nothing unlocks.
+  Future<PurchaseOrder> submit(String orderId, PaymentReport report) async {
+    final order = await _api.submitPayment(await _token(), orderId, report);
+    await _settle(order);
+    return order;
+  }
+
+  /// Cancels an order that has not been paid.
+  Future<void> cancel(String orderId) async {
+    await _api.cancel(await _token(), orderId);
+    await _forgetOrder();
+  }
+
+  Future<void> _settle(PurchaseOrder order) async {
+    if (!order.isClosed) return;
+    await _forgetOrder();
+    if (order.stage == PurchaseStage.approved) {
       await _account.syncEntitlements();
     }
-    return stage;
   }
 
   Future<void> _forgetOrder() => _db.transaction(() async {

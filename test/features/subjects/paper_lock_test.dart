@@ -77,7 +77,6 @@ const _offer = ProductOffer(
   productId: 'all_papers_lifetime',
   title: 'All papers, lifetime access',
   available: false,
-  testMode: false,
 );
 
 void main() {

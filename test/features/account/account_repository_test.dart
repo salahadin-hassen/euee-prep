@@ -20,6 +20,8 @@ class FakeServer {
         (_, __) => const HttpResult(202, '{"sent":true}');
     network.routes['POST /api/account/verify'] = (_, body) {
       final b = body as Map;
+      phones.add(b['phone'] as String?);
+      if (b['phone'] == null) return const HttpResult(400, '{}');
       if (b['code'] != '123456') return const HttpResult(401, '{}');
       return _session(users[b['email']]!);
     };
@@ -53,14 +55,41 @@ class FakeServer {
       keys.add(key);
       final id = orders.putIfAbsent('$user|$key',
           () => '00000000-0000-4000-8000-00000000000${orders.length + 1}');
-      return HttpResult(201, jsonEncode({
+      routeOrder(id);
+      return HttpResult(201, jsonEncode(_order(id)));
+    };
+  }
+
+  Map<String, Object?> _order(String id) => {
         'order_id': id,
-        'status': orderStatus[id] ?? 'pending',
+        'reference': 'EUEE-TEST${id.substring(id.length - 4)}',
+        'status': orderStatus[id] ?? 'awaiting_payment',
         'amount_minor': 1000,
         'currency': 'TST',
-        'test_mode': true,
-        'checkout': {'kind': 'mock', 'message': 'test'},
-      }));
+        'rejection_reason': rejection[id],
+        'transaction_reference': submitted[id]?['transaction_reference'],
+      };
+
+  void routeOrder(String id) {
+    network.routes['GET /api/purchases/$id'] = (headers, _) => _bearer(headers) == null
+        ? const HttpResult(401, '{}')
+        : HttpResult(200, jsonEncode(_order(id)));
+    network.routes['POST /api/purchases/$id/submit'] = (headers, body) {
+      if (_bearer(headers) == null) return const HttpResult(401, '{}');
+      if ((orderStatus[id] ?? 'awaiting_payment') != 'awaiting_payment') {
+        return const HttpResult(409, '{"error":"This order has already been reported or closed.","reason":"invalid_state"}');
+      }
+      submitted[id] = Map<String, Object?>.from(body as Map);
+      orderStatus[id] = 'submitted';
+      return HttpResult(200, jsonEncode(_order(id)));
+    };
+    network.routes['POST /api/purchases/$id/cancel'] = (headers, _) {
+      if (_bearer(headers) == null) return const HttpResult(401, '{}');
+      if ((orderStatus[id] ?? 'awaiting_payment') != 'awaiting_payment') {
+        return const HttpResult(409, '{"reason":"invalid_state"}');
+      }
+      orderStatus[id] = 'cancelled';
+      return HttpResult(200, jsonEncode({'order_id': id, 'status': 'cancelled'}));
     };
   }
 
@@ -73,6 +102,9 @@ class FakeServer {
   final keys = <String>[];
   final orders = <String, String>{};
   final orderStatus = <String, String>{};
+  final rejection = <String, String>{};
+  final submitted = <String, Map<String, Object?>>{};
+  final phones = <String?>[];
   bool offline = false;
   int _n = 0;
 
@@ -91,15 +123,6 @@ class FakeServer {
       'expires_in': 3600,
       'user': {'id': user, 'email': users.entries.firstWhere((e) => e.value == user).key},
     }));
-  }
-
-  void routeOrderStatus() {
-    network.routes.removeWhere((k, _) => k.startsWith('GET /api/purchases/'));
-    for (final id in orders.values) {
-      network.routes['GET /api/purchases/$id'] = (headers, _) => _bearer(headers) == null
-          ? const HttpResult(401, '{}')
-          : HttpResult(200, jsonEncode({'order_id': id, 'status': orderStatus[id] ?? 'pending'}));
-    }
   }
 }
 
@@ -139,27 +162,33 @@ void main() {
   group('sign-in and restore', () {
     test('restores a purchase made on another phone', () async {
       server.owners.add('user-a');
-      final summary = await repo().signIn('a@x.test', '123456');
+      final summary = await repo().signIn('a@x.test', '+251911223344', '123456');
       expect(summary.hasLifetimeAccess, isTrue);
       expect(await repo().hasLifetimeAccess(), isTrue,
           reason: 'a fresh repository (app restart) reads the cache');
     });
 
+    test('sends the phone number with the code, for the record only', () async {
+      await repo().signIn('a@x.test', '+251911223344', '123456');
+      expect(server.phones, ['+251911223344']);
+      expect(network.sent.where((r) => r.contains('sms')), isEmpty);
+    });
+
     test('a wrong code signs nobody in', () async {
-      await expectLater(repo().signIn('a@x.test', '000000'),
+      await expectLater(repo().signIn('a@x.test', '+251911223344', '000000'),
           throwsA(isA<AccountApiException>().having(
               (e) => e.kind, 'kind', AccountErrorKind.invalidCode)));
       expect(await repo().current(), isNull);
     });
 
     test('signing in without a purchase unlocks nothing', () async {
-      final summary = await repo().signIn('b@x.test', '123456');
+      final summary = await repo().signIn('b@x.test', '+251911223344', '123456');
       expect(summary.hasLifetimeAccess, isFalse);
     });
 
     test('the refresh token is stored sealed, never the access token',
         () async {
-      await repo().signIn('a@x.test', '123456');
+      await repo().signIn('a@x.test', '+251911223344', '123456');
       final row = await db.select(db.accountSessions).getSingle();
       expect(ContentCipher.isSealed(row.refreshToken), isTrue);
       expect(row.refreshToken, isNot(contains('rt-')));
@@ -173,7 +202,7 @@ void main() {
   group('offline', () {
     test('access confirmed once keeps working with no connection', () async {
       server.owners.add('user-a');
-      await repo().signIn('a@x.test', '123456');
+      await repo().signIn('a@x.test', '+251911223344', '123456');
       network.routes.clear();
       expect(await repo().hasLifetimeAccess(), isTrue);
     });
@@ -181,7 +210,7 @@ void main() {
     test('a failed sync leaves the cached access as it was', () async {
       server.owners.add('user-a');
       final r = repo();
-      await r.signIn('a@x.test', '123456');
+      await r.signIn('a@x.test', '+251911223344', '123456');
       server.offline = true;
       await expectLater(r.syncEntitlements(), throwsA(isA<AccountApiException>()));
       expect(await r.hasLifetimeAccess(), isTrue);
@@ -193,10 +222,10 @@ void main() {
         () async {
       server.owners.add('user-a');
       final r = repo();
-      await r.signIn('a@x.test', '123456');
+      await r.signIn('a@x.test', '+251911223344', '123456');
       expect(await r.hasLifetimeAccess(), isTrue);
 
-      final b = await r.signIn('b@x.test', '123456');
+      final b = await r.signIn('b@x.test', '+251911223344', '123456');
       expect(b.userId, 'user-b');
       expect(b.hasLifetimeAccess, isFalse);
       expect(await db.select(db.accountEntitlements).get(), isEmpty);
@@ -205,7 +234,7 @@ void main() {
     test('a refund or revocation is picked up on the next sync', () async {
       server.owners.add('user-a');
       final r = repo();
-      await r.signIn('a@x.test', '123456');
+      await r.signIn('a@x.test', '+251911223344', '123456');
       server.owners.clear();
       expect(await r.syncEntitlements(), isFalse);
       expect(await r.hasLifetimeAccess(), isFalse);
@@ -214,7 +243,7 @@ void main() {
     test('signing out locks paid papers and forgets the session', () async {
       server.owners.add('user-a');
       final r = repo();
-      await r.signIn('a@x.test', '123456');
+      await r.signIn('a@x.test', '+251911223344', '123456');
       await r.signOut();
       expect(await r.current(), isNull);
       expect(await r.hasLifetimeAccess(), isFalse);
@@ -226,7 +255,7 @@ void main() {
     test('an expired access token is refreshed once and the refresh token rotates',
         () async {
       final r = repo();
-      await r.signIn('a@x.test', '123456');
+      await r.signIn('a@x.test', '+251911223344', '123456');
       final first = await r.accessToken();
       expect(server.refreshCalls, isEmpty);
 
@@ -245,7 +274,7 @@ void main() {
 
     test('after a restart the stored refresh token gets a new access token',
         () async {
-      await repo().signIn('a@x.test', '123456');
+      await repo().signIn('a@x.test', '+251911223344', '123456');
       final token = await repo().accessToken();
       expect(token, isNotNull);
       expect(server.refreshCalls, hasLength(1));
@@ -254,7 +283,7 @@ void main() {
     test('a rejected refresh asks for sign-in but keeps confirmed access',
         () async {
       server.owners.add('user-a');
-      await repo().signIn('a@x.test', '123456');
+      await repo().signIn('a@x.test', '+251911223344', '123456');
       server.refreshTokens.clear();
       final r = repo();
       expect(await r.accessToken(), isNull);
@@ -266,7 +295,7 @@ void main() {
     test('restored onto another phone: the session cannot be read, sign in again',
         () async {
       server.owners.add('user-a');
-      await repo().signIn('a@x.test', '123456');
+      await repo().signIn('a@x.test', '+251911223344', '123456');
       wrapper.lost = true;
       final summary = await repo().current();
       expect(summary!.needsSignIn, isTrue);
@@ -290,7 +319,7 @@ void main() {
 
     test('tapping twice reuses one idempotency key and one order', () async {
       final r = repo();
-      await r.signIn('b@x.test', '123456');
+      await r.signIn('b@x.test', '+251911223344', '123456');
       final p = purchases(r);
       final a = await p.start();
       final b = await p.start();
@@ -299,58 +328,107 @@ void main() {
       expect(await p.pendingOrderId(), a.orderId);
     });
 
-    test('pending grants nothing; access comes only from the server', () async {
+    PaymentReport report() => PaymentReport(
+          method: 'telebirr',
+          transactionReference: 'ABC12345',
+          amountMinor: 1000,
+          paidAt: DateTime.utc(2026, 12, 22, 9),
+          payerName: 'Abebe',
+        );
+
+    test('a new order waits for payment and grants nothing', () async {
       final r = repo();
-      await r.signIn('b@x.test', '123456');
-      final p = purchases(r);
-      final order = await p.start();
-      server.routeOrderStatus();
-      expect(await p.check(order.orderId), PurchaseStage.pending);
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      final order = await purchases(r).start();
+      expect(order.stage, PurchaseStage.awaitingPayment);
+      expect(order.reference, startsWith('EUEE-'));
       expect(await r.hasLifetimeAccess(), isFalse);
     });
 
-    test('completed: access is read back from the server and the order is forgotten',
+    test('reporting a transfer sends only the report fields, and grants nothing',
         () async {
       final r = repo();
-      await r.signIn('b@x.test', '123456');
+      await r.signIn('b@x.test', '+251911223344', '123456');
       final p = purchases(r);
       final order = await p.start();
-      server.orderStatus[order.orderId] = 'completed';
-      server.owners.add('user-b');
-      server.routeOrderStatus();
+      final after = await p.submit(order.orderId, report());
+      expect(after.stage, PurchaseStage.submitted);
+      expect(server.submitted[order.orderId]!.keys.toSet(), {
+        'payment_method', 'transaction_reference', 'amount_minor', 'paid_at', 'payer_name',
+      });
+      expect(await r.hasLifetimeAccess(), isFalse);
+      expect(await p.pendingOrderId(), order.orderId,
+          reason: 'still open: the app keeps following it');
+    });
 
-      expect(await p.check(order.orderId), PurchaseStage.completed);
+    test('approved: access is read back from the server and the order is forgotten',
+        () async {
+      final r = repo();
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      final p = purchases(r);
+      final order = await p.start();
+      await p.submit(order.orderId, report());
+      server.orderStatus[order.orderId] = 'approved';
+      server.owners.add('user-b');
+
+      expect((await p.refresh(order.orderId)).stage, PurchaseStage.approved);
       expect(await r.hasLifetimeAccess(), isTrue);
       expect(await p.pendingOrderId(), isNull);
     });
 
-    test('a completed order the server has not granted unlocks nothing',
+    test('an approved order the server has not granted unlocks nothing',
         () async {
       final r = repo();
-      await r.signIn('b@x.test', '123456');
+      await r.signIn('b@x.test', '+251911223344', '123456');
       final p = purchases(r);
       final order = await p.start();
-      server.orderStatus[order.orderId] = 'completed';
-      server.routeOrderStatus();
+      server.orderStatus[order.orderId] = 'approved';
 
-      await p.check(order.orderId);
+      await p.refresh(order.orderId);
       expect(await r.hasLifetimeAccess(), isFalse,
           reason: 'only the entitlement list grants access');
     });
 
-    test('failed: nothing unlocks, and the next attempt gets a new key',
+    test('rejected: the reason reaches the student, nothing unlocks, and the next attempt is a new order',
         () async {
       final r = repo();
-      await r.signIn('b@x.test', '123456');
+      await r.signIn('b@x.test', '+251911223344', '123456');
       final p = purchases(r);
       final order = await p.start();
-      server.orderStatus[order.orderId] = 'failed';
-      server.routeOrderStatus();
+      await p.submit(order.orderId, report());
+      server.orderStatus[order.orderId] = 'rejected';
+      server.rejection[order.orderId] = 'No transfer with that reference.';
 
-      expect(await p.check(order.orderId), PurchaseStage.failed);
+      final after = await p.refresh(order.orderId);
+      expect(after.stage, PurchaseStage.rejected);
+      expect(after.rejectionReason, 'No transfer with that reference.');
       expect(await r.hasLifetimeAccess(), isFalse);
       await p.start();
       expect(server.keys.toSet(), hasLength(2));
+    });
+
+    test('a second report of the same order is refused with the server message',
+        () async {
+      final r = repo();
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      final p = purchases(r);
+      final order = await p.start();
+      await p.submit(order.orderId, report());
+      await expectLater(
+        p.submit(order.orderId, report()),
+        throwsA(isA<AccountApiException>()
+            .having((e) => e.kind, 'kind', AccountErrorKind.conflict)),
+      );
+    });
+
+    test('cancelling forgets the order', () async {
+      final r = repo();
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      final p = purchases(r);
+      final order = await p.start();
+      await p.cancel(order.orderId);
+      expect(await p.pendingOrderId(), isNull);
+      expect(server.orderStatus[order.orderId], 'cancelled');
     });
   });
 }

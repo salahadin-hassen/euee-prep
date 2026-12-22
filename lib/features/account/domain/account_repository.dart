@@ -67,12 +67,15 @@ class AccountRepository {
     return _store.hasActive(session.userId, lifetimeProductId);
   }
 
-  Future<void> requestCode(String email) => _api.requestCode(email.trim());
+  /// [phone] must already be normalised (see [normalisePhone]). It is sent
+  /// for the record only: no SMS is ever sent to it.
+  Future<void> requestCode(String email, String phone) =>
+      _api.requestCode(email.trim(), phone);
 
   /// Signs in with the emailed code, then restores access from the server.
   /// Signing in as someone else replaces the previous account and its access.
-  Future<AccountSummary> signIn(String email, String code) async {
-    final tokens = await _api.verifyCode(email.trim(), code.trim());
+  Future<AccountSummary> signIn(String email, String phone, String code) async {
+    final tokens = await _api.verifyCode(email.trim(), phone, code.trim());
     final previous = await _store.session();
     if (previous != null && previous.userId != tokens.userId) {
       await _store.clear();

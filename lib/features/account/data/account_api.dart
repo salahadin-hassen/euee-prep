@@ -9,6 +9,10 @@ enum AccountErrorKind {
   sessionExpired,
   unavailable,
   alreadyOwned,
+
+  /// The server refused the step (order closed, reference already used);
+  /// its message says why.
+  conflict,
   server,
 }
 
@@ -52,54 +56,127 @@ class RemoteEntitlement {
   final String? revokedAt;
 }
 
-/// The lifetime unlock as the server offers it. Price is null until the
-/// founder sets it; [available] is false until a payment provider is live.
+/// Where a student can send the money. Every detail comes from the server,
+/// set by the founder in the studio; the app holds no account numbers.
+class PaymentMethod {
+  const PaymentMethod({
+    required this.id,
+    required this.displayName,
+    required this.accountName,
+    required this.accountNumber,
+    this.instructions,
+  });
+
+  final String id;
+  final String displayName;
+  final String accountName;
+  final String accountNumber;
+  final String? instructions;
+}
+
+/// The lifetime unlock as the server offers it. [available] is false, and
+/// [paymentMethods] empty, until the founder sets a price and an account.
 class ProductOffer {
   const ProductOffer({
     required this.productId,
     required this.title,
     required this.available,
-    required this.testMode,
     this.priceMinor,
     this.currency,
+    this.paymentMethods = const [],
   });
 
   final String productId;
   final String title;
   final bool available;
-  final bool testMode;
   final int? priceMinor;
   final String? currency;
+  final List<PaymentMethod> paymentMethods;
 }
 
+/// An order as the student sees it. The amount, currency and reference are
+/// the server's; the app only displays them.
 class PurchaseOrder {
   const PurchaseOrder({
     required this.orderId,
+    required this.reference,
     required this.status,
     required this.amountMinor,
     required this.currency,
-    required this.testMode,
-    required this.checkoutKind,
-    this.checkoutUrl,
-    this.checkoutMessage,
+    this.paymentMethod,
+    this.transactionReference,
+    this.declaredAmountMinor,
+    this.paidAt,
+    this.rejectionReason,
   });
 
   final String orderId;
+  final String reference;
   final String status;
   final int amountMinor;
   final String currency;
-  final bool testMode;
+  final String? paymentMethod;
+  final String? transactionReference;
+  final int? declaredAmountMinor;
+  final String? paidAt;
+  final String? rejectionReason;
 
-  /// `redirect` (a provider page) or `mock` (development only).
-  final String checkoutKind;
-  final String? checkoutUrl;
-  final String? checkoutMessage;
+  factory PurchaseOrder.fromJson(Map<String, dynamic> j) {
+    final id = j['order_id'];
+    final reference = j['reference'];
+    final status = j['status'];
+    final amount = j['amount_minor'];
+    final currency = j['currency'];
+    if (id is! String || reference is! String || status is! String ||
+        amount is! num || currency is! String) {
+      throw const AccountApiException(AccountErrorKind.server, 'bad order');
+    }
+    return PurchaseOrder(
+      orderId: id,
+      reference: reference,
+      status: status,
+      amountMinor: amount.toInt(),
+      currency: currency,
+      paymentMethod: j['payment_method'] as String?,
+      transactionReference: j['transaction_reference'] as String?,
+      declaredAmountMinor: (j['declared_amount_minor'] as num?)?.toInt(),
+      paidAt: j['paid_at'] as String?,
+      rejectionReason: j['rejection_reason'] as String?,
+    );
+  }
+}
+
+/// What the student reports after sending money. Never a PIN, password or
+/// one-time code: there is no field for one.
+class PaymentReport {
+  const PaymentReport({
+    required this.method,
+    required this.transactionReference,
+    required this.amountMinor,
+    required this.paidAt,
+    this.payerName,
+  });
+
+  final String method;
+  final String transactionReference;
+  final int amountMinor;
+  final DateTime paidAt;
+  final String? payerName;
+
+  Map<String, Object?> toJson() => {
+        'payment_method': method,
+        'transaction_reference': transactionReference,
+        'amount_minor': amountMinor,
+        'paid_at': paidAt.toUtc().toIso8601String(),
+        if (payerName != null && payerName!.trim().isNotEmpty)
+          'payer_name': payerName!.trim(),
+      };
 }
 
 /// Student account and purchase endpoints of the studio server
-/// (docs/access-control.md). The app never reports a payment result: it only
-/// reads the order status and entitlements the server derives from verified
-/// provider events.
+/// (docs/access-control.md, docs/payments.md). The app reports a transfer the
+/// student made; only an administrator, after checking the account statement,
+/// approves it. Access comes from the entitlement list alone.
 class AccountApi {
   AccountApi({required NetworkClient network, required String baseUrl})
       : _network = network,
@@ -142,6 +219,7 @@ class AccountApi {
         401 => on401,
         409 when r.json['reason'] == 'already_owned' =>
           AccountErrorKind.alreadyOwned,
+        409 || 404 => AccountErrorKind.conflict,
         429 => AccountErrorKind.tooManyAttempts,
         503 => AccountErrorKind.unavailable,
         _ => AccountErrorKind.server,
@@ -167,14 +245,15 @@ class AccountApi {
     );
   }
 
-  Future<void> requestCode(String email) async {
-    final r = await _send('POST', '/api/account/code', body: {'email': email});
+  Future<void> requestCode(String email, String phone) async {
+    final r = await _send('POST', '/api/account/code',
+        body: {'email': email, 'phone': phone});
     if (!r.isSuccess) _fail(r);
   }
 
-  Future<SessionTokens> verifyCode(String email, String code) async {
+  Future<SessionTokens> verifyCode(String email, String phone, String code) async {
     final r = await _send('POST', '/api/account/verify',
-        body: {'email': email, 'code': code});
+        body: {'email': email, 'phone': phone, 'code': code});
     if (!r.isSuccess) _fail(r, on401: AccountErrorKind.invalidCode);
     return _tokens(r.json);
   }
@@ -209,13 +288,27 @@ class AccountApi {
     final r = await _send('GET', '/api/purchases/product');
     if (!r.isSuccess) _fail(r);
     final j = r.json;
+    final methods = j['payment_methods'];
     return ProductOffer(
       productId: j['product_id'] as String? ?? 'all_papers_lifetime',
       title: j['title'] as String? ?? 'All papers, lifetime access',
       available: j['available'] == true,
-      testMode: j['test_mode'] == true,
       priceMinor: (j['price_minor'] as num?)?.toInt(),
       currency: j['currency'] as String?,
+      paymentMethods: [
+        if (methods is List)
+          for (final m in methods.whereType<Map<String, dynamic>>())
+            if (m['id'] is String &&
+                m['account_name'] is String &&
+                m['account_number'] is String)
+              PaymentMethod(
+                id: m['id'] as String,
+                displayName: m['display_name'] as String? ?? m['id'] as String,
+                accountName: m['account_name'] as String,
+                accountNumber: m['account_number'] as String,
+                instructions: m['instructions'] as String?,
+              ),
+      ],
     );
   }
 
@@ -225,24 +318,29 @@ class AccountApi {
         headers: _bearer(accessToken),
         body: {'idempotency_key': idempotencyKey});
     if (!r.isSuccess) _fail(r);
-    final j = r.json;
-    final checkout = j['checkout'] as Map<String, dynamic>? ?? const {};
-    return PurchaseOrder(
-      orderId: j['order_id'] as String,
-      status: j['status'] as String,
-      amountMinor: (j['amount_minor'] as num).toInt(),
-      currency: j['currency'] as String,
-      testMode: j['test_mode'] == true,
-      checkoutKind: checkout['kind'] as String? ?? 'unknown',
-      checkoutUrl: checkout['url'] as String?,
-      checkoutMessage: checkout['message'] as String?,
-    );
+    return PurchaseOrder.fromJson(r.json);
   }
 
-  Future<String> orderStatus(String accessToken, String orderId) async {
+  Future<PurchaseOrder> order(String accessToken, String orderId) async {
     final r = await _send('GET', '/api/purchases/${Uri.encodeComponent(orderId)}',
         headers: _bearer(accessToken));
     if (!r.isSuccess) _fail(r);
-    return r.json['status'] as String? ?? 'unknown';
+    return PurchaseOrder.fromJson(r.json);
+  }
+
+  Future<PurchaseOrder> submitPayment(
+      String accessToken, String orderId, PaymentReport report) async {
+    final r = await _send(
+        'POST', '/api/purchases/${Uri.encodeComponent(orderId)}/submit',
+        headers: _bearer(accessToken), body: report.toJson());
+    if (!r.isSuccess) _fail(r);
+    return PurchaseOrder.fromJson(r.json);
+  }
+
+  Future<void> cancel(String accessToken, String orderId) async {
+    final r = await _send(
+        'POST', '/api/purchases/${Uri.encodeComponent(orderId)}/cancel',
+        headers: _bearer(accessToken));
+    if (!r.isSuccess) _fail(r);
   }
 }

@@ -5,10 +5,12 @@ import '../../../core/design/app_button.dart';
 import '../../../core/design/app_text_field.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/providers.dart';
+import '../domain/phone.dart';
 import 'account_messages.dart';
 
 /// Email-code sign-in, also the way to restore a purchase on a new phone.
-/// No password: the server emails a one-time code.
+/// No password: the server emails a one-time code. A phone number is required
+/// for the record (so the founder can reach a buyer); no SMS is sent to it.
 class SignInForm extends ConsumerStatefulWidget {
   const SignInForm({super.key, this.onSignedIn});
 
@@ -19,6 +21,7 @@ class SignInForm extends ConsumerStatefulWidget {
 }
 
 class _SignInFormState extends ConsumerState<SignInForm> {
+  final _phone = TextEditingController();
   final _email = TextEditingController();
   final _code = TextEditingController();
   bool _codeSent = false;
@@ -27,6 +30,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
 
   @override
   void dispose() {
+    _phone.dispose();
     _email.dispose();
     _code.dispose();
     super.dispose();
@@ -46,20 +50,33 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     }
   }
 
+  static const String phoneError =
+      'Enter your phone number, for example 0911 223344.';
+
   Future<void> _sendCode() => _run(() async {
+        final phone = normalisePhone(_phone.text);
+        if (phone == null) {
+          setState(() => _error = phoneError);
+          return;
+        }
         final email = _email.text.trim();
         if (!email.contains('@')) {
           setState(() => _error = 'Enter your email address.');
           return;
         }
-        await ref.read(accountRepositoryProvider).requestCode(email);
+        await ref.read(accountRepositoryProvider).requestCode(email, phone);
         if (mounted) setState(() => _codeSent = true);
       });
 
   Future<void> _verify() => _run(() async {
+        final phone = normalisePhone(_phone.text);
+        if (phone == null) {
+          setState(() => _error = phoneError);
+          return;
+        }
         await ref
             .read(accountRepositoryProvider)
-            .signIn(_email.text, _code.text);
+            .signIn(_email.text, phone, _code.text);
         ref.read(accountRevisionProvider.notifier).state++;
         ref.read(studyRevisionProvider.notifier).state++;
         widget.onSignedIn?.call();
@@ -70,6 +87,15 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        AppTextField(
+          key: const Key('account-phone'),
+          controller: _phone,
+          label: 'Phone number',
+          hintText: '0911 223344',
+          keyboardType: TextInputType.phone,
+          enabled: !_codeSent,
+        ),
+        const SizedBox(height: AppSpacing.spaceMs),
         AppTextField(
           key: const Key('account-email'),
           controller: _email,

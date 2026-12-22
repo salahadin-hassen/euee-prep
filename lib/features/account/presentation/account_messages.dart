@@ -18,6 +18,8 @@ String accountErrorText(Object error) {
     AccountErrorKind.sessionExpired => 'Sign in again to continue.',
     AccountErrorKind.unavailable => 'Buying is not open yet.',
     AccountErrorKind.alreadyOwned => 'This account already has every paper.',
+    AccountErrorKind.conflict =>
+      error.message ?? 'That cannot be done for this order any more.',
     AccountErrorKind.server => 'The server could not do that. Try again later.',
   };
 }
@@ -28,4 +30,15 @@ String? priceText(int? minor, String? currency) {
   final whole = minor ~/ 100;
   final cents = (minor % 100).toString().padLeft(2, '0');
   return '$whole.$cents $currency';
+}
+
+/// "350" or "350.50" → 35000 / 35050 minor units; null when not a positive
+/// amount. Same rule as the studio's parseMajorAmount.
+int? parseMajorAmount(String raw) {
+  final m = RegExp(r'^(\d{1,9})(?:\.(\d{1,2}))?$')
+      .firstMatch(raw.replaceAll(RegExp(r'[\s,]'), ''));
+  if (m == null) return null;
+  final minor =
+      int.parse(m.group(1)!) * 100 + int.parse((m.group(2) ?? '').padRight(2, '0'));
+  return minor > 0 ? minor : null;
 }
