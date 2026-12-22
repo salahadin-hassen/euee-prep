@@ -1243,7 +1243,8 @@ def run(
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Run Gemini-assisted scanned EUEE extraction.")
-    parser.add_argument("--pdf", type=Path, default=Path("test/fixtures/formal_exam.pdf"))
+    # Exam scans are never kept in this repository (docs/content-security-audit.md).
+    parser.add_argument("--pdf", type=Path, required=True, help="Path to an exam scan outside the repository")
     parser.add_argument("--output", type=Path, default=Path("tools/content_pipeline/output/formal_exam"))
     parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL"))
     parser.add_argument("--dpi", type=int, default=180)

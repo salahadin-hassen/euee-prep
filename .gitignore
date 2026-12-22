@@ -53,11 +53,10 @@ tools/content_pipeline/output/
 /android/app/profile
 /android/app/release
 
-# Exam source material and built content must never enter this public
-# repository (docs/content-security-audit.md). Papers live in
-# ~/projects/euee-papers-<year>/, outside the repo. The two PDFs already
-# tracked are known exceptions awaiting a founder decision (C-1); see
-# content-studio/tests/repo-hygiene.test.ts.
+# Exam source material and built content must never enter this repository
+# (docs/content-security-audit.md, C-1). Papers live in
+# ~/projects/euee-papers-<year>/, outside the repo.
+# content-studio/tests/repo-hygiene.test.ts enforces this for tracked files.
 *.pdf
 *.zip
 *.sqlite
@@ -66,3 +65,23 @@ tools/content_pipeline/output/
 content-pack.json
 **/euee-papers-*/
 **/review.html
+content-pack.sig
+*.7z
+*.rar
+*.tar
+*.tgz
+*.djvu
+*.tif
+*.tiff
+*.heic
+*.doc
+*.docx
+*.odt
+*.rtf
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+*.csv
+*.tsv
+*.epub

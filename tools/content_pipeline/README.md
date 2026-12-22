@@ -29,7 +29,7 @@ Run the real scanned-paper workflow:
 
 ```
 python tools/content_pipeline/ai_extraction.py `
-  --pdf test/fixtures/formal_exam.pdf `
+  --pdf ~/projects/euee-papers-<year>/<subject>/<scan>.pdf `
   --output tools/content_pipeline/output/formal_exam `
   --pages 1
 ```
