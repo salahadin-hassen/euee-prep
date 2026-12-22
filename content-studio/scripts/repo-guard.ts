@@ -1,0 +1,72 @@
+/**
+ * Refuses exam material, built packs, question banks and credentials in this
+ * public repository, in the current tree or in any commit of a range.
+ *
+ *   node --experimental-strip-types scripts/repo-guard.ts --tree
+ *   node --experimental-strip-types scripts/repo-guard.ts --range origin/master..HEAD
+ *
+ * --range checks every file each commit in the range adds or changes, so a
+ * scan added in one commit and deleted in a later one still fails: merging
+ * without squashing would otherwise bring it into history (docs/git-history-cleanup.md).
+ * Output names files and the kind of problem only, never the matching text.
+ */
+import { execFileSync } from "node:child_process";
+import { binaryKind, forbiddenReason } from "../lib/repo-guard.ts";
+
+const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+const MAX_TEXT_BYTES = 5_000_000;
+/** Binary files that are part of the build and may be committed. */
+const ALLOWED_BINARY = [/^android\/gradle\/wrapper\/gradle-wrapper\.jar$/];
+
+function git(args: string[]): Buffer {
+  return execFileSync("git", ["-C", ROOT, ...args], { maxBuffer: 256 * 1024 * 1024 });
+}
+
+/** Problem with one blob at a path, or null. */
+export function blobProblem(path: string, bytes: Buffer): string | null {
+  const kind = binaryKind(bytes);
+  if (kind && !ALLOWED_BINARY.some((re) => re.test(path))) {
+    const isAllowedImage = kind === "JPEG image" && /\.jpe?g$/i.test(path) && forbiddenReason(path) === null;
+    if (!isAllowedImage) return `content is a ${kind}`;
+  }
+  const text = !kind && bytes.length <= MAX_TEXT_BYTES && !bytes.includes(0) ? bytes.toString("utf8") : undefined;
+  return forbiddenReason(path, text);
+}
+
+function checkTree(): string[] {
+  const out: string[] = [];
+  const paths = git(["ls-files", "-z"]).toString("utf8").split("\0").filter(Boolean);
+  for (const path of paths) {
+    let bytes: Buffer;
+    try {
+      bytes = git(["cat-file", "blob", `:${path}`]);
+    } catch {
+      continue; // a submodule or an unreadable entry: nothing to check
+    }
+    const problem = blobProblem(path, bytes);
+    if (problem) out.push(`${path}: ${problem}`);
+  }
+  return out;
+}
+
+function checkRange(range: string): string[] {
+  const out: string[] = [];
+  const commits = git(["rev-list", "--no-merges", range]).toString("utf8").split("\n").filter(Boolean);
+  for (const commit of commits) {
+    const changed = git(["diff-tree", "--no-commit-id", "--root", "-r", "-z", "--diff-filter=ACMR", "--name-only", commit])
+      .toString("utf8").split("\0").filter(Boolean);
+    for (const path of changed) {
+      const problem = blobProblem(path, git(["cat-file", "blob", `${commit}:${path}`]));
+      if (problem) out.push(`${commit.slice(0, 12)} ${path}: ${problem}`);
+    }
+  }
+  console.log(`checked ${commits.length} commit(s) in ${range}`);
+  return out;
+}
+
+const args = process.argv.slice(2);
+const rangeAt = args.indexOf("--range");
+const problems = rangeAt >= 0 ? checkRange(args[rangeAt + 1] ?? "") : checkTree();
+for (const p of problems) console.error(`FAIL ${p}`);
+console.log(problems.length === 0 ? "OK" : `${problems.length} problem(s)`);
+process.exit(problems.length === 0 ? 0 : 1);

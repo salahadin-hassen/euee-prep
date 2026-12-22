@@ -9,41 +9,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { forbiddenReason } from "../lib/repo-guard.ts";
 
 const ROOT = join(process.cwd(), "..");
-
-/** Scans, archives, databases and office documents: never in the repo. */
-const FORBIDDEN_TYPES =
-  /\.(pdf|zip|7z|rar|tar|gz|tgz|sqlite3?|db|djvu|tiff?|heic|docx?|odt|rtf|pptx?|xlsx?|csv|tsv|epub|jks|keystore|p12)$/i;
-
-/** Images are allowed only where the app's own icons and art live. */
-const IMAGE = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
-const IMAGE_FOLDERS = [
-  /^android\/app\/src\/main\/res\//,
-  /^ios\/Runner\/Assets\.xcassets\//,
-  /^macos\/Runner\/Assets\.xcassets\//,
-  /^web\//,
-  /^tools\/icon\//,
-];
-
-/** Names that only the paper pipeline produces. */
-const PIPELINE_NAMES = /(^|\/)(content-pack\.json|content-pack\.sig|review\.html)$|(^|\/)euee-papers-[^/]+\//;
-
-const MAX_QUESTION_FIELDS = 10;
-
-/** Why a tracked path is not allowed, or null when it's fine. */
-function forbiddenReason(path: string, text?: string): string | null {
-  if (FORBIDDEN_TYPES.test(path)) return "scan, archive, database, document or key file";
-  if (PIPELINE_NAMES.test(path)) return "paper pipeline output";
-  if (IMAGE.test(path) && !IMAGE_FOLDERS.some((re) => re.test(path))) {
-    return "image outside the app's icon folders (could be a scan or diagram)";
-  }
-  if (text !== undefined && /\.(json|jsonl|ndjson|txt|md|html)$/i.test(path)) {
-    const fields = (text.match(/"(prompt|question_text|correct_choice_index)"\s*:/g) ?? []).length;
-    if (fields > MAX_QUESTION_FIELDS) return `holds ${fields} question fields`;
-  }
-  return null;
-}
 
 describe("the classifier", () => {
   const forbidden = [

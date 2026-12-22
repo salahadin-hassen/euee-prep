@@ -9,8 +9,10 @@
  *   GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY
  *                                github mode, preferred: a GitHub App with
  *                                Contents: read on that repository only
- *   CONTENT_SOURCE_TOKEN         github mode, alternative: a fine-grained
- *                                token with Contents: read on that repository
+ *   CONTENT_SOURCE_TOKEN         github mode, alternative outside production:
+ *                                a fine-grained token with Contents: read on
+ *                                that repository (refused when VERCEL_ENV is
+ *                                production)
  *
  * Unset means disabled: the studio works exactly as before, and nothing
  * contacts GitHub.
@@ -88,6 +90,12 @@ export function configuredContentSource(env: Env = process.env, overrides: Sourc
       fetch: overrides.fetch,
     });
   } else if (status.credential === "token") {
+    // A static token never expires by itself and is not narrowed per request,
+    // so production must use the GitHub App; tokens are for preview and local
+    // testing only (docs/content-pipeline.md, "Connecting a GitHub App").
+    if (env.VERCEL_ENV === "production") {
+      throw new ContentSourceError("not_configured", "Production reads the content repository through the GitHub App only.");
+    }
     token = staticTokenSource(env.CONTENT_SOURCE_TOKEN!);
   } else {
     throw new ContentSourceError("not_configured", "GitHub mode needs a GitHub App or a read-only token.");

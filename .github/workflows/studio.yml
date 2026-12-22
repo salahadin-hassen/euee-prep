@@ -1,0 +1,103 @@
+# Content Studio and database: verification only. Never deploys (Vercel
+# deploys from Git on its own), never contacts Supabase, and needs no secrets:
+# the build uses placeholder public values and the database tests build a
+# throwaway PostgreSQL on the runner (docs/ci-cd.md).
+name: Studio
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: content-studio
+
+jobs:
+  verify:
+    name: Studio tests, typecheck, lint and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: content-studio/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Production build (placeholder public values, no secrets)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable
+        run: npm run build
+      - name: No server-only code in browser bundles
+        run: |
+          ! grep -rlE 'SUPABASE_SERVICE_ROLE_KEY|GITHUB_APP_PRIVATE_KEY|CONTENT_SOURCE_TOKEN|WORKER_SHARED_SECRET|GITHUB_ACTIONS_DISPATCH_TOKEN' .next/static
+
+  database:
+    name: Database access and content-source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # The runner image ships PostgreSQL 16 server binaries; run.sh starts a
+      # private instance on a temporary socket and deletes it afterwards.
+      - run: bash supabase/tests/run.sh | tee ../db-test.log
+      - name: Every block reported success
+        run: |
+          grep -q 'all database access checks passed' ../db-test.log
+          grep -q 'all content source checks passed' ../db-test.log
+          ! grep -E 'ERROR|not ok' ../db-test.log
+
+  security:
+    name: Secrets, exam material and dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Current tree
+        run: node --experimental-strip-types scripts/repo-guard.ts --tree
+      - name: Every commit in this pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node --experimental-strip-types scripts/repo-guard.ts --range "$BASE..$HEAD"
+      - name: Every commit in this push
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        # After a force push the old tip may not exist here; the tree check above still ran.
+        run: |
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            node --experimental-strip-types scripts/repo-guard.ts --range "$BEFORE..$AFTER"
+          else
+            echo "previous tip $BEFORE is not in this clone; checked the tree only"
+          fi
+      - name: Known vulnerabilities (high and critical fail)
+        run: npm audit --audit-level=high --package-lock-only

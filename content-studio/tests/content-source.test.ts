@@ -345,6 +345,16 @@ describe("configuration", () => {
     assert.equal(ok.provider.description, `GitHub ${REPOSITORY}`);
   });
 
+  it("production refuses a static token and accepts only the GitHub App", () => {
+    const base = { CONTENT_SOURCE_MODE: "github", CONTENT_SOURCE_REPOSITORY: REPOSITORY, CONTENT_SOURCE_TOKEN: TOKEN };
+    assert.throws(() => configuredContentSource({ ...base, VERCEL_ENV: "production" }), /GitHub App only/);
+    assert.equal(configuredContentSource({ ...base, VERCEL_ENV: "preview" }).provider.description, `GitHub ${REPOSITORY}`);
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const pem = privateKey.export({ type: "pkcs1", format: "pem" }).toString();
+    const app = configuredContentSource({ ...base, VERCEL_ENV: "production", GITHUB_APP_ID: "7", GITHUB_APP_INSTALLATION_ID: "42", GITHUB_APP_PRIVATE_KEY: pem });
+    assert.equal(app.status.credential, "github_app");
+  });
+
   it("the status shown to admins never contains a credential", () => {
     const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
     const pem = privateKey.export({ type: "pkcs1", format: "pem" }).toString();
