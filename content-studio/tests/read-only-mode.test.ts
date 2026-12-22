@@ -249,9 +249,22 @@ describe("every write path is guarded", () => {
       assert.ok(
         file === "lib/supabase/service.ts" ||
           file.startsWith("app/api/worker/") ||
-          file === "app/api/published-papers/route.ts",
+          file === "app/api/published-papers/route.ts" ||
+          file === "app/api/papers/[packId]/[version]/download/route.ts",
         `${file} uses the service role`,
       );
+    }
+  });
+
+  it("the download endpoint's log write is behind the read-only gate", () => {
+    const route = read("app/api/papers/[packId]/[version]/download/route.ts");
+    assert.match(route, /handlePaperDownload\(/);
+    const lib = read("lib/paper-download.ts");
+    const handler = lib.slice(lib.indexOf("export async function handlePaperDownload"));
+    const gate = handler.indexOf("writeBlockedMessage(env)");
+    assert.ok(gate > 0, "handlePaperDownload must check writeBlockedMessage");
+    for (const call of ["deps.findPaper(", "deps.recordDownload(", "deps.signUrl("]) {
+      assert.ok(handler.indexOf(call) > gate, `${call} must come after the read-only gate`);
     }
   });
 });

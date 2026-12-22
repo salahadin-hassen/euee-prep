@@ -330,6 +330,7 @@ final paperDownloadServiceProvider = Provider<PaperDownloadService>(
     importService: ref.watch(contentImportServiceProvider),
     network: ref.watch(networkClientProvider),
     temporaryDirectory: ref.watch(temporaryDirectoryProvider),
+    installId: () => ref.read(installIdProvider.future),
   ),
 );
 

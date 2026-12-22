@@ -160,4 +160,40 @@ select pg_temp.expect('the service role cannot rewrite the log', pg_temp.probe('
 select pg_temp.expect('the audit writer is not callable from the API', pg_temp.probe(:ADMIN,
   $q$select public.content_audit_write('x','x','x',null,null)$q$), '^denied');
 
+-- ── Download log and rate limits (20261222000003) ────────────────────────
+select pg_temp.expect('anon cannot call the download limiter', pg_temp.probe(null,
+  $q$select * from public.record_paper_download('p','1.0.0','h',null,600,60,200)$q$), '^denied');
+select pg_temp.expect('signed-in users cannot call the download limiter', pg_temp.probe(:ADMIN,
+  $q$select * from public.record_paper_download('p','1.0.0','h',null,600,60,200)$q$), '^denied');
+select pg_temp.expect('anon cannot read the download log', pg_temp.probe(null, 'select * from public.download_events'), '^denied');
+select pg_temp.expect('admins cannot write the download log', pg_temp.probe(:ADMIN,
+  $q$insert into public.download_events (pack_id, pack_version, client_hash, allowed) values ('x','1.0.0','x',true)$q$), '^denied');
+
+-- dl(network, install, limits) → 'true:' or 'false:<reason>', called as the studio server.
+create function pg_temp.dl(client text, install text, net int, ih int, iday int) returns text language plpgsql as $$
+declare r record;
+begin
+  perform pg_temp.as_user('service');
+  select * into r from public.record_paper_download('biology-2017-natural_science', '1.0.0', client, install, net, ih, iday);
+  perform set_config('role', 'postgres', true);
+  return r.allowed::text || ':' || coalesce(r.reason, '');
+end $$;
+
+select pg_temp.expect('a first download is allowed', pg_temp.dl('netA', 'inst1', 3, 2, 5), '^true:$');
+select pg_temp.expect('a second download is allowed', pg_temp.dl('netA', 'inst1', 3, 2, 5), '^true:$');
+select pg_temp.expect('one phone hits its hourly limit', pg_temp.dl('netA', 'inst1', 3, 2, 5), '^false:install_hour$');
+select pg_temp.expect('another phone on the same school network still downloads', pg_temp.dl('netA', 'inst2', 3, 2, 5), '^true:$');
+select pg_temp.expect('the network hits its hourly limit', pg_temp.dl('netA', 'inst3', 3, 2, 5), '^false:network_hour$');
+select pg_temp.expect('old apps without an install id hit the network limit too', pg_temp.dl('netA', null, 3, 2, 5), '^false:network_hour$');
+select pg_temp.expect('other networks are unaffected', pg_temp.dl('netB', null, 3, 2, 5), '^true:$');
+select pg_temp.expect('refusals are logged at most once a minute per network',
+  (select count(*)::text from public.download_events where client_hash = 'netA' and not allowed), '^1$');
+select pg_temp.expect('allowed downloads are logged',
+  (select count(*)::text from public.download_events where client_hash = 'netA' and allowed), '^3$');
+insert into public.download_events (at, pack_id, pack_version, client_hash, install_hash, allowed)
+  select now() - interval '3 hours', 'p', '1.0.0', 'netC', 'inst9', true from generate_series(1, 5);
+select pg_temp.expect('a phone hits its daily limit', pg_temp.dl('netC', 'inst9', 100, 10, 5), '^false:install_day$');
+select pg_temp.expect('admins can read the download log', pg_temp.probe(:ADMIN, 'select * from public.download_events'), '^allowed:[1-9]');
+select pg_temp.expect('reviewers cannot read the download log', pg_temp.probe(:REVIEWER, 'select * from public.download_events'), '^allowed:0$');
+
 \echo 'all database access checks passed'

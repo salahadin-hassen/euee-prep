@@ -95,6 +95,50 @@ void main() {
       expect(progress.last.$2, payload.length);
     });
 
+    // The controlled download endpoint answers 302 to a short signed URL.
+    // Installed apps must follow it with no update.
+    test('follows a redirect to the file and sends the given headers', () async {
+      final payload = List<int>.generate(64, (i) => i);
+      final seen = <String, String?>{};
+      server.listen((request) async {
+        if (request.uri.path == '/api/papers/p/1.0.0/download') {
+          seen['install'] = request.headers.value('x-install-id');
+          request.response.statusCode = HttpStatus.found;
+          request.response.headers.set(HttpHeaders.locationHeader, uri('/storage/p.zip?token=t').toString());
+        } else {
+          seen['storagePath'] = request.uri.path;
+          request.response.headers.contentLength = payload.length;
+          request.response.add(payload);
+        }
+        await request.response.close();
+      });
+
+      final destination = File('${tempDir.path}${Platform.pathSeparator}redirected.zip');
+      await client.downloadToFile(
+        uri('/api/papers/p/1.0.0/download'),
+        destination: destination,
+        headers: const {'X-Install-Id': 'install-1234'},
+      );
+
+      expect(await destination.readAsBytes(), payload);
+      expect(seen['install'], 'install-1234');
+      expect(seen['storagePath'], '/storage/p.zip');
+    });
+
+    test('surfaces 429 from the download endpoint as HttpStatusException', () async {
+      server.listen((request) async {
+        request.response.statusCode = HttpStatus.tooManyRequests;
+        request.response.headers.set('Retry-After', '600');
+        await request.response.close();
+      });
+
+      await expectLater(
+        client.downloadToFile(uri('/api/papers/p/1.0.0/download'),
+            destination: File('${tempDir.path}${Platform.pathSeparator}x.zip')),
+        throwsA(isA<HttpStatusException>().having((e) => e.statusCode, 'statusCode', 429)),
+      );
+    });
+
     test('throws HttpStatusException on non-200 responses', () async {
       server.listen((request) async {
         request.response.statusCode = HttpStatus.forbidden;

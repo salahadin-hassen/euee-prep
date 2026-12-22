@@ -102,6 +102,8 @@ class PaperDownloadState {
           'No connection. Check your internet, then try again.',
         PaperDownloadFailure.http =>
           'The download server did not answer. Try again in a moment.',
+        PaperDownloadFailure.rateLimited =>
+          'Many downloads from your network right now. Try again in a few minutes.',
         PaperDownloadFailure.insufficientStorage =>
           'Your phone is out of space. Free some, then try again.',
         PaperDownloadFailure.incompatibleAppVersion =>

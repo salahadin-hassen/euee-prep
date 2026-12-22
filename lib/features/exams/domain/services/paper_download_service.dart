@@ -43,6 +43,10 @@ enum PaperDownloadFailure {
   /// The device ran out of storage while writing the ZIP.
   insufficientStorage,
 
+  /// The server limited downloads for now (HTTP 429). Retrying at once
+  /// would not help.
+  rateLimited,
+
   /// Anything else (misconfiguration, unexpected I/O, …).
   unknown,
 }
@@ -126,7 +130,9 @@ class PaperDownloadService {
     required ContentImportService importService,
     required NetworkClient network,
     required Future<Directory> Function() temporaryDirectory,
-  })  : _repository = repository,
+    Future<String?> Function()? installId,
+  })  : _installId = installId,
+        _repository = repository,
         _contentPackRepository = contentPackRepository,
         _importService = importService,
         _network = network,
@@ -140,6 +146,7 @@ class PaperDownloadService {
   final ContentImportService _importService;
   final NetworkClient _network;
   final Future<Directory> Function() _temporaryDirectory;
+  final Future<String?> Function()? _installId;
 
   /// Downloads and imports [paper]; never throws for expected failures.
   Future<PaperDownloadResult> download(
@@ -191,6 +198,7 @@ class PaperDownloadService {
       await _network.downloadToFile(
         uri,
         destination: zipFile,
+        headers: await _downloadHeaders(uri),
         onProgress: (received, totalBytes) {
           onProgress?.call(PaperDownloadProgress(
             receivedBytes: received,
@@ -232,6 +240,12 @@ class PaperDownloadService {
         'Could not reach the download server: $e',
       );
     } on HttpStatusException catch (e) {
+      if (e.statusCode == HttpStatus.tooManyRequests) {
+        return PaperDownloadResult.failed(
+          PaperDownloadFailure.rateLimited,
+          'Download limited by the server (HTTP 429).',
+        );
+      }
       return PaperDownloadResult.failed(
         PaperDownloadFailure.http,
         'Download failed with HTTP ${e.statusCode}.',
@@ -267,6 +281,22 @@ class PaperDownloadService {
           // download outcome.
         }
       }
+    }
+  }
+
+  /// The anonymous install id goes only to the studio's own download
+  /// endpoint (`/api/papers/...`), where it is hashed for rate limiting.
+  /// Storage links get no extra headers.
+  Future<Map<String, String>> _downloadHeaders(Uri uri) async {
+    final installId = _installId;
+    if (installId == null || !uri.path.startsWith('/api/papers/')) {
+      return const {};
+    }
+    try {
+      final id = await installId();
+      return id == null || id.isEmpty ? const {} : {'X-Install-Id': id};
+    } catch (_) {
+      return const {}; // never block a download on the id
     }
   }
 

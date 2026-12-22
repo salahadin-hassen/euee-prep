@@ -113,6 +113,7 @@ class FakeNetworkClient implements NetworkClient {
 
   final List<Uri> stringRequests = [];
   final List<Uri> downloadRequests = [];
+  final List<Map<String, String>> downloadHeaders = [];
 
   bool get wasDownloadRequested => downloadRequests.isNotEmpty;
 
@@ -131,8 +132,10 @@ class FakeNetworkClient implements NetworkClient {
     Uri uri, {
     required File destination,
     void Function(int receivedBytes, int? totalBytes)? onProgress,
+    Map<String, String> headers = const {},
   }) async {
     downloadRequests.add(uri);
+    downloadHeaders.add(headers);
     final error = downloadError;
     if (error != null) throw error;
 

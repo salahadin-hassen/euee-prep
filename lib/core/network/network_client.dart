@@ -19,10 +19,12 @@ abstract interface class NetworkClient {
   /// disk as they arrive, which keeps peak memory flat on low-end devices.
   /// [onProgress] reports cumulative [receivedBytes] and the total size when
   /// the server provides a content length (otherwise `null`).
+  /// [headers] are sent with the request; redirects are followed.
   Future<void> downloadToFile(
     Uri uri, {
     required File destination,
     void Function(int receivedBytes, int? totalBytes)? onProgress,
+    Map<String, String> headers = const {},
   });
 }
 
@@ -92,12 +94,14 @@ class IoNetworkClient implements NetworkClient {
     Uri uri, {
     required File destination,
     void Function(int receivedBytes, int? totalBytes)? onProgress,
+    Map<String, String> headers = const {},
   }) async {
     final client = _newClient();
     RandomAccessFile? handle;
     try {
       final request = await client.getUrl(uri);
       request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+      headers.forEach(request.headers.set);
       final response = await request.close();
       if (response.statusCode != HttpStatus.ok) {
         await response.drain<void>();

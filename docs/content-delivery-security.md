@@ -29,50 +29,168 @@ App: checksum recomputed → validator → one database transaction → plaintex
 
 The app follows HTTP redirects on downloads: it uses `dart:io` `HttpClient`, which follows up to 5 redirects for GET by default. It reads `content-pack.json` from the ZIP **by name** and ignores any other entry. Both facts let the changes below stay compatible with installs already on phones.
 
-## 2. Proposed delivery architecture (P1, not implemented)
+## 2. Controlled download endpoint (implemented behind a switch, off in production)
 
-Implementing this changes the endpoint every installed app uses, so it's a design to review first.
+Code, tests and an unapplied migration are on local `master` (2026-12-22).
+**Production behaves exactly as before** until all three of these happen:
+the code is deployed, migration `20261222000003_download_events.sql` is
+applied, and `CATALOG_DOWNLOAD_MODE=controlled` is set in Vercel's
+**Production** environment.
 
 ```
 App ──GET /api/published-papers──▶ catalog: metadata only
                                     download_url = https://<studio>/api/papers/<pack_id>/<version>/download
-App ──GET …/download  (X-Install-Id: <anonymous install uuid>, optional)──▶ Studio
-        1. rate limit: per IP and per install id (Postgres counter, see §3)
-        2. log: pack, version, hashed IP, install id, user agent, result
-        3. 302 → Supabase signed URL valid for 60 s
-App ──(follows redirect)──▶ Supabase Storage ──▶ ZIP + content-pack.sig (P1b)
+App ──GET …/download  (X-Install-Id: <anonymous install uuid>, new apps only)──▶ Studio
+        0. preview / read-only deployment → 403 (never serves, never logs)
+        1. bad id or version → 400; unknown paper → 404 (nothing logged)
+        2. record_paper_download(): limits per network and per install, logs pseudonyms
+        3. over a limit → 429 + Retry-After
+        4. 302 → Supabase signed URL valid for 60 s
+App ──(follows redirect)──▶ Supabase Storage ──▶ ZIP
 ```
 
-- **Old apps:** they read `download_url` from the catalog and GET it. They now get a 302, follow it, and download exactly as before. They don't send `X-Install-Id`, so only the IP limit applies to them.
-- **New apps:**
-  - send the anonymous install id the app already generates (Decision 032: a random UUID, not tied to the device or the person);
-  - fetch the catalog again if a download fails with 403/410, in case a link has gone stale.
-- **The catalog without links** stops handing out 52 working URLs per request. A scraper now has to hit the download endpoint 52 times, inside the limits, leaving a log entry each time.
+| Piece | File |
+|---|---|
+| Logic (no Next.js, fully tested) | [content-studio/lib/paper-download.ts](../content-studio/lib/paper-download.ts) |
+| Route | [content-studio/app/api/papers/[packId]/[version]/download/route.ts](../content-studio/app/api/papers/%5BpackId%5D/%5Bversion%5D/download/route.ts) |
+| Catalog switch | [content-studio/app/api/published-papers/route.ts](../content-studio/app/api/published-papers/route.ts) (`CATALOG_DOWNLOAD_MODE`) |
+| Log table and limiter | [20261222000003_download_events.sql](../content-studio/supabase/migrations/20261222000003_download_events.sql) |
+| App: install id header, 429 message | `network_client.dart`, `paper_download_service.dart`, `paper_download_controller.dart` |
 
-### Limits (starting values, tune from the logs)
+**Tested:**
+
+- **Studio:** 17 handler tests in `tests/paper-download.test.ts`, plus a
+  source check that every database call comes after the read-only gate
+  (`tests/read-only-mode.test.ts`).
+- **Database:** 16 checks in `supabase/tests/access.sql`. They cover:
+  - access: who may call the limiter and read the log;
+  - every limit;
+  - the school-network case;
+  - old apps;
+  - refusals logged at most once a minute.
+- **App:** a real `HttpClient` follows the 302 and sends the header
+  (`io_network_client_test.dart`). The install id goes only to `/api/papers/`
+  and never to Storage. A broken id store never blocks a download. 429 maps
+  to its own message (`paper_download_service_test.dart`).
+
+**Not tested:** a live run against Vercel and Supabase. That happens in the
+review-branch step, then once in production after the switch is turned on.
+
+### Compatibility
+
+- **Installed apps** read `download_url` from the catalog and GET it. They now
+  get a 302, follow it (proven with the real client), and download as before.
+  They send no install id, so only the network limit applies to them.
+- **New apps** send the anonymous install id (Decision 032). Only the studio
+  sees it, and it stores only a keyed hash. On a 429 they show *"Many
+  downloads from your network right now. Try again in a few minutes."* and do
+  not retry straight away. "Download all" stops at the first failure.
+- **Links no longer expire.** The catalog link is stable; only the 60-second
+  redirect target expires. That removes today's "list open for over an hour"
+  failure.
+- **Offline use is untouched.** Opening a downloaded paper makes no request.
+
+### Limits (starting values, change in `DOWNLOAD_LIMITS`)
 
 | Key | Limit | Why |
 |---|---|---|
-| Per install id | 80 downloads per 24 h | The whole catalog is 52 papers. A student re-downloading everything after a reset still fits. |
-| Per IP | 300 per 24 h, bursts of 30 per minute | School and campus networks put many students behind one IP (NAT). |
-| Per IP, no install id | 150 per 24 h | Old apps and scripts. |
-| Over the limit | `429` with `Retry-After` | The app already shows a retry state. Papers already downloaded keep working offline. |
+| Per network (public IP), allowed downloads | 600 per hour | A school class shares one IP. 40 students each fetching their stream's ~26 papers is about 1,040, so a full class gets most of it in the first hour and the rest in the next. Watch the logs and raise this if schools hit it. |
+| Per install | 60 per hour, 200 per day | One student downloading the whole catalog (52) twice still fits. |
+| Over a limit | `429`, `Retry-After` 600 s (3,600 s for the daily limit) | Downloaded papers keep working offline. |
+| Limiter database error | **Serve the download anyway** and write a warning to the Vercel log | A logging outage must not stop students. This is a deliberate gap. |
 
-The limits never touch offline use: opening downloaded papers makes no network request.
+Only allowed downloads count, so retrying while blocked does not extend the
+block.
 
 ### Logging and privacy
 
-- Store `sha256(ip + daily salt)`, never the raw IP. Keep logs for 30 days.
-- The install id is already anonymous.
-- **Privacy policy and Play Data safety:** you'll need to disclose security processing of IP addresses and the install identifier. Update both before turning this on.
+- The log stores, per download: time, pack, version, an HMAC of the IP, an
+  HMAC of the install id (when sent), allowed or refused, and the reason. It
+  stores **no raw IP, no install id and no user agent**.
+- The HMAC key is `DOWNLOAD_LOG_SECRET` (falls back to the service key). It
+  never leaves the server, so the hashes cannot be reversed by trying all IPv4
+  addresses.
+- Retention: 90 days. The delete query is at the end of the migration. Run it
+  monthly until it is scheduled.
+- Size: about 150 bytes a row. 10,000 downloads a day is about 135 MB over 90
+  days, inside Supabase's free 500 MB but worth watching.
+- **Privacy policy and Play Data safety:** disclose security processing of
+  IP addresses and the install identifier before switching on.
+
+### What it does and does not stop (bypass analysis)
+
+| Attack | Effect of the endpoint | Honest verdict |
+|---|---|---|
+| One script fetches the catalog, then all 52 papers once | 52 requests, well under every limit | **Not stopped.** The whole bank is 52 small files. The change is that the copy now leaves 52 log rows with one network hash in a few seconds, which is evidence and a signal. |
+| Bulk scraping over and over, or mirroring every version as it is published | Hits the network limit, then 429s | Slowed, and visible in the log |
+| Rotating IPs (mobile data, VPN, cloud hosts) | Each IP gets its own allowance | **Bypassed.** Cloud ranges could be blocked later with a Vercel Firewall rule. |
+| Faking or rotating `X-Install-Id` | Per-install limits stop applying; the network limit still applies | Bypassed for the install limits. Only device attestation (Play Integrity, P2) would close this. |
+| Leaving out `X-Install-Id` (looking like an old app) | Network limit only | Same as above |
+| Spoofing `X-Forwarded-For` | Vercel overwrites it with the real client IP | Not possible on Vercel. Do not deploy elsewhere without revisiting `clientIp`. |
+| Sharing a redirect URL | It expires after 60 s | Closed |
+| Calling the limiter or reading the log directly | Revoked from `anon` and `authenticated`; only the service role | Closed (tested) |
+| Using a preview deployment to fetch papers | Previews refuse with 403 before any lookup | Closed (tested) |
+| A school with 200 phones behind one IP | Could hit 600 an hour in a mass first sync | Possible false positive. The 429 message tells students to try again in a few minutes. Watch `reason = 'network_hour'` rows in the first weeks. |
+| Reading packs from a rooted phone | Out of scope | Not stoppable by any delivery design |
+
+**Bottom line:** this does not make copying the bank impossible. Nothing
+server-side can, while the app works without accounts. It removes the
+one-request bulk link list, makes every download attributable and limited,
+and gives the evidence needed for a takedown. Pair it with provenance
+([content-provenance.md](content-provenance.md)).
+
+### Migration plan (each step needs founder approval)
+
+1. **Merge and deploy the code** with the switch unset. Nothing changes for
+   students: the catalog still returns signed URLs. Nothing links to the new
+   route yet. If someone calls it directly, it works, but without limits or a
+   log entry: the limiter function does not exist yet, so it fails open (with
+   a warning in the Vercel log). That is no more exposure than the catalog's
+   signed URLs today. Keep the gap short by doing step 2 the same day.
+2. **Apply `20261222000003_download_events.sql`** in the Supabase SQL editor.
+   It is additive: a new table and function, no change to existing objects.
+   Then verify:
+   ```sql
+   select has_function_privilege('anon', 'public.record_paper_download(text,text,text,text,integer,integer,integer)', 'execute');      -- false
+   select has_function_privilege('service_role', 'public.record_paper_download(text,text,text,text,integer,integer,integer)', 'execute'); -- true
+   select count(*) from public.download_events;  -- 0
+   ```
+3. **Add `DOWNLOAD_LOG_SECRET`** (a long random value) to Vercel's
+   **Production** environment only.
+4. **Try the endpoint before switching the catalog.** From any machine:
+   `curl -sI https://<studio>/api/papers/biology-2017-natural_science/1.0.0/download`
+   should give `302` with a `location` on the Supabase domain, and one row
+   should appear in `download_events`.
+5. **Turn it on:** set `CATALOG_DOWNLOAD_MODE=controlled` in Production and
+   redeploy. Check that `/api/published-papers` returns `download_url` values
+   on the studio domain. Download one paper in the installed app (old build)
+   and one in a new build.
+6. **Watch for a week:** count 429s by reason, and look at the busiest
+   networks.
+   ```sql
+   select reason, count(*) from public.download_events where not allowed group by 1;
+   select client_hash, count(*) from public.download_events
+     where at > now() - interval '1 day' group by 1 order by 2 desc limit 10;
+   ```
+
+### Rollback
+
+| Problem | Action | Effect |
+|---|---|---|
+| Students cannot download, or 429s from schools | Remove `CATALOG_DOWNLOAD_MODE` (or set it to `signed`) and redeploy | Catalog goes back to signed URLs within a minute (60 s cache). Links already handed out keep working, because the route stays up. |
+| The limiter misbehaves | Same as above; the table can stay | No data loss |
+| Need to remove the migration | `drop function public.record_paper_download(text,text,text,text,integer,integer,integer); drop table public.download_events;` | Only after the switch is off. Loses the download log only. |
+
+Nothing in this plan touches `published_papers`, the bucket, its visibility,
+pack ids, pack contents or anything on students' phones.
 
 ## 3. Rate-limit store: options and cost
 
 | Option | How | Cost | Verdict |
 |---|---|---|---|
-| **Supabase table + SQL function** | `download_events` table; a `security definer` function counts in a time window and inserts; only the service role may call it | Free; rows are tiny (about 100 B), 30-day retention | **Recommended**: no new vendor, auditable |
-| Vercel Firewall rate-limit rule | Rule on `/api/papers/*` | Depends on plan; check before relying on it | Good extra layer against floods, when available |
-| Upstash Redis | `@upstash/ratelimit` | Free tier about 10k commands/day; then about $0.20 per 100k | Only if the Postgres approach shows latency problems |
+| **Supabase table + SQL function** (built) | `download_events` + `record_paper_download`, service role only | Free on the current plan; about 135 MB at 10k downloads a day with 90-day retention | **Chosen**: no new vendor, auditable, tested |
+| Vercel Firewall rule on `/api/papers/*` | Platform-level, before the function runs | Custom rules are on paid plans; check before relying on it | Later, against floods and cloud IP ranges |
+| Upstash Redis | `@upstash/ratelimit` | Free tier about 10k commands a day; then about $0.20 per 100k | Only if Postgres latency becomes a problem |
 
 ## 4. Content authenticity (P1b, not implemented)
 

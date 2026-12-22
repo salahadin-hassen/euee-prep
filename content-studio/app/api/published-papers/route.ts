@@ -8,14 +8,20 @@ import {
   type PublishedPaperRow,
 } from "@/lib/published-papers";
 import { latestPerPack } from "@/lib/pack-versioning";
+import { catalogDownloadMode, paperDownloadPath } from "@/lib/paper-download";
 
 /**
  * Student-facing catalog: `GET /api/published-papers?stream=&subject=&year=`.
  *
  * Public read of *published* rows only (the table itself stays RLS-protected;
- * the service role reads on the student app's behalf) plus short-lived signed
- * download URLs for the private ZIP bucket. Publishing/mutations never happen
- * here — they stay behind the admin-gated studio server action.
+ * the service role reads on the student app's behalf). Publishing/mutations
+ * never happen here — they stay behind the admin-gated studio server action.
+ *
+ * `download_url` depends on CATALOG_DOWNLOAD_MODE (lib/paper-download.ts):
+ *  - "signed" (default, today): a one-hour signed Storage URL per paper, so one
+ *    catalog request yields working links to every paper;
+ *  - "controlled": a stable link to /api/papers/{id}/{version}/download, which
+ *    logs, rate limits and redirects to a 60-second signed URL.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -43,6 +49,18 @@ export async function GET(request: NextRequest) {
     if (rows.length === 0) {
       return NextResponse.json(
         { papers: [] },
+        { headers: { "Cache-Control": "public, max-age=60" } },
+      );
+    }
+
+    if (catalogDownloadMode() === "controlled") {
+      const origin = request.nextUrl.origin;
+      return NextResponse.json(
+        {
+          papers: rows.map((row) =>
+            serializePublishedPaper(row, origin + paperDownloadPath(row.pack_id, row.pack_version)),
+          ),
+        },
         { headers: { "Cache-Control": "public, max-age=60" } },
       );
     }

@@ -245,6 +245,61 @@ void main() {
       expect(result.message, contains('503'));
     });
 
+    test('a 429 is reported as rate limited, not as a broken server', () async {
+      network.downloadError = HttpStatusException(
+        Uri.parse('https://studio.test/api/papers/p/1.0.0/download'),
+        429,
+      );
+      final result = await service.download(paperFromPackJson(fixtureJson()));
+
+      expect(result.failure, PaperDownloadFailure.rateLimited);
+    });
+
+    PaperDownloadService serviceWithId() => PaperDownloadService(
+          repository: repository,
+          contentPackRepository: contentPackRepo,
+          importService: importService,
+          network: network,
+          temporaryDirectory: () async => tempRoot,
+          installId: () async => 'install-uuid-1234',
+        );
+
+    test('the install id goes to the controlled download endpoint', () async {
+      network.downloadBytes = packZip(fixtureJson());
+      final result = await serviceWithId().download(paperFromPackJson(fixtureJson(),
+          downloadUrl: 'https://studio.test/api/papers/p/1.0.0/download'));
+
+      expect(result.isSuccess, isTrue);
+      expect(network.downloadHeaders.single, {'X-Install-Id': 'install-uuid-1234'});
+    });
+
+    test('the install id is never sent to Storage links', () async {
+      network.downloadBytes = packZip(fixtureJson());
+      final result = await serviceWithId().download(paperFromPackJson(fixtureJson(),
+          downloadUrl: 'https://storage.test/object/sign/p.zip?token=t'));
+
+      expect(result.isSuccess, isTrue);
+      expect(network.downloadHeaders.single, isEmpty);
+    });
+
+    test('a failing install id never blocks a download', () async {
+      final broken = PaperDownloadService(
+        repository: repository,
+        contentPackRepository: contentPackRepo,
+        importService: importService,
+        network: network,
+        temporaryDirectory: () async => tempRoot,
+        installId: () async => throw StateError('db closed'),
+      );
+      network.downloadBytes = packZip(fixtureJson());
+
+      final result = await broken.download(paperFromPackJson(fixtureJson(),
+          downloadUrl: 'https://studio.test/api/papers/p/1.0.0/download'));
+
+      expect(result.isSuccess, isTrue);
+      expect(network.downloadHeaders.last, isEmpty);
+    });
+
     test('surfaces insufficient storage', () async {
       network.downloadError = const InsufficientStorageException();
       final paper = paperFromPackJson(fixtureJson());
