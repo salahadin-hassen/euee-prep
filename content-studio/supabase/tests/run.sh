@@ -38,3 +38,6 @@ echo "applied $count migrations"
 for t in access.sql content_source.sql privileges.sql; do
   "${PSQL[@]}" -d studio -f "$HERE/$t" 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /passed/p; /ERROR/p'
 done
+
+# Races need two real sessions, so they run as a script, not a SQL file.
+TMPDIR_CONC="$WORK" bash "$HERE/concurrency.sh" psql -h "$WORK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -X

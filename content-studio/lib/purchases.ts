@@ -357,7 +357,7 @@ export function supabasePurchaseDeps(supabase: any, resolveUser: PurchaseDeps["r
         p_paid_at: s.paidAt,
         p_payer_name: s.payerName,
       });
-      return error || typeof data !== "string" ? { error: true } : data;
+      return submitPaymentOutcome(data, error);
     },
     async cancelOrder(userId, orderId) {
       const { data, error } = await supabase.rpc("cancel_purchase_order", { p_user_id: userId, p_order_id: orderId });
@@ -375,4 +375,22 @@ export function supabasePurchaseDeps(supabase: any, resolveUser: PurchaseDeps["r
       return !error && data === true;
     },
   };
+}
+
+/**
+ * What a submit_payment call means. Two students sending the same transfer
+ * reference at the same moment both pass the function's own check; the unique
+ * index refuses the second (supabase/tests/concurrency.sh). That is the same
+ * answer as the sequential case, so the student sees the same message instead
+ * of a generic failure (docs/production-hardening.md, PAY-2).
+ */
+export function submitPaymentOutcome(
+  data: unknown,
+  error: { code?: string; message?: string } | null,
+): string | { error: true } {
+  if (error) {
+    const sameTransfer = error.code === "23505" && (error.message ?? "").includes("purchase_orders_txn_once");
+    return sameTransfer ? "reference_in_use" : { error: true };
+  }
+  return typeof data === "string" ? data : { error: true };
 }

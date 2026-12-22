@@ -10,7 +10,7 @@ import { catalogEntries, catalogLinkKind } from "../lib/catalog.ts";
 import { handlePaperDownload, type DownloadDeps } from "../lib/paper-download.ts";
 import { formatMinor, parseMajorAmount, reviewFlags, reviewMessage } from "../lib/payment-review.ts";
 import {
-  handleCancelOrder, handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleSubmitPayment, usableMethods,
+  handleCancelOrder, handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleSubmitPayment, submitPaymentOutcome, usableMethods,
   type EntitlementRow, type OrderRow, type PaymentMethodRow, type PurchaseDeps,
 } from "../lib/purchases.ts";
 import { handleRefresh, handleRequestCode, handleVerifyCode, normalisePhone, type AccountDeps } from "../lib/student-account.ts";
@@ -506,5 +506,19 @@ describe("student sign-in", () => {
     const { deps, log } = accounts({});
     assert.equal((await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, deps, { VERCEL_ENV: "preview" })).status, 403);
     assert.deepEqual(log, []);
+  });
+});
+
+describe("submit_payment outcome (PAY-2)", () => {
+  it("a concurrent duplicate transfer reads as reference_in_use", () => {
+    assert.equal(submitPaymentOutcome(null, { code: "23505", message: 'duplicate key value violates unique constraint "purchase_orders_txn_once"' }), "reference_in_use");
+  });
+  it("other database errors stay generic", () => {
+    assert.deepEqual(submitPaymentOutcome(null, { code: "23505", message: 'duplicate key value violates unique constraint "other"' }), { error: true });
+    assert.deepEqual(submitPaymentOutcome(null, { code: "57014", message: "canceling statement" }), { error: true });
+  });
+  it("passes the function's own answer through", () => {
+    assert.equal(submitPaymentOutcome("submitted", null), "submitted");
+    assert.deepEqual(submitPaymentOutcome(42, null), { error: true });
   });
 });

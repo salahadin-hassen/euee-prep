@@ -51,7 +51,7 @@ jobs:
           ! grep -rlE 'SUPABASE_SERVICE_ROLE_KEY|GITHUB_APP_PRIVATE_KEY|CONTENT_SOURCE_TOKEN|WORKER_SHARED_SECRET|GITHUB_ACTIONS_DISPATCH_TOKEN' .next/static
 
   database:
-    name: Database access and content-source checks
+    name: Database access, content-source, privilege and payment-race checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -65,6 +65,8 @@ jobs:
         run: |
           grep -q 'all database access checks passed' ../db-test.log
           grep -q 'all content source checks passed' ../db-test.log
+          grep -q 'all privilege checks passed' ../db-test.log
+          grep -q 'all concurrency checks passed' ../db-test.log
           ! grep -E 'ERROR|not ok' ../db-test.log
 
   security:
