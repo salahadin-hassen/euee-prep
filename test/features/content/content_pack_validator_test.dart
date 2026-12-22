@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:euee_prep/features/content/domain/models/content_pack_file.dart';
+import 'package:euee_prep/features/content/domain/services/content_import_checksum.dart';
 import 'package:euee_prep/features/content/domain/services/content_pack_validator.dart';
 
 Map<String, dynamic> _fixture() => jsonDecode(
@@ -49,5 +50,22 @@ void main() {
     final questions = json['questions'] as List;
     (questions[1] as Map)['id'] = (questions[0] as Map)['id'];
     expect(_issues(json), contains(startsWith('duplicate question id')));
+  });
+
+  // Compatibility rule (docs/content-delivery-security.md §7): the checksum
+  // is rebuilt from the fields this app knows, so new data must go in a
+  // separate ZIP entry, never in the pack JSON.
+  test('the checksum ignores fields this app does not know', () {
+    final plain = ContentPackFile.fromJson(_fixture());
+    final extended = ContentPackFile.fromJson(_fixture()
+      ..['notice'] = 'x'
+      ..['paper'] = <String, dynamic>{
+        ...(_fixture()['paper'] as Map<String, dynamic>),
+        'notice': 'x',
+      });
+    // Same checksum: the new fields are invisible to this app, so a pack
+    // whose stored checksum covered them would fail to import here.
+    expect(ContentChecksum.compute(extended), ContentChecksum.compute(plain));
+    expect(ContentChecksum.compute(plain), plain.checksum);
   });
 }

@@ -64,6 +64,10 @@ The previous behaviour hard-coded `1.0.0` and overwrote the published ZIP in pla
 - If an update **reorders** questions, the ids shift with the order, and answers map to whichever question now has that number. Editors should correct questions in place and not reorder a published paper. If a reorder is ever needed, publish it as a new paper.
 - Old versions are never removed from the phone. Each version of a 60-question paper is under 1 MB without images, so this is acceptable for now. A clean-up job would also have to move attempts, so it was left out.
 
+## Never add a field to content-pack.json casually
+
+The app computes the checksum from its typed model, so it covers only the fields that app version knows. The studio computes it over the whole JSON it writes. Adding any field makes every installed app reject the pack as a checksum mismatch. Put new data in a separate ZIP entry or in the catalog, or raise `minimum_app_version` together with the field.
+
 ## Tests
 
 - Studio: `content-studio/tests/publish-flow.test.ts`, the whole publish flow against an in-memory Supabase stand-in (first publish, unchanged republish writes nothing, a correction becomes 1.0.1 beside 1.0.0 with the same question ids, unreadable previous ZIP, collision refused, re-sit pack id, unapproved paper refused). There is no staging Supabase project, so this and the local schema tests are the end-to-end checks.

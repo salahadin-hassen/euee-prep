@@ -67,9 +67,10 @@ Run on 22 December 2026:
 
 | Command | Result |
 |---|---|
-| `flutter test` (3 shards: `--total-shards 3 --shard-index 0..2`) | 282 passed, 0 failed (93 + 96 + 93), re-run after the pre-deployment review |
+| `flutter test` (3 shards: `--total-shards 3 --shard-index 0..2`) | 283 passed, 0 failed (93 + 97 + 93), re-run after the content audit |
 | `flutter analyze` | 0 errors, 0 warnings, 14 style notes |
-| `cd content-studio && npm test` | 181 passed, 0 failed (includes the end-to-end publish flow) |
+| `cd content-studio && npm test` | 254 passed, 0 failed (includes the publish flow and read-only preview tests) |
+| `cd content-studio && npm run test:db` | 42 database access checks passed over all 31 migrations (throwaway local PostgreSQL) |
 | `npm run typecheck` | Clean |
 | `npm run build` | Succeeds. A local production server sends every security header and the report-only CSP. |
 | Access tests on a local copy of the schema | See security-review.md: one hole found (S-11), fixed in an unapplied migration |
@@ -77,6 +78,10 @@ Run on 22 December 2026:
 | `flutter build apk --release` without a key | Fails on purpose: "Release signing is not configured" |
 | `flutter build apk --release -Pallow-debug-signing=true` | Builds (24.6 MB, arm64). Not installed on a phone: none was connected. |
 | Signed `flutter build appbundle` | Not run: there is no upload key yet |
+
+## Content protection
+
+See [content-security-audit.md](content-security-audit.md), [content-protection-architecture.md](content-protection-architecture.md), [content-delivery-security.md](content-delivery-security.md) and [content-protection-roadmap.md](content-protection-roadmap.md). Today the whole published bank can be downloaded anonymously in seconds (C-2). That is planned for P1, before a public Play launch.
 
 ## Pre-deployment review
 
