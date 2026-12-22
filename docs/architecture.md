@@ -115,6 +115,8 @@ Each feature also contains an `application/` folder (use cases) alongside `data/
 
 `streams` handles Preferred Stream only — a personalization setting with no access-control responsibility (Decision 012). `entitlements` is a separate module handling Purchased Stream state and the payment-submission flow (Decision 013); it's split out because its lifecycle (submit proof → pending → verified) and its consequences (gates real content access) are fundamentally different from a simple UI preference, even though both concern "stream" conceptually.
 
+**Superseded for content access by Decision 046:** access is per paper (`trial`/`paid`) with one lifetime unlock held by an optional email account (`lib/features/account/`), enforced by the server. See `docs/access-control.md`.
+
 `learning_resources` merges what were three separate feature folders (`notes`, `flashcards`, `mindmaps`) into one feature with subfolders — they share a parent concept (Topic-attached study material, Decision 011's one-to-many scope) and were splitting a small amount of logic across three module boundaries for no real benefit.
 
 `content` is new — it owns pack import, validation, and update logic (Decision 021), separate from `subjects`/`exams` which only ever *read* already-imported content. This keeps the read-only content features from needing any awareness of how content gets onto the device in the first place.

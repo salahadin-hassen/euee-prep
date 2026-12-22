@@ -1087,3 +1087,25 @@ Reason:
 
 The student's design shows these screens; settings are visited rarely and do not need a tab. Tools that do not exist yet are labelled rather than faked.
 
+
+---
+
+# Decision 046 (NEW)
+
+## Free papers, and one payment that unlocks every paper for good
+
+Status: Proposed (built on `feature/lifetime-unlock`; not deployed)
+
+Decision:
+
+A small set of complete papers is free and needs no account. Every other paper is paid. One purchase of `all_papers_lifetime` opens all of them, including later papers, for as long as the product is offered. There are no subscriptions and no per-paper purchases. The purchase belongs to an email account, so it can be restored on any phone. The server decides access: the catalog marks each paper `trial` or `paid`, and the download endpoint refuses paid papers without a valid sign-in that holds the entitlement. Entitlements are granted only from verified payment-provider events. On the phone, every paper, free or paid, is sealed with a per-install key held by the Android Keystore; paid papers open offline for as long as the cached entitlement is active.
+
+Supersedes, for content access: Decisions 012, 013 and 032 (per-stream unlock tied to the install id, manual proof of payment). That code is off by default and must not be turned on; removing it is a follow-up.
+
+Reason:
+
+Students get to try real papers with no friction. One simple, honest price is easier to explain than subscriptions. Tying the purchase to an account allows restore without making accounts necessary for free use. A server-side check is the only one that cannot be bypassed by changing the app.
+
+Tradeoff:
+
+Paid users need an email address and must be online once per phone to restore. Encryption on the phone stops casual copying of the app's files, not a determined user with a rooted phone, and nothing stops screenshots (docs/content-protection-offline.md). Provider, price, currency, refund policy and the final trial list are still open (docs/access-control.md).
