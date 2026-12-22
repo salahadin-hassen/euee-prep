@@ -16,7 +16,11 @@ update public.profiles set role = 'owner' where id = '00000000-0000-0000-0000-00
 
 create function pg_temp.as_user(uid text) returns void language plpgsql as $$
 begin
-  if uid = 'service' then
+  if uid = 'owner' then
+    perform set_config('role', 'postgres', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    perform set_config('request.jwt.claim.role', '', true);
+  elsif uid = 'service' then
     perform set_config('role', 'service_role', true);
     perform set_config('request.jwt.claim.sub', '', true);
     perform set_config('request.jwt.claim.role', 'service_role', true);
@@ -157,6 +161,11 @@ select pg_temp.expect('nobody can write the log through the API', pg_temp.probe(
 select pg_temp.expect('admins cannot erase the log', pg_temp.probe(:ADMIN, 'delete from public.content_audit_log'), '^(allowed:0|denied)');
 select pg_temp.expect('the service role cannot erase the log', pg_temp.probe('service', 'delete from public.content_audit_log'), 'append-only|denied');
 select pg_temp.expect('the service role cannot rewrite the log', pg_temp.probe('service', $q$update public.content_audit_log set action = 'x'$q$), 'append-only|denied');
+select pg_temp.expect('the service role cannot forge log entries', pg_temp.probe('service',
+  $q$insert into public.content_audit_log (db_role, action, entity) values ('x','forged','x')$q$), '^denied');
+select pg_temp.expect('the service role cannot truncate the log', pg_temp.probe('service', 'truncate public.content_audit_log'), 'append-only|denied');
+select pg_temp.expect('the database owner cannot truncate the log without dropping the guard',
+  pg_temp.probe('owner', 'truncate public.content_audit_log'), 'append-only');
 select pg_temp.expect('the audit writer is not callable from the API', pg_temp.probe(:ADMIN,
   $q$select public.content_audit_write('x','x','x',null,null)$q$), '^denied');
 
@@ -193,6 +202,9 @@ select pg_temp.expect('allowed downloads are logged',
 insert into public.download_events (at, pack_id, pack_version, client_hash, install_hash, allowed)
   select now() - interval '3 hours', 'p', '1.0.0', 'netC', 'inst9', true from generate_series(1, 5);
 select pg_temp.expect('a phone hits its daily limit', pg_temp.dl('netC', 'inst9', 100, 10, 5), '^false:install_day$');
+select pg_temp.expect('the service role cannot write the download log directly', pg_temp.probe('service',
+  $q$insert into public.download_events (pack_id, pack_version, client_hash, allowed) values ('x','1.0.0','x',true)$q$), '^denied');
+select pg_temp.expect('the service role cannot wipe the download log', pg_temp.probe('service', 'delete from public.download_events'), '^denied');
 select pg_temp.expect('admins can read the download log', pg_temp.probe(:ADMIN, 'select * from public.download_events'), '^allowed:[1-9]');
 select pg_temp.expect('reviewers cannot read the download log', pg_temp.probe(:REVIEWER, 'select * from public.download_events'), '^allowed:0$');
 

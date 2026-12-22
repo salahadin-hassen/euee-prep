@@ -9,7 +9,7 @@
 -- is no signed-in user (SQL editor, service role); db_role says which.
 -- A logging failure never blocks the change itself: it raises a warning.
 --
--- Additive only: one new table, three trigger functions, four triggers.
+-- Additive only: one new table, five functions, five triggers.
 -- No existing table, policy, function or row changes.
 
 create table if not exists public.content_audit_log (
@@ -31,6 +31,11 @@ alter table public.content_audit_log enable row level security;
 
 revoke all on public.content_audit_log from public, anon, authenticated;
 grant select on public.content_audit_log to authenticated;
+-- Supabase grants every table to service_role by default. Entries are written
+-- only by content_audit_write (security definer, runs as the owner), so the
+-- service key gets read access only: it cannot forge, edit or wipe entries.
+revoke all on public.content_audit_log from service_role;
+grant select on public.content_audit_log to service_role;
 
 drop policy if exists "admins can read the content audit log" on public.content_audit_log;
 create policy "admins can read the content audit log"
@@ -52,6 +57,12 @@ drop trigger if exists content_audit_log_immutable on public.content_audit_log;
 create trigger content_audit_log_immutable
   before update or delete on public.content_audit_log
   for each row execute function public.content_audit_log_immutable();
+
+-- Row triggers do not fire on TRUNCATE, so block it separately.
+drop trigger if exists content_audit_log_no_truncate on public.content_audit_log;
+create trigger content_audit_log_no_truncate
+  before truncate on public.content_audit_log
+  for each statement execute function public.content_audit_log_immutable();
 
 create or replace function public.content_audit_write(
   p_action text, p_entity text, p_key text, p_before jsonb, p_after jsonb

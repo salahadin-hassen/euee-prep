@@ -36,8 +36,12 @@ create policy "admins can read download events"
   on public.download_events for select to authenticated
   using (public.is_admin_or_owner());
 
-revoke all on public.download_events from anon, authenticated;
+revoke all on public.download_events from public, anon, authenticated;
 grant select on public.download_events to authenticated;
+-- Rows are written only by record_paper_download (security definer). The
+-- service key may read the log, not write or wipe it.
+revoke all on public.download_events from service_role;
+grant select on public.download_events to service_role;
 
 -- Records one download attempt and says whether it may go ahead.
 --
