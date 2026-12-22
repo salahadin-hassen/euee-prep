@@ -51,7 +51,7 @@ Status of each part: **in code** (committed locally, tested), **written** (migra
 └────────────────────────────────────────────────────────────────────┘
           │
 ┌ Evidence ──────────────────────────────────────────────────────────┐
-│ Canary questions per pack version (proposed P1)                    │
+│ Provenance: revisions, authorship, signed + timestamped manifest   │
 │ Download logs tie bulk copies to IPs and installs (P1)             │
 │ Terms of use and copyright notice in the app and the packs (P1)    │
 └────────────────────────────────────────────────────────────────────┘
@@ -92,11 +92,12 @@ See [content-delivery-security.md](content-delivery-security.md) §5. Nothing ch
 
 ## Evidence and deterrence
 
-- **Canary questions.** For each pack version, keep a private list (outside the repo) of 3–5 harmless, distinctive features:
-  - a wording choice
-  - a distractor that doesn't appear in the original paper
-  - a phrase in an explanation
+- **Provenance, not canaries.** An earlier draft proposed "canary questions" (deliberate wording changes or invented distractors). **Withdrawn:** EUEE Prep never alters study material to fingerprint it. The evidence comes from work that is genuinely ours:
+  - original explanations;
+  - recorded corrections of errors in the official papers;
+  - transcription choices and redrawn diagrams;
+  - a hash-chained, signed and independently timestamped manifest of every published pack.
 
-  The list lives with the source material. Because it's per version, it also dates when a copy was taken.
+  See [content-provenance.md](content-provenance.md).
 - **Copyright notice.** Ship a `NOTICE.txt` entry in each pack ZIP, and show a notice on the app's About screen. **Not a new field inside `content-pack.json`:** the app rebuilds the checksum from the fields it knows, so any new field would make every installed app reject the pack. See content-delivery-security.md §7. Add terms of use forbidding redistribution, linked from the store listing.
-- **What it achieves.** Canaries plus download logs turn "they copied us" from a suspicion into something you can show Google Play or a court.
+- **What it achieves.** Provenance records plus download logs turn "they copied us" from a suspicion into something you can show Google Play or a court.

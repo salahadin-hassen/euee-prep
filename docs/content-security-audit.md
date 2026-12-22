@@ -50,7 +50,7 @@ Likelihood and impact are judged for the Ethiopian EUEE market, where past paper
 |---|---|---|---|---|---|
 | T1 | Student using the app normally | Nothing beyond what the app shows | n/a | n/a | None needed |
 | T2 | Student redistributing papers | **Casual:** screenshots, or sharing the APK (the content isn't in it). **Determined:** pull the SQLite file with root, an emulator, or `adb backup` on Android ≤11; or call the public API directly, which is far easier. | Medium | Medium: per-paper leaks to Telegram | Close the API first (P1). Then deterrents: watermarking (P2), local encryption (P2). Screenshots can't be stopped. |
-| T3 | Competitor scraping the whole bank | One request plus 52 downloads: about 10 seconds, all 4,098 questions with answers and explanations | **High** | **High** | Per-download endpoint with rate limits and logging (P1); signed install tokens or Play Integrity (P2); canary questions to prove copying (P1) |
+| T3 | Competitor scraping the whole bank | One request plus 52 downloads: about 10 seconds, all 4,098 questions with answers and explanations | **High** | **High** | Per-download endpoint with rate limits and logging (P1); signed install tokens or Play Integrity (P2); provenance records to prove copying (P1) |
 | T4 | Stranger who signs up to the studio | Nothing directly (tested). Can pose as a reviewer by display name and wait to be assigned; could spam notifications (S-11). | Medium | Medium | Turn off sign-up (P0, founder); notification guard (P0, written) |
 | T5 | Compromised or malicious reviewer | Read, edit and verify the questions assigned to them; notify anyone (until S-11 is applied) | Low | Medium: one paper's drafts; can plant wrong answers that a careless admin approves | Assignment ranges; verification is visible in the audit log; admin approval before publishing; two-person approval later (P2) |
 | T6 | Compromised admin account | Everything: read every draft and source PDF, publish altered packs to every student, delete catalog rows | Low | **Critical** | MFA for admins (P1); audit log (P0, written); signed packs, so a stolen session alone can't push content (P1/P2); daily Supabase backup (P1) |
@@ -110,8 +110,14 @@ The fallback routes are slower: install the app, download every paper, then copy
    - redirects to a signed URL valid for 60 seconds
 
    Existing installs keep working, because they follow redirects. A scraper then needs many IPs and install ids, and leaves a trail.
-2. **Canary questions** (P1). Each pack version carries a few deliberate, harmless fingerprints: a distinctive wording, a unique distractor, an explanation phrase. When a competitor's app or channel shows them, you have evidence of copying, not just similarity. This costs almost nothing, and is what makes legal action (copyright claim, Play Store complaint) practical.
+2. **Provenance records** (P1). This replaces the "canary questions" of an earlier draft, which is withdrawn: no study material is altered or faked. The evidence of copying is:
+   - our own explanations;
+   - documented corrections of errors in the official papers;
+   - our transcription and diagrams;
+   - a signed, independently timestamped manifest of every published pack ([content-provenance.md](content-provenance.md)).
+
+   This is what makes legal action (copyright claim, Play Store complaint) practical.
 3. **Install attestation** (P2). Short-lived tokens bound to a genuine Play install (Play Integrity), required for downloads at a lower trust level, without blocking students. This stops scripts that don't run on a real phone.
 4. **Encrypt content on the phone** (P2). This stops casual copying of the database file. It does not stop someone who hooks the app at runtime.
 
-**What can't be stopped:** a determined competitor who installs the app on a rooted phone and reads the questions as they're displayed, or who pays students to type them out. Against that, the defences are evidence (canaries, audit logs), terms of use, and speed: keep improving explanations and content faster than they can copy.
+**What can't be stopped:** a determined competitor who installs the app on a rooted phone and reads the questions as they're displayed, or who pays students to type them out. Against that, the defences are evidence (provenance records, download and audit logs), terms of use, and speed: keep improving explanations and content faster than they can copy.

@@ -13,8 +13,8 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
 | P0-5 | Preview deployments read-only | Code | **Done in code**, tested |
 | P0-6 | Vercel Authentication on previews; disconnect the broken second project | Founder (Vercel) | Open |
 | P0-7 | **Make the GitHub repository private** (removes the public exam scan, pipeline and docs) | Founder (GitHub settings) | Open |
-| P0-8 | Source material: encrypted off-site backup, then an encrypted container | Founder | Open |
-| P0-9 | Keep source material out of git | Code | **Done**: `.gitignore` + `tests/repo-hygiene.test.ts` |
+| P0-8 | Source material: encrypted local and off-site backup | Script and procedure **done and tested** ([source-material-backup.md](source-material-backup.md)); founder runs it (passphrase) | Open (founder) |
+| P0-9 | Keep source material out of git | Code | **Done**: scan untracked (`3bb138e`), `.gitignore` + `tests/repo-hygiene.test.ts`; history purge rehearsed ([git-history-cleanup.md](git-history-cleanup.md)) |
 
 ### P0-4: content audit log
 - **Current:** publishing, catalog deletes, role changes and revocations leave no trace.
@@ -44,7 +44,7 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
 ### P0-8: source material
 - **Current:** one copy, on an unencrypted laptop disk, no version history.
 - **Proposed:**
-  - `restic` backups (encrypted on the laptop before upload) to an external drive and a cloud bucket, weekly, with a monthly test restore.
+  - Encrypted archives made by `tools/backup/source-backup.sh` (GnuPG AES-256, since restic is not installed): one copy on an external drive, one off-site (Google Drive or Backblaze B2). Procedure and schedule in [source-material-backup.md](source-material-backup.md).
   - Then move the folders into a LUKS or VeraCrypt container.
   - Optionally, a private git repository for the paper folders.
 - **Migration:** copy first, verify the copy, then move. Never delete the originals until two backups have been restored successfully.
@@ -58,12 +58,12 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
 
 | # | Step | Status |
 |---|---|---|
-| P1-1 | Per-paper download endpoint: catalog without links, rate limits per IP and install, download log, 60-second signed URLs | Design ([content-delivery-security.md](content-delivery-security.md) §2) |
-| P1-2 | App sends its anonymous install id; fetches the catalog again after a 403/410 | Design |
+| P1-1 | Per-paper download endpoint: catalog without links, rate limits per IP and install, download log, 60-second signed URLs | **Built behind `CATALOG_DOWNLOAD_MODE`, tested, off**; migration `20261222000003` unapplied ([content-delivery-security.md](content-delivery-security.md) §2) |
+| P1-2 | App sends its anonymous install id to the download endpoint; distinct message on 429 | **Built and tested** (ships with the next app build) |
 | P1-3 | Ed25519-signed packs (`content-pack.sig` ZIP entry); app verifies and logs, then enforces | Design (§4) |
 | P1-4 | Admin MFA (TOTP), enforced in the database for admin actions | Design ([content-protection-architecture.md](content-protection-architecture.md)) |
 | P1-5 | Reviewer picker shows email as well as display name | Design |
-| P1-6 | Canary questions per pack version, kept privately with the source | Founder and editor process |
+| P1-6 | Provenance: source register, question revision history, explanation authorship, signed and timestamped publish manifest ([content-provenance.md](content-provenance.md)). No fake or altered content. | Design; step 1 and the snapshot are founder actions |
 | P1-7 | Copyright notice (`NOTICE.txt` ZIP entry, About screen) and terms of use | Design |
 | P1-8 | Database backups: Supabase Pro, or a scheduled encrypted `pg_dump` | Founder |
 | P1-9 | Enforce the CSP after a clean preview | Engineering |
@@ -117,7 +117,7 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
 | P2-1 | Play Integrity verdicts with downloads; passing installs get higher limits, never a hard block | Standard requests are free up to a daily quota; sideloaded and non-Google phones must keep working |
 | P2-2 | Split progress from content in the phone's storage; exclude content from Android backup | A database migration; progress keeps backing up |
 | P2-3 | Keystore-backed encryption of local content | Only after P2-2. Measure speed on a cheap phone. Content must be re-downloadable after a restore. Never require the network to open a paper. |
-| P2-4 | Per-install watermarking (tiny, unique variations per download) | Breaks shared caching and complicates updates; only if canaries prove insufficient |
+| P2-4 | Similarity checker comparing a suspected copy with our explanations and corrections | Studio-only script, no content changes. (Per-install watermarking rejected: see content-provenance.md) |
 | P2-5 | Two-person publishing approval | Once there are two or more admins |
 | P2-6 | Anomaly alerts on the download log (one IP or install fetching most of the catalog) | A daily SQL query emailed to the founder |
 
@@ -129,4 +129,4 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
 4. Turn on Vercel Authentication for previews; disconnect the second Vercel project (P0-6).
 5. Approve applying `20261222000001` and `20261222000002` (P0-3, P0-4).
 6. Check the Supabase plan for backups (P1-8).
-7. Start a private canary list for each published paper (P1-6).
+7. Fill the source register for the 52 papers, and take the first timestamped manifest snapshot (P1-6).
