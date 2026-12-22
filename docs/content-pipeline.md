@@ -59,7 +59,7 @@ Server environment variables only. None is `NEXT_PUBLIC_`, and a test (`tests/co
 | `CONTENT_SOURCE_REPOSITORY` | `owner/name`, recorded with every import as the source identity |
 | `CONTENT_SOURCE_LOCAL_PATH` | `local` only: absolute path of a clone. Refused when `VERCEL` or `VERCEL_ENV` is set |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | `github`, preferred |
-| `CONTENT_SOURCE_TOKEN` | `github`, alternative: a fine-grained token |
+| `CONTENT_SOURCE_TOKEN` | `github`, alternative outside production: a fine-grained token. Refused when `VERCEL_ENV=production`, where only the GitHub App is accepted |
 
 When disabled, the content repository page says so, nothing contacts GitHub, and the studio behaves exactly as before.
 
@@ -295,7 +295,7 @@ Not done; no credential exists. When the founder decides to:
 | Denial of service by a huge file | 4 MB per-file cap, timeouts, bounded retries |
 | Logs leaking content or tokens | Error bodies are never read; messages redacted; reports carry no question text |
 
-**Audit findings to note (not changed here):** before this branch, `anon` had EXECUTE on `import_manual_questions`, `can_edit_question`, `revoke_review_assignment`, `refresh_extraction_job_progress` and `requeue_expired_extraction_pages`. Each checks the caller inside, so an anonymous call gets nothing, but revoking anon would be tidier. This needs a migration and the founder's approval. The new functions revoke `public` and `anon`.
+**Audit findings to note:** addressed by migration `20261225000000` on `feature/production-hardening` (unapplied; DB-1 in [production-hardening.md](production-hardening.md)). Before it, `anon` had EXECUTE on `import_manual_questions`, `can_edit_question`, `revoke_review_assignment`, `refresh_extraction_job_progress` and `requeue_expired_extraction_pages`. Each checks the caller inside, so an anonymous call got nothing; the migration revokes them anyway and changes the defaults so new functions are not anon-executable. The new functions revoke `public` and `anon`.
 
 ## Founder decisions
 
