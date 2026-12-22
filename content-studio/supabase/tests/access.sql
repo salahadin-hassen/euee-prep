@@ -220,4 +220,140 @@ select pg_temp.expect('the service role cannot wipe the download log', pg_temp.p
 select pg_temp.expect('admins can read the download log', pg_temp.probe(:ADMIN, 'select * from public.download_events'), '^allowed:[1-9]');
 select pg_temp.expect('reviewers cannot read the download log', pg_temp.probe(:REVIEWER, 'select * from public.download_events'), '^allowed:0$');
 
+-- ── Lifetime unlock (20261223000000) ─────────────────────────────────────
+-- svc(query) runs a scalar query as the studio server and returns it as text.
+create function pg_temp.svc(q text) returns text language plpgsql as $$
+declare r text;
+begin
+  perform pg_temp.as_user('service');
+  execute q into r;
+  perform set_config('role', 'postgres', true);
+  return r;
+end $$;
+
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'student1@test', '{"account_type":"student"}'),
+  ('00000000-0000-0000-0000-0000000000d2', 'student2@test', '{"account_type":"student"}');
+\set STUDENT '''00000000-0000-0000-0000-0000000000d1'''
+\set STUDENT2 '''00000000-0000-0000-0000-0000000000d2'''
+
+select pg_temp.expect('a student account gets no studio profile',
+  (select count(*)::text from public.profiles where id in (:STUDENT, :STUDENT2)), '^0$');
+select pg_temp.expect('account kind: student', pg_temp.svc($q$select public.account_kind('STUDENT1@test')$q$), '^student$');
+select pg_temp.expect('account kind: staff', pg_temp.svc($q$select public.account_kind('admin@test')$q$), '^staff$');
+select pg_temp.expect('account kind: none', pg_temp.svc($q$select public.account_kind('nobody@test')$q$), '^none$');
+select pg_temp.expect('clients cannot look up account kinds', pg_temp.probe(:STUDENT, $q$select public.account_kind('admin@test')$q$), '^denied');
+
+select pg_temp.expect('a student sees no projects', pg_temp.probe(:STUDENT, 'select * from public.projects'), '^allowed:0$');
+select pg_temp.expect('a student sees no questions', pg_temp.probe(:STUDENT, 'select * from public.questions'), '^allowed:0$');
+select pg_temp.expect('a student sees no profiles', pg_temp.probe(:STUDENT, 'select * from public.profiles'), '^allowed:0$');
+select pg_temp.expect('a student sees no catalog rows', pg_temp.probe(:STUDENT, 'select * from public.published_papers'), '^(allowed:0|denied)');
+select pg_temp.expect('a student sees no source documents', pg_temp.probe(:STUDENT, 'select * from public.source_documents'), '^(allowed:0|denied)');
+select pg_temp.expect('a student cannot list published files', pg_temp.probe(:STUDENT,
+  $q$select * from storage.objects where bucket_id = 'published-papers'$q$), '^(allowed:0|denied)');
+select pg_temp.expect('anon cannot list published files', pg_temp.probe(null,
+  $q$select * from storage.objects where bucket_id = 'published-papers'$q$), '^(allowed:0|denied)');
+select pg_temp.expect('a student cannot create a project', pg_temp.probe(:STUDENT,
+  $q$select public.create_project('x', 2017, 'Biology', 'natural_science')$q$), '^denied');
+
+-- Tiers
+select pg_temp.expect('an unlisted paper is paid', pg_temp.svc($q$select public.paper_tier('biology-2017-natural_science')$q$), '^paid$');
+insert into public.paper_access_tiers (pack_id, tier) values ('biology-2016-natural_science', 'trial');
+select pg_temp.expect('a listed trial paper is trial', pg_temp.svc($q$select public.paper_tier('biology-2016-natural_science')$q$), '^trial$');
+select pg_temp.expect('anon cannot read tiers', pg_temp.probe(null, 'select * from public.paper_access_tiers'), '^denied');
+select pg_temp.expect('a student cannot make a paper free', pg_temp.probe(:STUDENT,
+  $q$insert into public.paper_access_tiers (pack_id, tier) values ('biology-2017-natural_science', 'trial')$q$), '^denied');
+select pg_temp.expect('a student cannot call the tier lookup', pg_temp.probe(:STUDENT, $q$select public.paper_tier('x')$q$), '^denied');
+select pg_temp.expect('admins can change tiers', pg_temp.probe(:ADMIN,
+  $q$update public.paper_access_tiers set tier = 'paid' where pack_id = 'biology-2016-natural_science'$q$), '^allowed:1$');
+select pg_temp.expect('tier changes are audited',
+  (select count(*)::text from public.content_audit_log where action = 'paper_tier.insert'), '^1$');
+
+-- Orders
+select pg_temp.expect('no orders before a price is set', pg_temp.svc(
+  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)), '^not_for_sale$');
+update public.products set price_minor = 50000, currency = 'ETB' where id = 'all_papers_lifetime';
+select pg_temp.expect('a disabled provider cannot take orders', pg_temp.svc(
+  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)), '^provider_disabled$');
+update public.payment_providers set enabled = true where id = 'mock';
+select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)) as order1 \gset
+select pg_temp.expect('an order takes the server price', (select amount_minor || ' ' || currency || ' ' || status from public.purchase_orders where id = :'order1'), '^50000 ETB pending$');
+select pg_temp.expect('the same idempotency key returns the same order', pg_temp.svc(
+  format($q$select order_id::text || ':' || result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)), '^' || :'order1' || ':existing$');
+select pg_temp.expect('an unknown product is refused', pg_temp.svc(
+  format($q$select result from public.create_purchase_order(%L, 'free_stuff', 'mock', 'key-00000002')$q$, :STUDENT)), '^unknown_product$');
+
+-- Forgery attempts by clients
+select pg_temp.expect('a student cannot grant themself an entitlement', pg_temp.probe(:STUDENT,
+  format($q$insert into public.user_entitlements (user_id, product_id, status, granted_at) values (%L, 'all_papers_lifetime', 'active', now())$q$, :STUDENT)), '^denied');
+select pg_temp.expect('a student cannot mark their order paid', pg_temp.probe(:STUDENT,
+  $q$update public.purchase_orders set status = 'completed'$q$), '^(denied|allowed:0)');
+select pg_temp.expect('a student cannot call the payment event function', pg_temp.probe(:STUDENT,
+  format($q$select public.apply_payment_event('mock', 'e1', %L, 'r1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^denied');
+select pg_temp.expect('a student cannot create orders directly', pg_temp.probe(:STUDENT,
+  format($q$select * from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000009')$q$, :STUDENT)), '^denied');
+select pg_temp.expect('a student cannot change the price', pg_temp.probe(:STUDENT, $q$update public.products set price_minor = 1$q$), '^denied');
+select pg_temp.expect('a student reads their own order', pg_temp.probe(:STUDENT, 'select * from public.purchase_orders'), '^allowed:1$');
+select pg_temp.expect('another student cannot read it', pg_temp.probe(:STUDENT2, 'select * from public.purchase_orders'), '^allowed:0$');
+select pg_temp.expect('anon reads no orders', pg_temp.probe(null, 'select * from public.purchase_orders'), '^denied');
+select pg_temp.expect('the service role cannot write orders directly', pg_temp.probe('service',
+  $q$update public.purchase_orders set status = 'completed'$q$), '^denied');
+select pg_temp.expect('the service role cannot write entitlements directly', pg_temp.probe('service',
+  format($q$insert into public.user_entitlements (user_id, product_id, status, granted_at) values (%L, 'all_papers_lifetime', 'active', now())$q$, :STUDENT)), '^denied');
+
+-- Verified events
+select pg_temp.expect('a wrong amount grants nothing', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-1', %L, 'ref-1', 'completed', 100, 'ETB', repeat('a', 64))$q$, :'order1')), '^amount_mismatch$');
+select pg_temp.expect('an event for an unknown order grants nothing', pg_temp.svc(
+  $q$select public.apply_payment_event('mock', 'evt-x', gen_random_uuid(), 'ref-x', 'completed', 50000, 'ETB', repeat('a', 64))$q$), '^unknown_order$');
+select pg_temp.expect('no entitlement yet', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
+select pg_temp.expect('a verified completion grants the entitlement', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-2', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^granted$');
+select pg_temp.expect('the student is entitled', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^true$');
+select pg_temp.expect('another student is not', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT2)), '^false$');
+select pg_temp.expect('a replayed event is a duplicate', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-2', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^duplicate$');
+select pg_temp.expect('a second completion event changes nothing', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-3', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^ignored_completed$');
+select pg_temp.expect('one entitlement row, one order, events recorded once',
+  (select (select count(*) from public.user_entitlements) || '/' || (select count(*) from public.purchase_orders) || '/' ||
+          (select count(*) from public.payment_events where provider_event_id = 'evt-2')), '^1/1/1$');
+select pg_temp.expect('an owner cannot buy again', pg_temp.svc(
+  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000003')$q$, :STUDENT)), '^already_owned$');
+select pg_temp.expect('a different reference for the same order is refused', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-4', %L, 'ref-OTHER', 'refunded', null, null, repeat('a', 64))$q$, :'order1')), '^reference_mismatch$');
+select pg_temp.expect('the student reads their entitlement', pg_temp.probe(:STUDENT, 'select * from public.user_entitlements'), '^allowed:1$');
+select pg_temp.expect('the grant is audited',
+  (select count(*)::text from public.content_audit_log where action = 'entitlement.granted'), '^1$');
+
+-- Refund
+select pg_temp.expect('a verified refund is applied', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-5', %L, 'ref-1', 'refunded', null, null, repeat('a', 64))$q$, :'order1')), '^refunded$');
+select pg_temp.expect('a refund revokes the entitlement', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
+select pg_temp.expect('a late completion cannot undo a refund', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-6', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^ignored_refunded$');
+
+-- Repurchase after refund, then manual revocation
+select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000004')$q$, :STUDENT)) as order2 \gset
+select pg_temp.expect('a failed payment grants nothing', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-7', %L, 'ref-2', 'failed', null, null, repeat('a', 64))$q$, :'order2')), '^failed$');
+select pg_temp.expect('a retry after failure can complete', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-8', %L, 'ref-2', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order2')), '^granted$');
+select pg_temp.expect('another order''s provider reference is refused', pg_temp.svc(
+  format($q$select public.apply_payment_event('mock', 'evt-9', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order2')), '^reference_mismatch$');
+select pg_temp.expect('manual revocation needs a reason', pg_temp.probe('service',
+  format($q$select public.revoke_entitlement(%L, 'all_papers_lifetime', '')$q$, :STUDENT)), 'reason is required');
+select pg_temp.expect('manual revocation works', pg_temp.svc(
+  format($q$select public.revoke_entitlement(%L, 'all_papers_lifetime', 'fraud report 12')::text$q$, :STUDENT)), '^true$');
+select pg_temp.expect('a revoked student is not entitled', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
+select pg_temp.expect('a client cannot re-activate it', pg_temp.probe(:STUDENT,
+  $q$update public.user_entitlements set status = 'active'$q$), '^(denied|allowed:0)');
+
+-- Rate limiter
+select pg_temp.expect('limiter allows within the limit', pg_temp.svc($q$select public.rate_limit_take('code', 'k1', 2, 60)::text$q$), '^true$');
+select pg_temp.expect('limiter allows the second', pg_temp.svc($q$select public.rate_limit_take('code', 'k1', 2, 60)::text$q$), '^true$');
+select pg_temp.expect('limiter refuses the third', pg_temp.svc($q$select public.rate_limit_take('code', 'k1', 2, 60)::text$q$), '^false$');
+select pg_temp.expect('other keys are separate', pg_temp.svc($q$select public.rate_limit_take('code', 'k2', 2, 60)::text$q$), '^true$');
+select pg_temp.expect('clients cannot use the limiter', pg_temp.probe(:STUDENT, $q$select public.rate_limit_take('code', 'k1', 2, 60)$q$), '^denied');
+
 \echo 'all database access checks passed'

@@ -20,6 +20,7 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 -- Columns the audit queries in docs/deployment-plan.md read.
+alter table auth.users add column if not exists raw_app_meta_data jsonb default '{}'::jsonb;
 alter table auth.users add column if not exists email_confirmed_at timestamptz,
   add column if not exists last_sign_in_at timestamptz,
   add column if not exists invited_at timestamptz;
