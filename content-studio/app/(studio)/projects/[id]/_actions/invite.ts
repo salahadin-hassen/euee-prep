@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
 
 export type InviteState = {
@@ -11,6 +12,7 @@ export async function inviteHelper(
   _prev: InviteState,
   formData: FormData,
 ): Promise<InviteState> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You must be signed in.", success: false };

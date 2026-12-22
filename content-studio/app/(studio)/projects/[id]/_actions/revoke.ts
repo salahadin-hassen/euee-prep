@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
 
 export type RevokeState = {
@@ -11,6 +12,7 @@ export async function revokeAssignment(
   _prev: RevokeState,
   formData: FormData,
 ): Promise<RevokeState> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You must be signed in.", success: false };

@@ -11,6 +11,8 @@
  *   GITHUB_WORKFLOW_FILE           – workflow file name (e.g. "euee-extraction-worker.yml")
  */
 
+import { writeBlockedMessage } from "../deployment-mode.ts";
+
 export interface DispatchResult {
   ok: boolean;
   error?: string;
@@ -23,6 +25,10 @@ export interface DispatchResult {
  * no Gemini keys, no Supabase credentials.
  */
 export async function dispatchExtractionWorker(jobId: string): Promise<DispatchResult> {
+  // The worker writes to production; a preview must never start it.
+  const blocked = writeBlockedMessage();
+  if (blocked) return { ok: false, error: blocked };
+
   const token = process.env.GITHUB_ACTIONS_DISPATCH_TOKEN;
   const owner = process.env.GITHUB_REPO_OWNER;
   const repo = process.env.GITHUB_REPO_NAME;

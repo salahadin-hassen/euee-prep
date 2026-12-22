@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
 
 export type UploadImageState = {
@@ -27,6 +28,7 @@ export async function uploadQuestionImage(
   _prev: UploadImageState,
   formData: FormData,
 ): Promise<UploadImageState> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You must be signed in.", image_path: null };
@@ -101,6 +103,7 @@ export async function uploadQuestionImage(
 export async function removeQuestionImage(
   questionId: string,
 ): Promise<{ error: string | null }> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You must be signed in." };

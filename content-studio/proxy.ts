@@ -1,7 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { readOnlyRejection } from "./lib/deployment-mode.ts";
 
 export async function proxy(request: NextRequest) {
+  // Previews share production Supabase: refuse anything that could write,
+  // server actions included, before touching Supabase at all.
+  const blocked = readOnlyRejection(request.method, request.nextUrl.pathname);
+  if (blocked) return blocked;
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

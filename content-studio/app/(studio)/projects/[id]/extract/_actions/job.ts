@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dispatchExtractionWorker } from "@/lib/github/dispatch";
@@ -19,6 +20,7 @@ export async function createExtractionJob(
   sourceDocumentId: string,
   requestedPages: number[],
 ): Promise<CreateJobResult> {
+  assertStudioWritable();
   console.log(`[EXTRACT:createExtractionJob] START src=${sourceDocumentId} pages=${requestedPages.length}`);
   const t0 = Date.now();
   const supabase = await createClient();
@@ -101,6 +103,7 @@ export async function cancelExtractionJob(
   projectId: string,
   jobId: string,
 ): Promise<{ error: string | null }> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You must be signed in." };
@@ -120,6 +123,7 @@ export async function retryExtractionJob(
   projectId: string,
   jobId: string,
 ): Promise<CreateJobResult> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "You must be signed in." };

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
 
 export type EditState = {
@@ -11,6 +12,7 @@ export async function editQuestion(
   _prev: EditState,
   formData: FormData,
 ): Promise<EditState> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You must be signed in.", saved: false };

@@ -16,6 +16,9 @@ describe("dispatchExtractionWorker", () => {
     process.env.GITHUB_REPO_OWNER = "test-owner";
     process.env.GITHUB_REPO_NAME = "test-repo";
     process.env.GITHUB_WORKFLOW_FILE = "worker.yml";
+    process.env.STUDIO_ALLOW_LOCAL_WRITES = "true";
+    delete process.env.VERCEL_ENV;
+    delete process.env.VERCEL;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).fetch = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -143,5 +146,32 @@ describe("dispatchExtractionWorker", () => {
     assert.deepEqual(Object.keys(body).sort(), ["inputs", "ref"]);
     assert.deepEqual(Object.keys(body.inputs), ["job_id"]);
     assert.equal(body.inputs.job_id, "job-42");
+  });
+});
+
+describe("dispatchExtractionWorker on a preview", () => {
+  it("never calls GitHub", async () => {
+    const saved = { ...process.env };
+    const savedFetch = globalThis.fetch;
+    let called = false;
+    globalThis.fetch = (async () => {
+      called = true;
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    try {
+      process.env.GITHUB_ACTIONS_DISPATCH_TOKEN = "ghp_test_token_123";
+      process.env.GITHUB_REPO_OWNER = "o";
+      process.env.GITHUB_REPO_NAME = "r";
+      process.env.GITHUB_WORKFLOW_FILE = "w.yml";
+      process.env.VERCEL_ENV = "preview";
+      process.env.STUDIO_ALLOW_LOCAL_WRITES = "true";
+      const result = await dispatchExtractionWorker("job-1");
+      assert.equal(result.ok, false);
+      assert.match(result.error ?? "", /read-only/);
+      assert.equal(called, false);
+    } finally {
+      process.env = saved;
+      globalThis.fetch = savedFetch;
+    }
   });
 });

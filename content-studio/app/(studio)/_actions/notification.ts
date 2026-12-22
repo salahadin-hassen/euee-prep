@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
 
 export interface NotificationRow {
@@ -44,12 +45,14 @@ export async function getUnreadCount(): Promise<number> {
 }
 
 export async function markNotificationsRead(ids: string[]): Promise<void> {
+  assertStudioWritable();
   if (ids.length === 0) return;
   const supabase = await createClient();
   await supabase.rpc("mark_notifications_read", { p_ids: ids });
 }
 
 export async function markAllRead(): Promise<void> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;

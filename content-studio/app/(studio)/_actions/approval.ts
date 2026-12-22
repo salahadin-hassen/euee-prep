@@ -1,9 +1,11 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function approveProject(formData: FormData) {
+  assertStudioWritable();
   const projectId = formData.get("project_id");
   if (typeof projectId !== "string" || !projectId) redirect("/projects");
 

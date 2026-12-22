@@ -19,8 +19,11 @@ class FakeSupabase {
   tables: Record<string, Row[]> = { projects: [], questions: [], published_papers: [] };
   objects = new Map<string, Uint8Array>();
   uploads: string[] = [];
+  /** Every table and storage call, reads included. */
+  calls: string[] = [];
 
   from(table: string) {
+    this.calls.push(`from:${table}`);
     const tables = this.tables;
     const filters: [string, unknown][] = [];
     let single = false;
@@ -60,14 +63,17 @@ class FakeSupabase {
   get storage() {
     const objects = this.objects;
     const uploads = this.uploads;
+    const calls = this.calls;
     return {
       from: (bucket: string) => ({
         upload: async (path: string, bytes: Uint8Array) => {
+          calls.push(`upload:${bucket}/${path}`);
           uploads.push(`${bucket}/${path}`);
           objects.set(`${bucket}/${path}`, bytes);
           return { error: null };
         },
         download: async (path: string) => {
+          calls.push(`download:${bucket}/${path}`);
           const bytes = objects.get(`${bucket}/${path}`);
           return bytes
             ? { data: new Blob([new Uint8Array(bytes)]), error: null }
@@ -78,6 +84,7 @@ class FakeSupabase {
   }
 }
 
+const PRODUCTION = { VERCEL_ENV: "production" };
 const clone = <T>(value: T): T => structuredClone(value);
 let db: FakeSupabase;
 const client = () => db as unknown as SupabaseClient;
@@ -101,7 +108,7 @@ describe("publish flow", () => {
   });
 
   it("first publish is 1.0.0 and the catalog serves it", async () => {
-    const result = await publishApprovedProject(client(), sampleProject.id);
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     assert.equal(result.error, null);
     assert.equal(result.packId, "biology-2018-natural_science");
     assert.equal(result.packVersion, "1.0.0");
@@ -111,9 +118,9 @@ describe("publish flow", () => {
   });
 
   it("publishing unchanged content writes nothing", async () => {
-    await publishApprovedProject(client(), sampleProject.id);
+    await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     const before = db.uploads.length;
-    const again = await publishApprovedProject(client(), sampleProject.id);
+    const again = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     assert.equal(again.error, null);
     assert.equal(again.unchanged, true);
     assert.equal(again.packVersion, "1.0.0");
@@ -122,11 +129,11 @@ describe("publish flow", () => {
   });
 
   it("a correction becomes 1.0.1 beside 1.0.0, with the same question ids", async () => {
-    await publishApprovedProject(client(), sampleProject.id);
+    await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     const first = await servedPack("biology-2018-natural_science");
 
     (db.tables.questions[0] as { explanation: string }).explanation = "Corrected explanation.";
-    const result = await publishApprovedProject(client(), sampleProject.id);
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
 
     assert.equal(result.packVersion, "1.0.1");
     assert.equal(db.tables.published_papers.length, 2, "old version is kept");
@@ -139,15 +146,15 @@ describe("publish flow", () => {
   });
 
   it("an unreadable newest ZIP is treated as changed, never overwritten", async () => {
-    await publishApprovedProject(client(), sampleProject.id);
+    await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     db.objects.delete("published-papers/biology-2018-natural_science/1.0.0.zip");
-    const result = await publishApprovedProject(client(), sampleProject.id);
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     assert.equal(result.packVersion, "1.0.1");
   });
 
   it("a second paper with the same identity is refused before anything is stored", async () => {
     seed({ ...sampleProject, id: "99999999-0000-0000-0000-000000000000", title: "Biology 2018 (copy)" }, []);
-    const result = await publishApprovedProject(client(), sampleProject.id);
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     assert.match(result.error ?? "", /same subject, year and stream/);
     assert.equal(db.uploads.length, 0);
   });
@@ -157,8 +164,8 @@ describe("publish flow", () => {
       { ...sampleProject, id: "99999999-0000-0000-0000-000000000000", exam_round: 2 },
       sampleQuestions.map((q) => ({ ...q, id: q.id.replace("aaaaaaaa", "bbbbbbbb") })),
     );
-    const main = await publishApprovedProject(client(), sampleProject.id);
-    const resit = await publishApprovedProject(client(), "99999999-0000-0000-0000-000000000000");
+    const main = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    const resit = await publishApprovedProject(client(), "99999999-0000-0000-0000-000000000000", PRODUCTION);
     assert.equal(main.packId, "biology-2018-natural_science");
     assert.equal(resit.packId, "biology-2018-natural_science-r2");
     assert.equal(resit.packVersion, "1.0.0");
@@ -166,8 +173,54 @@ describe("publish flow", () => {
 
   it("an unapproved paper is refused", async () => {
     (db.tables.projects[0] as { status: string }).status = "in_review";
-    const result = await publishApprovedProject(client(), sampleProject.id);
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     assert.match(result.error ?? "", /approved/);
     assert.equal(db.uploads.length, 0);
+  });
+});
+
+describe("publishing from a non-production deployment", () => {
+  const readOnlyEnvs: Record<string, Record<string, string>> = {
+    "Vercel preview": { VERCEL_ENV: "preview" },
+    "Vercel preview with every override set": {
+      VERCEL_ENV: "preview",
+      STUDIO_ALLOW_LOCAL_WRITES: "true",
+      STUDIO_READ_ONLY: "false",
+    },
+    "Vercel development": { VERCEL_ENV: "development" },
+    "Vercel with VERCEL_ENV missing": { VERCEL: "1" },
+    "production with the emergency switch on": { VERCEL_ENV: "production", STUDIO_READ_ONLY: "true" },
+    "a local run without opting in": {},
+  };
+
+  for (const [name, env] of Object.entries(readOnlyEnvs)) {
+    it(`${name}: refuses, and reads or writes nothing`, async () => {
+      db = new FakeSupabase();
+      seed(sampleProject, sampleQuestions);
+      // The live state: version 1.0.0 already published.
+      await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+      const catalogBefore = structuredClone(db.tables.published_papers);
+      const objectsBefore = new Map(db.objects);
+      db.calls = [];
+      (db.tables.questions[0] as { explanation: string }).explanation = "Edited on a preview.";
+
+      const result = await publishApprovedProject(client(), sampleProject.id, env);
+
+      assert.match(result.error ?? "", /read-only/);
+      assert.equal(result.packVersion, null);
+      assert.deepEqual(db.calls, [], "no Supabase call at all");
+      assert.deepEqual(db.tables.published_papers, catalogBefore, "catalog unchanged");
+      assert.deepEqual(db.objects, objectsBefore, "stored ZIPs unchanged");
+    });
+  }
+
+  it("the same publish works on production", async () => {
+    db = new FakeSupabase();
+    seed(sampleProject, sampleQuestions);
+    await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    (db.tables.questions[0] as { explanation: string }).explanation = "Corrected.";
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    assert.equal(result.error, null);
+    assert.equal(result.packVersion, "1.0.1");
   });
 });

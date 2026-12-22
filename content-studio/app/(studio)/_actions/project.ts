@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SUBJECTS_BY_STREAM } from "@/lib/subjects";
@@ -13,6 +14,7 @@ export async function createProject(
   _prev: CreateProjectState,
   formData: FormData,
 ): Promise<CreateProjectState> {
+  assertStudioWritable();
   const supabase = await createClient();
 
   const {

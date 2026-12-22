@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canAccessAdminSurface, type AppRole } from "@/lib/auth/roles";
@@ -16,6 +17,7 @@ export async function importQuestions(
   _prev: ImportState,
   formData: FormData,
 ): Promise<ImportState> {
+  assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You must be signed in.", success: false, count: 0 };

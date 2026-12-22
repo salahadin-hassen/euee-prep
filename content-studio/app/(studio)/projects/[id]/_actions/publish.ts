@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
 import { publishApprovedProject, type PublishResult } from "@/lib/publish-pack";
 
@@ -17,6 +18,7 @@ export type { PublishResult };
  * again; the newest version stays as it is.
  */
 export async function publishContentPack(formData: FormData): Promise<PublishResult> {
+  assertStudioWritable();
   const failed = (error: string): PublishResult => ({
     error,
     packId: null,

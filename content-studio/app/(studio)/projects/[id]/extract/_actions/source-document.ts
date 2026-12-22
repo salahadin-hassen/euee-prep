@@ -1,5 +1,6 @@
 "use server";
 
+import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminRole, type AppRole } from "@/lib/auth/roles";
 import { MAX_SOURCE_PDF_BYTES } from "@/lib/extraction/constants";
@@ -42,6 +43,7 @@ export async function prepareSourceDocumentUpload(
   mimeType: string,
   byteSize: number,
 ): Promise<ActionResult<{ documentId: string | null; storagePath: string | null; token: string | null }>> {
+  assertStudioWritable();
   console.log(`[EXTRACT:prepareSourceDocumentUpload] START filename=${filename} size=${byteSize}`);
   const auth = await authorizedForUpload(projectId);
   if (!auth.user) { console.log(`[EXTRACT:prepareSourceDocumentUpload] NO_USER`); return { error: "You must be signed in.", documentId: null, storagePath: null, token: null }; }
@@ -80,6 +82,7 @@ export async function registerSourceDocument(input: {
   byteSize: number;
   sha256: string;
 }): Promise<ActionResult<{ documentId: string | null }>> {
+  assertStudioWritable();
   console.log(`[EXTRACT:registerSourceDocument] START docId=${input.documentId}`);
   const t0 = Date.now();
   const supabase = await createClient();

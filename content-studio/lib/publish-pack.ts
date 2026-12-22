@@ -19,6 +19,7 @@ import {
   type ExportProject,
   type ExportQuestion,
 } from "./export-pack.ts";
+import { writeBlockedMessage } from "./deployment-mode.ts";
 import { loadQuestionImages } from "./question-images.ts";
 import {
   latestPackVersion,
@@ -46,6 +47,7 @@ export interface PublishResult {
 export async function publishApprovedProject(
   supabase: SupabaseClient,
   projectId: string,
+  env: Record<string, string | undefined> = process.env,
 ): Promise<PublishResult> {
   const failed = (error: string): PublishResult => ({
     error,
@@ -53,6 +55,10 @@ export async function publishApprovedProject(
     packVersion: null,
     storagePath: null,
   });
+
+  // Checked before any read, so a preview never even downloads the old ZIP.
+  const blocked = writeBlockedMessage(env);
+  if (blocked) return failed(blocked);
 
   const { data: project, error: projectError } = await supabase
     .from("projects")
