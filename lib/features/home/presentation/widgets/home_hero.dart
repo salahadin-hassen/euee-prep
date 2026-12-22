@@ -28,7 +28,7 @@ class HomeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.colorPrimary,
+        color: AppColors.colorPrimaryRaised,
         borderRadius: BorderRadius.circular(AppRadius.radiusLg),
       ),
       padding: const EdgeInsets.all(AppSpacing.screen),

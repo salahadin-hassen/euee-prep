@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/subject_palette.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/app_header.dart';
 import '../../../core/design/widgets/answer_bubble.dart';
 import '../../../core/design/widgets/app_card.dart';
 import '../../../core/design/widgets/progress_bar.dart';
@@ -27,7 +28,11 @@ class ProgressScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      body: SafeArea(
+      body: HeaderPage(
+        header: const AppHeader(
+          title: 'Progress',
+          subtitle: 'How your study is going',
+        ),
         child: AsyncView(
           value: ref.watch(preferredStreamIdProvider),
           onRetry: () => ref.invalidate(preferredStreamIdProvider),
@@ -86,18 +91,20 @@ class _ProgressBody extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
-        0,
+        AppSpacing.screen,
         AppSpacing.screen,
         AppSpacing.spaceLg,
       ),
       children: [
-        PageTitle(
-          title: 'Progress',
-          subtitle: answered == 0
-              ? null
-              : '${overview.questionsCorrect} of $answered '
-                  '${answered == 1 ? 'question' : 'questions'} right',
-        ),
+        if (answered > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.spaceMs),
+            child: Text(
+              '${overview.questionsCorrect} of $answered '
+              '${answered == 1 ? 'question' : 'questions'} right',
+              style: AppTypography.typeHeading3,
+            ),
+          ),
         AppListCard(
           rows: [
             AppListRow(

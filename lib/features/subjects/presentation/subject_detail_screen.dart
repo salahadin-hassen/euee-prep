@@ -5,6 +5,7 @@ import '../../../core/design/app_button.dart';
 import '../../../core/design/subject_palette.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/widgets/app_card.dart';
+import '../../../core/design/widgets/app_header.dart';
 import '../../../core/design/widgets/status_message.dart';
 import '../../../core/design/widgets/subject_icon_tile.dart';
 import '../../../core/providers.dart';
@@ -55,18 +56,18 @@ class SubjectDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      appBar: AppBar(
-        backgroundColor: AppColors.colorBackground,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
+      body: HeaderPage(
+        header: AppHeader(
+          title: subjectName,
+          subtitle: 'Past papers',
+          leading: HeaderLeading.back,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.spaceMs),
+              child: SubjectIconTile(slug: subjectSlug, size: 40),
+            ),
+          ],
         ),
-      ),
-      body: SafeArea(
-        top: false,
         child: AsyncView(
           value: overview,
           onRetry: () => ref.invalidate(studyOverviewProvider(streamId)),
@@ -155,7 +156,7 @@ class _PaperRow {
   int get year => local?.exam.examYearEc ?? availability!.paper.year;
 }
 
-class _PaperList extends ConsumerWidget {
+class _PaperList extends ConsumerStatefulWidget {
   const _PaperList({
     required this.rows,
     required this.subjectName,
@@ -175,93 +176,103 @@ class _PaperList extends ConsumerWidget {
   final VoidCallback? onRetryList;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PaperList> createState() => _PaperListState();
+}
+
+class _PaperListState extends ConsumerState<_PaperList> {
+  /// Null shows every year.
+  int? _year;
+
+  @override
+  Widget build(BuildContext context) {
     final download = ref.watch(paperDownloadControllerProvider);
     final controller = ref.read(paperDownloadControllerProvider.notifier);
+    final rows = widget.rows;
+    final years = [for (final r in rows) r.year].toSet().toList();
+    final shown = _year == null || !years.contains(_year)
+        ? rows
+        : rows.where((r) => r.year == _year).toList();
     final waiting = [
       for (final row in rows)
         if (row.local == null) row.availability!.paper,
     ];
-    final accuracy = stats.accuracy;
+    final accuracy = widget.stats.accuracy;
 
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screen,
-        0,
-        AppSpacing.screen,
-        AppSpacing.spaceLg,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            SubjectIconTile(slug: subjectSlug, size: 56),
-            const SizedBox(width: AppSpacing.spaceMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(subjectName, style: AppTypography.typeHeading1),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      paperCountText(stats, publishedCount),
-                      if (accuracy != null)
-                        '${(accuracy * 100).round()}% right',
-                    ].join(', '),
-                    style: AppTypography.typeBody
-                        .copyWith(color: AppColors.colorTextSecondary),
+        if (years.length > 1)
+          _YearTabs(
+            years: years,
+            selected: years.contains(_year) ? _year : null,
+            onSelect: (year) => setState(() => _year = year),
+          ),
+        Expanded(
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.spaceMd,
+              AppSpacing.screen,
+              AppSpacing.spaceLg,
+            ),
+            children: [
+              Text(
+                [
+                  paperCountText(widget.stats, widget.publishedCount),
+                  if (accuracy != null) '${(accuracy * 100).round()}% right',
+                ].join(', '),
+                style: AppTypography.typeBody
+                    .copyWith(color: AppColors.colorTextSecondary),
+              ),
+              const SizedBox(height: AppSpacing.spaceMs),
+              if (waiting.length > 1 && _year == null) ...[
+                AppButton(
+                  label: download.isDownloading
+                      ? 'Downloading papers'
+                      : 'Download all ${waiting.length} papers '
+                          '(${formatSize(waiting.fold(0, (sum, p) => sum + p.sizeBytes))})',
+                  icon: Icons.download_rounded,
+                  variant: AppButtonVariant.secondary,
+                  isFullWidth: true,
+                  onPressed: download.isDownloading
+                      ? null
+                      : () => controller.downloadAll(waiting),
+                ),
+                const SizedBox(height: AppSpacing.spaceMd),
+              ],
+              for (final row in shown) ...[
+                _PaperCard(
+                  row: row,
+                  subjectSlug: widget.subjectSlug,
+                  download: download,
+                  onDownload: () =>
+                      controller.download(row.availability!.paper),
+                  onOpen: () => _showStartSheet(context, ref, row.local!),
+                ),
+                const SizedBox(height: AppSpacing.spaceMs),
+              ],
+              if (widget.isListMissing)
+                AppCard(
+                  color: AppColors.colorSurfaceMuted,
+                  borderColor: AppColors.colorSurfaceMuted,
+                  padding: EdgeInsets.zero,
+                  child: AppListRow(
+                    leading: const Icon(
+                      Icons.wifi_off_rounded,
+                      color: AppColors.colorTextSecondary,
+                    ),
+                    title: 'Showing downloaded papers',
+                    subtitle: 'Connect to the internet to see the rest.',
+                    trailing: TextButton(
+                      onPressed: widget.onRetryList,
+                      child: const Text('Try again'),
+                    ),
                   ),
-                ],
-              ),
-            ),
-          ],
+                ),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.screen),
-        if (waiting.length > 1) ...[
-          AppButton(
-            label: download.isDownloading
-                ? 'Downloading papers'
-                : 'Download all ${waiting.length} papers '
-                    '(${formatSize(waiting.fold(0, (sum, p) => sum + p.sizeBytes))})',
-            icon: Icons.download_rounded,
-            variant: AppButtonVariant.secondary,
-            isFullWidth: true,
-            onPressed: download.isDownloading
-                ? null
-                : () => controller.downloadAll(waiting),
-          ),
-          const SizedBox(height: AppSpacing.spaceMd),
-        ],
-        for (final row in rows) ...[
-          _PaperCard(
-            row: row,
-            subjectName: subjectName,
-            subjectSlug: subjectSlug,
-            download: download,
-            onDownload: () => controller.download(row.availability!.paper),
-            onOpen: () => _showStartSheet(context, ref, row.local!),
-          ),
-          const SizedBox(height: AppSpacing.spaceMs),
-        ],
-        if (isListMissing)
-          AppCard(
-            color: AppColors.colorSurfaceMuted,
-            borderColor: AppColors.colorSurfaceMuted,
-            padding: EdgeInsets.zero,
-            child: AppListRow(
-              leading: const Icon(
-                Icons.wifi_off_rounded,
-                color: AppColors.colorTextSecondary,
-              ),
-              title: 'Showing downloaded papers',
-              subtitle: 'Connect to the internet to see the rest.',
-              trailing: TextButton(
-                onPressed: onRetryList,
-                child: const Text('Try again'),
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -312,10 +323,113 @@ String formatSize(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
+/// "2 h 30 min", "45 min".
+String formatDuration(int seconds) {
+  final hours = seconds ~/ 3600;
+  final minutes = (seconds % 3600 / 60).round();
+  if (hours == 0) return '$minutes min';
+  return minutes == 0 ? '$hours h' : '$hours h $minutes min';
+}
+
+/// All, then one tab per year, under the header.
+class _YearTabs extends StatelessWidget {
+  const _YearTabs({
+    required this.years,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<int> years;
+  final int? selected;
+  final ValueChanged<int?> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = <(String, int?)>[
+      ('All', null),
+      for (final y in years) ('$y', y),
+    ];
+    return Material(
+      color: AppColors.colorSurface,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.colorBorder)),
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceSm),
+          child: Row(
+            children: [
+              for (final (label, year) in tabs)
+                _YearTab(
+                  label: label,
+                  isSelected: year == selected,
+                  onTap: () => onSelect(year),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _YearTab extends StatelessWidget {
+  const _YearTab({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: AppSpacing.spaceMs),
+              AnimatedDefaultTextStyle(
+                duration: AppDuration.durationFast,
+                style: AppTypography.typeBody.copyWith(
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected
+                      ? AppColors.colorPrimary
+                      : AppColors.colorTextSecondary,
+                ),
+                child: Text(label),
+              ),
+              const SizedBox(height: 10),
+              AnimatedContainer(
+                duration: AppDuration.durationMedium,
+                curve: Curves.easeOutCubic,
+                height: 3,
+                width: isSelected ? 28 : 0,
+                decoration: BoxDecoration(
+                  color: AppColors.colorSecondary,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PaperCard extends StatelessWidget {
   const _PaperCard({
     required this.row,
-    required this.subjectName,
     required this.subjectSlug,
     required this.download,
     required this.onDownload,
@@ -323,148 +437,328 @@ class _PaperCard extends StatelessWidget {
   });
 
   final _PaperRow row;
-  final String subjectName;
   final String subjectSlug;
   final PaperDownloadState download;
   final VoidCallback onDownload;
   final VoidCallback onOpen;
 
-  String _detail(bool isWaiting) {
-    final local = row.local;
-    if (local == null) {
-      final paper = row.availability!.paper;
-      return isWaiting
-          ? 'Waiting to download'
-          : '${paper.questionCount} questions, ${formatSize(paper.sizeBytes)}';
-    }
-    if (!local.isStarted) return '${local.total} questions';
-    if (local.isInProgress) {
-      return '${local.answered} of ${local.total} answered';
-    }
-    return '${local.correct} of ${local.total} correct';
-  }
-
   @override
   Widget build(BuildContext context) {
     final local = row.local;
-    final versionId = row.availability?.paper.packVersionId;
+    final availability = row.availability;
+    final versionId = availability?.paper.packVersionId;
     final isThis =
         versionId != null && download.paper?.packVersionId == versionId;
     final isDownloading = isThis && download.isDownloading;
     final hasFailed = isThis && download.phase == PaperDownloadPhase.failed;
     final isWaiting = download.queued.contains(versionId);
+    final hasUpdate = availability?.state == PaperInstallState.updateAvailable;
     // One download at a time: the other buttons wait for it.
     final start = download.isDownloading ? null : onDownload;
+    final total = local?.total ?? availability!.paper.questionCount;
+    final accent = SubjectPalette.accentOf(subjectSlug);
+
+    final (String chip, Color chipColor, Color chipTint) = isDownloading
+        ? ('Downloading', AppColors.colorSecondary, AppColors.colorTint)
+        : isWaiting
+            ? (
+                'Waiting',
+                AppColors.colorTextSecondary,
+                AppColors.colorSurfaceMuted
+              )
+            : local == null
+                ? (
+                    'Not downloaded',
+                    AppColors.colorTextSecondary,
+                    AppColors.colorSurfaceMuted,
+                  )
+                : local.isFinished
+                    ? (
+                        'Finished',
+                        AppColors.colorSuccess,
+                        AppColors.colorSuccessTint
+                      )
+                    : local.isInProgress
+                        ? (
+                            '${(local.answered / local.total * 100).round()}% done',
+                            AppColors.colorSecondary,
+                            AppColors.colorTint,
+                          )
+                        : (
+                            'Ready',
+                            AppColors.colorSecondary,
+                            AppColors.colorTint
+                          );
 
     final Widget action;
-    if (isDownloading) {
-      action = SizedBox.square(
-        dimension: 28,
-        child: CircularProgressIndicator(
-          // Unknown until the first bytes arrive.
-          value: (download.progress ?? 0) == 0 ? null : download.progress,
-          strokeWidth: 3,
-          color: AppColors.colorSecondary,
-          backgroundColor: AppColors.colorBorder,
-          semanticsLabel: 'Downloading',
-        ),
-      );
-    } else if (hasFailed) {
+    if (hasFailed) {
       action = AppButton(
         label: 'Retry',
-        isCompact: true,
+        icon: Icons.refresh_rounded,
         variant: AppButtonVariant.tonal,
-        onPressed: start,
-      );
-    } else if (row.availability?.state == PaperInstallState.updateAvailable) {
-      action = AppButton(
-        label: 'Update',
-        isCompact: true,
-        variant: AppButtonVariant.tonal,
+        isFullWidth: true,
         onPressed: start,
       );
     } else if (local == null) {
       action = AppButton(
-        label: 'Download',
-        isCompact: true,
+        label: isDownloading ? 'Downloading' : 'Download paper',
+        icon: Icons.download_rounded,
         variant: AppButtonVariant.tonal,
-        onPressed: start,
+        isFullWidth: true,
+        onPressed: isDownloading || isWaiting ? null : start,
       );
     } else {
       action = AppButton(
-        label: 'Open',
+        label: local.isInProgress
+            ? 'Continue'
+            : local.isFinished
+                ? 'Open'
+                : 'Start',
+        isFullWidth: true,
         isCompact: true,
-        variant: AppButtonVariant.secondary,
         onPressed: onOpen,
       );
     }
 
+    final share = local == null
+        ? null
+        : local.isFinished
+            ? local.correct / local.total
+            : local.answered / local.total;
+
     return AppCard(
+      padding: EdgeInsets.zero,
       onTap: local == null ? null : onOpen,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$subjectName ${row.year}',
-                      style: AppTypography.typeHeading3,
-                    ),
-                    Text(
-                      _detail(isWaiting),
-                      style: AppTypography.typeCaption,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.spaceMs),
-              action,
-            ],
-          ),
-          if (hasFailed) ...[
-            const SizedBox(height: AppSpacing.spaceSm),
-            Text(
-              download.failureText!,
-              style: AppTypography.typeCaption
-                  .copyWith(color: AppColors.colorError),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.spaceMd,
+              AppSpacing.spaceMs,
+              AppSpacing.spaceMd,
+              AppSpacing.spaceMs,
             ),
-          ],
-          if (local != null && local.isStarted) ...[
-            const SizedBox(height: AppSpacing.spaceMs),
-            _Share(paper: local, color: SubjectPalette.accentOf(subjectSlug)),
-          ],
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${row.year}',
+                        semanticsLabel: '${row.year} paper',
+                        style: AppTypography.typeHeading2.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        local == null
+                            ? 'E.C., $total questions, '
+                                '${formatSize(availability!.paper.sizeBytes)}'
+                            : 'E.C., $total questions',
+                        style: AppTypography.typeCaption,
+                      ),
+                    ],
+                  ),
+                ),
+                _Chip(label: chip, color: chipColor, tint: chipTint),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.spaceMd),
+            child: Row(
+              children: [
+                _Ring(
+                  share: isDownloading ? download.progress : share,
+                  isFinished: local?.isFinished ?? false,
+                  color: accent,
+                  isDownloading: isDownloading,
+                ),
+                const SizedBox(width: AppSpacing.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (local != null) ...[
+                        _Fact(
+                          label: 'Time allowed',
+                          value: formatDuration(
+                            local.exam.durationSeconds ??
+                                ExamPacingConfig.sessionTimeSeconds(total),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.spaceXs),
+                        _Fact(
+                          label: local.isFinished ? 'Score' : 'Answered',
+                          value: local.isFinished
+                              ? '${local.correct} / ${local.total}'
+                              : local.isStarted
+                                  ? '${local.answered} / ${local.total}'
+                                  : '–',
+                        ),
+                      ] else
+                        Text(
+                          hasFailed
+                              ? download.failureText!
+                              : 'Download this paper to practise it offline.',
+                          style: AppTypography.typeCaption.copyWith(
+                            color: hasFailed ? AppColors.colorError : null,
+                          ),
+                        ),
+                      const SizedBox(height: AppSpacing.spaceMs),
+                      action,
+                      if (hasUpdate && !isDownloading) ...[
+                        const SizedBox(height: AppSpacing.spaceXs),
+                        AppButton(
+                          label: 'Update',
+                          icon: Icons.system_update_alt_rounded,
+                          variant: AppButtonVariant.text,
+                          isFullWidth: true,
+                          isCompact: true,
+                          onPressed: start,
+                        ),
+                      ],
+                      if (local != null && hasFailed) ...[
+                        const SizedBox(height: AppSpacing.spaceXs),
+                        Text(
+                          download.failureText!,
+                          style: AppTypography.typeCaption
+                              .copyWith(color: AppColors.colorError),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (share != null && share > 0)
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: share,
+                minHeight: 4,
+                color: local!.isFinished ? AppColors.colorSuccess : accent,
+                backgroundColor: AppColors.colorSurfaceMuted,
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-/// How much of a paper is done, or how much of a finished one was right.
-class _Share extends StatelessWidget {
-  const _Share({required this.paper, required this.color});
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.color, required this.tint});
 
-  final PaperProgress paper;
+  final String label;
   final Color color;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
-    final share = paper.isFinished
-        ? paper.correct / paper.total
-        : paper.answered / paper.total;
-    return ExcludeSemantics(
-      child: ClipRRect(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: tint,
         borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-        child: LinearProgressIndicator(
-          value: share,
-          minHeight: 6,
-          color: paper.isFinished ? AppColors.colorSuccess : color,
-          backgroundColor: AppColors.colorBorder,
+      ),
+      child: Text(
+        label,
+        style: AppTypography.typeCaption.copyWith(
+          fontWeight: FontWeight.w700,
+          color: color,
+          fontFeatures: AppTypography.tabularFigures,
         ),
       ),
+    );
+  }
+}
+
+/// A paper's share done (or right, once finished) as a ring with the number
+/// in it; a download arrow before it is on the phone.
+class _Ring extends StatelessWidget {
+  const _Ring({
+    required this.share,
+    required this.isFinished,
+    required this.color,
+    required this.isDownloading,
+  });
+
+  final double? share;
+  final bool isFinished;
+  final Color color;
+  final bool isDownloading;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = share;
+    return SizedBox.square(
+      dimension: 76,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CircularProgressIndicator(
+            value: isDownloading && (value ?? 0) == 0 ? null : (value ?? 0),
+            strokeWidth: 7,
+            strokeCap: StrokeCap.round,
+            color: isFinished ? AppColors.colorSuccess : color,
+            backgroundColor: AppColors.colorSurfaceMuted,
+            semanticsLabel: isDownloading ? 'Downloading' : null,
+          ),
+          Center(
+            child: value == null || isDownloading
+                ? const Icon(
+                    Icons.download_rounded,
+                    color: AppColors.colorPrimary,
+                  )
+                : Text.rich(
+                    TextSpan(
+                      text: '${(value * 100).round()}',
+                      style: AppTypography.typeHeading2.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: AppTypography.tabularFigures,
+                      ),
+                      children: const [
+                        TextSpan(text: '%', style: AppTypography.typeCaption),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.typeCaption,
+          ),
+        ),
+        Text(
+          value,
+          style: AppTypography.typeBody.copyWith(
+            fontWeight: FontWeight.w700,
+            fontFeatures: AppTypography.tabularFigures,
+          ),
+        ),
+      ],
     );
   }
 }

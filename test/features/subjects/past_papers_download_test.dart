@@ -203,8 +203,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Biology 2018'), findsOneWidget);
-    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('2018'), findsOneWidget);
+    expect(find.text('Download paper'), findsOneWidget);
     expect(find.text('No papers available'), findsNothing);
   });
 
@@ -218,7 +218,7 @@ void main() {
     await tester.pumpWidget(buildDetail(remote: remote, service: service));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Download'));
+    await tester.tap(find.text('Download paper'));
     await tester.pumpAndSettle();
 
     expect(service.called, isTrue);
@@ -239,8 +239,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Update'), findsOneWidget);
-    expect(find.text('Download'), findsNothing);
-    expect(find.text('Open'), findsNothing);
+    expect(find.text('Download paper'), findsNothing);
+    expect(find.text('Start'), findsOneWidget);
   });
 
   testWidgets('an installed paper at the published version shows Open',
@@ -256,8 +256,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Open'), findsOneWidget);
-    expect(find.text('Download'), findsNothing);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Download paper'), findsNothing);
     expect(find.text('Update'), findsNothing);
   });
 
@@ -274,11 +274,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Open'), findsOneWidget);
-    expect(find.text('Download'), findsNothing);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Download paper'), findsNothing);
     expect(find.text('Update'), findsNothing);
 
-    await tester.tap(find.text('Open'));
+    await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
     expect(find.text('Start practice'), findsOneWidget);
     await tester.tap(find.text('Timed exam'));
@@ -298,11 +298,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Download'));
+    await tester.tap(find.text('Download paper'));
     await tester.pumpAndSettle();
 
     expect(find.text('Retry'), findsOneWidget);
-    expect(find.text('Biology 2018'), findsOneWidget);
+    expect(find.text('2018'), findsOneWidget);
     expect(find.text('No papers available'), findsNothing);
   });
 
@@ -317,7 +317,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Open'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
     expect(find.text('No papers available'), findsNothing);
     expect(tester.takeException(), isNull);
   });

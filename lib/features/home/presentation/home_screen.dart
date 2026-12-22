@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/app_header.dart';
 import '../../../core/design/widgets/app_card.dart';
 import '../../../core/design/widgets/section_title.dart';
 import '../../../core/design/widgets/status_message.dart';
@@ -26,9 +27,19 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final streamId = ref.watch(preferredStreamIdProvider).valueOrNull;
+    final stream = (ref.watch(allStreamsProvider).valueOrNull ?? const [])
+        .where((s) => s.id == streamId)
+        .firstOrNull;
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      body: SafeArea(
+      body: HeaderPage(
+        header: AppHeader(
+          title: 'EUEE Prep',
+          subtitle: stream == null
+              ? 'Past entrance exam papers'
+              : '${streamDisplayName(stream.slug)} past papers',
+        ),
         child: AsyncView(
           value: ref.watch(preferredStreamIdProvider),
           onRetry: () => ref.invalidate(preferredStreamIdProvider),
@@ -104,69 +115,87 @@ class _HomeBody extends ConsumerWidget {
       });
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screen,
-        0,
-        AppSpacing.screen,
-        AppSpacing.spaceLg,
-      ),
+      padding: const EdgeInsets.only(bottom: AppSpacing.spaceLg),
       children: [
-        const PageTitle(title: 'EUEE Prep'),
-        _hero(context, ref),
+        // The header's navy runs on behind the hero and scrolls away with it.
+        Container(
+          decoration: const BoxDecoration(
+            color: AppColors.colorPrimary,
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(AppRadius.radiusLg + 8),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            0,
+            AppSpacing.screen,
+            AppSpacing.screen,
+          ),
+          child: _hero(context, ref),
+        ),
         const SizedBox(height: AppSpacing.spaceMd),
-        if (overview.questionsAnswered > 0) ...[
-          StatsRow(
-            questionsAnswered: overview.questionsAnswered,
-            accuracy: overview.accuracy,
-            papersStarted: overview.papersStarted,
-          ),
-          const SizedBox(height: AppSpacing.spaceMs),
-        ],
-        if (mistakes > 0)
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: AppListRow(
-              leading: const AppIconBadge(
-                icon: Icons.replay_rounded,
-                color: AppColors.colorWarning,
-                tint: AppColors.colorAccentTint,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (overview.questionsAnswered > 0) ...[
+                StatsRow(
+                  questionsAnswered: overview.questionsAnswered,
+                  accuracy: overview.accuracy,
+                  papersStarted: overview.papersStarted,
+                ),
+                const SizedBox(height: AppSpacing.spaceMs),
+              ],
+              if (mistakes > 0)
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: AppListRow(
+                    leading: const AppIconBadge(
+                      icon: Icons.replay_rounded,
+                      color: AppColors.colorWarning,
+                      tint: AppColors.colorAccentTint,
+                    ),
+                    title: 'Practise your mistakes',
+                    subtitle: mistakes == 1
+                        ? '1 question to get right'
+                        : '$mistakes questions to get right',
+                    onTap: () => openMistakes(context, ref, overview),
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.spaceSm),
+              SectionTitle(
+                title: 'Your subjects',
+                actionLabel: 'View all',
+                onAction: onViewAll,
               ),
-              title: 'Practise your mistakes',
-              subtitle: mistakes == 1
-                  ? '1 question to get right'
-                  : '$mistakes questions to get right',
-              onTap: () => openMistakes(context, ref, overview),
-            ),
+              SubjectPreviewCard(
+                subjects: preview.take(3).toList(),
+                stats: overview.stats,
+                publishedCounts:
+                    ref.watch(publishedPaperCountsProvider(streamId)),
+                onSubjectTap: (subject) => openSubject(
+                  context,
+                  ref,
+                  subject: subject,
+                  hasAccess: AccessPolicy.isOpen(
+                    index: places[subject.id]!,
+                    isEntitled: isEntitled,
+                  ),
+                  streamId: streamId,
+                ),
+              ),
+              if (!isEntitled) ...[
+                const SizedBox(height: AppSpacing.spaceMs),
+                UnlockBar(onTap: () => openUnlock(context, ref, streamId)),
+              ],
+              if (overview.papers.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.screen),
+                OfflineReadyRow(paperCount: overview.papers.length),
+              ],
+            ],
           ),
-        const SizedBox(height: AppSpacing.spaceSm),
-        SectionTitle(
-          title: 'Your subjects',
-          actionLabel: 'View all',
-          onAction: onViewAll,
         ),
-        SubjectPreviewCard(
-          subjects: preview.take(3).toList(),
-          stats: overview.stats,
-          publishedCounts: ref.watch(publishedPaperCountsProvider(streamId)),
-          onSubjectTap: (subject) => openSubject(
-            context,
-            ref,
-            subject: subject,
-            hasAccess: AccessPolicy.isOpen(
-              index: places[subject.id]!,
-              isEntitled: isEntitled,
-            ),
-            streamId: streamId,
-          ),
-        ),
-        if (!isEntitled) ...[
-          const SizedBox(height: AppSpacing.spaceMs),
-          UnlockBar(onTap: () => openUnlock(context, ref, streamId)),
-        ],
-        if (overview.papers.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.screen),
-          OfflineReadyRow(paperCount: overview.papers.length),
-        ],
       ],
     );
   }

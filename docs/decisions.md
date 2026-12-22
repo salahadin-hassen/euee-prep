@@ -1070,3 +1070,20 @@ While answering, each question is a white card on the page: its number over a co
 Reason:
 
 The student asked for the plain layout of familiar online exam apps: on one long page the questions must be easy to tell apart and the options quick to tap, and the whole height of the screen goes to the paper.
+
+---
+
+# Decision 045 (NEW)
+
+## Navy headers, a side menu and a More tab
+
+Status: Accepted
+
+Decision:
+
+Every tab and the subject screen open with the same navy header. Its three bars open a side menu with Settings, Privacy and Licences, which replace the Settings tab. The fourth tab is More: saved questions and mistakes, and the study tools still to come (flashcards, mind maps, notes, study resources, online pilot exams), shown as coming and not openable. A subject's papers are cards with year tabs, a ring of the share done or right, the time allowed and one action.
+
+Reason:
+
+The student's design shows these screens; settings are visited rarely and do not need a tab. Tools that do not exist yet are labelled rather than faked.
+

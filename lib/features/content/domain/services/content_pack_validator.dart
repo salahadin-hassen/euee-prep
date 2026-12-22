@@ -14,8 +14,7 @@ class ContentPackValidator {
   static const supportedSchemaVersion = '3';
   static const _validStreams = {'natural_science', 'social_science'};
 
-  static final _imageUri =
-      RegExp(r'^data:image/(png|jpeg|webp|gif);base64,');
+  static final _imageUri = RegExp(r'^data:image/(png|jpeg|webp|gif);base64,');
 
   static bool _isValidImage(String value) {
     final header = _imageUri.firstMatch(value);

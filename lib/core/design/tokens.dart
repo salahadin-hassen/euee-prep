@@ -11,6 +11,9 @@ class AppColors {
   static const Color colorPrimary = Color(0xFF142A4E);
   static const Color colorSecondary = Color(0xFF1C4E9C);
 
+  /// A card raised on a navy band.
+  static const Color colorPrimaryRaised = Color(0xFF213F6E);
+
   /// Pale blue behind a selected item or an icon.
   static const Color colorTint = Color(0xFFE8EEF9);
 

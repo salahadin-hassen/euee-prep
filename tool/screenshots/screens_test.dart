@@ -98,6 +98,14 @@ void main() {
         await settle();
       }
 
+      // A paper's card shows its year, as does its tab when there are several.
+      Future<void> openPaper(int year) async {
+        await tap(find.text('$year').first);
+        if (find.text('Timed exam').evaluate().isEmpty) {
+          await tap(find.text('$year').last);
+        }
+      }
+
       await tester.pumpWidget(RepaintBoundary(
         key: key,
         child: UncontrolledProviderScope(container: container, child: const EueePrepApp()),
@@ -146,12 +154,17 @@ void main() {
       await shot('08-home-down');
       await tap(find.text('Subjects'));
       await shot('09-subjects');
+      await tap(find.text('More'));
+      await shot('09b-more');
+      await tap(find.byTooltip('Menu').hitTestable());
+      await shot('10-menu');
       await tap(find.text('Settings'));
-      await shot('10-settings');
+      await shot('10b-settings');
+      await tap(find.byTooltip('Back'));
       await tap(find.text('Subjects'));
       await tap(find.descendant(of: find.byType(SubjectListScreen), matching: find.text('Biology')));
       await shot('11-detail');
-      await tap(find.text('Biology 2016'));
+      await openPaper(2016);
       await shot('12-sheet-done');
       await tap(find.text('See results'));
       await shot('13-results');
@@ -159,7 +172,7 @@ void main() {
       await shot('14-review');
       await tap(find.byTooltip('Back'));
       await tap(find.byTooltip('Close'));
-      await tap(find.text('Biology 2017'));
+      await openPaper(2017);
       await shot('15-sheet-progress');
       await tap(find.text('Continue practice'));
       await shot('16-practice');
@@ -175,7 +188,7 @@ void main() {
       await tester.drag(find.byType(CustomScrollView).last, const Offset(0, 500));
       await shot('20b-scrolled-up');
       await tap(find.byTooltip('Close'));
-      await tap(find.text('Biology 2016'));
+      await openPaper(2016);
       await tap(find.text('Timed exam'));
       await tap(find.bySemanticsLabel(RegExp('^Option C')).hitTestable());
       await tap(find.byTooltip('Flag for later').hitTestable());
@@ -193,13 +206,13 @@ void main() {
       await tap(find.byTooltip('Back'));
       await tap(find.text('Subjects'));
       await tap(find.descendant(of: find.byType(SubjectListScreen), matching: find.text('English')));
-      await tap(find.text('English 2017'));
+      await openPaper(2017);
       await tap(find.text('Start practice'));
       await shot('25-passage');
       await tap(find.byTooltip('Close'));
       await tap(find.byTooltip('Back'));
       await tap(find.descendant(of: find.byType(SubjectListScreen), matching: find.text('Physics')));
-      await tap(find.text('Physics 2018'));
+      await openPaper(2018);
       await tap(find.text('Start again'));
       for (var i = 0; i < 80 && find.bySemanticsLabel('Figure for this question').hitTestable().evaluate().isEmpty; i++) {
         await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -300));
@@ -212,7 +225,7 @@ void main() {
       await tap(find.text('Saved questions'));
       await shot('27-saved');
       await tap(find.byTooltip('Back'));
-      await tap(find.text('Settings'));
+      await tap(find.byTooltip('Menu').hitTestable());
       await tap(find.text('Privacy'));
       await shot('28-privacy');
       await tap(find.byTooltip('Back'));

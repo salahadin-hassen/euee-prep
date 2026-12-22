@@ -70,7 +70,8 @@ class PaperDownloadResult {
       );
 
   /// The download/import failed; [failure] classifies it.
-  factory PaperDownloadResult.failed(PaperDownloadFailure failure, String message) =>
+  factory PaperDownloadResult.failed(
+          PaperDownloadFailure failure, String message) =>
       PaperDownloadResult._(
         success: false,
         alreadyInstalled: false,
@@ -160,14 +161,17 @@ class PaperDownloadService {
         paper.packId,
       );
       if (installedPack != null) {
-        return PaperDownloadResult.installed(installedPack, alreadyInstalled: true);
+        return PaperDownloadResult.installed(installedPack,
+            alreadyInstalled: true);
       }
       // Status and local rows disagreed — fall through and download again;
       // the idempotent import makes this safe.
     }
 
     // 2. Fail fast on an incompatible app version — don't burn bandwidth.
-    if (compareSemVer(paper.minimumAppVersion, _importService.currentAppVersion) > 0) {
+    if (compareSemVer(
+            paper.minimumAppVersion, _importService.currentAppVersion) >
+        0) {
       return PaperDownloadResult.failed(
         PaperDownloadFailure.incompatibleAppVersion,
         'This paper requires app version ${paper.minimumAppVersion} or newer '
@@ -304,11 +308,11 @@ class PaperDownloadService {
     final message = issues.isEmpty
         ? 'Import failed.'
         : issues.map((issue) => issue.message).join('\n');
-    final failure = switch (issues.isEmpty
-        ? null
-        : issues.first.code) {
-      ContentImportIssueCode.malformedJson => PaperDownloadFailure.malformedJson,
-      ContentImportIssueCode.checksumMismatch => PaperDownloadFailure.checksumMismatch,
+    final failure = switch (issues.isEmpty ? null : issues.first.code) {
+      ContentImportIssueCode.malformedJson =>
+        PaperDownloadFailure.malformedJson,
+      ContentImportIssueCode.checksumMismatch =>
+        PaperDownloadFailure.checksumMismatch,
       ContentImportIssueCode.incompatibleAppVersion =>
         PaperDownloadFailure.incompatibleAppVersion,
       ContentImportIssueCode.validation ||

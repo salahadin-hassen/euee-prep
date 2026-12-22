@@ -246,8 +246,7 @@ final questionLocalDataSourceProvider = Provider<QuestionLocalDataSource>(
 );
 
 final questionRepositoryProvider = Provider<QuestionRepository>(
-  (ref) =>
-      QuestionRepositoryImpl(ref.watch(questionLocalDataSourceProvider)),
+  (ref) => QuestionRepositoryImpl(ref.watch(questionLocalDataSourceProvider)),
 );
 
 /// Exams for a given subject, ordered by year.
@@ -338,7 +337,9 @@ final papersWithStatusProvider = FutureProvider.autoDispose
   (ref, query) async {
     ref.watch(studyRevisionProvider);
     final papers = await ref.watch(publishedPapersProvider(query).future);
-    return ref.watch(publishedPaperRepositoryProvider).withInstallStatus(papers);
+    return ref
+        .watch(publishedPaperRepositoryProvider)
+        .withInstallStatus(papers);
   },
 );
 
@@ -379,6 +380,5 @@ final attemptLocalDataSourceProvider = Provider<AttemptLocalDataSource>(
 );
 
 final attemptRepositoryProvider = Provider<AttemptRepository>(
-  (ref) =>
-      AttemptRepositoryImpl(ref.watch(attemptLocalDataSourceProvider)),
+  (ref) => AttemptRepositoryImpl(ref.watch(attemptLocalDataSourceProvider)),
 );

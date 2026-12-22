@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/app_header.dart';
 import '../../../core/design/widgets/app_card.dart';
-import '../../../core/design/widgets/section_title.dart';
 import '../../../core/design/widgets/status_message.dart';
 import '../../../core/providers.dart';
 import '../../entitlements/domain/services/access_policy.dart';
@@ -20,9 +20,19 @@ class SubjectListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final streamId = ref.watch(preferredStreamIdProvider).valueOrNull;
+    final stream = (ref.watch(allStreamsProvider).valueOrNull ?? const [])
+        .where((s) => s.id == streamId)
+        .firstOrNull;
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
-      body: SafeArea(
+      body: HeaderPage(
+        header: AppHeader(
+          title: 'Subjects',
+          subtitle: stream == null
+              ? 'Past papers by subject'
+              : '${streamDisplayName(stream.slug)}, past papers by subject',
+        ),
         child: AsyncView(
           value: ref.watch(preferredStreamIdProvider),
           onRetry: () => ref.invalidate(preferredStreamIdProvider),
@@ -98,15 +108,11 @@ class _SubjectListView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
-        0,
+        AppSpacing.screen,
         AppSpacing.screen,
         AppSpacing.spaceLg,
       ),
       children: [
-        PageTitle(
-          title: streamSlug == null ? '' : streamDisplayName(streamSlug),
-          subtitle: 'Past papers by subject',
-        ),
         ...cards,
         if (!isEntitled)
           _UnlockAllCard(

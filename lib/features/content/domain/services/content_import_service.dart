@@ -106,7 +106,8 @@ class ContentImportService {
       pack = ContentPackFile.parse(rawJson);
     } on ContentPackFormatException catch (e) {
       return ContentImportResult.failure([
-        ContentImportIssue(e.message, code: ContentImportIssueCode.malformedJson),
+        ContentImportIssue(e.message,
+            code: ContentImportIssueCode.malformedJson),
       ]);
     }
 
@@ -245,9 +246,8 @@ class ContentImportService {
 
     // Exam — one paper per pack.
     final examId = nextExamId++;
-    final examQuestionIds = pack.questions
-        .map((q) => questionIdByPackLocal[q.id]!)
-        .toList();
+    final examQuestionIds =
+        pack.questions.map((q) => questionIdByPackLocal[q.id]!).toList();
     await _examRepository.insert(
       Exam(
         id: examId,

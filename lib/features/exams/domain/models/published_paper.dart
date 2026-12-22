@@ -226,7 +226,8 @@ String? _stringOrNull(Map<String, dynamic> json, String key) {
 int _int(Map<String, dynamic> json, String key) {
   final value = _field(json, key);
   if (value is! int || value < 0) {
-    throw FormatException('Catalog field "$key" must be a non-negative integer');
+    throw FormatException(
+        'Catalog field "$key" must be a non-negative integer');
   }
   return value;
 }

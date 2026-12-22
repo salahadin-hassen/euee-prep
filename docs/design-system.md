@@ -64,7 +64,8 @@ the navy card and sheets 20, bubbles round.
 | `PageTitle`, `SectionTitle` | Tab titles and group titles |
 | `AnswerBubble`, `AnswerSheetGrid`, `AnswerSheetMap` | The answer sheet in its three sizes |
 | `StatusMessage`, `AsyncView`, `CardListSkeleton` | Empty, loading and failed states, always with a next step |
-| `AppBottomNav` | Home, Subjects, Progress, Settings |
+| `AppHeader`, `HeaderPage`, `AppMenu` | The navy band on every tab and screen: menu (three bars) or back, title, subtitle; `AppMenu` opens the side menu |
+| `AppBottomNav` | Home, Subjects, Progress, More; the tinted pill slides to the chosen tab and the tab fades in |
 
 ## Behaviour
 
