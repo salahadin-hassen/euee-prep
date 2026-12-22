@@ -9,6 +9,7 @@ import { ExportButton } from "./export-button";
 import { PublishButton } from "./publish-button";
 import { approveProject } from "../../_actions/approval";
 import { ImportQuestionsForm } from "./import-questions-form";
+import { SourcePanel } from "./source-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -55,10 +56,13 @@ function isValidUuid(value: string): boolean {
 
 export default async function PaperDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
   const { id } = await params;
+  const notice = await searchParams;
 
   if (!isValidUuid(id)) notFound();
 
@@ -189,6 +193,9 @@ export default async function PaperDetailPage({
         </div>
       </div>
 
+      {notice.ok && <p className="success" role="status">{notice.ok}</p>}
+      {notice.error && <p className="error" role="alert">{notice.error}</p>}
+
       {hasQuestions && (
         <div className="qa-stats">
           <div className="qa-stat">
@@ -283,6 +290,8 @@ export default async function PaperDetailPage({
           </p>
         </section>
       )}
+
+      <SourcePanel projectId={typed.id} isAdmin={isAdmin} />
 
       {members.length > 0 && (
         <section className="panel">

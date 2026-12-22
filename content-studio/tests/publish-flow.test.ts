@@ -21,6 +21,19 @@ class FakeSupabase {
   uploads: string[] = [];
   /** Every table and storage call, reads included. */
   calls: string[] = [];
+  /**
+   * Answer to paper_distribution_eligibility. The default is what PostgREST
+   * says while migration 20261224000000 is not applied: no such function.
+   */
+  eligibility: { data: unknown; error: { code?: string; message: string } | null } = {
+    data: null,
+    error: { code: "PGRST202", message: "Could not find the function public.paper_distribution_eligibility" },
+  };
+
+  async rpc(name: string) {
+    this.calls.push(`rpc:${name}`);
+    return this.eligibility;
+  }
 
   from(table: string) {
     this.calls.push(`from:${table}`);
@@ -169,6 +182,44 @@ describe("publish flow", () => {
     assert.equal(main.packId, "biology-2018-natural_science");
     assert.equal(resit.packId, "biology-2018-natural_science-r2");
     assert.equal(resit.packVersion, "1.0.0");
+  });
+
+  it("a manual paper publishes when the gate says it is not gated", async () => {
+    db.eligibility = { data: { source_imported: false, eligible: true }, error: null };
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    assert.equal(result.error, null);
+    assert.equal(result.packVersion, "1.0.0");
+  });
+
+  it("a source paper with unverified rights is refused before anything is stored", async () => {
+    db.eligibility = {
+      data: { source_imported: true, eligible: false, reason: "Rights basis is public_exam_unverified and no documented exception is recorded. Publishing is blocked." },
+      error: null,
+    };
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    assert.match(result.error ?? "", /Publishing is blocked: Rights basis is public_exam_unverified/);
+    assert.equal(db.uploads.length, 0);
+    assert.equal(db.tables.published_papers.length, 0);
+  });
+
+  it("a source paper with pending source changes is refused", async () => {
+    db.eligibility = { data: { source_imported: true, eligible: false, reason: "2 source change(s) are waiting for review." }, error: null };
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    assert.match(result.error ?? "", /waiting for review/);
+    assert.equal(db.uploads.length, 0);
+  });
+
+  it("the gate fails closed when it cannot be checked", async () => {
+    db.eligibility = { data: null, error: { code: "08006", message: "connection failure" } };
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    assert.match(result.error ?? "", /Could not check whether this paper may be distributed/);
+    assert.equal(db.uploads.length, 0);
+  });
+
+  it("a source paper with a documented exception publishes", async () => {
+    db.eligibility = { data: { source_imported: true, eligible: true, exception_id: "e1" }, error: null };
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    assert.equal(result.error, null);
   });
 
   it("an unapproved paper is refused", async () => {

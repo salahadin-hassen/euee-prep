@@ -225,9 +225,17 @@ export function packZipFilename(project: ExportProject): string {
   return `${slugify(project.subject)}_${project.exam_year}_${stream}.zip`;
 }
 
-/** Wrap a signed pack into the single-entry ZIP the app imports. */
-export async function createPackZip(pack: Record<string, unknown>): Promise<Uint8Array> {
+/**
+ * Wrap a signed pack into the single-entry ZIP the app imports.
+ *
+ * `date` fixes the entry's timestamp so the same pack always gives the same
+ * bytes (release candidates, scripts/release-candidate.ts). ZIP timestamps
+ * are local time, so a reproducible build also needs a fixed time zone; the
+ * release script runs in UTC. Without `date` the entry gets the current time,
+ * as before.
+ */
+export async function createPackZip(pack: Record<string, unknown>, date?: Date): Promise<Uint8Array> {
   const zip = new JSZip();
-  zip.file(CONTENT_PACK_FILENAME, JSON.stringify(pack, null, 2));
+  zip.file(CONTENT_PACK_FILENAME, JSON.stringify(pack, null, 2), date ? { date } : undefined);
   return zip.generateAsync({ type: "nodebuffer" });
 }

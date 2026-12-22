@@ -35,4 +35,6 @@ for f in "$MIGRATIONS"/*.sql; do
 done
 echo "applied $count migrations"
 
-"${PSQL[@]}" -d studio -f "$HERE/access.sql" 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /passed/p; /ERROR/p'
+for t in access.sql content_source.sql; do
+  "${PSQL[@]}" -d studio -f "$HERE/$t" 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /passed/p; /ERROR/p'
+done

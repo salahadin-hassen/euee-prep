@@ -44,6 +44,25 @@ export interface PublishResult {
   unchanged?: boolean;
 }
 
+/**
+ * The rights and review gate for papers imported from the content repository
+ * (migration 20261224000000, docs/content-pipeline.md). Returns a reason to
+ * refuse, or null to go ahead. A paper that was not imported from the
+ * repository is not gated, so manual uploads publish as before; so does
+ * every paper while the migration is not applied (none can have been
+ * imported then). Any other failure refuses: the gate fails closed.
+ */
+export async function distributionGate(supabase: SupabaseClient, projectId: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("paper_distribution_eligibility", { p_project_id: projectId });
+  if (error) {
+    const missing = error.code === "PGRST202" || error.code === "42883";
+    return missing ? null : `Could not check whether this paper may be distributed: ${error.message}`;
+  }
+  const result = data as { eligible?: unknown; reason?: unknown } | null;
+  if (result && result.eligible === true) return null;
+  return `Publishing is blocked: ${typeof result?.reason === "string" ? result.reason : "the paper is not eligible for distribution."}`;
+}
+
 export async function publishApprovedProject(
   supabase: SupabaseClient,
   projectId: string,
@@ -75,6 +94,9 @@ export async function publishApprovedProject(
   } catch (e) {
     return failed((e as Error).message);
   }
+
+  const gate = await distributionGate(supabase, projectId);
+  if (gate) return failed(gate);
 
   const { data: sameYear, error: sameYearError } = await supabase
     .from("projects")
