@@ -92,7 +92,11 @@ class FakeNetworkClient implements NetworkClient {
     this.downloadBytes,
     this.downloadError,
     this.chunkSize = 8,
+    this.dropAfterBytes,
   });
+
+  /// When set, the connection drops after this many bytes have been written.
+  int? dropAfterBytes;
 
   /// Response for [getString] (the catalog), or `null` to fail with
   /// [NetworkRequestException].
@@ -144,6 +148,10 @@ class FakeNetworkClient implements NetworkClient {
         final end = math.min(offset + chunkSize, bytes.length);
         await handle.writeFrom(bytes, offset, end);
         onProgress?.call(end, bytes.length);
+        final drop = dropAfterBytes;
+        if (drop != null && end >= drop) {
+          throw NetworkRequestException(uri, 'connection dropped');
+        }
       }
       await handle.flush();
     } finally {

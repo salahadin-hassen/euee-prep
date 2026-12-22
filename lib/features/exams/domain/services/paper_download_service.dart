@@ -183,6 +183,7 @@ class PaperDownloadService {
     try {
       // 3. Stream the ZIP into a private temp directory.
       final base = await _temporaryDirectory();
+      await _sweepAbandonedDownloads(base);
       tempDir = await base.createTemp('paper_download_');
       final zipFile = File(p.join(tempDir.path, _zipFileName));
 
@@ -321,6 +322,26 @@ class PaperDownloadService {
       null => PaperDownloadFailure.unknown,
     };
     return PaperDownloadResult.failed(failure, message);
+  }
+
+  /// Remove temp folders left by a download the app was killed during. Only
+  /// old ones, so a download running in parallel is never touched.
+  Future<void> _sweepAbandonedDownloads(Directory base) async {
+    final cutoff = DateTime.now().subtract(const Duration(hours: 6));
+    try {
+      await for (final entry in base.list(followLinks: false)) {
+        if (entry is! Directory) continue;
+        if (!p.basename(entry.path).startsWith('paper_download_')) continue;
+        if ((await entry.stat()).modified.isAfter(cutoff)) continue;
+        try {
+          await entry.delete(recursive: true);
+        } catch (_) {
+          // Best effort; the OS clears the cache folder eventually.
+        }
+      }
+    } catch (_) {
+      // Listing can fail on some file systems; never block a download on it.
+    }
   }
 }
 

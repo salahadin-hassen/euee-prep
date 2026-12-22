@@ -198,6 +198,40 @@ void main() {
       expect(await contentPackRepo.getAll(), isEmpty);
     });
 
+    test('a connection dropped mid-download installs nothing and leaves no temp file',
+        () async {
+      final paper = paperFromPackJson(fixtureJson());
+      network.downloadBytes = packZip(fixtureJson());
+      network.dropAfterBytes = 64;
+
+      final result = await service.download(paper);
+
+      expect(result.failure, PaperDownloadFailure.network);
+      expect(await contentPackRepo.getAll(), isEmpty);
+      expect(tempRoot.listSync(), isEmpty);
+
+      // Retrying after the connection comes back installs it.
+      network.dropAfterBytes = null;
+      expect((await service.download(paper)).failure, isNull);
+      expect(await contentPackRepo.getAll(), hasLength(1));
+    });
+
+    test('temp folders from a killed download are cleaned up', () async {
+      final stale = Directory('${tempRoot.path}/paper_download_old')
+        ..createSync();
+      File('${stale.path}/paper.zip').writeAsBytesSync([1, 2, 3]);
+      // Directories have no setLastModified in dart:io.
+      await Process.run('touch', ['-d', '2 days ago', stale.path]);
+      final recent = Directory('${tempRoot.path}/paper_download_running')
+        ..createSync();
+      network.downloadBytes = packZip(fixtureJson());
+
+      await service.download(paperFromPackJson(fixtureJson()));
+
+      expect(stale.existsSync(), isFalse);
+      expect(recent.existsSync(), isTrue, reason: 'may belong to a running download');
+    });
+
     test('surfaces HTTP failures', () async {
       network.downloadError = HttpStatusException(
         Uri.parse('https://storage.test/pack.zip'),

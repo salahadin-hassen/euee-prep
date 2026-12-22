@@ -7,6 +7,7 @@ import {
   serializePublishedPaper,
   type PublishedPaperRow,
 } from "@/lib/published-papers";
+import { latestPerPack } from "@/lib/pack-versioning";
 
 /**
  * Student-facing catalog: `GET /api/published-papers?stream=&subject=&year=`.
@@ -37,7 +38,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Could not load published papers" }, { status: 502 });
     }
 
-    const rows = (data ?? []) as unknown as PublishedPaperRow[];
+    // Older versions stay stored for the record; students only get the newest.
+    const rows = latestPerPack((data ?? []) as unknown as PublishedPaperRow[]);
     if (rows.length === 0) {
       return NextResponse.json(
         { papers: [] },

@@ -14,6 +14,7 @@
 
 import JSZip from "jszip";
 import { computeChecksum } from "./checksum.ts";
+import { FIRST_PACK_VERSION, parsePackVersion } from "./pack-versioning.ts";
 
 /** Name of the single file the export ZIP contains. */
 export const CONTENT_PACK_FILENAME = "content-pack.json";
@@ -52,6 +53,12 @@ export interface ExportProject {
   subject: string;
   stream: string;
   status: string;
+  /**
+   * Which sitting of that year's exam this is. Null or 1 for the main sitting;
+   * 2 and up for a re-sit. Optional until the `exam_round` migration is
+   * applied (docs/content-versioning.md).
+   */
+  exam_round?: number | null;
 }
 
 export interface ExportQuestion {
@@ -74,6 +81,36 @@ export function slugify(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+/**
+ * The pack id a paper keeps for life: `<subject>-<year>-<stream>`, plus
+ * `-r<n>` for a re-sit. The main sitting has no suffix so ids already on
+ * students' phones keep matching.
+ */
+export function packIdFor(project: Pick<ExportProject, "subject" | "exam_year" | "stream" | "exam_round">): string {
+  const base = `${slugify(project.subject)}-${project.exam_year}-${normalizeStream(project.stream)}`;
+  const round = project.exam_round ?? 1;
+  if (!Number.isInteger(round) || round < 1) {
+    throw new Error(`Invalid exam round: ${round}.`);
+  }
+  return round === 1 ? base : `${base}-r${round}`;
+}
+
+/**
+ * Other papers that would publish under the same pack id. Publishing one of
+ * them would replace the other on students' phones, so publish refuses.
+ */
+export function packIdCollisions<T extends ExportProject>(project: ExportProject, others: readonly T[]): T[] {
+  const id = packIdFor(project);
+  return others.filter((other) => {
+    if (other.id === project.id) return false;
+    try {
+      return packIdFor(other) === id;
+    } catch {
+      return false;
+    }
+  });
 }
 
 /**
@@ -104,7 +141,9 @@ export function buildContentPack(
   questions: ExportQuestion[],
   generatedAt: string = new Date().toISOString(),
   images: ReadonlyMap<string, string> = new Map(),
+  packVersion: string = FIRST_PACK_VERSION,
 ): Record<string, unknown> {
+  parsePackVersion(packVersion);
   const stream = assertProjectReady(project);
 
   if (!questions || questions.length === 0) {
@@ -131,7 +170,7 @@ export function buildContentPack(
     seenIds.add(q.id);
   }
 
-  const packId = `${slugify(project.subject)}-${project.exam_year}-${stream}`;
+  const packId = packIdFor(project);
 
   const exportQuestions = questions.map((q, index) => {
     const correctChoiceIndex = q.choices.indexOf(q.correct_answer);
@@ -159,7 +198,7 @@ export function buildContentPack(
   const pack: Record<string, unknown> = {
     schema_version: "3",
     pack_id: packId,
-    pack_version: "1.0.0",
+    pack_version: packVersion,
     generated_at: generatedAt,
     minimum_app_version: "1.0.0",
     stream,

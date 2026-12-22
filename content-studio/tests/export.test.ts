@@ -118,9 +118,14 @@ describe("export content pack — v3 flat schema", () => {
   });
 
   it("includes pack_version", () => {
-    assert.ok(
-      combinedSource.includes('pack_version: "1.0.0"'),
-      "export must include pack_version",
+    assert.equal(buildContentPack(sampleProject, sampleQuestions).pack_version, "1.0.0");
+    assert.equal(
+      buildContentPack(sampleProject, sampleQuestions, undefined, undefined, "1.0.4").pack_version,
+      "1.0.4",
+    );
+    assert.throws(
+      () => buildContentPack(sampleProject, sampleQuestions, undefined, undefined, "v2"),
+      /Invalid pack version/,
     );
   });
 
