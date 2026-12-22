@@ -11,10 +11,10 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
 | P0-3 | Apply the notification sender guard (`20261222000001`) | Founder approves; procedure in deployment-plan.md | Written, tested |
 | P0-4 | Apply the content audit log (`20261222000002`) | Founder approves | Written, tested |
 | P0-5 | Preview deployments read-only | Code | **Done in code**, tested |
-| P0-6 | Vercel Authentication on previews; disconnect the broken second project | Founder (Vercel) | Open |
-| P0-7 | **Make the GitHub repository private** (removes the public exam scan, pipeline and docs) | Founder (GitHub settings) | Open |
+| P0-6 | Vercel Authentication on previews; disconnect the broken second project | Founder (Vercel) | Open. **More urgent now:** during the 22 December history push the second project (`euee-prep`) ignored the Ignored Build Step setting and built a production deployment from `master` (`0e7597f`) and a preview from `release-prep`; the live studio `euee-prep-ajd8` did not deploy ([git-history-cleanup.md](git-history-cleanup.md)) |
+| P0-7 | ~~Make the GitHub repository private~~. **Founder decision, 22 December 2026: keep it public** (portfolio). The exam scan was removed from history instead (P0-9) | Founder | **Decided: stays public** |
 | P0-8 | Source material: encrypted local and off-site backup | Script and procedure **done and tested** ([source-material-backup.md](source-material-backup.md)); founder runs it (passphrase) | Open (founder) |
-| P0-9 | Keep source material out of git | Code | **Done**: scan untracked (`3bb138e`), `.gitignore` + `tests/repo-hygiene.test.ts`; history purge rehearsed ([git-history-cleanup.md](git-history-cleanup.md)) |
+| P0-9 | Keep source material out of git | Code | **Done**: scan untracked (old ID `3bb138e`, now `0c423c7`), `.gitignore` + `tests/repo-hygiene.test.ts`; **history rewritten and force-pushed on 22 December 2026** (`master` now `0e7597f`, `release-prep` now `f360069`); GitHub's cached copies pending a Support purge ([git-history-cleanup.md](git-history-cleanup.md)) |
 
 ### P0-4: content audit log
 - **Current:** publishing, catalog deletes, role changes and revocations leave no trace.
@@ -30,8 +30,9 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
   The table can stay.
 - **Cost:** a few hundred rows a year, so effectively free.
 
-### P0-7: private repository
-- **Current:** public. Anyone can see the code, the migrations, one exam scan, the extraction pipeline, CI logs and test APKs.
+### P0-7: private repository (not taken)
+- **Decision (22 December 2026):** the founder keeps the repository public as a portfolio project. The scan was removed from history instead ([git-history-cleanup.md](git-history-cleanup.md)). The analysis below is kept for the record.
+- **At the time:** public. Anyone can see the code, the migrations, one exam scan, the extraction pipeline, CI logs and test APKs.
 - **Proposed:** private.
 - **What changes:**
   - Vercel keeps deploying (it's connected through the GitHub app).
@@ -39,7 +40,7 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
   - The public unauthenticated GitHub API stops working for this repo, so deployment checks then need `gh` with a token.
 - **Rollback:** make it public again.
 - **Cost:** $0 within the free minutes. Beyond them, $0.008 per Linux minute.
-- **History:** the scan stays in git history, but private history isn't public. A full purge needs a history rewrite and a force-push; it's only worth it if the repository will ever be public again.
+- **History:** done: the scan was purged from history with a rewrite and a guarded force-push, which is what keeping the repository public requires.
 
 ### P0-8: source material
 - **Current:** one copy, on an unencrypted laptop disk, no version history.
@@ -123,7 +124,7 @@ The order in which to protect EUEE Prep's content, what each step changes, and w
 
 ## Founder actions, in order
 
-1. Make the GitHub repository private (P0-7).
+1. ~~Make the GitHub repository private (P0-7).~~ Decided: the repository stays public; the scan was removed from history on 22 December 2026. Remaining: send the GitHub Support request to purge cached copies ([git-history-cleanup.md](git-history-cleanup.md)).
 2. Back up `~/projects/euee-papers-*` and `~/projects/euee-papers-tools`, encrypted, to two places, and test a restore (P0-8).
 3. Turn off Supabase sign-up and run the account audit (P0-1, P0-2).
 4. Turn on Vercel Authentication for previews; disconnect the second Vercel project (P0-6).

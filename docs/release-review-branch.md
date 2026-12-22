@@ -9,12 +9,15 @@ Supabase project, so it must be unable to change anything.
 
 ## Preconditions (founder)
 
-1. **Make the GitHub repository private first** (Settings → General → Danger
-   Zone → Change visibility). Pushing the branch publishes every local commit.
-   They include the security review, the content-security audit and the
-   download bypass analysis. In a public repo, those documents are a map of
-   the remaining weaknesses. Making the repo private needs no history rewrite
-   and does not affect Vercel ([git-history-cleanup.md](git-history-cleanup.md)).
+1. **Decide what to publish.** The founder keeps the repository public, as a
+   portfolio project (decided 22 December 2026; the exam scan was removed from
+   history the same day, see [git-history-cleanup.md](git-history-cleanup.md)).
+   Pushing the branch therefore publishes every local commit, including the
+   security review, the content-security audit and the download bypass
+   analysis. In a public repository those documents are a map of any weakness
+   that is still open, so push them only once the findings they describe are
+   fixed or accepted. Branch IDs changed in the rewrite: build the review branch
+   from the current local `master` (`3988f7a`, formerly `a4db529`).
 2. **Vercel Authentication** on project `euee-prep-ajd8`: Settings →
    Deployment Protection → Vercel Authentication → **Standard Protection**
    (covers all preview URLs; production domains stay public, so students are

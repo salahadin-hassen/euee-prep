@@ -1,6 +1,6 @@
 # Security review and production readiness: 22 December 2026
 
-Branch `feature/production-readiness` (from `feature/lifetime-unlock` `b444c35`). Local only: nothing pushed, deployed or applied to production.
+Branch `feature/production-readiness` (from `feature/lifetime-unlock`: current, rewritten ID `c82d032`; old ID `b444c35` before the 22 December history rewrite). Local only: this branch is not pushed, and nothing here is deployed or applied to production. The only remote change since this review was the founder-approved history cleanup of `master` and `release-prep` (C-1).
 
 ## How to read this
 
@@ -19,28 +19,43 @@ Evidence commands:
 
 The manual payment flow is built and tested locally, end to end in code. Approval is enforced in the database, and nothing a student or the app sends can grant access. **It is not ready to take real money.** Four things block a paid launch:
 
-- the repository is public and holds an exam scan in its history;
+- GitHub still serves cached copies of an exam scan under old commit IDs, though the scan is now gone from the repository's branches (C-1);
 - production sign-up is open;
 - production email can't carry sign-in codes at volume;
 - no real-environment or physical-device test of the new flow has been done.
 
-The free-trial-only app can be released sooner. Its blockers are the repository and the backup copy, not payments.
+The free-trial-only app can be released sooner. Its blockers are the cached scan copies on GitHub and the backup copy, not payments.
 
 ## Critical and high
 
-### C-1: The repository is public, and an original exam scan is in its Git history. Founder action.
-- **Evidence:**
-  - `curl https://api.github.com/repos/salahadin-hassen/euee-prep` returns 200 without credentials (checked today).
-  - `git rev-list --all --objects` still lists `entrance-papers/biology-2015.pdf`; details in `docs/git-history-cleanup.md`.
-  - Removing the file from the working tree (commit `3bb138e`) does not remove it from history, from clones, or from any forks.
+### C-1: An original exam scan was in the public repository's history. History rewritten; GitHub's cached copies still open.
+- **Evidence at review time:**
+  - `curl https://api.github.com/repos/salahadin-hassen/euee-prep` returns 200 without credentials.
+  - `git rev-list --all --objects` listed `entrance-papers/biology-2015.pdf`.
+  - Untracking the file (old ID `3bb138e`, now `0c423c7`) did not remove it from history, from clones, or from any forks.
 - **Impact:**
-  - anyone can download the scan;
+  - anyone could download the scan;
   - the whole source is public: migrations, security design, studio code.
   - No secrets are committed: `.env*` files are ignored, and the repository test `tracks no exam material` passes.
-- **Needed:**
-  1. Make the repository private now.
-  2. Decide on the history rewrite in `docs/git-history-cleanup.md`. It needs your approval, because it changes every commit id and needs a force-push.
-  3. Assume the scan has already been copied.
+- **Founder decision:** keep the repository public, as a portfolio project, and remove the scan from its history.
+- **Done on 22 December 2026:**
+  - History rewritten with `git filter-repo`, removing exactly the two scan paths.
+  - The two GitHub branches force-pushed with exact-SHA leases:
+
+    | Branch | Old (historical) | Current (rewritten) |
+    |---|---|---|
+    | `master` | `f1186d9` | `0e7597f` |
+    | `release-prep` | `f5cf160` | `f360069` |
+
+  - A fresh public clone holds no scan object and no PDF path. The full record is in `docs/git-history-cleanup.md`.
+- **Still open:**
+  1. **GitHub's cached copies.**
+     - Commit pages under the old IDs (`5e8bbe0`, which added the scan; `f1186d9`; `f5cf160`) still open.
+     - The old raw URL under `f1186d9` still served the full scan after the push.
+     - A GitHub Support request is prepared. Its old first-changed commit is `5e8bbe04f676015ab91582337f03c35ba32e026d`; it is now `e14751468a9d29df49fae442386759ab9132271d`.
+     - Treat the scan as public until GitHub confirms a purge.
+  2. Assume the scan has already been copied. Existing clones and crawls can't be recalled.
+  3. The repository's security documents are public whenever these branches are pushed. Decide what to publish with that in mind.
 
 ### H-1: Every new sign-up became a studio reviewer, and production sign-up is open. Fixed (local) plus founder action.
 - **Evidence:**
@@ -131,7 +146,7 @@ The free-trial-only app can be released sooner. Its blockers are the repository 
 | 12 | Personal data in logs or APIs | Server logs carry pack ids and job ids only. Rate limits key on HMAC email pseudonyms. The student order view has no admin note, approver or payer name. The audit log has no payer name. Emails and phones are visible to administrators only. | code review, `lifetime-unlock.test.ts` |
 | 13 | Key loss | Distinguishes "Keystore unavailable" from "key lost"; lost key leads to sign-in and re-download, never a crash | `content_protection` tests |
 | 14 | Pack compatibility | `minimum_app_version` checked; checksum rule unchanged; existing packs still open (sealed at launch) | pack tests |
-| 15 | Exposure of scans or secrets | No secrets tracked; scan in history | C-1 |
+| 15 | Exposure of scans or secrets | No secrets tracked; scan removed from history on 22 December; GitHub's cached copies are pending a Support purge | C-1 |
 
 ## What is verified where
 
