@@ -20,6 +20,16 @@ begin
     perform set_config('role', 'postgres', true);
     perform set_config('request.jwt.claim.sub', '', true);
     perform set_config('request.jwt.claim.role', '', true);
+  elsif uid = 'no-user' then
+    -- a signed-in role with no user id: must never pass a "same user" check
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    perform set_config('request.jwt.claim.role', 'authenticated', true);
+  elsif uid = 'service-no-claim' then
+    -- service role reached with a key whose JWT carries no role claim
+    perform set_config('role', 'service_role', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    perform set_config('request.jwt.claim.role', '', true);
   elsif uid = 'service' then
     perform set_config('role', 'service_role', true);
     perform set_config('request.jwt.claim.sub', '', true);
@@ -115,6 +125,8 @@ select pg_temp.expect('sign-up cannot notify the admin', pg_temp.probe(:SIGNUP, 
 select pg_temp.expect('reviewer cannot notify the admin', pg_temp.probe(:REVIEWER, format($q$select public.create_notification(%L, %L, null, 'extraction_started', 'x', 'y')$q$, '00000000-0000-0000-0000-00000000000a', :'pid')), 'only notify yourself');
 select pg_temp.expect('a user can notify themselves', pg_temp.probe(:REVIEWER, format($q$select public.create_notification(auth.uid(), %L, null, 'extraction_started', 'x', 'y')$q$, :'pid')), '^allowed:1$');
 select pg_temp.expect('admin can notify a reviewer', pg_temp.probe(:ADMIN, format($q$select public.create_notification(%L, %L, null, 'extraction_started', 'x', 'y')$q$, '00000000-0000-0000-0000-00000000000c', :'pid')), '^allowed:1$');
+select pg_temp.expect('the worker can notify even without a role claim in its key', pg_temp.probe('service-no-claim', format($q$select public.create_notification(%L, %L, null, 'extraction_started', 'x', 'y')$q$, '00000000-0000-0000-0000-00000000000a', :'pid')), '^allowed:1$');
+select pg_temp.expect('a caller with no user id cannot notify anyone', pg_temp.probe('no-user', format($q$select public.create_notification(%L, %L, null, 'extraction_started', 'x', 'y')$q$, '00000000-0000-0000-0000-00000000000a', :'pid')), 'notify yourself');
 select pg_temp.expect('the worker (service role) can notify', pg_temp.probe('service', format($q$select public.create_notification(%L, %L, null, 'extraction_started', 'x', 'y')$q$, '00000000-0000-0000-0000-00000000000a', :'pid')), '^allowed:1$');
 
 -- ── Content audit log (migration 20261222000002) ─────────────────────────

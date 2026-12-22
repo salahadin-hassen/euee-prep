@@ -7,6 +7,11 @@
 --   * assign_reviewer, run by an admin, notifies the reviewer;
 --   * the worker routes use the service role.
 -- Signatures and grants are unchanged.
+--
+-- The service role is recognised by its JWT claim (auth.role()) or by the
+-- database role the API switched to (the 'role' setting), so it works with
+-- both legacy service_role JWTs and newer secret API keys. API users cannot
+-- change the 'role' setting themselves.
 
 create or replace function public.create_notification(
   p_user_id uuid, p_project_id uuid, p_job_id uuid,
@@ -20,9 +25,10 @@ declare
   new_id uuid;
 begin
   if not (
-    p_user_id = (select auth.uid())
+    coalesce(p_user_id = (select auth.uid()), false)
     or public.is_admin_or_owner()
     or coalesce((select auth.role()), '') = 'service_role'
+    or current_setting('role', true) = 'service_role'
   ) then
     raise exception 'You can only notify yourself' using errcode = '42501';
   end if;
@@ -45,9 +51,10 @@ declare
   new_id uuid;
 begin
   if not (
-    p_user_id = (select auth.uid())
+    coalesce(p_user_id = (select auth.uid()), false)
     or public.is_admin_or_owner()
     or coalesce((select auth.role()), '') = 'service_role'
+    or current_setting('role', true) = 'service_role'
   ) then
     raise exception 'You can only notify yourself' using errcode = '42501';
   end if;
