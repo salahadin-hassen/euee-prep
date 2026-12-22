@@ -32,7 +32,8 @@ export default async function PapersPage() {
     .select("role")
     .eq("id", user.id)
     .single();
-  const role = (profile?.role || "uploader") as AppRole;
+  // The layout already refused anyone without a staff role; never assume one.
+  const role = (profile?.role || "pending") as AppRole;
   const admin = isAdminRole(role);
 
   let projectsQuery = supabase.from("projects").select("id, title, subject, exam_year, status");

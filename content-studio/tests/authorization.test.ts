@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { canAccessAdminSurface, canAccessReviewerSurface, dashboardPath, isAdminRole, APP_ROLES } from "../lib/auth/roles.ts";
+import { canAccessAdminSurface, canAccessReviewerSurface, dashboardPath, isAdminRole, isStaffRole, APP_ROLES } from "../lib/auth/roles.ts";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -31,8 +31,22 @@ describe("role boundaries", () => {
     assert.equal(canAccessAdminSurface("uploader"), false);
   });
 
-  it("has exactly four defined roles", () => {
-    assert.deepEqual(APP_ROLES, ["owner", "admin", "reviewer", "uploader"]);
+  it("a new sign-up (pending) or a student (no profile) is not staff and gets no surface", () => {
+    assert.equal(isStaffRole("pending"), false);
+    assert.equal(isStaffRole(null), false);
+    assert.equal(isStaffRole("student"), false);
+    assert.equal(canAccessReviewerSurface("pending"), false);
+    assert.equal(canAccessAdminSurface("pending"), false);
+    for (const r of ["owner", "admin", "reviewer", "uploader"]) assert.equal(isStaffRole(r), true);
+  });
+
+  it("the studio layout refuses anyone without a staff role", () => {
+    const layout = readFileSync(resolve(process.cwd(), "app/(studio)/layout.tsx"), "utf8");
+    assert.match(layout, /if \(!profile \|\| !isStaffRole\(profile\.role\)\)/);
+  });
+
+  it("has four staff roles plus pending", () => {
+    assert.deepEqual(APP_ROLES, ["owner", "admin", "reviewer", "uploader", "pending"]);
   });
 
   it("dashboardPath returns /projects for all roles", () => {

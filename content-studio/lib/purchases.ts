@@ -1,21 +1,20 @@
 /**
- * Lifetime unlock: product info, orders, entitlement sync and payment webhooks
- * (docs/payments.md). Pure handlers; the routes under app/api adapt them.
+ * Lifetime unlock by manual Telebirr / CBE transfer (docs/payments.md). Pure
+ * handlers; the routes under app/api adapt them.
  *
  * Trust rules:
- *   - The product, amount and currency are always the server's. The app sends
- *     only an idempotency key.
- *   - An entitlement is granted only by a provider event the adapter verified
- *     (and, for completions, confirmed), applied by apply_payment_event in the
- *     database. There is no endpoint where the app reports "payment succeeded".
+ *   - Product, price, currency and payment accounts are the server's. The app
+ *     sends only an idempotency key to create an order.
+ *   - The student reports a transfer (method, reference, amount, date, payer
+ *     name). That moves the order to "submitted" and grants nothing.
+ *   - Only a signed-in administrator, after checking the real account
+ *     statement, approves an order (approve_payment, checked in the database).
+ *     No endpoint here can approve.
  *   - Every POST refuses on read-only (preview) deployments.
  */
 
-import { createHash } from "node:crypto";
 import { bearerToken, LIFETIME_PRODUCT_ID, type VerifiedUser } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
-import { providerForWebhook, resolvePaymentProvider } from "./payments/registry.ts";
-import type { VerifiedPaymentEvent } from "./payments/provider.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -27,13 +26,30 @@ export interface ProductRow {
   currency: string | null;
 }
 
+export interface PaymentMethodRow {
+  id: string;
+  display_name: string;
+  account_name: string | null;
+  account_number: string | null;
+  instructions: string | null;
+  enabled: boolean;
+  sort_order: number;
+}
+
+/** The student's view of an order: never the admin's note or identity. */
 export interface OrderRow {
   id: string;
+  reference: string;
   status: string;
   amount_minor: number;
   currency: string;
-  product_id: string;
-  created_at?: string;
+  payment_method: string | null;
+  transaction_reference: string | null;
+  declared_amount_minor: number | null;
+  paid_at: string | null;
+  submitted_at: string | null;
+  rejection_reason: string | null;
+  created_at: string;
 }
 
 export interface EntitlementRow {
@@ -43,15 +59,27 @@ export interface EntitlementRow {
   revoked_at: string | null;
 }
 
+export interface Submission {
+  method: string;
+  transactionReference: string;
+  declaredAmountMinor: number;
+  paidAt: string;
+  payerName: string | null;
+}
+
+type Failure = { error: true };
+
 export interface PurchaseDeps {
   resolveUser(token: string): Promise<VerifiedUser | null>;
-  product(): Promise<ProductRow | null | { error: true }>;
-  createOrder(userId: string, provider: string, idempotencyKey: string): Promise<
-    { result: string; order?: OrderRow } | { error: true }
-  >;
-  orderForUser(orderId: string, userId: string): Promise<OrderRow | null | { error: true }>;
-  entitlementsForUser(userId: string): Promise<EntitlementRow[] | { error: true }>;
-  applyEvent(provider: string, event: VerifiedPaymentEvent, payloadSha256: string): Promise<string | { error: true }>;
+  product(): Promise<ProductRow | null | Failure>;
+  paymentMethods(): Promise<PaymentMethodRow[] | Failure>;
+  createOrder(userId: string, idempotencyKey: string): Promise<{ result: string; orderId: string | null } | Failure>;
+  orderForUser(orderId: string, userId: string): Promise<OrderRow | null | Failure>;
+  submitPayment(userId: string, orderId: string, submission: Submission): Promise<string | Failure>;
+  cancelOrder(userId: string, orderId: string): Promise<string | Failure>;
+  entitlementsForUser(userId: string): Promise<EntitlementRow[] | Failure>;
+  /** true = allowed. Must fail closed. */
+  rateLimit(bucket: string, key: string, limit: number, windowSeconds: number): Promise<boolean>;
 }
 
 export interface ApiResponse {
@@ -59,23 +87,53 @@ export interface ApiResponse {
   body: Record<string, unknown>;
 }
 
-const isError = (v: unknown): v is { error: true } =>
+export const PURCHASE_LIMITS = {
+  ordersPerUserPerHour: 10,
+  submissionsPerUserPerHour: 10,
+} as const;
+
+const isError = (v: unknown): v is Failure =>
   typeof v === "object" && v !== null && (v as { error?: unknown }).error === true;
+
+const TOO_MANY = { status: 429, body: { error: "Too many attempts. Try again later." } };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9-]{8,100}$/;
+const METHOD = /^[a-z0-9_]{1,40}$/;
 
 async function signedInUser(headers: Headers, deps: PurchaseDeps): Promise<VerifiedUser | ApiResponse> {
   const token = bearerToken(headers);
   if (!token) return { status: 401, body: { error: "Sign in first." } };
   const user = await deps.resolveUser(token);
   if (!user) return { status: 401, body: { error: "Your sign-in has expired. Sign in again." } };
+  if (!user.isStudent) return { status: 403, body: { error: "Use a student account to buy." } };
   return user;
 }
 
-/** GET /api/purchases/product: what the unlock costs, and whether it can be bought now. */
-export async function handleProduct(deps: PurchaseDeps, env: Env = process.env): Promise<ApiResponse> {
-  const product = await deps.product();
-  if (isError(product)) return { status: 502, body: { error: "Could not load the product." } };
-  const provider = resolvePaymentProvider(env);
+/** Methods a student can pay with: enabled and complete. */
+export function usableMethods(rows: PaymentMethodRow[]) {
+  return rows
+    .filter((m) => m.enabled && m.account_name && m.account_number)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((m) => ({
+      id: m.id,
+      display_name: m.display_name,
+      account_name: m.account_name,
+      account_number: m.account_number,
+      instructions: m.instructions,
+    }));
+}
+
+/**
+ * GET /api/purchases/product: price and where to pay. `available` is false,
+ * and no payment details are shown, until both a price and at least one
+ * complete payment method are set.
+ */
+export async function handleProduct(deps: PurchaseDeps): Promise<ApiResponse> {
+  const [product, methods] = await Promise.all([deps.product(), deps.paymentMethods()]);
+  if (isError(product) || isError(methods)) return { status: 502, body: { error: "Could not load the product." } };
   const priced = Boolean(product?.active && product.price_minor && product.currency);
+  const usable = usableMethods(methods);
+  const available = priced && usable.length > 0;
   return {
     status: 200,
     body: {
@@ -85,15 +143,30 @@ export async function handleProduct(deps: PurchaseDeps, env: Env = process.env):
       lifetime: true,
       price_minor: priced ? product!.price_minor : null,
       currency: priced ? product!.currency : null,
-      available: priced && provider.provider !== null,
-      test_mode: provider.provider?.isTest ?? false,
+      available,
+      payment_methods: available ? usable : [],
     },
   };
 }
 
-const IDEMPOTENCY_KEY = /^[A-Za-z0-9-]{8,100}$/;
+function orderView(order: OrderRow) {
+  return {
+    order_id: order.id,
+    reference: order.reference,
+    status: order.status,
+    amount_minor: Number(order.amount_minor),
+    currency: order.currency,
+    payment_method: order.payment_method,
+    transaction_reference: order.transaction_reference,
+    declared_amount_minor: order.declared_amount_minor === null ? null : Number(order.declared_amount_minor),
+    paid_at: order.paid_at,
+    submitted_at: order.submitted_at,
+    rejection_reason: order.rejection_reason,
+    created_at: order.created_at,
+  };
+}
 
-/** POST /api/purchases {idempotency_key}: creates (or returns) the order and starts checkout. */
+/** POST /api/purchases {idempotency_key}: creates the order, or returns the open one. */
 export async function handleCreatePurchase(
   headers: Headers,
   body: unknown,
@@ -102,7 +175,6 @@ export async function handleCreatePurchase(
 ): Promise<ApiResponse> {
   const blocked = writeBlockedMessage(env);
   if (blocked) return { status: 403, body: { error: blocked } };
-
   const user = await signedInUser(headers, deps);
   if ("status" in user) return user;
 
@@ -110,50 +182,29 @@ export async function handleCreatePurchase(
   if (typeof key !== "string" || !IDEMPOTENCY_KEY.test(key)) {
     return { status: 400, body: { error: "A valid idempotency_key is required." } };
   }
+  if (!(await deps.rateLimit("purchase_order_user", user.id, PURCHASE_LIMITS.ordersPerUserPerHour, 3600))) return TOO_MANY;
 
-  const resolved = resolvePaymentProvider(env);
-  if (!resolved.provider) {
-    return { status: 503, body: { error: "Purchases are not available yet.", reason: "no_provider" } };
-  }
-
-  const created = await deps.createOrder(user.id, resolved.provider.id, key);
+  const created = await deps.createOrder(user.id, key);
   if (isError(created)) return { status: 502, body: { error: "Could not create the order." } };
   switch (created.result) {
     case "created":
     case "existing": {
-      const order = created.order!;
-      const checkout = await resolved.provider.startCheckout({
-        orderId: order.id,
-        amountMinor: order.amount_minor,
-        currency: order.currency,
-        productId: LIFETIME_PRODUCT_ID,
-      });
-      return {
-        status: created.result === "created" ? 201 : 200,
-        body: {
-          order_id: order.id,
-          status: order.status,
-          amount_minor: order.amount_minor,
-          currency: order.currency,
-          product_id: LIFETIME_PRODUCT_ID,
-          test_mode: resolved.provider.isTest,
-          checkout,
-        },
-      };
+      const order = await deps.orderForUser(created.orderId!, user.id);
+      if (isError(order) || !order) return { status: 502, body: { error: "Could not load the order." } };
+      return { status: created.result === "created" ? 201 : 200, body: orderView(order) };
     }
     case "already_owned":
       return { status: 409, body: { error: "You already have lifetime access.", reason: "already_owned" } };
     case "not_for_sale":
-    case "provider_disabled":
-      return { status: 503, body: { error: "Purchases are not available yet.", reason: created.result } };
+    case "no_payment_method":
+    case "unknown_product":
+      return { status: 503, body: { error: "Buying is not open yet.", reason: created.result } };
     case "idempotency_conflict":
-      return { status: 409, body: { error: "This request was already used for a different order.", reason: created.result } };
+      return { status: 409, body: { error: "This request was already used.", reason: created.result } };
     default:
       return { status: 500, body: { error: "Could not create the order." } };
   }
 }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** GET /api/purchases/{id}: the caller's own order only. */
 export async function handleOrderStatus(headers: Headers, orderId: string, deps: PurchaseDeps): Promise<ApiResponse> {
@@ -163,7 +214,86 @@ export async function handleOrderStatus(headers: Headers, orderId: string, deps:
   const order = await deps.orderForUser(orderId, user.id);
   if (isError(order)) return { status: 502, body: { error: "Could not load the order." } };
   if (!order) return { status: 404, body: { error: "No such order." } };
-  return { status: 200, body: { order_id: order.id, status: order.status } };
+  return { status: 200, body: orderView(order) };
+}
+
+const SUBMIT_ERRORS: Record<string, [number, string]> = {
+  not_found: [404, "No such order."],
+  invalid_state: [409, "This order has already been reported or closed."],
+  invalid_method: [400, "Choose one of the payment methods shown."],
+  invalid_reference: [400, "Enter the transaction reference from your receipt (letters and numbers)."],
+  invalid_amount: [400, "Enter the amount you sent."],
+  invalid_date: [400, "Enter when you sent the money."],
+  invalid_payer: [400, "Enter the name the payment was sent from, or leave it empty."],
+  reference_in_use: [409, "That transaction reference has already been reported. Check it, or contact support."],
+};
+
+/**
+ * POST /api/purchases/{id}/submit: the student reports their transfer. The
+ * order becomes "submitted"; an administrator checks it. Never grants access.
+ * Asks for no passwords, PINs or codes, and accepts none.
+ */
+export async function handleSubmitPayment(
+  headers: Headers,
+  orderId: string,
+  body: unknown,
+  deps: PurchaseDeps,
+  env: Env = process.env,
+): Promise<ApiResponse> {
+  const blocked = writeBlockedMessage(env);
+  if (blocked) return { status: 403, body: { error: blocked } };
+  const user = await signedInUser(headers, deps);
+  if ("status" in user) return user;
+  if (!UUID.test(orderId)) return { status: 404, body: { error: "No such order." } };
+
+  const b = (body ?? {}) as Record<string, unknown>;
+  const method = b.payment_method;
+  const reference = b.transaction_reference;
+  const amount = b.amount_minor;
+  const paidAt = b.paid_at;
+  const payer = b.payer_name;
+  if (typeof method !== "string" || !METHOD.test(method)) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_method[1] } };
+  if (typeof reference !== "string" || reference.length > 60) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_reference[1] } };
+  if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_amount[1] } };
+  if (typeof paidAt !== "string" || Number.isNaN(Date.parse(paidAt))) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_date[1] } };
+  if (payer !== undefined && payer !== null && (typeof payer !== "string" || payer.length > 80)) {
+    return { status: 400, body: { error: SUBMIT_ERRORS.invalid_payer[1] } };
+  }
+  if (!(await deps.rateLimit("purchase_submit_user", user.id, PURCHASE_LIMITS.submissionsPerUserPerHour, 3600))) return TOO_MANY;
+
+  const result = await deps.submitPayment(user.id, orderId, {
+    method,
+    transactionReference: reference,
+    declaredAmountMinor: amount,
+    paidAt: new Date(paidAt).toISOString(),
+    payerName: typeof payer === "string" && payer.trim() ? payer.trim() : null,
+  });
+  if (isError(result)) return { status: 502, body: { error: "Could not record the payment. Try again." } };
+  if (result !== "submitted") {
+    const [status, error] = SUBMIT_ERRORS[result] ?? [500, "Could not record the payment."];
+    return { status, body: { error, reason: result } };
+  }
+  const order = await deps.orderForUser(orderId, user.id);
+  if (isError(order) || !order) return { status: 502, body: { error: "Could not load the order." } };
+  return { status: 200, body: orderView(order) };
+}
+
+/** POST /api/purchases/{id}/cancel: only before a transfer is reported. */
+export async function handleCancelOrder(
+  headers: Headers,
+  orderId: string,
+  deps: PurchaseDeps,
+  env: Env = process.env,
+): Promise<ApiResponse> {
+  const blocked = writeBlockedMessage(env);
+  if (blocked) return { status: 403, body: { error: blocked } };
+  const user = await signedInUser(headers, deps);
+  if ("status" in user) return user;
+  if (!UUID.test(orderId)) return { status: 404, body: { error: "No such order." } };
+  const result = await deps.cancelOrder(user.id, orderId);
+  if (isError(result)) return { status: 502, body: { error: "Could not cancel the order." } };
+  if (result !== "cancelled") return { status: 409, body: { error: "This order can no longer be cancelled.", reason: result } };
+  return { status: 200, body: { order_id: orderId, status: "cancelled" } };
 }
 
 /** GET /api/me/entitlements: server truth for the signed-in account. */
@@ -175,7 +305,7 @@ export async function handleEntitlements(headers: Headers, deps: PurchaseDeps): 
   return {
     status: 200,
     body: {
-      user: { id: user.id, email: user.email },
+      user_id: user.id,
       entitlements: rows.map((r) => ({
         product_id: r.product_id,
         status: r.status,
@@ -186,34 +316,8 @@ export async function handleEntitlements(headers: Headers, deps: PurchaseDeps): 
   };
 }
 
-/**
- * POST /api/payments/webhook/{provider}. Unverifiable requests are refused
- * before any database write. Duplicates answer 200 so providers stop retrying.
- */
-export async function handleWebhook(
-  pathProvider: string,
-  rawBody: string,
-  headers: Headers,
-  deps: PurchaseDeps,
-  env: Env = process.env,
-): Promise<ApiResponse> {
-  const blocked = writeBlockedMessage(env);
-  if (blocked) return { status: 403, body: { error: blocked } };
-
-  const provider = providerForWebhook(pathProvider, env);
-  if (!provider) return { status: 404, body: { error: "Unknown payment provider." } };
-
-  const event = provider.verifyWebhook(rawBody, headers);
-  if (!event) return { status: 400, body: { error: "Signature verification failed." } };
-  if (event.outcome === "completed" && !(await provider.confirm(event))) {
-    return { status: 400, body: { error: "The provider did not confirm this transaction." } };
-  }
-
-  const sha = createHash("sha256").update(rawBody).digest("hex");
-  const result = await deps.applyEvent(provider.id, event, sha);
-  if (isError(result)) return { status: 500, body: { error: "Could not record the event." } };
-  return { status: 200, body: { result } };
-}
+const ORDER_COLUMNS =
+  "id, reference, status, amount_minor, currency, payment_method, transaction_reference, declared_amount_minor, paid_at, submitted_at, rejection_reason, created_at";
 
 /** Real dependencies over a service-role Supabase client. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -225,42 +329,50 @@ export function supabasePurchaseDeps(supabase: any, resolveUser: PurchaseDeps["r
         .eq("id", LIFETIME_PRODUCT_ID).maybeSingle();
       return error ? { error: true } : data;
     },
-    async createOrder(userId, provider, key) {
+    async paymentMethods() {
+      const { data, error } = await supabase.from("payment_methods")
+        .select("id, display_name, account_name, account_number, instructions, enabled, sort_order");
+      return error ? { error: true } : (data ?? []);
+    },
+    async createOrder(userId, key) {
       const { data, error } = await supabase.rpc("create_purchase_order", {
-        p_user_id: userId, p_product_id: LIFETIME_PRODUCT_ID, p_provider: provider, p_idempotency_key: key,
+        p_user_id: userId, p_product_id: LIFETIME_PRODUCT_ID, p_idempotency_key: key,
       });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) return { error: true };
-      return {
-        result: row.result,
-        order: row.order_id
-          ? { id: row.order_id, status: row.status, amount_minor: Number(row.amount_minor), currency: row.currency, product_id: LIFETIME_PRODUCT_ID }
-          : undefined,
-      };
+      return { result: row.result, orderId: row.order_id ?? null };
     },
     async orderForUser(orderId, userId) {
-      const { data, error } = await supabase.from("purchase_orders")
-        .select("id, status, amount_minor, currency, product_id")
+      const { data, error } = await supabase.from("purchase_orders").select(ORDER_COLUMNS)
         .eq("id", orderId).eq("user_id", userId).maybeSingle();
       return error ? { error: true } : data;
+    },
+    async submitPayment(userId, orderId, s) {
+      const { data, error } = await supabase.rpc("submit_payment", {
+        p_user_id: userId,
+        p_order_id: orderId,
+        p_method: s.method,
+        p_transaction_reference: s.transactionReference,
+        p_declared_amount_minor: s.declaredAmountMinor,
+        p_paid_at: s.paidAt,
+        p_payer_name: s.payerName,
+      });
+      return error || typeof data !== "string" ? { error: true } : data;
+    },
+    async cancelOrder(userId, orderId) {
+      const { data, error } = await supabase.rpc("cancel_purchase_order", { p_user_id: userId, p_order_id: orderId });
+      return error || typeof data !== "string" ? { error: true } : data;
     },
     async entitlementsForUser(userId) {
       const { data, error } = await supabase.from("user_entitlements")
         .select("product_id, status, granted_at, revoked_at").eq("user_id", userId);
       return error ? { error: true } : (data ?? []);
     },
-    async applyEvent(provider, event, sha) {
-      const { data, error } = await supabase.rpc("apply_payment_event", {
-        p_provider: provider,
-        p_provider_event_id: event.eventId,
-        p_order_id: event.orderId,
-        p_provider_reference: event.providerReference,
-        p_outcome: event.outcome,
-        p_amount_minor: event.amountMinor,
-        p_currency: event.currency,
-        p_payload_sha256: sha,
+    async rateLimit(bucket, key, limit, windowSeconds) {
+      const { data, error } = await supabase.rpc("rate_limit_take", {
+        p_bucket: bucket, p_key_hash: key, p_limit: limit, p_window_seconds: windowSeconds,
       });
-      return error || typeof data !== "string" ? { error: true } : data;
+      return !error && data === true;
     },
   };
 }

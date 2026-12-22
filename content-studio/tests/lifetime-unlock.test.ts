@@ -1,6 +1,6 @@
 /**
- * Lifetime unlock on the server: tiered paper access, the catalog, purchases,
- * webhooks and student sign-in. The database functions these call are tested
+ * Lifetime unlock on the server: tiered paper access, the catalog, manual
+ * transfer purchases and student sign-in. The database functions these call are tested
  * separately in supabase/tests/access.sql; here they are recording fakes.
  */
 import assert from "node:assert/strict";
@@ -8,21 +8,20 @@ import { describe, it } from "node:test";
 import { authorizePaper, bearerToken, paperAccessMode, type AccessDeps, type PaperTier } from "../lib/access-control.ts";
 import { catalogEntries, catalogLinkKind } from "../lib/catalog.ts";
 import { handlePaperDownload, type DownloadDeps } from "../lib/paper-download.ts";
-import { createMockProvider, mockSignature } from "../lib/payments/mock.ts";
-import { resolvePaymentProvider } from "../lib/payments/registry.ts";
+import { formatMinor, parseMajorAmount, reviewFlags, reviewMessage } from "../lib/payment-review.ts";
 import {
-  handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleWebhook,
-  type EntitlementRow, type OrderRow, type PurchaseDeps,
+  handleCancelOrder, handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleSubmitPayment, usableMethods,
+  type EntitlementRow, type OrderRow, type PaymentMethodRow, type PurchaseDeps,
 } from "../lib/purchases.ts";
-import { handleRefresh, handleRequestCode, handleVerifyCode, type AccountDeps } from "../lib/student-account.ts";
+import { handleRefresh, handleRequestCode, handleVerifyCode, normalisePhone, type AccountDeps } from "../lib/student-account.ts";
 import type { PublishedPaperRow } from "../lib/published-papers.ts";
 
 const TOKEN_A = "token-of-student-a-xxxxxxxxxxxxxxxx";
 const TOKEN_B = "token-of-student-b-xxxxxxxxxxxxxxxx";
-const SECRET = "mock-secret-for-tests-only";
+const TOKEN_STAFF = "token-of-staff-member-xxxxxxxxxxxx";
 const TIERED = { VERCEL_ENV: "production", PAPER_ACCESS_MODE: "tiered", DOWNLOAD_LOG_SECRET: "s" };
 const OPEN = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "s" };
-const PAY = { STUDIO_ALLOW_LOCAL_WRITES: "true", PAYMENTS_PROVIDER: "mock", MOCK_PAYMENTS_SECRET: SECRET };
+const PAY = { STUDIO_ALLOW_LOCAL_WRITES: "true" };
 
 const auth = (token?: string, extra: Record<string, string> = {}) =>
   new Headers({ "x-forwarded-for": "196.188.1.1", ...(token ? { authorization: `Bearer ${token}` } : {}), ...extra });
@@ -30,13 +29,21 @@ const auth = (token?: string, extra: Record<string, string> = {}) =>
 /** A tiny in-memory model of users, tiers, orders and entitlements. */
 class World {
   tiers = new Map<string, PaperTier>([["biology-2016-natural_science", "trial"]]);
-  users = new Map([[TOKEN_A, { id: "user-a", email: "a@x.et", isStudent: true }], [TOKEN_B, { id: "user-b", email: "b@x.et", isStudent: true }]]);
+  users = new Map([
+    [TOKEN_A, { id: "user-a", email: "a@x.et", isStudent: true }],
+    [TOKEN_B, { id: "user-b", email: "b@x.et", isStudent: true }],
+    [TOKEN_STAFF, { id: "staff-1", email: "admin@x.et", isStudent: false }],
+  ]);
   entitled = new Set<string>();
   revoked = new Set<string>();
   price: number | null = 50000;
-  orders: (OrderRow & { user: string; key: string; reference?: string })[] = [];
-  events = new Map<string, string>();
+  methods: PaymentMethodRow[] = [
+    { id: "telebirr", display_name: "Telebirr", account_name: "Test Name", account_number: "0000000000", instructions: null, enabled: true, sort_order: 1 },
+    { id: "cbe", display_name: "CBE", account_name: null, account_number: null, instructions: null, enabled: false, sort_order: 2 },
+  ];
+  orders: (OrderRow & { user: string; key: string })[] = [];
   calls: string[] = [];
+  limited = false;
 
   access(): AccessDeps {
     return {
@@ -46,39 +53,59 @@ class World {
     };
   }
 
+  /** Mirrors the database functions' rules (tested for real in access.sql). */
   purchase(): PurchaseDeps {
     return {
       resolveUser: async (t) => this.users.get(t) ?? null,
       product: async () => ({ id: "all_papers_lifetime", title: "All papers", active: true, price_minor: this.price, currency: this.price ? "ETB" : null }),
-      createOrder: async (user, _provider, key) => {
+      paymentMethods: async () => this.methods,
+      createOrder: async (user, key) => {
         this.calls.push(`order:${user}`);
-        const existing = this.orders.find((o) => o.user === user && o.key === key);
-        if (existing) return { result: "existing", order: existing };
-        if (!this.price) return { result: "not_for_sale" };
-        if (this.entitled.has(user)) return { result: "already_owned" };
-        const order = { id: `0000000${this.orders.length}-0000-4000-8000-000000000000`, status: "pending", amount_minor: this.price, currency: "ETB", product_id: "all_papers_lifetime", user, key };
+        const byKey = this.orders.find((o) => o.key === key);
+        if (byKey) return byKey.user === user ? { result: "existing", orderId: byKey.id } : { result: "idempotency_conflict", orderId: null };
+        if (!this.price) return { result: "not_for_sale", orderId: null };
+        if (usableMethods(this.methods).length === 0) return { result: "no_payment_method", orderId: null };
+        if (this.entitled.has(user)) return { result: "already_owned", orderId: null };
+        const open = this.orders.find((o) => o.user === user && ["awaiting_payment", "submitted", "under_review"].includes(o.status));
+        if (open) return { result: "existing", orderId: open.id };
+        const order = {
+          id: `0000000${this.orders.length}-0000-4000-8000-000000000000`, reference: `EUEE-TEST000${this.orders.length}`,
+          status: "awaiting_payment", amount_minor: this.price, currency: "ETB", payment_method: null, transaction_reference: null,
+          declared_amount_minor: null, paid_at: null, submitted_at: null, rejection_reason: null, created_at: "2027-01-01T00:00:00Z", user, key,
+        };
         this.orders.push(order);
-        return { result: "created", order };
+        return { result: "created", orderId: order.id };
       },
-      orderForUser: async (id, user) => this.orders.find((o) => o.id === id && o.user === user) ?? null,
+      orderForUser: async (id, user) => {
+        const o = this.orders.find((x) => x.id === id && x.user === user);
+        if (!o) return null;
+        const view: OrderRow & { user?: string; key?: string } = { ...o };
+        delete view.user; delete view.key;
+        return view;
+      },
+      submitPayment: async (user, id, sub) => {
+        this.calls.push(`submit:${id}`);
+        const o = this.orders.find((x) => x.id === id && x.user === user);
+        if (!o) return "not_found";
+        if (o.status !== "awaiting_payment") return "invalid_state";
+        const ref = sub.transactionReference.toUpperCase().replace(/\s/g, "");
+        if (!/^[A-Z0-9-]{4,40}$/.test(ref)) return "invalid_reference";
+        if (this.orders.some((x) => x.transaction_reference === ref && x.payment_method === sub.method && x.status !== "rejected")) return "reference_in_use";
+        Object.assign(o, { status: "submitted", payment_method: sub.method, transaction_reference: ref, declared_amount_minor: sub.declaredAmountMinor, paid_at: sub.paidAt, submitted_at: "2027-01-01T01:00:00Z" });
+        return "submitted";
+      },
+      cancelOrder: async (user, id) => {
+        const o = this.orders.find((x) => x.id === id && x.user === user);
+        if (!o) return "not_found";
+        if (o.status !== "awaiting_payment") return "invalid_state";
+        o.status = "cancelled";
+        return "cancelled";
+      },
       entitlementsForUser: async (user): Promise<EntitlementRow[]> =>
         this.entitled.has(user) || this.revoked.has(user)
           ? [{ product_id: "all_papers_lifetime", status: this.entitled.has(user) ? "active" : "revoked", granted_at: "2027-01-01T00:00:00Z", revoked_at: null }]
           : [],
-      applyEvent: async (_p, e) => {
-        this.calls.push(`apply:${e.eventId}`);
-        if (this.events.has(e.eventId)) return "duplicate";
-        const order = this.orders.find((o) => o.id === e.orderId);
-        let result = "unknown_order";
-        if (order && e.outcome === "completed") {
-          if (e.amountMinor !== order.amount_minor || e.currency !== order.currency) result = "amount_mismatch";
-          else { order.status = "completed"; this.entitled.add(order.user); result = "granted"; }
-        } else if (order && e.outcome === "refunded") {
-          order.status = "refunded"; this.entitled.delete(order.user); this.revoked.add(order.user); result = "refunded";
-        }
-        this.events.set(e.eventId, result);
-        return result;
-      },
+      rateLimit: async () => !this.limited,
     };
   }
 
@@ -93,11 +120,6 @@ class World {
       access: this.access(),
     };
   }
-}
-
-function webhook(body: Record<string, unknown>, secret = SECRET, at = Math.floor(Date.now() / 1000)) {
-  const raw = JSON.stringify(body);
-  return { raw, headers: new Headers({ "x-mock-signature": mockSignature(secret, raw, at) }) };
 }
 
 describe("tiered paper downloads (server-enforced)", () => {
@@ -208,169 +230,180 @@ describe("public catalog", () => {
   });
 });
 
-describe("payment provider registry", () => {
-  it("has no provider unless one is configured", () => {
-    assert.equal(resolvePaymentProvider({}).provider, null);
-    assert.equal(resolvePaymentProvider({ PAYMENTS_PROVIDER: "stripe" }).provider, null);
+describe("buying by manual transfer", () => {
+  const submission = (extra: Record<string, unknown> = {}) => ({
+    payment_method: "telebirr", transaction_reference: "abc 12345", amount_minor: 50000, paid_at: "2027-01-01T00:30:00Z", payer_name: "Abebe", ...extra,
   });
+  async function newOrder(w: World, token = TOKEN_A, key = "key-12345678") {
+    return handleCreatePurchase(auth(token), { idempotency_key: key }, w.purchase(), PAY);
+  }
 
-  it("refuses the mock provider in production, whatever else is set", () => {
-    const r = resolvePaymentProvider({ ...PAY, VERCEL_ENV: "production" });
-    assert.equal(r.provider, null);
-  });
-
-  it("allows the mock only with a secret, outside production, and marks it as a test", () => {
-    assert.equal(resolvePaymentProvider({ PAYMENTS_PROVIDER: "mock" }).provider, null);
-    assert.equal(resolvePaymentProvider(PAY).provider?.isTest, true);
-  });
-});
-
-describe("purchases", () => {
-  it("shows the product as not for sale until a price and provider exist", async () => {
+  it("is not for sale, and shows no account details, until a price and a complete method exist", async () => {
     const w = new World(); w.price = null;
-    const r = await handleProduct(w.purchase(), PAY);
+    const r = await handleProduct(w.purchase());
     assert.equal(r.body.available, false);
-    assert.equal(r.body.price_minor, null);
+    assert.deepEqual(r.body.payment_methods, []);
     assert.equal(r.body.one_time, true);
     assert.equal(r.body.lifetime, true);
-    const none = await handleProduct(new World().purchase(), {});
-    assert.equal(none.body.available, false, "no provider configured");
+    const noMethod = new World(); noMethod.methods.forEach((m) => { m.enabled = false; });
+    assert.equal((await handleProduct(noMethod.purchase())).body.available, false);
+    assert.equal((await newOrder(noMethod)).status, 503);
   });
 
-  it("needs a signed-in account to buy", async () => {
-    const r = await handleCreatePurchase(auth(), { idempotency_key: "key-12345678" }, new World().purchase(), PAY);
-    assert.equal(r.status, 401);
+  it("lists only enabled, complete payment methods", async () => {
+    const r = await handleProduct(new World().purchase());
+    assert.equal(r.body.available, true);
+    assert.deepEqual((r.body.payment_methods as { id: string }[]).map((m) => m.id), ["telebirr"]);
   });
 
-  it("uses the server's price even when the app sends its own amount and product", async () => {
+  it("needs a signed-in student account to buy; a staff token is refused", async () => {
+    assert.equal((await newOrder(new World(), "")).status, 401);
+    assert.equal((await newOrder(new World(), TOKEN_STAFF)).status, 403);
+    assert.equal((await newOrder(new World(), "forged-token-xxxxxxxxxxxxxxxxxxxx")).status, 401);
+  });
+
+  it("uses the server's price and product even when the app sends its own", async () => {
     const w = new World();
     const r = await handleCreatePurchase(auth(TOKEN_A),
-      { idempotency_key: "key-12345678", amount_minor: 1, currency: "USD", product_id: "cheap", status: "completed" }, w.purchase(), PAY);
+      { idempotency_key: "key-12345678", amount_minor: 1, currency: "USD", product_id: "cheap", status: "approved" }, w.purchase(), PAY);
     assert.equal(r.status, 201);
     assert.equal(r.body.amount_minor, 50000);
     assert.equal(r.body.currency, "ETB");
-    assert.equal(r.body.product_id, "all_papers_lifetime");
-    assert.equal(r.body.status, "pending", "creating an order never grants access");
+    assert.equal(r.body.status, "awaiting_payment", "creating an order never grants access");
+    assert.match(String(r.body.reference), /^EUEE-/);
     assert.equal(w.entitled.size, 0);
-    assert.equal(r.body.test_mode, true);
   });
 
-  it("returns the same order for a repeated request", async () => {
+  it("returns the same order for a repeated request, and one open order per student", async () => {
     const w = new World();
-    const a = await handleCreatePurchase(auth(TOKEN_A), { idempotency_key: "key-12345678" }, w.purchase(), PAY);
-    const b = await handleCreatePurchase(auth(TOKEN_A), { idempotency_key: "key-12345678" }, w.purchase(), PAY);
-    assert.equal(a.body.order_id, b.body.order_id);
+    const a = await newOrder(w);
+    const b = await newOrder(w);
+    const c = await newOrder(w, TOKEN_A, "another-key-0001");
     assert.equal(b.status, 200);
+    assert.equal(a.body.order_id, b.body.order_id);
+    assert.equal(a.body.order_id, c.body.order_id);
     assert.equal(w.orders.length, 1);
   });
 
-  it("is unavailable with no provider, and refused on previews", async () => {
-    assert.equal((await handleCreatePurchase(auth(TOKEN_A), { idempotency_key: "key-12345678" }, new World().purchase(), OPEN)).status, 503);
+  it("another student cannot reuse someone's idempotency key", async () => {
     const w = new World();
-    const r = await handleCreatePurchase(auth(TOKEN_A), { idempotency_key: "key-12345678" }, w.purchase(), { ...PAY, VERCEL_ENV: "preview" });
-    assert.equal(r.status, 403);
-    assert.deepEqual(w.calls, []);
+    await newOrder(w);
+    assert.equal((await newOrder(w, TOKEN_B)).status, 409);
   });
 
-  it("lets a student see only their own order", async () => {
+  it("a student who already owns it cannot buy again", async () => {
+    const w = new World(); w.entitled.add("user-a");
+    assert.equal((await newOrder(w)).status, 409);
+  });
+
+  it("reporting a transfer marks it submitted and grants nothing", async () => {
+    const w = new World(); const id = String((await newOrder(w)).body.order_id);
+    const r = await handleSubmitPayment(auth(TOKEN_A), id, submission(), w.purchase(), PAY);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.status, "submitted");
+    assert.equal(r.body.transaction_reference, "ABC12345");
+    assert.equal(w.entitled.size, 0);
+    const ent = await handleEntitlements(auth(TOKEN_A), w.purchase());
+    assert.deepEqual(ent.body.entitlements, []);
+  });
+
+  it("a client cannot approve itself: a status field in the body is ignored", async () => {
+    const w = new World(); const id = String((await newOrder(w)).body.order_id);
+    const r = await handleSubmitPayment(auth(TOKEN_A), id, submission({ status: "approved", entitlement: "active" }), w.purchase(), PAY);
+    assert.equal(r.body.status, "submitted");
+    assert.equal(w.entitled.size, 0);
+  });
+
+  it("refuses a second report, a reused reference, and another student's order", async () => {
     const w = new World();
-    const created = await handleCreatePurchase(auth(TOKEN_A), { idempotency_key: "key-12345678" }, w.purchase(), PAY);
-    const mine = await handleOrderStatus(auth(TOKEN_A), String(created.body.order_id), w.purchase());
-    const theirs = await handleOrderStatus(auth(TOKEN_B), String(created.body.order_id), w.purchase());
+    const a = String((await newOrder(w)).body.order_id);
+    const b = String((await newOrder(w, TOKEN_B, "key-b-12345678")).body.order_id);
+    await handleSubmitPayment(auth(TOKEN_A), a, submission(), w.purchase(), PAY);
+    assert.equal((await handleSubmitPayment(auth(TOKEN_A), a, submission(), w.purchase(), PAY)).status, 409);
+    const reused = await handleSubmitPayment(auth(TOKEN_B), b, submission(), w.purchase(), PAY);
+    assert.equal(reused.status, 409);
+    assert.equal(reused.body.reason, "reference_in_use");
+    assert.equal((await handleSubmitPayment(auth(TOKEN_B), a, submission({ transaction_reference: "ZZZ99999" }), w.purchase(), PAY)).status, 404);
+  });
+
+  it("validates the report before touching the database", async () => {
+    const w = new World(); const id = String((await newOrder(w)).body.order_id);
+    for (const bad of [
+      { payment_method: "Telebirr; drop" }, { transaction_reference: 12345 }, { amount_minor: -5 }, { amount_minor: 1.5 },
+      { paid_at: "yesterday" }, { payer_name: "x".repeat(81) },
+    ]) {
+      assert.equal((await handleSubmitPayment(auth(TOKEN_A), id, submission(bad), w.purchase(), PAY)).status, 400, JSON.stringify(bad));
+    }
+    assert.ok(!w.calls.some((c) => c.startsWith("submit:")));
+  });
+
+  it("never accepts a PIN, password or OTP field into the record", async () => {
+    const w = new World(); const id = String((await newOrder(w)).body.order_id);
+    let seen: unknown;
+    const deps = { ...w.purchase(), submitPayment: async (_u: string, _o: string, s: unknown) => { seen = s; return "submitted"; } };
+    await handleSubmitPayment(auth(TOKEN_A), id, submission({ pin: "1234", password: "p", otp: "999999" }), deps, PAY);
+    assert.deepEqual(Object.keys(seen as object).sort(), ["declaredAmountMinor", "method", "paidAt", "payerName", "transactionReference"]);
+  });
+
+  it("a student can cancel only an unpaid order", async () => {
+    const w = new World(); const id = String((await newOrder(w)).body.order_id);
+    assert.equal((await handleCancelOrder(auth(TOKEN_B), id, w.purchase(), PAY)).status, 409);
+    assert.equal((await handleCancelOrder(auth(TOKEN_A), id, w.purchase(), PAY)).status, 200);
+    const w2 = new World(); const id2 = String((await newOrder(w2)).body.order_id);
+    await handleSubmitPayment(auth(TOKEN_A), id2, submission(), w2.purchase(), PAY);
+    assert.equal((await handleCancelOrder(auth(TOKEN_A), id2, w2.purchase(), PAY)).status, 409);
+  });
+
+  it("lets a student see only their own order, without the admin's note", async () => {
+    const w = new World(); const id = String((await newOrder(w)).body.order_id);
+    const mine = await handleOrderStatus(auth(TOKEN_A), id, w.purchase());
     assert.equal(mine.status, 200);
-    assert.equal(theirs.status, 404);
+    assert.ok(!("admin_note" in mine.body) && !("decided_by" in mine.body) && !("payer_name" in mine.body));
+    assert.equal((await handleOrderStatus(auth(TOKEN_B), id, w.purchase())).status, 404);
+    assert.equal((await handleOrderStatus(auth(TOKEN_A), "not-a-uuid", w.purchase())).status, 404);
+  });
+
+  it("every write is refused on previews, and rate limited", async () => {
+    const w = new World();
+    const preview = { VERCEL_ENV: "preview" };
+    assert.equal((await handleCreatePurchase(auth(TOKEN_A), { idempotency_key: "key-12345678" }, w.purchase(), preview)).status, 403);
+    assert.equal((await handleSubmitPayment(auth(TOKEN_A), "00000000-0000-4000-8000-000000000000", submission(), w.purchase(), preview)).status, 403);
+    assert.equal((await handleCancelOrder(auth(TOKEN_A), "00000000-0000-4000-8000-000000000000", w.purchase(), preview)).status, 403);
+    assert.deepEqual(w.calls, []);
+    w.limited = true;
+    assert.equal((await newOrder(w)).status, 429);
+  });
+
+  it("access follows the server's entitlement: approved opens paid papers, revoked closes them", async () => {
+    const w = new World();
+    const d = w.download();
+    assert.equal((await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(TOKEN_A), d, TIERED)).status, 403);
+    w.entitled.add("user-a"); // what approve_payment does, as an administrator only
+    assert.equal((await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(TOKEN_A), w.download(), TIERED)).status, 302);
+    w.entitled.delete("user-a"); w.revoked.add("user-a"); // revoke_payment
+    assert.equal((await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(TOKEN_A), w.download(), TIERED)).status, 403);
   });
 });
 
-describe("payment webhooks", () => {
-  async function pendingOrder(w: World) {
-    const r = await handleCreatePurchase(auth(TOKEN_A), { idempotency_key: "key-12345678" }, w.purchase(), PAY);
-    return String(r.body.order_id);
-  }
-  const completed = (order: string, extra: Record<string, unknown> = {}) =>
-    ({ event_id: "evt_0001", order_id: order, reference: "ref-1", outcome: "completed", amount_minor: 50000, currency: "ETB", ...extra });
-
-  it("a verified completion grants the unlock", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const { raw, headers } = webhook(completed(order));
-    const r = await handleWebhook("mock", raw, headers, w.purchase(), PAY);
-    assert.equal(r.status, 200);
-    assert.equal(r.body.result, "granted");
-    const ent = await handleEntitlements(auth(TOKEN_A), w.purchase());
-    assert.equal((ent.body.entitlements as { status: string }[])[0].status, "active");
+describe("payment review helpers", () => {
+  it("parses amounts the administrator types", () => {
+    assert.equal(parseMajorAmount("350"), 35000);
+    assert.equal(parseMajorAmount("350.5"), 35050);
+    assert.equal(parseMajorAmount("1,250.00"), 125000);
+    for (const bad of ["", "0", "-5", "3.141", "abc"]) assert.equal(parseMajorAmount(bad), null, bad);
+    assert.equal(formatMinor(35050), "350.50");
   });
 
-  it("a duplicate webhook changes nothing and still answers 200", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const first = webhook(completed(order));
-    await handleWebhook("mock", first.raw, first.headers, w.purchase(), PAY);
-    const again = await handleWebhook("mock", first.raw, first.headers, w.purchase(), PAY);
-    assert.equal(again.status, 200);
-    assert.equal(again.body.result, "duplicate");
-    assert.equal(w.entitled.size, 1);
+  it("flags a declared amount that differs, an early date, and a student who already has access", () => {
+    const flags = reviewFlags({ amount_minor: 50000, declared_amount_minor: 40000, paid_at: "2026-12-01T00:00:00Z", created_at: "2027-01-01T00:00:00Z", student_has_entitlement: true });
+    assert.equal(flags.length, 3);
+    assert.deepEqual(reviewFlags({ amount_minor: 50000, declared_amount_minor: 50000, paid_at: "2027-01-02T00:00:00Z", created_at: "2027-01-01T00:00:00Z", student_has_entitlement: false }), []);
   });
 
-  it("a fake success with a bad signature grants nothing and writes nothing", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const forged = webhook(completed(order), "attacker-guessed-secret");
-    const r = await handleWebhook("mock", forged.raw, forged.headers, w.purchase(), PAY);
-    assert.equal(r.status, 400);
-    assert.equal(w.entitled.size, 0);
-    assert.ok(!w.calls.some((c) => c.startsWith("apply:")));
-  });
-
-  it("an unsigned client 'success callback' grants nothing", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const r = await handleWebhook("mock", JSON.stringify(completed(order)), new Headers(), w.purchase(), PAY);
-    assert.equal(r.status, 400);
-    assert.equal(w.entitled.size, 0);
-  });
-
-  it("an old signed event cannot be replayed later (timestamp window)", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const old = webhook(completed(order), SECRET, Math.floor(Date.now() / 1000) - 3600);
-    const r = await handleWebhook("mock", old.raw, old.headers, w.purchase(), PAY);
-    assert.equal(r.status, 400);
-  });
-
-  it("a tampered body fails verification", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const signed = webhook(completed(order, { amount_minor: 1 }));
-    const tampered = signed.raw.replace('"amount_minor":1', '"amount_minor":50000');
-    const r = await handleWebhook("mock", tampered, signed.headers, w.purchase(), PAY);
-    assert.equal(r.status, 400);
-  });
-
-  it("a verified event with the wrong amount grants nothing", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const { raw, headers } = webhook(completed(order, { amount_minor: 100 }));
-    const r = await handleWebhook("mock", raw, headers, w.purchase(), PAY);
-    assert.equal(r.body.result, "amount_mismatch");
-    assert.equal(w.entitled.size, 0);
-  });
-
-  it("a refund revokes access to paid papers", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const paid = webhook(completed(order));
-    await handleWebhook("mock", paid.raw, paid.headers, w.purchase(), PAY);
-    const refund = webhook({ event_id: "evt_0002", order_id: order, reference: "ref-1", outcome: "refunded" });
-    assert.equal((await handleWebhook("mock", refund.raw, refund.headers, w.purchase(), PAY)).body.result, "refunded");
-    const d = w.download();
-    assert.equal((await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(TOKEN_A), d, TIERED)).status, 403);
-  });
-
-  it("refuses webhooks for a provider that is not configured, and in production for the mock", async () => {
-    const w = new World(); const order = await pendingOrder(w);
-    const { raw, headers } = webhook(completed(order));
-    assert.equal((await handleWebhook("stripe", raw, headers, w.purchase(), PAY)).status, 404);
-    assert.equal((await handleWebhook("mock", raw, headers, w.purchase(), { ...PAY, VERCEL_ENV: "production" })).status, 404);
-    assert.equal(w.entitled.size, 0);
-  });
-
-  it("the mock rejects malformed events even when signed", () => {
-    const p = createMockProvider(SECRET);
-    const { raw, headers } = webhook({ event_id: "e", order_id: "not-a-uuid", outcome: "completed" });
-    assert.equal(p.verifyWebhook(raw, headers), null);
+  it("explains every review result", () => {
+    for (const r of ["approved", "already_approved", "amount_mismatch", "own_order", "rejected", "revoked", "invalid_state"]) {
+      assert.doesNotMatch(reviewMessage(r), /Unexpected/);
+    }
   });
 });
 
@@ -387,7 +420,7 @@ describe("restore on another device", () => {
 });
 
 describe("student sign-in", () => {
-  function accounts(kinds: Record<string, "student" | "staff">, opts: { limited?: boolean } = {}) {
+  function accounts(kinds: Record<string, "student" | "staff">, opts: { limited?: boolean; phoneFails?: boolean } = {}) {
     const log: string[] = [];
     const deps: AccountDeps = {
       accountKind: async (e) => kinds[e] ?? "none",
@@ -399,42 +432,67 @@ describe("student sign-in", () => {
       refresh: async (t) => (t === "good-refresh-token"
         ? { access_token: "acc2", refresh_token: "ref2", expires_in: 3600, user: { id: "u", email: null, isStudent: true } }
         : null),
+      setPhone: async (u, p) => { log.push(`phone:${u}:${p}`); return !opts.phoneFails; },
       rateLimit: async () => !opts.limited,
     };
     return { deps, log };
   }
   const ENV = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "s" };
+  const PHONE = "+251911223344";
+
+  it("normalises Ethiopian mobile numbers and refuses anything else", () => {
+    for (const ok of ["0911223344", "0911 223 344", "+251911223344", "251911223344", "911223344", "0711-223344"]) {
+      assert.match(String(normalisePhone(ok)), /^\+251[79]\d{8}$/, ok);
+    }
+    for (const bad of ["", "12345", "0811223344", "+1 555 123 4567", "09112233445", null, 911223344]) {
+      assert.equal(normalisePhone(bad), null, String(bad));
+    }
+  });
+
+  it("requires a phone number to ask for a code and to sign in, and saves it on success", async () => {
+    const { deps, log } = accounts({ "s@x.et": "student" });
+    assert.equal((await handleRequestCode(auth(), { email: "s@x.et" }, deps, ENV)).status, 400);
+    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", code: "123456" }, deps, ENV)).status, 400);
+    assert.deepEqual(log, [], "nothing sent or created without a phone");
+    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: "0911 223344", code: "123456" }, deps, ENV)).status, 200);
+    assert.deepEqual(log, ["phone:u:+251911223344"]);
+  });
+
+  it("does not hand out a session when the phone cannot be saved", async () => {
+    const { deps } = accounts({ "s@x.et": "student" }, { phoneFails: true });
+    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 502);
+  });
 
   it("creates a student account on first use and sends a code", async () => {
     const { deps, log } = accounts({});
-    const r = await handleRequestCode(auth(), { email: " New@Student.ET " }, deps, ENV);
+    const r = await handleRequestCode(auth(), { email: " New@Student.ET ", phone: "0911 223344" }, deps, ENV);
     assert.equal(r.status, 202);
     assert.deepEqual(log, ["create:new@student.et", "send:new@student.et"]);
   });
 
   it("never sends a code to a staff account, and answers the same way", async () => {
     const { deps, log } = accounts({ "admin@euee.et": "staff" });
-    const staff = await handleRequestCode(auth(), { email: "admin@euee.et" }, deps, ENV);
-    const student = await handleRequestCode(auth(), { email: "s@x.et" }, deps, ENV);
+    const staff = await handleRequestCode(auth(), { email: "admin@euee.et", phone: PHONE }, deps, ENV);
+    const student = await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, deps, ENV);
     assert.deepEqual(staff, student);
     assert.ok(!log.includes("send:admin@euee.et"));
   });
 
   it("returns a session for the right code only", async () => {
     const { deps } = accounts({ "s@x.et": "student" });
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", code: "123456" }, deps, ENV)).status, 200);
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", code: "000000" }, deps, ENV)).status, 401);
+    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 200);
+    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "000000" }, deps, ENV)).status, 401);
   });
 
   it("refuses to sign a staff account into the student app", async () => {
     const { deps } = accounts({ "admin@euee.et": "staff" });
-    assert.equal((await handleVerifyCode(auth(), { email: "admin@euee.et", code: "123456" }, deps, ENV)).status, 401);
+    assert.equal((await handleVerifyCode(auth(), { email: "admin@euee.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 401);
   });
 
   it("rate limits code requests and attempts", async () => {
     const { deps, log } = accounts({}, { limited: true });
-    assert.equal((await handleRequestCode(auth(), { email: "s@x.et" }, deps, ENV)).status, 429);
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", code: "123456" }, deps, ENV)).status, 429);
+    assert.equal((await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, deps, ENV)).status, 429);
+    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 429);
     assert.deepEqual(log, []);
   });
 
@@ -446,7 +504,7 @@ describe("student sign-in", () => {
 
   it("is refused on previews", async () => {
     const { deps, log } = accounts({});
-    assert.equal((await handleRequestCode(auth(), { email: "s@x.et" }, deps, { VERCEL_ENV: "preview" })).status, 403);
+    assert.equal((await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, deps, { VERCEL_ENV: "preview" })).status, 403);
     assert.deepEqual(log, []);
   });
 });

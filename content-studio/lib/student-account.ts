@@ -4,8 +4,11 @@
  * Students sign in with an emailed one-time code. Accounts exist only to hold
  * the lifetime entitlement; the free trial never needs one.
  *
- *   POST /api/account/code     {email}         → sends a code (creates the student account if new)
- *   POST /api/account/verify   {email, code}   → session tokens
+ *   POST /api/account/code     {email, phone}       → sends a code (creates the student account if new)
+ *   POST /api/account/verify   {email, phone, code} → session tokens; saves the phone number
+ *
+ * The phone number is required but only stored: no SMS is sent, and it is not
+ * a way to sign in. It helps match a Telebirr transfer to an account.
  *   POST /api/account/refresh  {refresh_token} → fresh session tokens
  *
  * Why through the studio server instead of straight to Supabase Auth:
@@ -35,6 +38,8 @@ export interface AccountDeps {
   sendCode(email: string): Promise<boolean>;
   verifyCode(email: string, code: string): Promise<StudentSession | null>;
   refresh(refreshToken: string): Promise<StudentSession | null>;
+  /** Saves the student's phone number (no SMS is ever sent to it). */
+  setPhone(userId: string, phone: string): Promise<boolean>;
   /** true = allowed. */
   rateLimit(bucket: string, keyHash: string, limit: number, windowSeconds: number): Promise<boolean>;
 }
@@ -60,6 +65,19 @@ function normaliseEmail(value: unknown): string | null {
   return EMAIL.test(email) && email.length <= 254 ? email : null;
 }
 
+/**
+ * An Ethiopian mobile number as +2519XXXXXXXX or +2517XXXXXXXX (Ethio telecom
+ * and Safaricom). Accepts 09…, 9…, 2519… and +2519…, with spaces or dashes.
+ */
+export function normalisePhone(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const digits = raw.replace(/[\s-]/g, "");
+  const m = /^(?:\+?251|0)?([79]\d{8})$/.exec(digits);
+  return m ? `+251${m[1]}` : null;
+}
+
+const PHONE_ERROR = { status: 400, body: { error: "Enter your phone number, for example 0911 223344." } };
+
 const TOO_MANY = { status: 429, body: { error: "Too many attempts. Try again later." } };
 // The same answer whether or not a code was really sent, so the endpoint does
 // not reveal which emails belong to staff.
@@ -70,6 +88,7 @@ export async function handleRequestCode(headers: Headers, body: unknown, deps: A
   if (blocked) return { status: 403, body: { error: blocked } };
   const email = normaliseEmail((body as { email?: unknown } | null)?.email);
   if (!email) return { status: 400, body: { error: "Enter a valid email address." } };
+  if (!normalisePhone((body as { phone?: unknown } | null)?.phone)) return PHONE_ERROR;
 
   if (!(await deps.rateLimit("account_code_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.codePerNetworkPerHour, 3600))) return TOO_MANY;
   if (!(await deps.rateLimit("account_code_email", pseudonym("email", email, env), ACCOUNT_LIMITS.codePerEmailPerHour, 3600))) return TOO_MANY;
@@ -101,12 +120,18 @@ export async function handleVerifyCode(headers: Headers, body: unknown, deps: Ac
   if (!email || typeof code !== "string" || !CODE.test(code.trim())) {
     return { status: 400, body: { error: "Enter the code from the email." } };
   }
+  const phone = normalisePhone((body as { phone?: unknown } | null)?.phone);
+  if (!phone) return PHONE_ERROR;
   if (!(await deps.rateLimit("account_verify_email", pseudonym("email", email, env), ACCOUNT_LIMITS.verifyPerEmailPerHour, 3600))) return TOO_MANY;
 
   const kind = await deps.accountKind(email);
   if (kind !== "student") return { status: 401, body: { error: "That code is not valid." } };
   const session = await deps.verifyCode(email, code.trim());
   if (!session || !session.user.isStudent) return { status: 401, body: { error: "That code is not valid." } };
+  // Saved only now that the code proved the email is theirs.
+  if (!(await deps.setPhone(session.user.id, phone))) {
+    return { status: 502, body: { error: "Could not finish signing in. Try again." } };
+  }
   return { status: 200, body: sessionBody(session) };
 }
 
@@ -167,6 +192,10 @@ export function supabaseAccountDeps(admin: any, makePublicClient: () => any): Ac
     async refresh(refreshToken) {
       const { data, error } = await makePublicClient().auth.refreshSession({ refresh_token: refreshToken });
       return error ? null : toSession(data);
+    },
+    async setPhone(userId, phone) {
+      const { data, error } = await admin.rpc("set_student_phone", { p_user_id: userId, p_phone: phone });
+      return !error && data === true;
     },
     async rateLimit(bucket, keyHash, limit, windowSeconds) {
       const { data, error } = await admin.rpc("rate_limit_take", {

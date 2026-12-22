@@ -13,6 +13,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000b', 'signup@test'),
   ('00000000-0000-0000-0000-00000000000c', 'reviewer@test');
 update public.profiles set role = 'owner' where id = '00000000-0000-0000-0000-00000000000a';
+-- Self-signups now start as 'pending'; the owner vets the reviewer.
+update public.profiles set role = 'reviewer' where id = '00000000-0000-0000-0000-00000000000c';
 
 create function pg_temp.as_user(uid text) returns void language plpgsql as $$
 begin
@@ -131,7 +133,7 @@ select pg_temp.expect('the worker (service role) can notify', pg_temp.probe('ser
 
 -- ── Content audit log (migration 20261222000002) ─────────────────────────
 select pg_temp.expect('sign-ups were logged with their role',
-  (select count(*)::text from public.content_audit_log where action = 'profile.created' and after->>'role' = 'reviewer'), '^3$');
+  (select count(*)::text from public.content_audit_log where action = 'profile.created' and after->>'role' = 'pending'), '^3$');
 
 begin;
 select pg_temp.as_user(:ADMIN);
@@ -146,8 +148,8 @@ update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00
 select pg_temp.expect('a role change from the SQL editor is logged without an actor',
   (select coalesce(actor_id::text, 'none') || '|' || db_role || '|' || (before->>'role') || '>' || (after->>'role')
      from public.content_audit_log where action = 'profile.role_changed' order by id desc limit 1),
-  '^none\|postgres\|reviewer>admin$');
-update public.profiles set role = 'reviewer' where id = '00000000-0000-0000-0000-00000000000b';
+  '^none\|postgres\|pending>admin$');
+update public.profiles set role = 'pending' where id = '00000000-0000-0000-0000-00000000000b';
 
 begin;
 select pg_temp.as_user(:ADMIN);
@@ -269,85 +271,208 @@ select pg_temp.expect('admins can change tiers', pg_temp.probe(:ADMIN,
 select pg_temp.expect('tier changes are audited',
   (select count(*)::text from public.content_audit_log where action = 'paper_tier.insert'), '^1$');
 
--- Orders
+-- Least-privilege sign-up (20261223000002)
+select pg_temp.expect('a self-signup gets the pending role', (select role::text from public.profiles where id = :SIGNUP), '^pending$');
+select pg_temp.expect('a pending account cannot be assigned as reviewer', pg_temp.probe(:ADMIN,
+  format($q$select public.assign_reviewer(%L, %L, null, null)$q$, :'pid', '00000000-0000-0000-0000-00000000000b')), '^denied');
+select pg_temp.expect('a reviewer cannot change its own role', pg_temp.probe(:REVIEWER,
+  $q$update public.profiles set role = 'admin' where id = auth.uid()$q$), '^(allowed:0|denied)');
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000e1', 'admin2@test');
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000e1';
+\set ADMIN2 '''00000000-0000-0000-0000-0000000000e1'''
+select pg_temp.expect('an admin cannot make someone an owner', pg_temp.probe(:ADMIN2,
+  format($q$update public.profiles set role = 'owner' where id = %L$q$, '00000000-0000-0000-0000-00000000000c')), 'only an owner');
+select pg_temp.expect('an admin cannot demote the owner', pg_temp.probe(:ADMIN2,
+  format($q$update public.profiles set role = 'reviewer' where id = %L$q$, '00000000-0000-0000-0000-00000000000a')), 'only an owner');
+select pg_temp.expect('an admin can make a pending account a reviewer', pg_temp.probe(:ADMIN2,
+  format($q$update public.profiles set role = 'reviewer' where id = %L$q$, '00000000-0000-0000-0000-00000000000b')), '^allowed:1$');
+select pg_temp.expect('the service key cannot mint an administrator', pg_temp.probe('service',
+  format($q$update public.profiles set role = 'admin' where id = %L$q$, '00000000-0000-0000-0000-00000000000b')), 'service key|denied');
+select pg_temp.expect('nor with a key whose JWT has no role claim', pg_temp.probe('service-no-claim',
+  format($q$update public.profiles set role = 'owner' where id = %L$q$, '00000000-0000-0000-0000-00000000000b')), 'service key|denied');
+select pg_temp.expect('the owner can appoint an admin', pg_temp.probe(:ADMIN,
+  format($q$update public.profiles set role = 'admin' where id = %L$q$, '00000000-0000-0000-0000-00000000000b')), '^allowed:1$');
+
+-- Student phone numbers
+select pg_temp.expect('a malformed phone is refused', pg_temp.svc(format($q$select public.set_student_phone(%L, '0911')::text$q$, :STUDENT)), '^false$');
+select pg_temp.expect('a phone is stored', pg_temp.svc(format($q$select public.set_student_phone(%L, '+251911223344')::text$q$, :STUDENT)), '^true$');
+select pg_temp.expect('a student reads their own phone', pg_temp.probe(:STUDENT, 'select * from public.student_accounts'), '^allowed:1$');
+select pg_temp.expect('another student cannot read it', pg_temp.probe(:STUDENT2, 'select * from public.student_accounts'), '^allowed:0$');
+select pg_temp.expect('a reviewer cannot read phones', pg_temp.probe(:REVIEWER, 'select * from public.student_accounts'), '^allowed:0$');
+select pg_temp.expect('a student cannot write a phone directly', pg_temp.probe(:STUDENT,
+  format($q$insert into public.student_accounts (user_id, phone) values (%L, '+251911000000')$q$, :STUDENT2)), '^denied');
+select pg_temp.expect('a student cannot call the phone setter', pg_temp.probe(:STUDENT,
+  format($q$select public.set_student_phone(%L, '+251911000000')$q$, :STUDENT2)), '^denied');
+
+-- run_as(persona, query) → result text, committed (unlike probe).
+create function pg_temp.run_as(uid text, q text) returns text language plpgsql as $$
+declare r text;
+begin
+  perform pg_temp.as_user(uid);
+  execute q into r;
+  perform set_config('role', 'postgres', true);
+  return r;
+exception when others then
+  perform set_config('role', 'postgres', true);
+  return 'error:' || sqlerrm;
+end $$;
+
+-- Orders (manual transfer)
 select pg_temp.expect('no orders before a price is set', pg_temp.svc(
-  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)), '^not_for_sale$');
+  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000001')$q$, :STUDENT)), '^not_for_sale$');
 update public.products set price_minor = 50000, currency = 'ETB' where id = 'all_papers_lifetime';
-select pg_temp.expect('a disabled provider cannot take orders', pg_temp.svc(
-  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)), '^provider_disabled$');
-update public.payment_providers set enabled = true where id = 'mock';
-select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)) as order1 \gset
-select pg_temp.expect('an order takes the server price', (select amount_minor || ' ' || currency || ' ' || status from public.purchase_orders where id = :'order1'), '^50000 ETB pending$');
-select pg_temp.expect('the same idempotency key returns the same order', pg_temp.svc(
-  format($q$select order_id::text || ':' || result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000001')$q$, :STUDENT)), '^' || :'order1' || ':existing$');
+select pg_temp.expect('no orders before a payment method is set up', pg_temp.svc(
+  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000001')$q$, :STUDENT)), '^no_payment_method$');
+select pg_temp.expect('a method cannot be enabled without account details', pg_temp.probe('owner',
+  $q$update public.payment_methods set enabled = true where id = 'telebirr'$q$), 'payment_methods_complete');
+select pg_temp.expect('a student cannot set up payment details', pg_temp.probe(:STUDENT,
+  $q$update public.payment_methods set account_number = '0000', account_name = 'Me', enabled = true$q$), '^(denied|allowed:0)');
+select pg_temp.expect('a reviewer cannot set up payment details', pg_temp.probe(:REVIEWER,
+  $q$update public.payment_methods set account_number = '0000', account_name = 'Me', enabled = true$q$), '^(denied|allowed:0)');
+select pg_temp.expect('an admin sets up a method', pg_temp.run_as(:ADMIN,
+  $q$with u as (update public.payment_methods set account_name = 'Test Account', account_number = '0900000000', enabled = true where id = 'telebirr' returning 1) select count(*)::text from u$q$), '^1$');
+select pg_temp.expect('payment detail changes are audited',
+  (select count(*)::text from public.content_audit_log where action = 'payment_methods.update'), '^1$');
+
+select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000001')$q$, :STUDENT)) as order1 \gset
+select pg_temp.expect('an order takes the server price and awaits payment',
+  (select amount_minor || ' ' || currency || ' ' || status from public.purchase_orders where id = :'order1'), '^50000 ETB awaiting_payment$');
+select pg_temp.expect('an order gets a readable reference', (select reference from public.purchase_orders where id = :'order1'), '^EUEE-[2-9A-HJKMNP-Z]{8}$');
+select pg_temp.expect('asking again returns the open order', pg_temp.svc(
+  format($q$select order_id::text || ':' || result from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000002')$q$, :STUDENT)), '^' || :'order1' || ':existing$');
 select pg_temp.expect('an unknown product is refused', pg_temp.svc(
-  format($q$select result from public.create_purchase_order(%L, 'free_stuff', 'mock', 'key-00000002')$q$, :STUDENT)), '^unknown_product$');
+  format($q$select result from public.create_purchase_order(%L, 'free_stuff', 'key-00000003')$q$, :STUDENT)), '^unknown_product$');
 
 -- Forgery attempts by clients
 select pg_temp.expect('a student cannot grant themself an entitlement', pg_temp.probe(:STUDENT,
   format($q$insert into public.user_entitlements (user_id, product_id, status, granted_at) values (%L, 'all_papers_lifetime', 'active', now())$q$, :STUDENT)), '^denied');
-select pg_temp.expect('a student cannot mark their order paid', pg_temp.probe(:STUDENT,
-  $q$update public.purchase_orders set status = 'completed'$q$), '^(denied|allowed:0)');
-select pg_temp.expect('a student cannot call the payment event function', pg_temp.probe(:STUDENT,
-  format($q$select public.apply_payment_event('mock', 'e1', %L, 'r1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^denied');
+select pg_temp.expect('a student cannot change their order status', pg_temp.probe(:STUDENT,
+  $q$update public.purchase_orders set status = 'approved'$q$), '^(denied|allowed:0)');
+select pg_temp.expect('a student cannot change the expected amount', pg_temp.probe(:STUDENT,
+  $q$update public.purchase_orders set amount_minor = 1$q$), '^(denied|allowed:0)');
 select pg_temp.expect('a student cannot create orders directly', pg_temp.probe(:STUDENT,
-  format($q$select * from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000009')$q$, :STUDENT)), '^denied');
-select pg_temp.expect('a student cannot change the price', pg_temp.probe(:STUDENT, $q$update public.products set price_minor = 1$q$), '^denied');
+  format($q$select * from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000009')$q$, :STUDENT)), '^denied');
+select pg_temp.expect('a student cannot submit through the API directly', pg_temp.probe(:STUDENT,
+  format($q$select public.submit_payment(%L, %L, 'telebirr', 'ABC123', 50000, now(), null)$q$, :STUDENT, :'order1')), '^denied');
+select pg_temp.expect('a student cannot approve their own payment', pg_temp.probe(:STUDENT,
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order1')), 'only an administrator|denied');
+select pg_temp.expect('a student cannot change the price', pg_temp.probe(:STUDENT, $q$update public.products set price_minor = 1$q$), '^(denied|allowed:0)');
 select pg_temp.expect('a student reads their own order', pg_temp.probe(:STUDENT, 'select * from public.purchase_orders'), '^allowed:1$');
 select pg_temp.expect('another student cannot read it', pg_temp.probe(:STUDENT2, 'select * from public.purchase_orders'), '^allowed:0$');
+select pg_temp.expect('a reviewer cannot read orders', pg_temp.probe(:REVIEWER, 'select * from public.purchase_orders'), '^allowed:0$');
 select pg_temp.expect('anon reads no orders', pg_temp.probe(null, 'select * from public.purchase_orders'), '^denied');
 select pg_temp.expect('the service role cannot write orders directly', pg_temp.probe('service',
-  $q$update public.purchase_orders set status = 'completed'$q$), '^denied');
+  $q$update public.purchase_orders set status = 'approved'$q$), '^denied');
 select pg_temp.expect('the service role cannot write entitlements directly', pg_temp.probe('service',
   format($q$insert into public.user_entitlements (user_id, product_id, status, granted_at) values (%L, 'all_papers_lifetime', 'active', now())$q$, :STUDENT)), '^denied');
+select pg_temp.expect('the service role cannot approve (needs a signed-in admin)', pg_temp.probe('service',
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order1')), '^denied');
 
--- Verified events
-select pg_temp.expect('a wrong amount grants nothing', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-1', %L, 'ref-1', 'completed', 100, 'ETB', repeat('a', 64))$q$, :'order1')), '^amount_mismatch$');
-select pg_temp.expect('an event for an unknown order grants nothing', pg_temp.svc(
-  $q$select public.apply_payment_event('mock', 'evt-x', gen_random_uuid(), 'ref-x', 'completed', 50000, 'ETB', repeat('a', 64))$q$), '^unknown_order$');
-select pg_temp.expect('no entitlement yet', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
-select pg_temp.expect('a verified completion grants the entitlement', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-2', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^granted$');
+-- Nothing to review before the student reports a transfer
+select pg_temp.expect('an unsubmitted order cannot be approved', pg_temp.run_as(:ADMIN,
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order1')), '^invalid_state$');
+
+-- Submission
+select pg_temp.expect('another student cannot submit for this order', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'telebirr', 'ABC123', 50000, now(), null)$q$, :STUDENT2, :'order1')), '^not_found$');
+select pg_temp.expect('a disabled method is refused', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'cbe', 'ABC123', 50000, now(), null)$q$, :STUDENT, :'order1')), '^invalid_method$');
+select pg_temp.expect('a malformed reference is refused', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'telebirr', 'x;drop', 50000, now(), null)$q$, :STUDENT, :'order1')), '^invalid_reference$');
+select pg_temp.expect('a future date is refused', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'telebirr', 'ABC123', 50000, now() + interval '1 day', null)$q$, :STUDENT, :'order1')), '^invalid_date$');
+select pg_temp.expect('a submission is pending, not paid', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'telebirr', ' abc 123 ', 50000, now(), 'Abebe K')$q$, :STUDENT, :'order1')), '^submitted$');
+select pg_temp.expect('the reference is normalised', (select transaction_reference from public.purchase_orders where id = :'order1'), '^ABC123$');
+select pg_temp.expect('submitting grants nothing', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
+select pg_temp.expect('an order is submitted once', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'telebirr', 'ZZZ999', 50000, now(), null)$q$, :STUDENT, :'order1')), '^invalid_state$');
+select pg_temp.expect('a submitted order cannot be cancelled by the student', pg_temp.svc(
+  format($q$select public.cancel_purchase_order(%L, %L)$q$, :STUDENT, :'order1')), '^invalid_state$');
+
+-- The same transfer cannot back two orders
+select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000004')$q$, :STUDENT2)) as order2 \gset
+select pg_temp.expect('a reference already claimed is refused', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'telebirr', 'ABC123', 50000, now(), null)$q$, :STUDENT2, :'order2')), '^reference_in_use$');
+
+-- Review
+select pg_temp.expect('a reviewer cannot approve', pg_temp.run_as(:REVIEWER,
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order1')), 'only an administrator');
+select pg_temp.expect('a pending account cannot approve', pg_temp.run_as(:SIGNUP,
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order1')), 'only an administrator');
+select pg_temp.expect('an admin starts the review', pg_temp.run_as(:ADMIN,
+  format($q$select public.start_payment_review(%L)$q$, :'order1')), '^under_review$');
+select pg_temp.expect('approval needs the amount the admin saw arrive', pg_temp.run_as(:ADMIN,
+  format($q$select public.approve_payment(%L, 49000)$q$, :'order1')), '^amount_mismatch$');
+select pg_temp.expect('still no entitlement', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
+select pg_temp.expect('an admin approves a verified payment', pg_temp.run_as(:ADMIN,
+  format($q$select public.approve_payment(%L, 50000, 'Seen in Telebirr statement')$q$, :'order1')), '^approved$');
 select pg_temp.expect('the student is entitled', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^true$');
 select pg_temp.expect('another student is not', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT2)), '^false$');
-select pg_temp.expect('a replayed event is a duplicate', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-2', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^duplicate$');
-select pg_temp.expect('a second completion event changes nothing', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-3', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^ignored_completed$');
-select pg_temp.expect('one entitlement row, one order, events recorded once',
-  (select (select count(*) from public.user_entitlements) || '/' || (select count(*) from public.purchase_orders) || '/' ||
-          (select count(*) from public.payment_events where provider_event_id = 'evt-2')), '^1/1/1$');
+select pg_temp.expect('approving twice is idempotent', pg_temp.run_as(:ADMIN2,
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order1')), '^already_approved$');
+select pg_temp.expect('one entitlement, decided by the first admin',
+  (select (select count(*) from public.user_entitlements) || '/' || (select decided_by::text from public.purchase_orders where id = :'order1')
+     || '/' || (select granted_by::text from public.user_entitlements)),
+  '^1/00000000-0000-0000-0000-00000000000a/00000000-0000-0000-0000-00000000000a$');
 select pg_temp.expect('an owner cannot buy again', pg_temp.svc(
-  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000003')$q$, :STUDENT)), '^already_owned$');
-select pg_temp.expect('a different reference for the same order is refused', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-4', %L, 'ref-OTHER', 'refunded', null, null, repeat('a', 64))$q$, :'order1')), '^reference_mismatch$');
+  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000005')$q$, :STUDENT)), '^already_owned$');
+select pg_temp.expect('an approved order cannot be rejected', pg_temp.run_as(:ADMIN,
+  format($q$select public.reject_payment(%L, 'changed my mind')$q$, :'order1')), '^invalid_state$');
 select pg_temp.expect('the student reads their entitlement', pg_temp.probe(:STUDENT, 'select * from public.user_entitlements'), '^allowed:1$');
+select pg_temp.expect('the approval is audited without the payer name',
+  (select count(*) || ':' || bool_and(after ? 'payer_name')::text from public.content_audit_log where action = 'purchase_order.approved'), '^1:false$');
 select pg_temp.expect('the grant is audited',
   (select count(*)::text from public.content_audit_log where action = 'entitlement.granted'), '^1$');
 
--- Refund
-select pg_temp.expect('a verified refund is applied', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-5', %L, 'ref-1', 'refunded', null, null, repeat('a', 64))$q$, :'order1')), '^refunded$');
-select pg_temp.expect('a refund revokes the entitlement', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
-select pg_temp.expect('a late completion cannot undo a refund', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-6', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order1')), '^ignored_refunded$');
+select pg_temp.expect('a reviewer cannot read the review queue', pg_temp.run_as(:REVIEWER,
+  $q$select count(*)::text from public.payment_review_list(array['submitted'])$q$), 'only an administrator');
+select pg_temp.expect('a student cannot read the review queue', pg_temp.run_as(:STUDENT,
+  $q$select count(*)::text from public.payment_review_list(array['submitted'])$q$), 'only an administrator');
+select pg_temp.expect('the service role cannot read the review queue', pg_temp.probe('service',
+  $q$select * from public.payment_review_list(array['submitted'])$q$), '^denied');
+select pg_temp.expect('an admin sees the approved order with the student''s email and phone', pg_temp.run_as(:ADMIN,
+  $q$select email || '|' || phone || '|' || student_has_entitlement::text from public.payment_review_list(array['approved'])$q$),
+  '^student1@test\|\+251911223344\|true$');
 
--- Repurchase after refund, then manual revocation
-select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'mock', 'key-00000004')$q$, :STUDENT)) as order2 \gset
-select pg_temp.expect('a failed payment grants nothing', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-7', %L, 'ref-2', 'failed', null, null, repeat('a', 64))$q$, :'order2')), '^failed$');
-select pg_temp.expect('a retry after failure can complete', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-8', %L, 'ref-2', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order2')), '^granted$');
-select pg_temp.expect('another order''s provider reference is refused', pg_temp.svc(
-  format($q$select public.apply_payment_event('mock', 'evt-9', %L, 'ref-1', 'completed', 50000, 'ETB', repeat('a', 64))$q$, :'order2')), '^reference_mismatch$');
-select pg_temp.expect('manual revocation needs a reason', pg_temp.probe('service',
-  format($q$select public.revoke_entitlement(%L, 'all_papers_lifetime', '')$q$, :STUDENT)), 'reason is required');
-select pg_temp.expect('manual revocation works', pg_temp.svc(
-  format($q$select public.revoke_entitlement(%L, 'all_papers_lifetime', 'fraud report 12')::text$q$, :STUDENT)), '^true$');
+-- Rejection
+select pg_temp.expect('student 2 reports another transfer', pg_temp.svc(
+  format($q$select public.submit_payment(%L, %L, 'telebirr', 'FAKE0001', 50000, now(), null)$q$, :STUDENT2, :'order2')), '^submitted$');
+select pg_temp.expect('rejection needs a reason', pg_temp.run_as(:ADMIN,
+  format($q$select public.reject_payment(%L, '')$q$, :'order2')), 'reason is required');
+select pg_temp.expect('a forged reference is rejected', pg_temp.run_as(:ADMIN,
+  format($q$select public.reject_payment(%L, 'No such transfer in the Telebirr statement')$q$, :'order2')), '^rejected$');
+select pg_temp.expect('a rejected order grants nothing', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT2)), '^false$');
+select pg_temp.expect('a rejected order cannot be approved later', pg_temp.run_as(:ADMIN,
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order2')), '^invalid_state$');
+select pg_temp.expect('after a rejection the student can start a new order', pg_temp.svc(
+  format($q$select result from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000006')$q$, :STUDENT2)), '^created$');
+select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000006')$q$, :STUDENT2)) as order3 \gset
+select pg_temp.expect('the student can cancel an order they have not paid', pg_temp.svc(
+  format($q$select public.cancel_purchase_order(%L, %L)$q$, :STUDENT2, :'order3')), '^cancelled$');
+
+-- An admin cannot approve their own purchase
+select pg_temp.svc(format($q$select order_id::text from public.create_purchase_order(%L, 'all_papers_lifetime', 'key-00000007')$q$, '00000000-0000-0000-0000-00000000000a')) as order4 \gset
+select pg_temp.svc(format($q$select public.submit_payment(%L, %L, 'telebirr', 'OWN0001', 50000, now(), null)$q$, '00000000-0000-0000-0000-00000000000a', :'order4'));
+select pg_temp.expect('an admin cannot approve their own order', pg_temp.run_as(:ADMIN,
+  format($q$select public.approve_payment(%L, 50000)$q$, :'order4')), '^own_order$');
+
+-- Revocation
+select pg_temp.expect('revocation needs a reason', pg_temp.run_as(:ADMIN,
+  format($q$select public.revoke_payment(%L, '')$q$, :'order1')), 'reason is required');
+select pg_temp.expect('a reviewer cannot revoke', pg_temp.run_as(:REVIEWER,
+  format($q$select public.revoke_payment(%L, 'refund')$q$, :'order1')), 'only an administrator');
+select pg_temp.expect('an admin revokes after a confirmed refund', pg_temp.run_as(:ADMIN,
+  format($q$select public.revoke_payment(%L, 'Refunded on request, ticket 12')$q$, :'order1')), '^revoked$');
 select pg_temp.expect('a revoked student is not entitled', pg_temp.svc(format($q$select public.has_entitlement(%L, 'all_papers_lifetime')::text$q$, :STUDENT)), '^false$');
+select pg_temp.expect('revoking twice is idempotent', pg_temp.run_as(:ADMIN,
+  format($q$select public.revoke_payment(%L, 'again')$q$, :'order1')), '^already_revoked$');
 select pg_temp.expect('a client cannot re-activate it', pg_temp.probe(:STUDENT,
   $q$update public.user_entitlements set status = 'active'$q$), '^(denied|allowed:0)');
+select pg_temp.expect('the revocation is audited with who and why',
+  (select (after->>'revoked_by') || '|' || (after->>'revoke_reason') from public.content_audit_log
+     where action = 'purchase_order.revoked' order by id desc limit 1),
+  '^00000000-0000-0000-0000-00000000000a\|Refunded on request, ticket 12$');
 
 -- Rate limiter
 select pg_temp.expect('limiter allows within the limit', pg_temp.svc($q$select public.rate_limit_take('code', 'k1', 2, 60)::text$q$), '^true$');

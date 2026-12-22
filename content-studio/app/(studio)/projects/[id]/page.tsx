@@ -71,7 +71,7 @@ export default async function PaperDetailPage({
     .select("role")
     .eq("id", user.id)
     .single();
-  const role = (profile?.role || "uploader") as AppRole;
+  const role = (profile?.role || "pending") as AppRole;
   const isAdmin = canAccessAdminSurface(role);
 
   const { data: project } = await supabase

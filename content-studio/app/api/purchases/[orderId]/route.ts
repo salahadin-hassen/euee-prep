@@ -4,7 +4,7 @@ import { handleOrderStatus } from "@/lib/purchases";
 
 export const dynamic = "force-dynamic";
 
-/** GET: status of the caller's own order (pending, completed, failed, refunded, revoked). */
+/** GET: the caller's own order: reference, amount, status, and the reason if it was rejected. */
 export async function GET(request: Request, { params }: { params: Promise<{ orderId: string }> }) {
   try {
     const { orderId } = await params;

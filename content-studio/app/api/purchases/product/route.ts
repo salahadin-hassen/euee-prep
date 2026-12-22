@@ -4,7 +4,7 @@ import { handleProduct } from "@/lib/purchases";
 
 export const dynamic = "force-dynamic";
 
-/** GET: the lifetime unlock's price (null until decided) and whether it can be bought now. */
+/** GET: the lifetime unlock's price and payment instructions; empty until the founder sets them. */
 export async function GET() {
   try {
     return respond(await handleProduct(purchaseDeps()));
