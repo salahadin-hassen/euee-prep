@@ -43,6 +43,7 @@ Content repository (all local; only `import/initial-content` exists on GitHub):
 | `main` | Created locally at `0311cf8` | Not pushed |
 | `feature/content-ci` | CI workflow, disguised-scan detection, `GOVERNANCE.md` (`1e4fb21`) | Not pushed |
 | `fix/2014-physics-figure-names` | Renames the 2014 physics figures to `q01`/`q08`/`q09` (`cd339ef`), stacked on `feature/content-ci` | Not pushed |
+| `docs/studio-pipeline` | `INTEGRATION.md` describes the importer (`df3c932`), stacked on the figure fix | Not pushed |
 
 App repository: `feature/content-pipeline`, from `feature/production-readiness`. Not pushed.
 
@@ -303,7 +304,7 @@ Not done; no credential exists. When the founder decides to:
 3. **Publishing the 2014 physics figure fix** as 1.0.1 (adds three missing figures for students).
 4. **Geography 2014 and 2015 figures:** redraw the 8 withheld figures without the scan, or keep the live packs as they are.
 5. **SAT 2016 social science source quality** (typed from booklet 084 and checked against 088; Q28 dropped): accept it as is, or re-check it against another source.
-6. **Push and GitHub settings:** pushing `main`, `feature/content-ci` and `fix/2014-physics-figure-names` to the content repository, making `main` the default branch, and applying the rulesets in `GOVERNANCE.md`.
+6. **Push and GitHub settings:** pushing `main`, `feature/content-ci`, `fix/2014-physics-figure-names` and `docs/studio-pipeline` to the content repository, making `main` the default branch, and applying the rulesets in `GOVERNANCE.md`.
 7. **Applying the migration** to production, and creating the GitHub App.
 8. **Archived drafts.** Whether archiving a source-imported draft should release its paper key so the paper can be imported fresh. Today the key stays bound to the archived project.
 9. **Manual uploads.** Whether the rights gate should also cover manual uploads. Today it does not, because manual papers have no recorded rights basis.
