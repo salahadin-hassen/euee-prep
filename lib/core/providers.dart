@@ -95,11 +95,13 @@ final studyOverviewProvider =
     FutureProvider.autoDispose.family<StudyOverview, int>(
   (ref, streamId) async {
     ref.watch(studyRevisionProvider);
+    final exams = await ref.watch(examRepositoryProvider).getAll();
     return StudyOverview.compute(
       subjects: await ref.watch(subjectsByStreamProvider(streamId).future),
-      exams: await ref.watch(examRepositoryProvider).getAll(),
+      exams: exams,
       attempts: await ref.watch(attemptRepositoryProvider).getAll(),
       runStarts: await ref.watch(studyStoreProvider).runStarts(),
+      aliases: await ref.watch(versionAliasesProvider.future),
     );
   },
 );
@@ -111,9 +113,21 @@ final examDraftProvider = FutureProvider<ExamDraft?>((ref) {
 });
 
 /// Ids of saved questions, newest first.
-final savedQuestionIdsProvider = FutureProvider<List<int>>((ref) {
+/// How older installed versions of papers map onto the newest ones.
+final versionAliasesProvider = FutureProvider<VersionAliases>((ref) async {
   ref.watch(studyRevisionProvider);
-  return ref.watch(studyStoreProvider).savedQuestionIds();
+  return VersionAliases.from(
+    await ref.watch(examRepositoryProvider).getAll(),
+    await ref.watch(questionRepositoryProvider).getAll(),
+  );
+});
+
+/// Saved questions, pointing at the newest installed version of each.
+final savedQuestionIdsProvider = FutureProvider<List<int>>((ref) async {
+  ref.watch(studyRevisionProvider);
+  final aliases = await ref.watch(versionAliasesProvider.future);
+  final saved = await ref.watch(studyStoreProvider).savedQuestionIds();
+  return {for (final id in saved) aliases.question(id)}.toList();
 });
 
 // ---------------------------------------------------------------------------

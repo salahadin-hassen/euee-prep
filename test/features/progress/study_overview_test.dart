@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:euee_prep/core/database/app_database.dart' as db;
 import 'package:euee_prep/features/content/domain/models/exam.dart';
 import 'package:euee_prep/features/progress/domain/models/attempt.dart';
+import 'package:euee_prep/features/content/domain/models/question.dart';
 import 'package:euee_prep/features/progress/domain/models/study_overview.dart';
 import 'package:euee_prep/features/subjects/domain/models/subject.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,5 +99,49 @@ void main() {
     );
     expect(rows.every((r) => r.read<String>('title') == 'SAT'), isTrue);
     await old.close();
+  });
+
+  group('pack updates', () {
+    Question q(int id, String pack, String local) => Question(
+          id: id,
+          sourcePackId: pack,
+          packLocalId: local,
+          prompt: 'p',
+          choicesJson: '[]',
+          correctChoiceIndex: 0,
+          topicIds: const [],
+        );
+    final oldExam = _exam(1, pack: 'bio#1.0.0', questions: [1, 2, 3]);
+    final newExam = _exam(2, pack: 'bio#1.0.1', questions: [11, 12, 13]);
+    final questions = [
+      q(1, 'bio#1.0.0', 'bio-q1'),
+      q(2, 'bio#1.0.0', 'bio-q2'),
+      q(3, 'bio#1.0.0', 'bio-q3'),
+      q(11, 'bio#1.0.1', 'bio-q1'),
+      q(12, 'bio#1.0.1', 'bio-q2'),
+      q(13, 'bio#1.0.1', 'bio-q3'),
+    ];
+    final aliases = VersionAliases.from([oldExam, newExam], questions);
+
+    test('old ids map to the newest version', () {
+      expect(aliases.question(2), 12);
+      expect(aliases.question(12), 12);
+      expect(aliases.exam(1), 2);
+      expect(aliases.question(99), 99);
+    });
+
+    test('answers given before an update still count after it', () {
+      final overview = StudyOverview.compute(
+        subjects: const [_biology],
+        exams: [oldExam, newExam],
+        attempts: [
+          _attempt(1, true, '2026-01-01T00:00:00Z'),
+          _attempt(2, false, '2026-01-02T00:00:00Z'),
+        ],
+        aliases: aliases,
+      );
+      expect(overview.questionsAnswered, 2);
+      expect(overview.mistakeQuestionIds, [12]);
+    });
   });
 }

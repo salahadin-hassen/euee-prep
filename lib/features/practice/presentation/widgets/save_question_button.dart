@@ -16,9 +16,17 @@ class SaveQuestionButton extends ConsumerWidget {
   Future<void> _toggle(WidgetRef ref, bool isSaved) async {
     // The button may be scrolled away before the write is done.
     final container = ProviderScope.containerOf(ref.context, listen: false);
-    await container
-        .read(studyStoreProvider)
-        .setSaved(questionId, saved: !isSaved);
+    final store = container.read(studyStoreProvider);
+    if (isSaved) {
+      // It may have been saved under an older version of the paper.
+      final aliases = await container.read(versionAliasesProvider.future);
+      for (final id in await store.savedQuestionIds()) {
+        if (aliases.question(id) == questionId) {
+          await store.setSaved(id, saved: false);
+        }
+      }
+    }
+    await store.setSaved(questionId, saved: !isSaved);
     container.invalidate(savedQuestionIdsProvider);
   }
 

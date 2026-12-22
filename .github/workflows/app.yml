@@ -44,6 +44,7 @@ jobs:
           cache: true
       - run: >-
           flutter build apk --release --target-platform android-arm64
+          -Pallow-debug-signing=true
           --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://euee-prep-ajd8.vercel.app' }}
       - uses: actions/upload-artifact@v4
         with:

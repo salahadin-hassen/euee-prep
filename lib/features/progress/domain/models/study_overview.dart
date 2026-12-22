@@ -1,4 +1,5 @@
 import '../../../content/domain/models/exam.dart';
+import '../../../content/domain/models/question.dart';
 import '../../../subjects/domain/models/subject.dart';
 import 'attempt.dart';
 
@@ -80,6 +81,7 @@ class StudyOverview {
     required List<Exam> exams,
     required List<Attempt> attempts,
     Map<int, String> runStarts = const {},
+    VersionAliases aliases = VersionAliases.none,
   }) {
     final subjectById = {for (final s in subjects) s.id: s};
     final streamExams = latestVersions(exams)
@@ -90,12 +92,16 @@ class StudyOverview {
     final latestByQuestion = <int, Attempt>{};
     final currentByExam = <int, Map<int, Attempt>>{};
     for (final attempt in attempts) {
-      latestByQuestion[attempt.questionId] = attempt;
-      final examId = attempt.examId;
-      if (examId == null) continue;
-      final start = runStarts[examId];
+      // An answer to an older version of a paper counts for the same
+      // question in the version now installed.
+      final questionId = aliases.question(attempt.questionId);
+      latestByQuestion[questionId] = attempt;
+      final givenExamId = attempt.examId;
+      if (givenExamId == null) continue;
+      final examId = aliases.exam(givenExamId);
+      final start = runStarts[examId] ?? runStarts[givenExamId];
       if (start != null && attempt.attemptedAt.compareTo(start) < 0) continue;
-      currentByExam.putIfAbsent(examId, () => {})[attempt.questionId] = attempt;
+      currentByExam.putIfAbsent(examId, () => {})[questionId] = attempt;
     }
 
     final papers = <PaperProgress>[];
@@ -152,7 +158,7 @@ class StudyOverview {
       subjects: subjects,
       papers: papers,
       stats: stats,
-      mistakeQuestionIds: [for (final a in mistakes) a.questionId],
+      mistakeQuestionIds: [for (final a in mistakes) aliases.question(a.questionId)],
     );
   }
 
@@ -205,3 +211,53 @@ List<Exam> latestVersions(List<Exam> exams) {
   }
   return latest.values.toList();
 }
+
+/// Where an older installed version of a paper points in the newest one.
+///
+/// Updating a paper keeps the old version beside the new one, with new
+/// question rows (Decision 034). Answers, mistakes and saved questions keep
+/// their old ids, so without this a paper would look unstarted after an
+/// update. A question is the same across versions when its pack-local id
+/// (such as `biology-2017-natural_science-q12`) is.
+class VersionAliases {
+  const VersionAliases._(this._questions, this._exams);
+
+  static const none = VersionAliases._({}, {});
+
+  factory VersionAliases.from(List<Exam> exams, List<Question> questions) {
+    final groups = <String, List<Exam>>{};
+    for (final exam in exams) {
+      final key =
+          '${packIdOf(exam.sourcePackId) ?? exam.sourcePackId}/${exam.packLocalId}';
+      groups.putIfAbsent(key, () => []).add(exam);
+    }
+    final localIdOf = {for (final q in questions) q.id: q.packLocalId};
+    final questionAliases = <int, int>{};
+    final examAliases = <int, int>{};
+    for (final group in groups.values) {
+      if (group.length < 2) continue;
+      final latest = group.reduce((a, b) => a.id > b.id ? a : b);
+      final latestByLocalId = {
+        for (final id in latest.questionIds)
+          if (localIdOf[id] != null) localIdOf[id]!: id,
+      };
+      for (final exam in group) {
+        if (exam.id == latest.id) continue;
+        examAliases[exam.id] = latest.id;
+        for (final id in exam.questionIds) {
+          final target = latestByLocalId[localIdOf[id]];
+          // A question the update removed keeps its own id.
+          if (target != null) questionAliases[id] = target;
+        }
+      }
+    }
+    return VersionAliases._(questionAliases, examAliases);
+  }
+
+  final Map<int, int> _questions;
+  final Map<int, int> _exams;
+
+  int question(int id) => _questions[id] ?? id;
+  int exam(int id) => _exams[id] ?? id;
+}
+
