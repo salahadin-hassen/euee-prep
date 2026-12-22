@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import '../design/tokens.dart';
 import '../providers.dart';
+import '../../features/account/presentation/account_screen.dart';
 import '../../features/settings/presentation/privacy_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 
@@ -91,6 +92,14 @@ class AppMenuDrawer extends ConsumerWidget {
             label: 'Settings',
             detail: 'Your stream',
             onTap: () => _push(context, const SettingsScreen()),
+          ),
+          _Item(
+            icon: Icons.person_outline_rounded,
+            label: 'Account',
+            detail: (ref.watch(lifetimeAccessProvider).valueOrNull ?? false)
+                ? 'Every paper unlocked'
+                : 'Unlock or restore papers',
+            onTap: () => _push(context, const AccountScreen()),
           ),
           _Item(
             icon: Icons.shield_outlined,

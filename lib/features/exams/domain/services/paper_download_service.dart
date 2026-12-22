@@ -47,6 +47,12 @@ enum PaperDownloadFailure {
   /// would not help.
   rateLimited,
 
+  /// A paid paper and no signed-in account (HTTP 401).
+  signInRequired,
+
+  /// A paid paper and the account has no lifetime unlock (HTTP 403).
+  notEntitled,
+
   /// Anything else (misconfiguration, unexpected I/O, …).
   unknown,
 }
@@ -131,7 +137,11 @@ class PaperDownloadService {
     required NetworkClient network,
     required Future<Directory> Function() temporaryDirectory,
     Future<String?> Function()? installId,
+    Future<String?> Function()? accessToken,
+    Future<void> Function(String packId, PaperAccess access)? recordAccess,
   })  : _installId = installId,
+        _accessToken = accessToken,
+        _recordAccess = recordAccess,
         _repository = repository,
         _contentPackRepository = contentPackRepository,
         _importService = importService,
@@ -147,6 +157,8 @@ class PaperDownloadService {
   final NetworkClient _network;
   final Future<Directory> Function() _temporaryDirectory;
   final Future<String?> Function()? _installId;
+  final Future<String?> Function()? _accessToken;
+  final Future<void> Function(String packId, PaperAccess access)? _recordAccess;
 
   /// Downloads and imports [paper]; never throws for expected failures.
   Future<PaperDownloadResult> download(
@@ -167,7 +179,8 @@ class PaperDownloadService {
       final installedPack = await _contentPackRepository.getLatestForPackId(
         paper.packId,
       );
-      if (installedPack != null) {
+      if (installedPack != null &&
+          await _importService.isPackReadable(installedPack.id)) {
         return PaperDownloadResult.installed(installedPack,
             alreadyInstalled: true);
       }
@@ -198,7 +211,7 @@ class PaperDownloadService {
       await _network.downloadToFile(
         uri,
         destination: zipFile,
-        headers: await _downloadHeaders(uri),
+        headers: await _downloadHeaders(uri, paper),
         onProgress: (received, totalBytes) {
           onProgress?.call(PaperDownloadProgress(
             receivedBytes: received,
@@ -225,7 +238,11 @@ class PaperDownloadService {
         );
       }
 
-      // 5. Hand off to the existing v3 validation/checksum/import pipeline.
+      // 5. Remember the paper's tier before import: paid papers are stored
+      //    protected (Decision 046).
+      await _recordAccess?.call(paper.packId, paper.access);
+
+      // 6. Hand off to the existing v3 validation/checksum/import pipeline.
       final result = await _importService.import(packJson);
       if (result.isSuccess || result.alreadyImported) {
         return PaperDownloadResult.installed(
@@ -240,6 +257,19 @@ class PaperDownloadService {
         'Could not reach the download server: $e',
       );
     } on HttpStatusException catch (e) {
+      if (e.statusCode == HttpStatus.unauthorized) {
+        return PaperDownloadResult.failed(
+          PaperDownloadFailure.signInRequired,
+          'Sign in to download this paper (HTTP 401).',
+        );
+      }
+      if (e.statusCode == HttpStatus.forbidden &&
+          paper.access == PaperAccess.paid) {
+        return PaperDownloadResult.failed(
+          PaperDownloadFailure.notEntitled,
+          'This paper needs the lifetime unlock (HTTP 403).',
+        );
+      }
       if (e.statusCode == HttpStatus.tooManyRequests) {
         return PaperDownloadResult.failed(
           PaperDownloadFailure.rateLimited,
@@ -287,17 +317,31 @@ class PaperDownloadService {
   /// The anonymous install id goes only to the studio's own download
   /// endpoint (`/api/papers/...`), where it is hashed for rate limiting.
   /// Storage links get no extra headers.
-  Future<Map<String, String>> _downloadHeaders(Uri uri) async {
-    final installId = _installId;
-    if (installId == null || !uri.path.startsWith('/api/papers/')) {
-      return const {};
-    }
+  Future<Map<String, String>> _downloadHeaders(
+    Uri uri,
+    PublishedPaper paper,
+  ) async {
+    if (!uri.path.startsWith('/api/papers/')) return const {};
+    final headers = <String, String>{};
     try {
-      final id = await installId();
-      return id == null || id.isEmpty ? const {} : {'X-Install-Id': id};
+      final id = await _installId?.call();
+      if (id != null && id.isNotEmpty) headers['X-Install-Id'] = id;
     } catch (_) {
-      return const {}; // never block a download on the id
+      // never block a download on the id
     }
+    // The sign-in token goes only with paid papers, only to the download
+    // endpoint; the network client never forwards it across a redirect.
+    if (paper.access == PaperAccess.paid) {
+      try {
+        final token = await _accessToken?.call();
+        if (token != null && token.isNotEmpty) {
+          headers['Authorization'] = 'Bearer $token';
+        }
+      } catch (_) {
+        // the server answers 401 and the app asks the student to sign in
+      }
+    }
+    return headers;
   }
 
   Uri _downloadUri(PublishedPaper paper) {

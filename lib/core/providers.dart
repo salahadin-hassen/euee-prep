@@ -1,8 +1,13 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../features/account/data/account_api.dart';
+import '../features/account/data/account_local_store.dart';
+import '../features/account/domain/account_repository.dart';
+import '../features/account/domain/purchase_service.dart';
 import '../features/content/data/local_data_sources/content_pack_local_data_source.dart';
 import '../features/content/data/local_data_sources/drift_import_transaction.dart';
 import '../features/content/data/local_data_sources/exam_local_data_source.dart';
@@ -45,6 +50,8 @@ import '../features/subjects/domain/repositories/subject_repository.dart';
 import 'config/app_config.dart';
 import 'database/app_database.dart';
 import 'network/network_client.dart';
+import 'security/content_protection.dart';
+import 'security/key_wrapper.dart';
 
 /// Singleton AppDatabase — one instance for the app's lifetime.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -255,8 +262,22 @@ final examRepositoryProvider = Provider<ExamRepository>(
   (ref) => ExamRepositoryImpl(ref.watch(examLocalDataSourceProvider)),
 );
 
+/// The device content key, wrapped by the Android Keystore (Decision 046).
+final keyWrapperProvider =
+    Provider<KeyWrapper>((ref) => const AndroidKeystoreWrapper());
+
+final contentProtectionProvider = Provider<ContentProtection>(
+  (ref) => ContentProtection(
+    ref.watch(databaseProvider),
+    ref.watch(keyWrapperProvider),
+  ),
+);
+
 final questionLocalDataSourceProvider = Provider<QuestionLocalDataSource>(
-  (ref) => QuestionLocalDataSource(ref.watch(databaseProvider)),
+  (ref) => QuestionLocalDataSource(
+    ref.watch(databaseProvider),
+    protection: ref.watch(contentProtectionProvider),
+  ),
 );
 
 final questionRepositoryProvider = Provider<QuestionRepository>(
@@ -331,8 +352,61 @@ final paperDownloadServiceProvider = Provider<PaperDownloadService>(
     network: ref.watch(networkClientProvider),
     temporaryDirectory: ref.watch(temporaryDirectoryProvider),
     installId: () => ref.read(installIdProvider.future),
+    accessToken: () => ref.read(accountRepositoryProvider).accessToken(),
+    recordAccess: (packId, access) => recordPackAccess(
+      ref.read(databaseProvider),
+      packId,
+      access,
+    ),
   ),
 );
+
+/// Remembers the tier a paper had when it was downloaded; sealing and the
+/// open check both read it.
+Future<void> recordPackAccess(
+  AppDatabase db,
+  String packId,
+  PaperAccess access,
+) =>
+    db.into(db.packAccessTiers).insertOnConflictUpdate(
+          PackAccessTiersCompanion.insert(
+            packId: packId,
+            tier: access.wire,
+            recordedAt: DateTime.now().toUtc().toIso8601String(),
+          ),
+        );
+
+/// When the server no longer calls a downloaded paper paid (it was made free,
+/// or tiers were switched off), its record follows. Records are only ever
+/// relaxed here, never tightened: a paper that opened keeps opening.
+Future<bool> relaxPackTiers(AppDatabase db, List<PublishedPaper> papers) async {
+  var changed = 0;
+  for (final paper in papers) {
+    if (paper.access == PaperAccess.paid) continue;
+    changed += await (db.update(db.packAccessTiers)
+          ..where((t) => t.packId.equals(paper.packId) & t.tier.equals('paid')))
+        .write(PackAccessTiersCompanion(
+      tier: Value(paper.access.wire),
+      recordedAt: Value(DateTime.now().toUtc().toIso8601String()),
+    ));
+  }
+  return changed > 0;
+}
+
+/// Tier of every downloaded paper, by pack id (`subject-year-stream`). Papers
+/// downloaded before tiers existed have no entry and stay open.
+final installedPaperAccessProvider =
+    FutureProvider<Map<String, PaperAccess>>((ref) {
+  ref.watch(studyRevisionProvider);
+  return readInstalledPaperAccess(ref.watch(databaseProvider));
+});
+
+/// The same map, read from the database now: what the open-paper gate uses,
+/// so it never acts on a stale value.
+Future<Map<String, PaperAccess>> readInstalledPaperAccess(AppDatabase db) async {
+  final rows = await db.select(db.packAccessTiers).get();
+  return {for (final r in rows) r.packId: PaperAccess.fromWire(r.tier)};
+}
 
 /// Published papers for a query, as the server lists them.
 final publishedPapersProvider = FutureProvider.autoDispose
@@ -352,6 +426,7 @@ final papersWithStatusProvider = FutureProvider.autoDispose
   (ref, query) async {
     ref.watch(studyRevisionProvider);
     final papers = await ref.watch(publishedPapersProvider(query).future);
+    await relaxPackTiers(ref.read(databaseProvider), papers);
     return ref
         .watch(publishedPaperRepositoryProvider)
         .withInstallStatus(papers);
@@ -384,6 +459,55 @@ final publishedPaperCountsProvider =
 final paperDownloadControllerProvider =
     NotifierProvider<PaperDownloadController, PaperDownloadState>(
   PaperDownloadController.new,
+);
+
+// ---------------------------------------------------------------------------
+// Student account and the lifetime unlock (Decision 046)
+// ---------------------------------------------------------------------------
+
+final accountApiProvider = Provider<AccountApi>(
+  (ref) => AccountApi(
+    network: ref.watch(networkClientProvider),
+    baseUrl: AppConfig.apiBaseUrl,
+  ),
+);
+
+final accountRepositoryProvider = Provider<AccountRepository>(
+  (ref) => AccountRepository(
+    api: ref.watch(accountApiProvider),
+    store: AccountLocalStore(
+      ref.watch(databaseProvider),
+      protection: ref.watch(contentProtectionProvider),
+    ),
+  ),
+);
+
+final purchaseServiceProvider = Provider<PurchaseService>(
+  (ref) => PurchaseService(
+    api: ref.watch(accountApiProvider),
+    account: ref.watch(accountRepositoryProvider),
+    db: ref.watch(databaseProvider),
+  ),
+);
+
+/// Bumped after sign-in, sign-out and every entitlement sync.
+final accountRevisionProvider = StateProvider<int>((ref) => 0);
+
+final accountSummaryProvider = FutureProvider<AccountSummary?>((ref) {
+  ref.watch(accountRevisionProvider);
+  return ref.watch(accountRepositoryProvider).current();
+});
+
+/// Whether the signed-in account has the lifetime unlock, from the cache of
+/// the server's last answer: works offline. False when signed out.
+final lifetimeAccessProvider = FutureProvider<bool>((ref) {
+  ref.watch(accountRevisionProvider);
+  return ref.watch(accountRepositoryProvider).hasLifetimeAccess();
+});
+
+/// The lifetime unlock as the server offers it (price may not be set yet).
+final productOfferProvider = FutureProvider.autoDispose<ProductOffer>(
+  (ref) => ref.watch(purchaseServiceProvider).offer(),
 );
 
 // ---------------------------------------------------------------------------

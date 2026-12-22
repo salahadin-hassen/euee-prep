@@ -20,7 +20,7 @@ void main() {
     // Executing any query forces the connection (and migration) to run.
     await database.customSelect('SELECT 1').get();
 
-    expect(database.schemaVersion, 13);
+    expect(database.schemaVersion, 14);
   });
 
   test('database defines the current foundation tables', () {
@@ -44,6 +44,10 @@ void main() {
       'entitlements',
       'payment_requests',
       'settings',
+      'pack_access_tiers',
+      'account_sessions',
+      'account_entitlements',
+      'device_keys',
     });
   });
 }

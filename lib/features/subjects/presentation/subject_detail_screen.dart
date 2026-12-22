@@ -9,6 +9,8 @@ import '../../../core/design/widgets/app_header.dart';
 import '../../../core/design/widgets/status_message.dart';
 import '../../../core/design/widgets/subject_icon_tile.dart';
 import '../../../core/providers.dart';
+import '../../account/presentation/unlock_screen.dart';
+import '../../entitlements/domain/services/paper_access_policy.dart';
 import '../../exams/domain/models/published_paper.dart';
 import '../../exams/presentation/paper_download_controller.dart';
 import '../../practice/presentation/models/practice_models.dart';
@@ -192,9 +194,27 @@ class _PaperListState extends ConsumerState<_PaperList> {
     final shown = _year == null || !years.contains(_year)
         ? rows
         : rows.where((r) => r.year == _year).toList();
+    final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
+    final tiers = ref.watch(installedPaperAccessProvider).valueOrNull ?? const {};
+    // Locked papers are offered for unlocking, never downloaded or opened:
+    // the server refuses them anyway (Decision 046).
+    // An installed paper follows the tier it was downloaded with, unless the
+    // server now says it is not paid (relaxPackTiers has already updated the
+    // record the open-paper gate reads).
+    bool locked(_PaperRow row) => row.local != null
+        ? !PaperAccessPolicy.canOpen(
+              tiers[packIdOf(row.local!.exam.sourcePackId)],
+              hasLifetimeAccess: hasAccess,
+            ) &&
+            (row.availability == null ||
+                row.availability!.paper.access == PaperAccess.paid)
+        : PaperAccessPolicy.isLocked(
+            row.availability!.paper.access,
+            hasLifetimeAccess: hasAccess,
+          );
     final waiting = [
       for (final row in rows)
-        if (row.local == null) row.availability!.paper,
+        if (row.local == null && !locked(row)) row.availability!.paper,
     ];
     final accuracy = widget.stats.accuracy;
 
@@ -245,6 +265,13 @@ class _PaperListState extends ConsumerState<_PaperList> {
                 _PaperCard(
                   row: row,
                   subjectSlug: widget.subjectSlug,
+                  isLocked: locked(row),
+                  updateLocked: row.availability != null &&
+                      PaperAccessPolicy.isLocked(
+                        row.availability!.paper.access,
+                        hasLifetimeAccess: hasAccess,
+                      ),
+                  onUnlock: () => openLifetimeUnlock(context),
                   download: download,
                   onDownload: () =>
                       controller.download(row.availability!.paper),
@@ -431,6 +458,9 @@ class _PaperCard extends StatelessWidget {
   const _PaperCard({
     required this.row,
     required this.subjectSlug,
+    required this.isLocked,
+    required this.updateLocked,
+    required this.onUnlock,
     required this.download,
     required this.onDownload,
     required this.onOpen,
@@ -438,6 +468,13 @@ class _PaperCard extends StatelessWidget {
 
   final _PaperRow row;
   final String subjectSlug;
+
+  /// Paid and not unlocked: the card offers the unlock instead.
+  final bool isLocked;
+
+  /// The newer version on offer is paid and not unlocked.
+  final bool updateLocked;
+  final VoidCallback onUnlock;
   final PaperDownloadState download;
   final VoidCallback onDownload;
   final VoidCallback onOpen;
@@ -452,13 +489,17 @@ class _PaperCard extends StatelessWidget {
     final isDownloading = isThis && download.isDownloading;
     final hasFailed = isThis && download.phase == PaperDownloadPhase.failed;
     final isWaiting = download.queued.contains(versionId);
-    final hasUpdate = availability?.state == PaperInstallState.updateAvailable;
+    final hasUpdate = availability?.state == PaperInstallState.updateAvailable &&
+        !updateLocked;
+    final isFree = availability?.paper.access == PaperAccess.trial;
     // One download at a time: the other buttons wait for it.
     final start = download.isDownloading ? null : onDownload;
     final total = local?.total ?? availability!.paper.questionCount;
     final accent = SubjectPalette.accentOf(subjectSlug);
 
-    final (String chip, Color chipColor, Color chipTint) = isDownloading
+    final (String chip, Color chipColor, Color chipTint) = isLocked
+        ? ('Locked', AppColors.colorWarning, AppColors.colorAccentTint)
+        : isDownloading
         ? ('Downloading', AppColors.colorSecondary, AppColors.colorTint)
         : isWaiting
             ? (
@@ -468,7 +509,7 @@ class _PaperCard extends StatelessWidget {
               )
             : local == null
                 ? (
-                    'Not downloaded',
+                    isFree ? 'Free' : 'Not downloaded',
                     AppColors.colorTextSecondary,
                     AppColors.colorSurfaceMuted,
                   )
@@ -491,7 +532,15 @@ class _PaperCard extends StatelessWidget {
                           );
 
     final Widget action;
-    if (hasFailed) {
+    if (isLocked) {
+      action = AppButton(
+        label: 'Unlock every paper',
+        icon: Icons.lock_open_rounded,
+        variant: AppButtonVariant.tonal,
+        isFullWidth: true,
+        onPressed: onUnlock,
+      );
+    } else if (hasFailed) {
       action = AppButton(
         label: 'Retry',
         icon: Icons.refresh_rounded,
@@ -528,7 +577,7 @@ class _PaperCard extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      onTap: local == null ? null : onOpen,
+      onTap: isLocked ? onUnlock : (local == null ? null : onOpen),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -553,10 +602,12 @@ class _PaperCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        local == null
-                            ? 'E.C., $total questions, '
-                                '${formatSize(availability!.paper.sizeBytes)}'
-                            : 'E.C., $total questions',
+                        [
+                          'E.C., $total questions',
+                          if (local == null)
+                            formatSize(availability!.paper.sizeBytes),
+                          if (isFree) 'free to use',
+                        ].join(', '),
                         style: AppTypography.typeCaption,
                       ),
                     ],
@@ -582,7 +633,13 @@ class _PaperCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (local != null) ...[
+                      if (isLocked)
+                        const Text(
+                          'Part of the one-time unlock. Free papers stay '
+                              'open without an account.',
+                          style: AppTypography.typeCaption,
+                        )
+                      else if (local != null) ...[
                         _Fact(
                           label: 'Time allowed',
                           value: formatDuration(

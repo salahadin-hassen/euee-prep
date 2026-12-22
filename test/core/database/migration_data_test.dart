@@ -7,7 +7,7 @@ import 'package:euee_prep/core/database/app_database.dart';
 
 /// Upgrading the app must never lose a student's answers.
 void main() {
-  test('upgrading from schema 12 keeps answers and fixes the SAT slug',
+  test('upgrading from schema 12 keeps answers, fixes the SAT slug and adds the unlock tables',
       () async {
     // A file, not memory: the upgrade only runs when the database reopens.
     final dir = await Directory.systemTemp.createTemp('migration_test');
@@ -27,6 +27,15 @@ void main() {
         "attempted_at) VALUES ($i, 0, ${i % 2}, '2026-01-0${i}T00:00:00Z')",
       );
     }
+    // A real schema-12 install has none of the schema-14 tables.
+    for (final table in const [
+      'pack_access_tiers',
+      'account_sessions',
+      'account_entitlements',
+      'device_keys',
+    ]) {
+      await db.customStatement('DROP TABLE $table');
+    }
     await db.customStatement('PRAGMA user_version = 12');
     await db.close();
 
@@ -39,7 +48,15 @@ void main() {
         .getSingle();
     expect(subject.read<String>('slug'), 'sat');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 13);
+    expect(version.read<int>('user_version'), 14);
+    // Schema 14 adds the unlock tables, empty: no paper is locked on upgrade.
+    final tiers = await db
+        .customSelect('SELECT COUNT(*) AS n FROM pack_access_tiers')
+        .getSingle();
+    expect(tiers.read<int>('n'), 0);
+    await db.customSelect('SELECT * FROM account_sessions').get();
+    await db.customSelect('SELECT * FROM account_entitlements').get();
+    await db.customSelect('SELECT * FROM device_keys').get();
     await db.close();
   });
 }

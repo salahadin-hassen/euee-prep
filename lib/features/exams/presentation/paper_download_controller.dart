@@ -108,6 +108,10 @@ class PaperDownloadState {
           'Your phone is out of space. Free some, then try again.',
         PaperDownloadFailure.incompatibleAppVersion =>
           'This paper needs a newer version of the app.',
+        PaperDownloadFailure.signInRequired =>
+          'Sign in to download this paper. Open Account in the menu.',
+        PaperDownloadFailure.notEntitled =>
+          'This paper is part of the full unlock. Free papers stay open.',
         _ => 'The paper could not be saved. Try downloading it again.',
       };
 }
@@ -155,6 +159,12 @@ class PaperDownloadController extends Notifier<PaperDownloadState> {
       );
       ref.read(studyRevisionProvider.notifier).state++;
     } else {
+      if (result.failure == PaperDownloadFailure.notEntitled ||
+          result.failure == PaperDownloadFailure.signInRequired) {
+        // The server is the authority: if it says no, bring the cached
+        // access in line (a refund or revocation since the last check).
+        await _resyncAccess();
+      }
       _show(
         PaperDownloadState.failed(
           paper,
@@ -164,6 +174,15 @@ class PaperDownloadController extends Notifier<PaperDownloadState> {
       );
     }
     return result;
+  }
+
+  Future<void> _resyncAccess() async {
+    try {
+      await ref.read(accountRepositoryProvider).syncEntitlements();
+    } catch (_) {
+      // Offline or signed out: the cache stays as it was.
+    }
+    ref.read(accountRevisionProvider.notifier).state++;
   }
 
   void _show(PaperDownloadState next) => state = next.withQueue(_queued);

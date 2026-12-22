@@ -26,6 +26,17 @@ class QuestionRepositoryImpl implements QuestionRepository {
     return models.map(_toDomain).toList();
   }
 
+  @override
+  Future<bool> isPackReadable(String sourcePackId) =>
+      _localDataSource.isPackReadable(sourcePackId);
+
+  @override
+  Future<int> resealPack(
+    String sourcePackId,
+    Map<String, QuestionContentUpdate> byPackLocalId,
+  ) =>
+      _localDataSource.resealPack(sourcePackId, byPackLocalId);
+
   QuestionPersistenceModel _toPersistence(Question question) {
     return QuestionPersistenceModel(
       id: question.id,

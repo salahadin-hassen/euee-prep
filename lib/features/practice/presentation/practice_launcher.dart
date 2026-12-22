@@ -2,13 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
+import '../../account/presentation/unlock_screen.dart';
 import '../../content/domain/models/exam.dart';
+import '../../entitlements/domain/services/paper_access_policy.dart';
 import '../../progress/data/study_store.dart';
 import '../../progress/domain/models/study_overview.dart';
 import 'models/practice_models.dart';
 import 'models/question_mapper.dart';
 import 'practice_screen.dart';
 import 'session_summary_screen.dart';
+
+/// Ids of downloaded papers this phone may not open now: paid papers while
+/// the signed-in account has no lifetime unlock (Decision 046). Every way
+/// into a paper's questions goes through here, not only the paper list.
+Future<Set<int>> lockedExamIds(WidgetRef ref, Iterable<Exam> exams) async {
+  final tiers = await readInstalledPaperAccess(ref.read(databaseProvider));
+  final hasAccess =
+      await ref.read(accountRepositoryProvider).hasLifetimeAccess();
+  return {
+    for (final exam in exams)
+      if (!PaperAccessPolicy.canOpen(
+        tiers[packIdOf(exam.sourcePackId) ?? exam.sourcePackId],
+        hasLifetimeAccess: hasAccess,
+      ))
+        exam.id,
+  };
+}
+
+/// False, after offering the unlock, when [exam] is locked.
+Future<bool> _mayOpen(BuildContext context, WidgetRef ref, Exam exam) async {
+  if ((await lockedExamIds(ref, [exam])).isEmpty) return true;
+  if (context.mounted) await openLifetimeUnlock(context);
+  return false;
+}
 
 /// A paper's questions in paper order.
 Future<List<QuestionUiModel>> _loadPaper(
@@ -46,6 +72,7 @@ Future<void> openPaperPractice(
   PaperProgress paper, {
   bool startAgain = false,
 }) async {
+  if (!await _mayOpen(context, ref, paper.exam)) return;
   final questions = await _loadPaper(ref, paper.exam, paper.subject.title);
   if (questions.isEmpty || !context.mounted) return;
 
@@ -76,6 +103,7 @@ Future<void> openTimedExam(
   required String subjectName,
   ExamDraft? draft,
 }) async {
+  if (!await _mayOpen(context, ref, exam)) return;
   final questions = await _loadPaper(ref, exam, subjectName);
   if (questions.isEmpty || !context.mounted) return;
 
@@ -101,6 +129,7 @@ Future<void> openPaperResults(
   WidgetRef ref,
   PaperProgress paper,
 ) async {
+  if (!await _mayOpen(context, ref, paper.exam)) return;
   final questions = await _loadPaper(ref, paper.exam, paper.subject.title);
   if (questions.isEmpty || !context.mounted) return;
   await Navigator.of(context).push(
@@ -115,15 +144,18 @@ Future<void> openPaperResults(
 }
 
 /// Questions picked from several papers, in the order of [questionIds].
-/// Any whose paper is no longer on the phone are left out.
+/// Any whose paper is no longer on the phone, or is locked, are left out.
 Future<List<QuestionUiModel>> loadQuestionSet(
   WidgetRef ref,
   List<int> questionIds,
   StudyOverview overview,
 ) async {
+  final locked =
+      await lockedExamIds(ref, overview.papers.map((p) => p.exam));
   final paperByQuestion = {
     for (final paper in overview.papers)
-      for (final id in paper.exam.questionIds) id: paper,
+      if (!locked.contains(paper.exam.id))
+        for (final id in paper.exam.questionIds) id: paper,
   };
   final rows = await ref.read(questionRepositoryProvider).getByIds(questionIds);
   final byId = {for (final q in rows) q.id: q};

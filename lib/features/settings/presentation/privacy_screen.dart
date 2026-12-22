@@ -28,14 +28,25 @@ class PrivacyScreen extends StatelessWidget {
           'technical logs. We do not use it to identify you.',
     ),
     (
+      'If you unlock every paper',
+      'Free papers need no account. Unlocking every paper needs an email '
+          'address, so the unlock can come back on a new phone. We keep that '
+          'address, a record of each purchase and whether your account has '
+          'the unlock, and use them only to give and restore access. The '
+          'payment provider handles the payment; we do not see card or '
+          'mobile-money details.',
+    ),
+    (
       'What we do not do',
-      'The app has no account, no advertising and no tracking tools. We do '
-          'not sell or share personal information.',
+      'The app has no advertising and no tracking tools. We do not sell or '
+          'share personal information.',
     ),
     (
       'Deleting your information',
       'Uninstall the app, or clear its storage in your Android settings. This '
-          'removes your answers and downloaded papers from the phone.',
+          'removes your answers and downloaded papers from the phone. To '
+          'delete an account, contact us; purchase records may have to be '
+          'kept for as long as the law requires.',
     ),
   ];
 

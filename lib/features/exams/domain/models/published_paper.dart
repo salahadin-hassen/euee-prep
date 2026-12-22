@@ -6,6 +6,33 @@ import '../../../../core/utilities/semver.dart';
 /// Identity of a catalog entry is `(packId, packVersion)` — the same pair the
 /// local `content_packs` table uses (`{pack_id}#{pack_version}`), which is how
 /// installed state is derived without a second install-tracking table.
+/// Who may download a paper, as the server's catalog says.
+///
+/// [open]: the server is not separating free and paid papers (today's
+/// catalog has no `access` field). [trial]: free for everyone. [paid]: needs
+/// the lifetime unlock. The server enforces this on download; the app only
+/// shows it.
+enum PaperAccess {
+  open,
+  trial,
+  paid;
+
+  /// Absent → [open]. An unknown value is treated as [paid], so a newer
+  /// server value never shows a locked paper as free.
+  static PaperAccess fromCatalog(Object? value) => switch (value) {
+        null => PaperAccess.open,
+        'trial' => PaperAccess.trial,
+        'paid' => PaperAccess.paid,
+        _ => PaperAccess.paid,
+      };
+
+  /// The stored form, as written to the local tier table.
+  String get wire => name;
+
+  static PaperAccess fromWire(String? value) =>
+      value == null ? PaperAccess.open : fromCatalog(value);
+}
+
 class PublishedPaper {
   const PublishedPaper({
     required this.packId,
@@ -23,6 +50,7 @@ class PublishedPaper {
     required this.updatedAt,
     required this.downloadUrl,
     this.id,
+    this.access = PaperAccess.open,
   });
 
   /// Parses one catalog entry, rejecting missing or mistyped fields with a
@@ -44,6 +72,7 @@ class PublishedPaper {
       minimumAppVersion: _string(json, 'minimum_app_version'),
       updatedAt: _string(json, 'updated_at'),
       downloadUrl: _string(json, 'download_url'),
+      access: PaperAccess.fromCatalog(json['access']),
     );
   }
 
@@ -72,8 +101,12 @@ class PublishedPaper {
   final String minimumAppVersion;
   final String updatedAt;
 
-  /// Short-lived signed URL for the ZIP in Storage.
+  /// Where to download the ZIP: a short-lived signed Storage URL, or the
+  /// studio's download endpoint, which checks access and redirects.
   final String downloadUrl;
+
+  /// Free trial, paid, or open (see [PaperAccess]).
+  final PaperAccess access;
 
   /// Matches the local `content_packs.id` format: `{pack_id}#{pack_version}`.
   String get packVersionId => '$packId#$packVersion';
@@ -96,6 +129,7 @@ class PublishedPaper {
         'minimum_app_version': minimumAppVersion,
         'updated_at': updatedAt,
         'download_url': downloadUrl,
+        if (access != PaperAccess.open) 'access': access.wire,
       };
 
   @override

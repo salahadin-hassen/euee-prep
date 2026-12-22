@@ -13,6 +13,16 @@ abstract interface class NetworkClient {
   /// [NetworkRequestException] for connection-level failures.
   Future<String> getString(Uri uri);
 
+  /// Sends a request and returns the status code and body, whatever the
+  /// status. [jsonBody] is encoded as JSON. Throws [NetworkRequestException]
+  /// only for connection-level failures.
+  Future<HttpResult> send(
+    String method,
+    Uri uri, {
+    Map<String, String> headers = const {},
+    Object? jsonBody,
+  });
+
   /// GETs [uri] and streams the response body into [destination].
   ///
   /// The body is never buffered in memory as a whole — chunks are written to
@@ -26,6 +36,26 @@ abstract interface class NetworkClient {
     void Function(int receivedBytes, int? totalBytes)? onProgress,
     Map<String, String> headers = const {},
   });
+}
+
+/// Status code and body of a [NetworkClient.send] call.
+class HttpResult {
+  const HttpResult(this.statusCode, this.body);
+
+  final int statusCode;
+  final String body;
+
+  bool get isSuccess => statusCode >= 200 && statusCode < 300;
+
+  /// The body as a JSON object, or an empty map when it is not one.
+  Map<String, dynamic> get json {
+    try {
+      final decoded = jsonDecode(body);
+      return decoded is Map<String, dynamic> ? decoded : const {};
+    } catch (_) {
+      return const {};
+    }
+  }
 }
 
 /// Connection-level failure: DNS, TLS, socket reset, or no route to host.
@@ -90,6 +120,38 @@ class IoNetworkClient implements NetworkClient {
   }
 
   @override
+  Future<HttpResult> send(
+    String method,
+    Uri uri, {
+    Map<String, String> headers = const {},
+    Object? jsonBody,
+  }) async {
+    final client = _newClient();
+    try {
+      final request = await client.openUrl(method, uri);
+      request.followRedirects = false;
+      request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+      headers.forEach(request.headers.set);
+      if (jsonBody != null) {
+        request.headers.contentType = ContentType.json;
+        request.write(jsonEncode(jsonBody));
+      }
+      final response = await request.close();
+      final body = await response.transform(utf8.decoder).join();
+      return HttpResult(response.statusCode, body);
+    } on SocketException catch (e) {
+      throw NetworkRequestException(uri, e);
+    } on HttpException catch (e) {
+      throw NetworkRequestException(uri, e);
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// Most redirects followed for one download.
+  static const int maxRedirects = 5;
+
+  @override
   Future<void> downloadToFile(
     Uri uri, {
     required File destination,
@@ -99,10 +161,25 @@ class IoNetworkClient implements NetworkClient {
     final client = _newClient();
     RandomAccessFile? handle;
     try {
-      final request = await client.getUrl(uri);
-      request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-      headers.forEach(request.headers.set);
-      final response = await request.close();
+      // Redirects are followed here rather than by HttpClient, so [headers]
+      // (which may carry a sign-in token) go only to the original origin and
+      // never to the storage host the download endpoint redirects to.
+      var current = uri;
+      late HttpClientResponse response;
+      for (var hop = 0;; hop++) {
+        final request = await client.getUrl(current);
+        request.followRedirects = false;
+        request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+        if (_sameOrigin(current, uri)) headers.forEach(request.headers.set);
+        response = await request.close();
+        if (!response.isRedirect) break;
+        final location = response.headers.value(HttpHeaders.locationHeader);
+        await response.drain<void>();
+        if (location == null || hop >= maxRedirects) {
+          throw HttpStatusException(uri, response.statusCode);
+        }
+        current = current.resolve(location);
+      }
       if (response.statusCode != HttpStatus.ok) {
         await response.drain<void>();
         throw HttpStatusException(uri, response.statusCode);
@@ -138,6 +215,9 @@ class IoNetworkClient implements NetworkClient {
       client.close(force: true);
     }
   }
+
+  static bool _sameOrigin(Uri a, Uri b) =>
+      a.scheme == b.scheme && a.host == b.host && a.port == b.port;
 
   HttpClient _newClient() {
     final client = HttpClient()..connectionTimeout = connectionTimeout;

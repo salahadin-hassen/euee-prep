@@ -1,0 +1,117 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/security/content_cipher.dart';
+import '../../../core/security/content_protection.dart';
+
+/// The signed-in account as stored on this phone.
+class StoredSession {
+  const StoredSession({
+    required this.userId,
+    required this.email,
+    required this.refreshToken,
+  });
+
+  final String userId;
+  final String? email;
+
+  /// Null when the stored token cannot be read on this phone (the database was
+  /// restored from another phone, whose Keystore key did not come with it).
+  /// The student then signs in again; nothing else is lost.
+  final String? refreshToken;
+}
+
+/// Session and entitlement rows (Decision 046). The refresh token is sealed
+/// with the device key when the phone has a Keystore; the access token is
+/// never written down.
+class AccountLocalStore {
+  AccountLocalStore(this._db, {ContentProtection? protection})
+      : _protection = protection;
+
+  final AppDatabase _db;
+  final ContentProtection? _protection;
+
+  static const int _row = 1;
+  static String _context(String userId) => 'session|refresh|$userId';
+
+  Future<StoredSession?> session() async {
+    final row = await (_db.select(_db.accountSessions)
+          ..where((s) => s.id.equals(_row)))
+        .getSingleOrNull();
+    if (row == null) return null;
+    String? token = row.refreshToken;
+    if (ContentCipher.isSealed(token)) {
+      final cipher = await _protection?.cipher();
+      try {
+        token = cipher?.open(token, _context(row.userId));
+      } on ContentSealException {
+        token = null;
+      }
+    }
+    return StoredSession(
+      userId: row.userId,
+      email: row.email,
+      refreshToken: token,
+    );
+  }
+
+  Future<void> saveSession({
+    required String userId,
+    required String? email,
+    required String refreshToken,
+  }) async {
+    final cipher = await _protection?.cipher();
+    final stored =
+        cipher == null ? refreshToken : cipher.seal(refreshToken, _context(userId));
+    await _db.into(_db.accountSessions).insertOnConflictUpdate(
+          AccountSessionsCompanion.insert(
+            id: const Value(_row),
+            userId: userId,
+            email: Value(email),
+            refreshToken: stored,
+            signedInAt: DateTime.now().toUtc().toIso8601String(),
+          ),
+        );
+  }
+
+  /// Forgets the account and every cached entitlement.
+  Future<void> clear() => _db.transaction(() async {
+        await _db.delete(_db.accountSessions).go();
+        await _db.delete(_db.accountEntitlements).go();
+      });
+
+  /// Replaces the cache with the server's answer for [userId]; rows of any
+  /// other account are dropped, so switching accounts never carries access over.
+  Future<void> replaceEntitlements(
+    String userId,
+    List<({String productId, String status, String grantedAt, String? revokedAt})>
+        rows,
+  ) {
+    final now = DateTime.now().toUtc().toIso8601String();
+    return _db.transaction(() async {
+      await _db.delete(_db.accountEntitlements).go();
+      for (final r in rows) {
+        await _db.into(_db.accountEntitlements).insert(
+              AccountEntitlementsCompanion.insert(
+                userId: userId,
+                productId: r.productId,
+                status: r.status,
+                grantedAt: r.grantedAt,
+                revokedAt: Value(r.revokedAt),
+                syncedAt: now,
+              ),
+            );
+      }
+    });
+  }
+
+  Future<bool> hasActive(String userId, String productId) async {
+    final row = await (_db.select(_db.accountEntitlements)
+          ..where((e) =>
+              e.userId.equals(userId) &
+              e.productId.equals(productId) &
+              e.status.equals('active')))
+        .getSingleOrNull();
+    return row != null;
+  }
+}

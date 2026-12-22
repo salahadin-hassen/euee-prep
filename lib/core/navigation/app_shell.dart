@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/tokens.dart';
 import '../design/widgets/app_bottom_nav.dart';
 import '../design/widgets/app_header.dart';
+import '../providers.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/more/presentation/more_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
@@ -11,19 +13,52 @@ import 'app_menu_drawer.dart';
 
 /// The four tabs and the side menu. Each tab stays mounted, so it keeps its
 /// scroll position.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   static const _home = 0;
   static const _subjects = 1;
 
   final _scaffold = GlobalKey<ScaffoldState>();
   int _index = _home;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshAccess();
+      _sealStoredPapers();
+    });
+  }
+
+  /// Once per launch, when signed in and online: brings the cached unlock in
+  /// line with the server (a purchase on another phone, or a refund). Never
+  /// blocks anything; offline, the cache stands (Decision 046).
+  Future<void> _refreshAccess() async {
+    final account = ref.read(accountRepositoryProvider);
+    try {
+      if (await account.current() == null) return;
+      await account.syncEntitlements();
+    } catch (_) {
+      return;
+    }
+    if (mounted) ref.read(accountRevisionProvider.notifier).state++;
+  }
+
+  /// Papers saved in plain text by older versions are sealed once, in the
+  /// background; they keep opening throughout.
+  Future<void> _sealStoredPapers() async {
+    try {
+      await ref.read(questionLocalDataSourceProvider).sealExisting();
+    } catch (_) {
+      // Tried again at the next launch.
+    }
+  }
 
   void _select(int index) {
     if (index != _index) setState(() => _index = index);

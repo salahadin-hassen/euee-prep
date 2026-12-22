@@ -22,7 +22,7 @@ void main() {
 
     await oldDatabase.customSelect('SELECT 1').get();
 
-    expect(oldDatabase.schemaVersion, 13);
+    expect(oldDatabase.schemaVersion, 14);
     expect(
       oldDatabase.allTables.map((table) => table.actualTableName),
       containsAll(<String>['exams', 'exam_questions']),

@@ -99,6 +99,11 @@ class ContentImportService {
   /// The running app version, compared against `minimum_app_version`.
   final String currentAppVersion;
 
+  /// False when an installed pack's protected questions can't be opened on
+  /// this phone; downloading the same version again repairs it.
+  Future<bool> isPackReadable(String packVersionId) =>
+      _questionRepository.isPackReadable(packVersionId);
+
   Future<ContentImportResult> import(String rawJson,
       {String? importedAt}) async {
     final ContentPackFile pack;
@@ -137,6 +142,20 @@ class ContentImportService {
 
     final existing = await _contentPackRepository.getById(pack.id);
     if (existing != null) {
+      // The same version is already here. If its protected questions cannot
+      // be opened on this phone (database restored from another phone), this
+      // verified copy re-protects them with this phone's key.
+      if (!await _questionRepository.isPackReadable(existing.id)) {
+        await _questionRepository.resealPack(existing.id, {
+          for (final q in pack.questions)
+            q.id: (
+              prompt: q.prompt,
+              choicesJson: jsonEncode(q.choices),
+              explanation: q.explanation,
+              imageReference: q.image,
+            ),
+        });
+      }
       return ContentImportResult.alreadyImported(existing);
     }
 

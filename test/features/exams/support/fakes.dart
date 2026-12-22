@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
 import 'package:euee_prep/core/network/network_client.dart';
+import 'package:euee_prep/core/security/key_wrapper.dart';
 import 'package:euee_prep/features/content/domain/models/content_pack_file.dart';
 import 'package:euee_prep/features/content/domain/services/content_import_checksum.dart';
 import 'package:euee_prep/features/exams/domain/models/published_paper.dart';
@@ -56,6 +58,7 @@ PublishedPaper paperFromPackJson(
   String? packVersion,
   String? minimumAppVersion,
   int? sizeBytes,
+  PaperAccess access = PaperAccess.open,
 }) {
   final map = jsonDecode(packJson) as Map<String, dynamic>;
   final subject = map['subject'] as Map<String, dynamic>;
@@ -77,7 +80,34 @@ PublishedPaper paperFromPackJson(
     minimumAppVersion: minimumAppVersion ?? map['minimum_app_version'] as String,
     updatedAt: '2026-10-01T00:00:00.000Z',
     downloadUrl: downloadUrl ?? 'https://storage.test/$packId/$version.zip',
+    access: access,
   );
+}
+
+/// A Keystore stand-in: "wraps" by tagging the key, and can be told to lose
+/// it, as a phone does when its database is restored onto another phone.
+class FakeKeyWrapper implements KeyWrapper {
+  FakeKeyWrapper({this.available = true});
+
+  bool available;
+  bool lost = false;
+  int wraps = 0;
+
+  @override
+  Future<Uint8List> wrap(Uint8List key) async {
+    if (!available) throw const KeystoreUnavailableException();
+    wraps++;
+    return Uint8List.fromList([0x57, ...key.reversed]);
+  }
+
+  @override
+  Future<Uint8List> unwrap(Uint8List wrapped) async {
+    if (!available) throw const KeystoreUnavailableException();
+    if (lost || wrapped.isEmpty || wrapped.first != 0x57) {
+      throw const KeyUnwrapException();
+    }
+    return Uint8List.fromList(wrapped.sublist(1).reversed.toList());
+  }
 }
 
 String catalogBody(List<PublishedPaper> papers) => jsonEncode({
@@ -125,6 +155,23 @@ class FakeNetworkClient implements NetworkClient {
       throw NetworkRequestException(uri, 'no catalog response scripted');
     }
     return body;
+  }
+
+  /// Scripted responses for [send], by "METHOD path"; unmatched → 404.
+  final Map<String, HttpResult Function(Map<String, String> headers, Object? body)> routes = {};
+  final List<String> sent = [];
+
+  @override
+  Future<HttpResult> send(
+    String method,
+    Uri uri, {
+    Map<String, String> headers = const {},
+    Object? jsonBody,
+  }) async {
+    sent.add('$method ${uri.path}');
+    final route = routes['$method ${uri.path}'];
+    if (route == null) return const HttpResult(404, '{}');
+    return route(headers, jsonBody);
   }
 
   @override

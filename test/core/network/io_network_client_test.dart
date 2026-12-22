@@ -28,6 +28,26 @@ void main() {
   Uri uri(String path) =>
       Uri.parse('http://${server.address.address}:${server.port}$path');
 
+  group('send', () {
+    test('returns status and body for any status, with headers and JSON', () async {
+      server.listen((request) async {
+        final body = await utf8.decoder.bind(request).join();
+        request.response.statusCode = 403;
+        request.response.write(jsonEncode({
+          'method': request.method,
+          'auth': request.headers.value('authorization'),
+          'got': jsonDecode(body),
+        }));
+        await request.response.close();
+      });
+      final result = await client.send('POST', uri('/api/purchases'),
+          headers: const {'Authorization': 'Bearer t'}, jsonBody: {'k': 1});
+      expect(result.statusCode, 403);
+      expect(result.isSuccess, isFalse);
+      expect(result.json, {'method': 'POST', 'auth': 'Bearer t', 'got': {'k': 1}});
+    });
+  });
+
   group('getString', () {
     test('returns the response body', () async {
       server.listen((request) async {
@@ -123,6 +143,47 @@ void main() {
       expect(await destination.readAsBytes(), payload);
       expect(seen['install'], 'install-1234');
       expect(seen['storagePath'], '/storage/p.zip');
+    });
+
+    test('never forwards the sign-in token to the storage host it is redirected to', () async {
+      final storage = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      String? storageAuth = 'not called';
+      storage.listen((request) async {
+        storageAuth = request.headers.value(HttpHeaders.authorizationHeader);
+        request.response.add([1, 2, 3]);
+        await request.response.close();
+      });
+      String? endpointAuth;
+      server.listen((request) async {
+        endpointAuth = request.headers.value(HttpHeaders.authorizationHeader);
+        request.response.statusCode = HttpStatus.found;
+        request.response.headers.set(HttpHeaders.locationHeader,
+            'http://localhost:${storage.port}/object/p.zip?token=t');
+        await request.response.close();
+      });
+
+      final destination = File('${tempDir.path}${Platform.pathSeparator}paid.zip');
+      await client.downloadToFile(uri('/api/papers/p/1.0.0/download'),
+          destination: destination,
+          headers: const {'Authorization': 'Bearer secret-session-token'});
+      await storage.close(force: true);
+
+      expect(endpointAuth, 'Bearer secret-session-token');
+      expect(storageAuth, isNull);
+      expect(await destination.readAsBytes(), [1, 2, 3]);
+    });
+
+    test('stops after too many redirects', () async {
+      server.listen((request) async {
+        request.response.statusCode = HttpStatus.found;
+        request.response.headers.set(HttpHeaders.locationHeader, '/again');
+        await request.response.close();
+      });
+      await expectLater(
+        client.downloadToFile(uri('/loop'),
+            destination: File('${tempDir.path}${Platform.pathSeparator}loop.zip')),
+        throwsA(isA<HttpStatusException>()),
+      );
     });
 
     test('surfaces 429 from the download endpoint as HttpStatusException', () async {
