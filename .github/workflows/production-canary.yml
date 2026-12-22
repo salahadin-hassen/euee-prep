@@ -1,0 +1,33 @@
+# Daily read-only check of the production catalog and one pack (OPS-2).
+# Changes nothing and uses no secrets. A failed run is the alert: GitHub emails
+# the repository owner. Runs only from the default branch.
+name: Production canary
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # 08:17 in Addis Ababa
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-canary
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout: content-studio/scripts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Catalog and one pack
+        env:
+          BASE_URL: ${{ vars.PRODUCTION_STUDIO_URL || 'https://euee-prep-ajd8.vercel.app' }}
+        run: node --experimental-strip-types content-studio/scripts/production-canary.ts "$BASE_URL"

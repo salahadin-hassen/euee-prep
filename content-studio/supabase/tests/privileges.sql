@@ -131,4 +131,39 @@ select pg_temp.check('a new function is not executable by anon by default',
   and has_function_privilege('authenticated', 'public.privileges_probe()', 'execute'));
 drop function public.privileges_probe();
 
+-- 8. Operations status (OPS-1): administrators only, counts only.
+do $$
+declare admin_id uuid; reviewer_id uuid; r jsonb; msg text;
+begin
+  select id into admin_id from public.profiles where role = 'admin' order by id limit 1;
+  select id into reviewer_id from public.profiles where role = 'reviewer' order by id limit 1;
+
+  perform set_config('role', 'anon', true);
+  begin perform public.operations_status(); msg := 'no error'; exception when others then msg := sqlerrm; end;
+  perform set_config('role', 'postgres', true);
+  perform pg_temp.check('anon cannot read the operations status', msg like 'permission denied%', msg);
+
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  perform set_config('request.jwt.claim.sub', reviewer_id::text, true);
+  begin perform public.operations_status(); msg := 'no error'; exception when others then msg := sqlerrm; end;
+  perform set_config('request.jwt.claim.sub', admin_id::text, true);
+  r := public.operations_status();
+  perform set_config('role', 'postgres', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform pg_temp.check('a reviewer cannot read the operations status', msg like 'Only administrators%', msg);
+  perform pg_temp.check('an admin reads every section',
+    r ?& array['payments', 'content', 'extraction', 'downloads_24h', 'security_7d', 'accounts'], r::text);
+  perform pg_temp.check('payments waiting for review are counted',
+    (r->'payments'->>'waiting')::int = (select count(*) from public.purchase_orders where status in ('submitted', 'under_review')),
+    r->>'payments');
+  perform pg_temp.check('the dead worker''s job shows as stuck',
+    (r->'extraction'->>'stuck')::int = (select count(*) from public.extraction_jobs where status = 'processing' and lease_expires_at < now()),
+    r->>'extraction');
+  perform pg_temp.check('role changes this week are counted',
+    (r->'security_7d'->>'role_changes')::int >= 1, r->>'security_7d');
+  perform pg_temp.check('the status holds no email, transaction reference or payer name',
+    r::text !~ '@' and r::text !~ '(ABC123|CONC00|Abebe)', r::text);
+end $$;
+
 \echo 'all privilege checks passed'
