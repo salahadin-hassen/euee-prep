@@ -250,7 +250,8 @@ describe("every write path is guarded", () => {
         file === "lib/supabase/service.ts" ||
           file.startsWith("app/api/worker/") ||
           file === "app/api/published-papers/route.ts" ||
-          file === "app/api/papers/[packId]/[version]/download/route.ts",
+          file === "app/api/papers/[packId]/[version]/download/route.ts" ||
+          file === "lib/api-deps.ts",
         `${file} uses the service role`,
       );
     }

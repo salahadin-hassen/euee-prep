@@ -4,11 +4,11 @@ import {
   PUBLISHED_PAPERS_BUCKET,
   PUBLISHED_PAPER_SIGNED_URL_TTL_SECONDS,
   parsePublishedPaperQuery,
-  serializePublishedPaper,
   type PublishedPaperRow,
 } from "@/lib/published-papers";
 import { latestPerPack } from "@/lib/pack-versioning";
-import { catalogDownloadMode, paperDownloadPath } from "@/lib/paper-download";
+import { catalogEntries, catalogLinkKind } from "@/lib/catalog";
+import { paperAccessMode, type PaperTier } from "@/lib/access-control";
 
 /**
  * Student-facing catalog: `GET /api/published-papers?stream=&subject=&year=`.
@@ -17,11 +17,8 @@ import { catalogDownloadMode, paperDownloadPath } from "@/lib/paper-download";
  * the service role reads on the student app's behalf). Publishing/mutations
  * never happen here — they stay behind the admin-gated studio server action.
  *
- * `download_url` depends on CATALOG_DOWNLOAD_MODE (lib/paper-download.ts):
- *  - "signed" (default, today): a one-hour signed Storage URL per paper, so one
- *    catalog request yields working links to every paper;
- *  - "controlled": a stable link to /api/papers/{id}/{version}/download, which
- *    logs, rate limits and redirects to a 60-second signed URL.
+ * Links and the trial/paid `access` field follow PAPER_ACCESS_MODE and
+ * CATALOG_DOWNLOAD_MODE; see the table in lib/catalog.ts.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -53,46 +50,41 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    if (catalogDownloadMode() === "controlled") {
-      const origin = request.nextUrl.origin;
-      return NextResponse.json(
-        {
-          papers: rows.map((row) =>
-            serializePublishedPaper(row, origin + paperDownloadPath(row.pack_id, row.pack_version)),
-          ),
-        },
-        { headers: { "Cache-Control": "public, max-age=60" } },
-      );
-    }
-
-    const { data: signed, error: signError } = await supabase.storage
-      .from(PUBLISHED_PAPERS_BUCKET)
-      .createSignedUrls(
-        rows.map((row) => row.storage_path),
-        PUBLISHED_PAPER_SIGNED_URL_TTL_SECONDS,
-      );
-    if (signError || !signed) {
-      return NextResponse.json({ error: "Could not sign download URLs" }, { status: 502 });
-    }
-
-    const urlByPath = new Map<string, string>();
-    for (const entry of signed) {
-      if (entry.error || !entry.path || !entry.signedUrl) {
+    const kind = catalogLinkKind();
+    let signedUrls: Map<string, string> | undefined;
+    if (kind === "signed") {
+      const { data: signed, error: signError } = await supabase.storage
+        .from(PUBLISHED_PAPERS_BUCKET)
+        .createSignedUrls(
+          rows.map((row) => row.storage_path),
+          PUBLISHED_PAPER_SIGNED_URL_TTL_SECONDS,
+        );
+      if (signError || !signed) {
         return NextResponse.json({ error: "Could not sign download URLs" }, { status: 502 });
       }
-      urlByPath.set(entry.path, entry.signedUrl);
+      signedUrls = new Map();
+      for (const entry of signed) {
+        if (entry.error || !entry.path || !entry.signedUrl) {
+          return NextResponse.json({ error: "Could not sign download URLs" }, { status: 502 });
+        }
+        signedUrls.set(entry.path, entry.signedUrl);
+      }
+    }
+
+    let tiers: Map<string, PaperTier> | undefined;
+    if (paperAccessMode() === "tiered") {
+      const { data: tierRows, error: tierError } = await supabase
+        .from("paper_access_tiers")
+        .select("pack_id, tier")
+        .in("pack_id", rows.map((row) => row.pack_id));
+      if (tierError) {
+        return NextResponse.json({ error: "Could not load published papers" }, { status: 502 });
+      }
+      tiers = new Map((tierRows ?? []).map((t: { pack_id: string; tier: PaperTier }) => [t.pack_id, t.tier]));
     }
 
     return NextResponse.json(
-      {
-        papers: rows.map((row) => {
-          const downloadUrl = urlByPath.get(row.storage_path);
-          if (!downloadUrl) {
-            throw new Error(`Missing signed URL for ${row.storage_path}`);
-          }
-          return serializePublishedPaper(row, downloadUrl);
-        }),
-      },
+      { papers: catalogEntries({ rows, origin: request.nextUrl.origin, signedUrls, tiers }) },
       { headers: { "Cache-Control": "public, max-age=60" } },
     );
   } catch {

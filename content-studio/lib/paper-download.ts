@@ -20,6 +20,7 @@
  */
 
 import { createHmac } from "node:crypto";
+import { authorizePaper, paperAccessMode, supabaseAccessDeps, type AccessDeps } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
 import { PUBLISHED_PAPERS_BUCKET, publishedPaperStoragePath } from "./published-papers.ts";
 
@@ -89,7 +90,7 @@ export function clientIp(headers: Headers): string {
  * secret; HMAC does not reveal it). Without any key the hash would be
  * reversible for IPv4, so refuse.
  */
-export function pseudonym(kind: "ip" | "install", value: string, env: Env = process.env): string {
+export function pseudonym(kind: "ip" | "install" | "email", value: string, env: Env = process.env): string {
   const key = env.DOWNLOAD_LOG_SECRET || env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("DOWNLOAD_LOG_SECRET (or the service key) is required to log downloads");
   return createHmac("sha256", key).update(`${kind}:${value}`).digest("hex").slice(0, 32);
@@ -113,6 +114,8 @@ export interface DownloadDeps {
   signUrl(storagePath: string, ttlSeconds: number): Promise<string | null>;
   /** Logged when the limiter is unavailable and the download goes ahead anyway. */
   warn(message: string): void;
+  /** Paper tiers and entitlements; used when PAPER_ACCESS_MODE=tiered. */
+  access?: AccessDeps;
 }
 
 export interface DownloadResponse {
@@ -132,8 +135,10 @@ function json(status: number, body: Record<string, unknown>, extra: Record<strin
  *  1. read-only deployments (previews) refuse: they share production data and
  *     must neither hand out papers nor write to the download log;
  *  2. bad parameters → 400, unknown paper → 404 (nothing logged);
- *  3. record + rate limit; over a limit → 429 with Retry-After;
- *  4. 302 to a short signed URL.
+ *  3. with PAPER_ACCESS_MODE=tiered: a paid paper needs a verified account
+ *     with the lifetime entitlement → otherwise 401/403 (nothing signed);
+ *  4. record + rate limit; over a limit → 429 with Retry-After;
+ *  5. 302 to a short signed URL.
  *
  * If the limiter itself fails (database hiccup) the download is still served:
  * students must not lose access because logging is down. That gap is logged.
@@ -154,6 +159,14 @@ export async function handlePaperDownload(
   const paper = await deps.findPaper(params.packId, params.version);
   if (paper.error) return json(502, { error: "Could not load the paper." });
   if (!paper.found) return json(404, { error: "This paper version is not available." });
+
+  if (paperAccessMode(env) === "tiered") {
+    if (!deps.access) return json(502, { error: "Could not check access to this paper." });
+    const decision = await authorizePaper(params.packId, headers, deps.access);
+    if (!decision.allowed) {
+      return json(decision.status, { error: decision.error, reason: decision.reason });
+    }
+  }
 
   const installId = installIdFrom(headers);
   const verdict = await deps.recordDownload({
@@ -221,5 +234,6 @@ export function supabaseDownloadDeps(supabase: any): DownloadDeps {
     warn(message) {
       console.warn(message);
     },
+    access: supabaseAccessDeps(supabase),
   };
 }
