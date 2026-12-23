@@ -12,19 +12,22 @@
 const EXPECTED_MINIMUM_PAPERS = Number(process.env.EXPECTED_MINIMUM_PAPERS ?? 52);
 const TIMEOUT_MS = 20_000;
 
-interface CatalogPaper { pack_id?: unknown; pack_version?: unknown; size_bytes?: unknown; download_url?: unknown }
+interface CatalogPaper { pack_id?: unknown; pack_version?: unknown; size_bytes?: unknown; download_url?: unknown; access?: unknown }
+
+let activeFetch: typeof fetch = fetch;
 
 async function get(url: string): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    return await fetch(url, { signal: controller.signal, redirect: "follow", headers: { "user-agent": "euee-prep-canary" } });
+    return await activeFetch(url, { signal: controller.signal, redirect: "follow", headers: { "user-agent": "euee-prep-canary" } });
   } finally {
     clearTimeout(timer);
   }
 }
 
-export async function checkProduction(base: string): Promise<string[]> {
+export async function checkProduction(base: string, fetchImpl: typeof fetch = fetch): Promise<string[]> {
+  activeFetch = fetchImpl;
   const failures: string[] = [];
   const started = Date.now();
   let res: Response;
@@ -46,6 +49,13 @@ export async function checkProduction(base: string): Promise<string[]> {
   if (papers.length < EXPECTED_MINIMUM_PAPERS) failures.push(`catalog lists ${papers.length} papers, expected at least ${EXPECTED_MINIMUM_PAPERS}`);
   const bad = papers.filter((p) => typeof p.pack_id !== "string" || typeof p.pack_version !== "string" || typeof p.size_bytes !== "number");
   if (bad.length) failures.push(`${bad.length} catalog entries lack pack_id, pack_version or size_bytes`);
+
+  // Tiered catalog: an unlisted paper counts as paid, so a catalog with tiers
+  // but no free paper means every paper is locked (the trial list is missing).
+  const tiered = papers.filter((p) => p.access !== undefined);
+  if (tiered.length > 0 && !tiered.some((p) => p.access === "trial")) {
+    failures.push(`paid access is on but none of ${tiered.length} papers is free: apply the trial list or unset PAPER_ACCESS_MODE`);
+  }
 
   // One downloadable pack, chosen by the day so every pack is tried over time.
   const downloadable = papers.filter((p) => typeof p.download_url === "string" && typeof p.size_bytes === "number");

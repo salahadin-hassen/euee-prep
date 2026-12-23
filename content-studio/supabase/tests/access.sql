@@ -133,15 +133,16 @@ select pg_temp.expect('the worker (service role) can notify', pg_temp.probe('ser
 
 -- ── Content audit log (migration 20261222000002) ─────────────────────────
 select pg_temp.expect('sign-ups were logged with their role',
-  (select count(*)::text from public.content_audit_log where action = 'profile.created' and after->>'role' = 'pending'), '^3$');
+  (select count(*)::text from public.content_audit_log where action = 'profile.created' and after->>'role' = 'pending'
+     and entity_key in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000c')), '^3$');
 
 begin;
 select pg_temp.as_user(:ADMIN);
-update public.published_papers set title = 'Biology 2017 (corrected)' where pack_version = '1.0.0';
+update public.published_papers set title = 'Biology 2017 (corrected)' where pack_id = 'biology-2017-natural_science' and pack_version = '1.0.0';
 commit;
 reset role;
 select pg_temp.expect('a catalog change is logged with its admin',
-  (select actor_id::text || '|' || db_role || '|' || entity_key from public.content_audit_log where action = 'published_paper.update' order by id desc limit 1),
+  (select actor_id::text || '|' || db_role || '|' || entity_key from public.content_audit_log where action = 'published_paper.update' and entity_key like 'biology-2017-natural_science@%' order by id desc limit 1),
   '^00000000-0000-0000-0000-00000000000a\|authenticated\|biology-2017-natural_science@1\.0\.0$');
 
 update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000000b';
@@ -153,7 +154,7 @@ update public.profiles set role = 'pending' where id = '00000000-0000-0000-0000-
 
 begin;
 select pg_temp.as_user(:ADMIN);
-select public.revoke_review_assignment((select id from public.review_assignments limit 1));
+select public.revoke_review_assignment((select id from public.review_assignments where project_id = :'pid' limit 1));
 commit;
 reset role;
 select pg_temp.expect('revoking an assignment is logged',

@@ -9,7 +9,7 @@
 export interface OperationsStatus {
   generated_at: string;
   payments: { waiting: number; waiting_over_24h: number; oldest_waiting_hours: number | null; approved_7d: number; rejected_7d: number; revoked_7d: number };
-  content: { pending_source_changes: number; oldest_pending_change_days: number | null; import_runs_7d: Record<string, number>; published_papers: number; last_published_at: string | null };
+  content: { pending_source_changes: number; oldest_pending_change_days: number | null; import_runs_7d: Record<string, number>; published_papers: number; trial_papers: number; last_published_at: string | null };
   extraction: { stuck: number; failed_7d: number };
   downloads_24h: { allowed: number; refused: number; refused_by_reason: Record<string, number> };
   security_7d: { role_changes: number; price_changes: number; payment_account_changes: number; revocations: number };
@@ -32,8 +32,17 @@ export const REFUSED_DOWNLOADS_ALERT = 200;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export function attentionItems(s: OperationsStatus): AttentionItem[] {
+export function attentionItems(s: OperationsStatus, accessMode: "open" | "tiered" = "open"): AttentionItem[] {
   const items: AttentionItem[] = [];
+  // An unlisted paper counts as paid, so tiered mode with no trial rows locks
+  // every paper, the free ones included (found by the upgrade rehearsal).
+  if (accessMode === "tiered" && s.content.trial_papers === 0) {
+    items.push({
+      urgency: "now",
+      title: "Paid access is on, but no paper is marked free",
+      action: "Every paper needs the unlock, including the trial papers. Apply the approved trial list (supabase/seed/trial_papers.sql), or unset PAPER_ACCESS_MODE until it is approved.",
+    });
+  }
   if (s.content.published_papers < EXPECTED_MINIMUM_PAPERS) {
     items.push({
       urgency: "now",

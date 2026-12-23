@@ -58,6 +58,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0
       # The runner image ships PostgreSQL 16 server binaries; run.sh starts a
       # private instance on a temporary socket and deletes it afterwards.
       - run: bash supabase/tests/run.sh | tee ../db-test.log
@@ -68,6 +69,15 @@ jobs:
           grep -q 'all privilege checks passed' ../db-test.log
           grep -q 'all concurrency checks passed' ../db-test.log
           ! grep -E 'ERROR|not ok' ../db-test.log
+      # Production's schema (the migrations deployed from master), production-
+      # shaped data, then every pending migration: proves the upgrade path.
+      - name: Upgrade rehearsal from the deployed schema
+        run: |
+          bash supabase/tests/upgrade/upgrade-rehearsal.sh origin/master | tee ../upgrade.log
+          grep -q 'existing rows unchanged' ../upgrade.log
+          grep -q 'all post-upgrade checks passed' ../upgrade.log
+          grep -q 'all concurrency checks passed' ../upgrade.log
+          ! grep -E 'ERROR|FAILED' ../upgrade.log
 
   security:
     name: Secrets, exam material and dependencies

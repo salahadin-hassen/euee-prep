@@ -127,6 +127,8 @@ P0 blocks a public release. P1 must be fixed before taking money or growing. P2 
 | CS-1 | P2 | Production would accept a long-lived static token for the content repository. | Here | **Fixed (local)**: production accepts only the GitHub App |
 | GOV-1 | P2 | Content repository allows forking; rulesets not applied. | Founder | Open (`GOVERNANCE.md` in the content repository) |
 | CRASH-1 | P2 | No crash reporting beyond Play vitals. | Founder decision | Open (recommendation in [production-readiness.md](production-readiness.md)) |
+| TIER-1 | P1 (P0 for paid) | No migration assigns tiers, and an unlisted paper counts as paid. Turning on `PAPER_ACCESS_MODE=tiered` before the approved trial list is applied locks every paper, the free ones included. Found by the upgrade rehearsal. | Founder approves `seed/trial_papers.sql`; here: alarms | **Alarms added (local)**: Operations page and canary. All 12 pack ids in the seed exist in the live catalog today. |
+| H-1b | P1 | Accounts that signed themselves up before the fix keep `reviewer`; the migration deliberately changes no existing role. | Founder | **Audit query added**: `supabase/tests/upgrade/account-audit.sql` (read-only) |
 | L-1 | P3 | Legacy payment-proof UI behind an off flag. | Later | Open |
 
 ## 4. What was changed, and how it was tested
@@ -157,8 +159,9 @@ P0 blocks a public release. P1 must be fixed before taking money or growing. P2 
 
 | Command | Result |
 |---|---|
-| `cd content-studio && npm test` | **507 / 507 pass** (460 at the start of the day) |
-| `npm run test:db` | **282 checks pass**: 176 access, 85 content source, 19 privileges and operations, 2 payment races (261 at the start) |
+| `cd content-studio && npm test` | **513 / 513 pass** (460 at the start of the day) |
+| `npm run test:db` | **283 checks pass**: 176 access, 85 content source, 20 privileges and operations, 2 payment races (261 at the start) |
+| `supabase/tests/upgrade/upgrade-rehearsal.sh origin/master` | **Passes**: production's 28 migrations + production-shaped data, then the 11 pending ones (about 1.8 s); existing rows unchanged in all 14 tables; every suite passes on the upgraded database (§5, UPG-1) |
 | `npm run typecheck`, `npm run lint` | clean |
 | `next build` in a clean checkout, no `.env.local`, placeholder public values | succeeds; no server credential names in `.next/static` |
 | `npm audit` | 0 vulnerabilities |
@@ -198,6 +201,25 @@ Not run here: the GitHub Actions workflows themselves (nothing was pushed); anyt
 ### SEC-1: open redirect after sign-in (P1, fixed locally)
 - `app/login/page.tsx` pushed `?next=` unchecked, so `/login?next=https://look-alike.example` sent staff elsewhere right after a real sign-in.
 - `safeNextPath` allows only a same-site path. 16 tests cover `//host`, `/\host`, `javascript:` and control characters.
+
+### UPG-1: upgrade rehearsal from production's schema
+- **Why:** every other database test builds the schema from scratch. Production instead has the 28 migrations deployed from `master`, plus data written by the old functions.
+- **What it does:** `supabase/tests/upgrade/upgrade-rehearsal.sh [BASE_REF]` runs on a throwaway PostgreSQL:
+  1. Applies the migrations exactly as they are at `BASE_REF`, and fails if any deployed migration file has been edited since.
+  2. Seeds production-shaped data through production's own RPCs, as the users who would call them: owner, admin, reviewers, and a self-registered "reviewer"; an approved paper, a paper awaiting approval and a draft; 52 catalog rows; notifications and audit history; an extraction job whose worker died.
+  3. Snapshots every table over its original columns.
+  4. Applies each pending migration in order, timed.
+  5. Compares the snapshots, then runs `post-upgrade.sql` and every other suite on the upgraded database.
+- **Result today:**
+  - all 11 apply, in about 1.8 s;
+  - no existing row changed in any of the 14 tables;
+  - the paper reviewed before the upgrade can be approved after it;
+  - the job stuck before the upgrade is reclaimed (DB-2);
+  - new sign-ups get `pending`;
+  - access, content-source, privilege and race suites all pass.
+- **In CI:** the database job runs the rehearsal on every pull request.
+- **Findings:** TIER-1 and H-1b (table in §3).
+- **Two fixtures corrected:** `access.sql` rewrote every 1.0.0 catalog title and revoked an arbitrary review assignment. It now touches only its own rows.
 
 ### Security review: what was checked and found clean
 - **XSS:** no `dangerouslySetInnerHTML`. Figures from the content repository render as `data:image/png` from verified PNG bytes.
@@ -307,10 +329,10 @@ Then run, in a browser, and record each result with a screenshot:
 
 1. **Content repository:** push `ci/hardening`. Open one pull request, `ci/hardening` → `main`; the stack includes the CI, physics and docs branches. Watch the `validate` check run. Merge only with approval; that also puts the workflow on `main`. Then apply the rulesets in `GOVERNANCE.md` and turn off forking.
 2. **App repository:** push the stack to a branch, open a pull request into `master`, and let the new CI run. Vercel builds a preview, read-only by code. Turn on Deployment Protection first (H-2).
-3. **Before merging:** back up the production database; turn off public sign-up (H-1); confirm the applied migration list.
+3. **Before merging:** back up the production database; turn off public sign-up (H-1); confirm the applied migration list, and rerun `upgrade-rehearsal.sh` with the matching base if it is not exactly `origin/master`'s 28.
 4. **Migrations, in order, one at a time:** `20261222000000` … `20261225000002`, following [security-migrations.md](security-migrations.md) for the first two. Each new one is privilege-only or replaces a function. Run its verification query each time.
-5. **Merge to `master`:** Vercel deploys. Leave `PAPER_ACCESS_MODE` unset (all papers open, as today) until payments are ready. Run the canary. Check Operations.
-6. **Paid launch:** SMTP (H-4), staging run (§7), device run, then `PAPER_ACCESS_MODE=tiered`.
+5. **Merge to `master`:** Vercel deploys. Leave `PAPER_ACCESS_MODE` unset (all papers open, as today) until payments are ready. Run the canary. Check Operations. Run `account-audit.sql` and remove accounts you don't recognise (H-1b).
+6. **Paid launch:** SMTP (H-4), staging run (§7), device run. Approve and apply `seed/trial_papers.sql` (TIER-1), check that the catalog shows 12 free papers, then set `PAPER_ACCESS_MODE=tiered`.
 
 ### Rollback SQL
 

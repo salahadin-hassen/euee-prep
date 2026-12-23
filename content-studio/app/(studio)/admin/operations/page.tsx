@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminRole, type AppRole } from "@/lib/auth/roles";
 import { attentionItems, type OperationsStatus, type Urgency } from "@/lib/operations";
+import { paperAccessMode } from "@/lib/access-control";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,8 @@ export default async function OperationsPage() {
     );
   }
   const s = data as OperationsStatus;
-  const items = attentionItems(s);
+  const mode = paperAccessMode();
+  const items = attentionItems(s, mode);
   const reasons = Object.entries(s.downloads_24h.refused_by_reason).sort((a, b) => b[1] - a[1]);
 
   return (
@@ -68,6 +70,7 @@ export default async function OperationsPage() {
         <Stat label="Downloads, 24 h" value={s.downloads_24h.allowed} />
         <Stat label="Refused downloads, 24 h" value={s.downloads_24h.refused} />
         <Stat label="Published papers" value={s.content.published_papers} />
+        <Stat label={mode === "tiered" ? "Free papers" : "Free papers (all open now)"} value={s.content.trial_papers} />
         <Stat label="Content changes to review" value={s.content.pending_source_changes} />
         <Stat label="Stuck extraction jobs" value={s.extraction.stuck} />
         <Stat label="Role changes, 7 days" value={s.security_7d.role_changes} />

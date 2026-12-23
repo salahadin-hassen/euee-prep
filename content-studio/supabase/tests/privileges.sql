@@ -154,6 +154,7 @@ begin
   perform pg_temp.check('a reviewer cannot read the operations status', msg like 'Only administrators%', msg);
   perform pg_temp.check('an admin reads every section',
     r ?& array['payments', 'content', 'extraction', 'downloads_24h', 'security_7d', 'accounts'], r::text);
+  perform pg_temp.check('free (trial) papers are counted', r->'content' ? 'trial_papers', r->>'content');
   perform pg_temp.check('payments waiting for review are counted',
     (r->'payments'->>'waiting')::int = (select count(*) from public.purchase_orders where status in ('submitted', 'under_review')),
     r->>'payments');

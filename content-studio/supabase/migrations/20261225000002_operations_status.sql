@@ -41,6 +41,8 @@ begin
                            select result, count(*) n from public.source_import_runs
                            where imported_at > now() - interval '7 days' group by result) r),
       'published_papers', (select count(*) from public.published_papers),
+      'trial_papers', (select count(distinct p.pack_id) from public.published_papers p
+                       join public.paper_access_tiers t on t.pack_id = p.pack_id and t.tier = 'trial'),
       'last_published_at', (select max(published_at) from public.published_papers)),
     'extraction', (
       select jsonb_build_object(
