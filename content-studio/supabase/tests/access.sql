@@ -485,4 +485,20 @@ select pg_temp.expect('limiter refuses the third', pg_temp.svc($q$select public.
 select pg_temp.expect('other keys are separate', pg_temp.svc($q$select public.rate_limit_take('code', 'k2', 2, 60)::text$q$), '^true$');
 select pg_temp.expect('clients cannot use the limiter', pg_temp.probe(:STUDENT, $q$select public.rate_limit_take('code', 'k1', 2, 60)$q$), '^denied');
 
+-- Hosted Supabase Auth marks a student in a second statement, after the insert.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000005a7e01', 'late-student@test'),
+  ('00000000-0000-0000-0000-0000005a7e02', 'late-reviewer@test'),
+  ('00000000-0000-0000-0000-0000005a7e03', 'late-other@test');
+update public.profiles set role = 'reviewer' where id = '00000000-0000-0000-0000-0000005a7e02';
+update auth.users set raw_app_meta_data = '{"account_type":"student"}'
+  where id in ('00000000-0000-0000-0000-0000005a7e01', '00000000-0000-0000-0000-0000005a7e02');
+update auth.users set raw_app_meta_data = '{"provider":"email"}' where id = '00000000-0000-0000-0000-0000005a7e03';
+select pg_temp.expect('a student marked after the insert keeps no studio profile',
+  (select count(*)::text from public.profiles where id = '00000000-0000-0000-0000-0000005a7e01'), '^0$');
+select pg_temp.expect('marking never removes an account that was given a role',
+  (select role::text from public.profiles where id = '00000000-0000-0000-0000-0000005a7e02'), '^reviewer$');
+select pg_temp.expect('other account updates keep the pending profile',
+  (select role::text from public.profiles where id = '00000000-0000-0000-0000-0000005a7e03'), '^pending$');
+
 \echo 'all database access checks passed'

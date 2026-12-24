@@ -128,6 +128,7 @@ P0 blocks a public release. P1 must be fixed before taking money or growing. P2 
 | GOV-1 | P2 | Content repository allows forking; rulesets not applied. | Founder | Open (`GOVERNANCE.md` in the content repository) |
 | CRASH-1 | P2 | No crash reporting beyond Play vitals. | Founder decision | Open (recommendation in [production-readiness.md](production-readiness.md)) |
 | TIER-1 | P1 (P0 for paid) | No migration assigns tiers, and an unlisted paper counts as paid. Turning on `PAPER_ACCESS_MODE=tiered` before the approved trial list is applied locks every paper, the free ones included. Found by the upgrade rehearsal. | `seed/trial_papers.sql` approved 2026-12-24 (3 papers), not applied; here: alarms | **Alarms added (local)**: Operations page and canary. All 12 pack ids in the seed exist in the live catalog today. |
+| STU-1 | P2 | Hosted Supabase Auth marks a student in a second statement after creating the account, so every student got a `pending` studio profile (no access, but it fills the staff waiting list). Local tests inserted both at once and missed it; the staging run found it. | Migration `20261225000003_student_profile_cleanup.sql`; three checks in `access.sql`. Applied to staging, not production. |
 | H-1b | P1 | Accounts that signed themselves up before the fix keep `reviewer`; the migration deliberately changes no existing role. | Founder | **Audit query added**: `supabase/tests/upgrade/account-audit.sql` (read-only) |
 | L-1 | P3 | Legacy payment-proof UI behind an off flag. | Later | Open |
 
