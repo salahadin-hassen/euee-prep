@@ -5,7 +5,7 @@ import { attentionItems, type OperationsStatus } from "../lib/operations.ts";
 const quiet: OperationsStatus = {
   generated_at: "2026-12-22T00:00:00Z",
   payments: { waiting: 0, waiting_over_24h: 0, oldest_waiting_hours: null, approved_7d: 3, rejected_7d: 0, revoked_7d: 0 },
-  content: { pending_source_changes: 0, oldest_pending_change_days: null, import_runs_7d: {}, published_papers: 52, trial_papers: 12, last_published_at: null },
+  content: { pending_source_changes: 0, oldest_pending_change_days: null, import_runs_7d: {}, published_papers: 52, trial_papers: 3, last_published_at: null },
   extraction: { stuck: 0, failed_7d: 0 },
   downloads_24h: { allowed: 900, refused: 4, refused_by_reason: { rate_limited: 4 } },
   security_7d: { role_changes: 0, price_changes: 0, payment_account_changes: 0, revocations: 0 },

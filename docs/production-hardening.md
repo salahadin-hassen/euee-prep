@@ -127,7 +127,7 @@ P0 blocks a public release. P1 must be fixed before taking money or growing. P2 
 | CS-1 | P2 | Production would accept a long-lived static token for the content repository. | Here | **Fixed (local)**: production accepts only the GitHub App |
 | GOV-1 | P2 | Content repository allows forking; rulesets not applied. | Founder | Open (`GOVERNANCE.md` in the content repository) |
 | CRASH-1 | P2 | No crash reporting beyond Play vitals. | Founder decision | Open (recommendation in [production-readiness.md](production-readiness.md)) |
-| TIER-1 | P1 (P0 for paid) | No migration assigns tiers, and an unlisted paper counts as paid. Turning on `PAPER_ACCESS_MODE=tiered` before the approved trial list is applied locks every paper, the free ones included. Found by the upgrade rehearsal. | Founder approves `seed/trial_papers.sql`; here: alarms | **Alarms added (local)**: Operations page and canary. All 12 pack ids in the seed exist in the live catalog today. |
+| TIER-1 | P1 (P0 for paid) | No migration assigns tiers, and an unlisted paper counts as paid. Turning on `PAPER_ACCESS_MODE=tiered` before the approved trial list is applied locks every paper, the free ones included. Found by the upgrade rehearsal. | `seed/trial_papers.sql` approved 2026-12-24 (3 papers), not applied; here: alarms | **Alarms added (local)**: Operations page and canary. All 12 pack ids in the seed exist in the live catalog today. |
 | H-1b | P1 | Accounts that signed themselves up before the fix keep `reviewer`; the migration deliberately changes no existing role. | Founder | **Audit query added**: `supabase/tests/upgrade/account-audit.sql` (read-only) |
 | L-1 | P3 | Legacy payment-proof UI behind an off flag. | Later | Open |
 
@@ -338,7 +338,7 @@ Then run, in a browser, and record each result with a screenshot:
 3. **Before merging:** back up the production database; turn off public sign-up (H-1); confirm the applied migration list, and rerun `upgrade-rehearsal.sh` with the matching base if it is not exactly `origin/master`'s 28.
 4. **Migrations, in order, one at a time:** `20261222000000` … `20261225000002`, following [security-migrations.md](security-migrations.md) for the first two. Each new one is privilege-only or replaces a function. Run its verification query each time.
 5. **Merge to `master`:** Vercel deploys. Leave `PAPER_ACCESS_MODE` unset (all papers open, as today) until payments are ready. Run the canary. Check Operations. Run `account-audit.sql` and remove accounts you don't recognise (H-1b).
-6. **Paid launch:** SMTP (H-4), staging run (§7), device run. Approve and apply `seed/trial_papers.sql` (TIER-1), check that the catalog shows 12 free papers, then set `PAPER_ACCESS_MODE=tiered`.
+6. **Paid launch:** SMTP (H-4), staging run (§7), device run. Apply the approved `seed/trial_papers.sql` (TIER-1), check that the catalog shows 3 free papers, then set `PAPER_ACCESS_MODE=tiered`.
 
 ### Rollback SQL
 

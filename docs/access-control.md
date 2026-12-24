@@ -74,17 +74,17 @@ Every way into a paper's questions goes through `practice_launcher.dart`: practi
 ## Schema and migrations
 
 - **Server:** `content-studio/supabase/migrations/20261223000000_lifetime_unlock.sql` (not applied). It adds `paper_access_tiers`, `products` (seeded `all_papers_lifetime` with no price), `payment_methods` (`telebirr`, `cbe`, seeded disabled with no details), `purchase_orders`, `user_entitlements`, `student_accounts` (phone), `rate_limit_events`, and the functions listed in `payments.md` plus `paper_tier`, `has_entitlement`, `account_kind`, `set_student_phone` and `rate_limit_take`. `20261223000001_pending_role.sql` and `20261223000002_least_privilege_signup.sql` give self-signups the `pending` role instead of `reviewer`, and let only an owner change administrator roles (never the service key, never one's own role). Tested by `npm run test:db` (throwaway Postgres, `supabase/tests/access.sql`).
-- **Trial list:** `content-studio/supabase/seed/trial_papers.sql`. This is a recommendation, not a migration. Apply it only once the list is approved.
+- **Trial list:** `content-studio/supabase/seed/trial_papers.sql`. Not a migration. The list was approved on 2026-12-24; applying it to production still needs its own approval.
 - **App:** Drift schema 13 → 14 adds `pack_access_tiers`, `account_sessions`, `account_entitlements` and `device_keys`. The migration only creates tables; existing rows are untouched.
 
-## Trial allocation (recommended, needs approval)
+## Trial allocation (approved 2026-12-24)
 
-One complete, representative paper per subject per stream: the 2016 paper, 12 of the 52 published papers.
+Three of the 52 published papers are free: Mathematics 2016 (natural science), Physics 2016 (natural science) and Geography 2016 (social science). Every other paper needs the unlock.
 
-- 2016 is complete in every subject. Some other years have known gaps: 2014 physics has only 32 questions; 2014 chemistry starts at Q7; 2017 history has rewritten choices; the 2018 first-round papers were reconstructed by the source channel.
-- English, mathematics and SAT exist in both streams, so each stream gets its own copy.
-- SAT 2016 (social science) has 59 questions. Confirm this against the scan before approving.
-- Every pack id in the seed was checked against the live catalog on 2026-12-22.
+- All three have every question, an explanation for each, and figures. The build scripts recalculate 37 of the 60 mathematics answers and 22 of the 60 physics answers.
+- Geography has no such check. No official answer key was available for any of them, so a person should check all 220 answers before launch.
+- A social science student gets one free paper; a natural science student gets two.
+- Not yet applied to production. The seed refuses to finish if any other paper is already free.
 
 ## Restore
 
