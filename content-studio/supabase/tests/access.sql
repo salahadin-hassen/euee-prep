@@ -4,6 +4,9 @@
 
 \set ON_ERROR_STOP 1
 set client_min_messages = warning;
+-- Hosted Supabase refuses every direct delete on storage.objects unless this is
+-- set. Lift that guard here so the delete checks test our own policies.
+set storage.allow_delete_query = 'true';
 
 -- ── Fixtures ─────────────────────────────────────────────────────────────
 -- Accounts go through the real sign-up trigger; the paper through the real
