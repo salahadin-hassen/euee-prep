@@ -22,6 +22,10 @@ val hasReleaseKey = listOf(uploadStoreFile, uploadStorePassword, uploadKeyAlias,
     .all { !it.isNullOrBlank() }
 // Only for builds that stay on a test phone: flutter build apk -Pallow-debug-signing=true
 val allowDebugSigning = (project.findProperty("allow-debug-signing") as String?) == "true"
+// Installs beside the real app instead of over it, as "EUEE Prep Test":
+//   ORG_GRADLE_PROJECT_testApp=true flutter build apk --debug
+// Debug builds only; a release never gets this id or name.
+val testApp = (project.findProperty("testApp") as String?) == "true"
 
 android {
     namespace = "com.sahelyon.eueeprep"
@@ -41,6 +45,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "EUEE Prep"
     }
 
     signingConfigs {
@@ -55,6 +60,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (testApp) {
+                applicationIdSuffix = ".staging"
+                manifestPlaceholders["appLabel"] = "EUEE Prep Test"
+            }
+        }
         release {
             signingConfig = when {
                 hasReleaseKey -> signingConfigs.getByName("release")
