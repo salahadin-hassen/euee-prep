@@ -159,14 +159,14 @@ P0 blocks a public release. P1 must be fixed before taking money or growing. P2 
 
 | Command | Result |
 |---|---|
-| `cd content-studio && npm test` | **513 / 513 pass** (460 at the start of the day) |
+| `cd content-studio && npm test` | **516 / 516 pass** (460 at the start of the day) |
 | `npm run test:db` | **283 checks pass**: 176 access, 85 content source, 20 privileges and operations, 2 payment races (261 at the start) |
 | `supabase/tests/upgrade/upgrade-rehearsal.sh origin/master` | **Passes**: production's 28 migrations + production-shaped data, then the 11 pending ones (about 1.8 s); existing rows unchanged in all 14 tables; every suite passes on the upgraded database (§5, UPG-1) |
 | `npm run typecheck`, `npm run lint` | clean |
 | `next build` in a clean checkout, no `.env.local`, placeholder public values | succeeds; no server credential names in `.next/static` |
 | `npm audit` | 0 vulnerabilities |
 | `node --experimental-strip-types scripts/repo-guard.ts --tree` and `--range origin/master..HEAD` | OK (32 local commits checked) |
-| `flutter test` | **369 / 369 pass** |
+| `flutter test` | **376 / 376 pass** (369 at the start) |
 | `flutter analyze` | 16 info-level notes, all pre-existing; 0 warnings, 0 errors |
 | `flutter pub get --enforce-lockfile` | OK |
 | Content repository: `validate_content.py`, `manifest.py check`, `unittest` (33), `check_history.py main..HEAD` | all pass |
@@ -220,6 +220,12 @@ Not run here: the GitHub Actions workflows themselves (nothing was pushed); anyt
 - **In CI:** the database job runs the rehearsal on every pull request.
 - **Findings:** TIER-1 and H-1b (table in §3).
 - **Two fixtures corrected:** `access.sql` rewrote every 1.0.0 catalog title and revoked an arbitrary review assignment. It now touches only its own rows.
+
+### API-1: app and studio agree on the API (verified locally)
+- **Why:** the app and the studio were each tested only against hand-written fakes. A renamed field would have passed both suites and broken sign-in, purchases or the catalog for students.
+- **How:** `content-studio/tests/api-contract.test.ts` runs the real handlers through sign-in, purchase, payment report, cancellation, entitlements and the refusals the app explains, and records the answers in `test/fixtures/api_contract.json`. `test/contract/api_contract_test.dart` feeds them to the app's real parsers and checks that the app sends exactly the request bodies the studio accepts.
+- **Result:** no mismatch found. Renaming `order_id` in the recording made both tests fail, as intended. Both run in CI.
+- **Limits:** the handlers use in-memory dependencies, so real Supabase, the Next.js route wrappers, the network and the pack download itself are not covered. Staging (§7) covers those.
 
 ### Security review: what was checked and found clean
 - **XSS:** no `dangerouslySetInnerHTML`. Figures from the content repository render as `data:image/png` from verified PNG bytes.

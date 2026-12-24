@@ -1,0 +1,274 @@
+{
+  "requests": {
+    "code": {
+      "email": "student@example.invalid",
+      "phone": "0911223344"
+    },
+    "verify": {
+      "email": "student@example.invalid",
+      "phone": "0911223344",
+      "code": "123456"
+    },
+    "refresh": {
+      "refresh_token": "contract-refresh-token"
+    },
+    "create_purchase": {
+      "idempotency_key": "0b6c8f0e-6a55-4a7e-9d0f-2d5a2c3e4f51"
+    },
+    "submit": {
+      "payment_method": "telebirr",
+      "transaction_reference": "CONTRACT123",
+      "amount_minor": 50000,
+      "paid_at": "2027-01-02T09:30:00.000Z",
+      "payer_name": "Test Payer"
+    }
+  },
+  "catalog_open": {
+    "status": 200,
+    "body": {
+      "papers": [
+        {
+          "id": null,
+          "pack_id": "biology-2016-natural_science",
+          "subject_slug": "biology",
+          "subject_title": "Biology",
+          "stream": "natural_science",
+          "year": 2016,
+          "title": "Biology 2016",
+          "question_count": 100,
+          "pack_version": "1.0.0",
+          "size_bytes": 123456,
+          "storage_path": "biology-2016-natural_science/1.0.0.zip",
+          "published_at": "2026-12-01T00:00:00Z",
+          "minimum_app_version": "1.0.0",
+          "updated_at": "2026-12-01T00:00:00Z",
+          "download_url": "https://storage.example/biology-2016-natural_science/1.0.0.zip?token=placeholder"
+        },
+        {
+          "id": null,
+          "pack_id": "biology-2017-natural_science",
+          "subject_slug": "biology",
+          "subject_title": "Biology",
+          "stream": "natural_science",
+          "year": 2017,
+          "title": "Biology 2017",
+          "question_count": 100,
+          "pack_version": "1.0.0",
+          "size_bytes": 123456,
+          "storage_path": "biology-2017-natural_science/1.0.0.zip",
+          "published_at": "2026-12-01T00:00:00Z",
+          "minimum_app_version": "1.0.0",
+          "updated_at": "2026-12-01T00:00:00Z",
+          "download_url": "https://storage.example/biology-2017-natural_science/1.0.0.zip?token=placeholder"
+        }
+      ]
+    }
+  },
+  "catalog_tiered": {
+    "status": 200,
+    "body": {
+      "papers": [
+        {
+          "id": null,
+          "pack_id": "biology-2016-natural_science",
+          "subject_slug": "biology",
+          "subject_title": "Biology",
+          "stream": "natural_science",
+          "year": 2016,
+          "title": "Biology 2016",
+          "question_count": 100,
+          "pack_version": "1.0.0",
+          "size_bytes": 123456,
+          "storage_path": "biology-2016-natural_science/1.0.0.zip",
+          "published_at": "2026-12-01T00:00:00Z",
+          "minimum_app_version": "1.0.0",
+          "updated_at": "2026-12-01T00:00:00Z",
+          "download_url": "https://studio.example/api/papers/biology-2016-natural_science/1.0.0/download",
+          "access": "trial"
+        },
+        {
+          "id": null,
+          "pack_id": "biology-2017-natural_science",
+          "subject_slug": "biology",
+          "subject_title": "Biology",
+          "stream": "natural_science",
+          "year": 2017,
+          "title": "Biology 2017",
+          "question_count": 100,
+          "pack_version": "1.0.0",
+          "size_bytes": 123456,
+          "storage_path": "biology-2017-natural_science/1.0.0.zip",
+          "published_at": "2026-12-01T00:00:00Z",
+          "minimum_app_version": "1.0.0",
+          "updated_at": "2026-12-01T00:00:00Z",
+          "download_url": "https://studio.example/api/papers/biology-2017-natural_science/1.0.0/download",
+          "access": "paid"
+        }
+      ]
+    }
+  },
+  "code": {
+    "status": 202,
+    "body": {
+      "sent": true,
+      "message": "If this email can be used, a code is on its way."
+    }
+  },
+  "verify": {
+    "status": 200,
+    "body": {
+      "access_token": "contract-access-token-xxxxxxxxxxxxxxxx",
+      "refresh_token": "contract-refresh-token",
+      "expires_in": 3600,
+      "user": {
+        "id": "student-1",
+        "email": "student@example.invalid"
+      }
+    }
+  },
+  "verify_wrong_code": {
+    "status": 401,
+    "body": {
+      "error": "That code is not valid."
+    }
+  },
+  "refresh": {
+    "status": 200,
+    "body": {
+      "access_token": "contract-access-token-xxxxxxxxxxxxxxxx",
+      "refresh_token": "contract-refresh-token-2",
+      "expires_in": 3600,
+      "user": {
+        "id": "student-1",
+        "email": null
+      }
+    }
+  },
+  "product": {
+    "status": 200,
+    "body": {
+      "product_id": "all_papers_lifetime",
+      "title": "All papers, lifetime access",
+      "one_time": true,
+      "lifetime": true,
+      "price_minor": 50000,
+      "currency": "ETB",
+      "available": true,
+      "payment_methods": [
+        {
+          "id": "telebirr",
+          "display_name": "Telebirr",
+          "account_name": "TEST ACCOUNT",
+          "account_number": "0000000000",
+          "instructions": "Send the exact amount."
+        }
+      ]
+    }
+  },
+  "entitlements_none": {
+    "status": 200,
+    "body": {
+      "user_id": "student-1",
+      "entitlements": []
+    }
+  },
+  "create_purchase": {
+    "status": 201,
+    "body": {
+      "order_id": "00000000-0000-4000-8000-00000000c0de",
+      "reference": "EUEE-TEST2345",
+      "status": "awaiting_payment",
+      "amount_minor": 50000,
+      "currency": "ETB",
+      "payment_method": null,
+      "transaction_reference": null,
+      "declared_amount_minor": null,
+      "paid_at": null,
+      "submitted_at": null,
+      "rejection_reason": null,
+      "created_at": "2027-01-02T09:00:00Z"
+    }
+  },
+  "order": {
+    "status": 200,
+    "body": {
+      "order_id": "00000000-0000-4000-8000-00000000c0de",
+      "reference": "EUEE-TEST2345",
+      "status": "awaiting_payment",
+      "amount_minor": 50000,
+      "currency": "ETB",
+      "payment_method": null,
+      "transaction_reference": null,
+      "declared_amount_minor": null,
+      "paid_at": null,
+      "submitted_at": null,
+      "rejection_reason": null,
+      "created_at": "2027-01-02T09:00:00Z"
+    }
+  },
+  "submit": {
+    "status": 200,
+    "body": {
+      "order_id": "00000000-0000-4000-8000-00000000c0de",
+      "reference": "EUEE-TEST2345",
+      "status": "submitted",
+      "amount_minor": 50000,
+      "currency": "ETB",
+      "payment_method": "telebirr",
+      "transaction_reference": "CONTRACT123",
+      "declared_amount_minor": 50000,
+      "paid_at": "2027-01-02T09:30:00.000Z",
+      "submitted_at": "2027-01-02T09:31:00Z",
+      "rejection_reason": null,
+      "created_at": "2027-01-02T09:00:00Z"
+    }
+  },
+  "submit_again": {
+    "status": 409,
+    "body": {
+      "error": "This order has already been reported or closed.",
+      "reason": "invalid_state"
+    }
+  },
+  "submit_reference_in_use": {
+    "status": 409,
+    "body": {
+      "error": "That transaction reference has already been reported. Check it, or contact support.",
+      "reason": "reference_in_use"
+    }
+  },
+  "cancel": {
+    "status": 200,
+    "body": {
+      "order_id": "00000000-0000-4000-8000-00000000c0de",
+      "status": "cancelled"
+    }
+  },
+  "order_signed_out": {
+    "status": 401,
+    "body": {
+      "error": "Sign in first."
+    }
+  },
+  "entitlements_active": {
+    "status": 200,
+    "body": {
+      "user_id": "student-1",
+      "entitlements": [
+        {
+          "product_id": "all_papers_lifetime",
+          "status": "active",
+          "granted_at": "2027-01-03T08:00:00Z",
+          "revoked_at": null
+        }
+      ]
+    }
+  },
+  "create_purchase_already_owned": {
+    "status": 409,
+    "body": {
+      "error": "You already have lifetime access.",
+      "reason": "already_owned"
+    }
+  }
+}
