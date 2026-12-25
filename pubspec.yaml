@@ -32,6 +32,7 @@ flutter:
     - assets/fonts/STIXTwoText-OFL.txt
     - assets/subjects/
     - assets/chapters/
+    - assets/notes/
   fonts:
     - family: HankenGrotesk
       fonts:

@@ -68,6 +68,7 @@ the navy card and sheets 20, bubbles round.
 | `PageTitle`, `SectionTitle` | Tab titles and group titles |
 | `AnswerBubble`, `AnswerSheetGrid`, `AnswerSheetMap` | The answer sheet in its three sizes |
 | `UnitListCard`, `GradeBadge` (in `features/subjects`) | Textbook units: the grade in a circle, darker blue the higher the grade, then unit, title, count and progress |
+| `NoteView`, `NoteText` (in `features/subjects`) | A unit's study note in the reading face: headings, formula boxes, tables, lists and example cards, with real subscripts and superscripts |
 | `StatusMessage`, `AsyncView`, `CardListSkeleton` | Empty, loading and failed states, always with a next step |
 | `AppHeader`, `HeaderPage`, `AppMenu` | The navy band on every tab and screen: menu (three bars) or back, title, subtitle; `AppMenu` opens the side menu. The four tabs share `AppHeader.tab`: only "EUEE Prep", since the bottom bar names the tab |
 | `AppBottomNav` | Home, Subjects, Progress, More; the tinted pill slides to the chosen tab. Tabs swap at once with a solid header; only the content under it settles up (`TabRise`). Never fade a whole tab: the page shows through the navy header as a white flash |
