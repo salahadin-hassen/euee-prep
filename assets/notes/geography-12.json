@@ -1,0 +1,484 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Major Geological Processes Associated with Plate Tectonics",
+   "intro": [
+    {
+     "exam": "34 questions came from this unit in the 2014 to 2017 papers, more than from any other Grade 12 Geography unit. They ask how a landform is made (dike, batholith, lagoon, barchan), what happens at each plate boundary, and how weathering, mass wasting and erosion differ. Learn each landform together with the process that makes it."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Inside the earth",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Layer",
+         "State",
+         "Key fact"
+        ],
+        [
+         "Crust",
+         "solid",
+         "thinnest layer"
+        ],
+        [
+         "Mantle",
+         "mostly solid, flows slowly",
+         "largest volume"
+        ],
+        [
+         "Outer core",
+         "liquid iron and nickel",
+         "makes the magnetic field"
+        ],
+        [
+         "Inner core",
+         "solid iron and nickel",
+         "about as hot as the sun's surface"
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "",
+         "Continental crust",
+         "Oceanic crust"
+        ],
+        [
+         "Rock",
+         "mainly granite",
+         "mainly basalt"
+        ],
+        [
+         "Thickness",
+         "thick, about 35 km",
+         "thin, about 7 km"
+        ],
+        [
+         "Density",
+         "lighter",
+         "heavier"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Lithosphere",
+         "The crust plus the solid top of the mantle. It is broken into plates and it holds the minerals we mine."
+        ],
+        [
+         "Asthenosphere",
+         "The soft, hot layer just below. The plates move over it."
+        ]
+       ]
+      },
+      {
+       "careful": "The inner core is hotter than the outer core, yet it is **solid**. The enormous pressure keeps it from melting."
+      }
+     ]
+    },
+    {
+     "title": "Continental drift and plate tectonics",
+     "blocks": [
+      {
+       "text": "In 1912 **Alfred Wegener** said the continents were once one supercontinent, **Pangaea**, which later split."
+      },
+      {
+       "bullets": [
+        "**Laurasia**, the northern part: North America, Europe and most of Asia.",
+        "**Gondwanaland**, the southern part: Africa, South America, India, Australia and Antarctica."
+       ]
+      },
+      {
+       "text": "**His evidence:** the coasts of Africa and South America fit together, the same fossils and rock types are found on both sides of the Atlantic, and there are signs of old ice sheets in lands that are now hot."
+      },
+      {
+       "text": "**Why scientists refused it:** Wegener could not show directly that continents move, or name a force strong enough to move them. The answer came later, with **sea-floor spreading** and **plate tectonics**. Heat from inside the earth makes the mantle move slowly in convection currents, and the plates move with it, a few centimetres a year."
+      },
+      {
+       "table": [
+        [
+         "Boundary",
+         "Movement",
+         "What forms"
+        ],
+        [
+         "**Divergent**",
+         "apart",
+         "new crust, ridges, rift valleys"
+        ],
+        [
+         "**Convergent**",
+         "together",
+         "mountains, trenches, volcanoes"
+        ],
+        [
+         "**Transform**",
+         "slide past",
+         "earthquakes, no new crust"
+        ]
+       ]
+      },
+      {
+       "text": "**Three kinds of convergence:**"
+      },
+      {
+       "bullets": [
+        "**Ocean and continent:** the heavier oceanic plate sinks under the continent. This is **subduction**. Example: the Nazca Plate under South America, which made the Andes.",
+        "**Ocean and ocean:** one sinks and a curved line of volcanic islands appears. Example: the Mariana Islands.",
+        "**Continent and continent:** neither sinks easily, so the crust crumples upward. Example: the Himalayas."
+       ]
+      },
+      {
+       "text": "The **East African Rift** is a divergent boundary on land. It runs through Ethiopia, and Afar is one of the few places where you can stand on it."
+      }
+     ]
+    },
+    {
+     "title": "Folding and faulting",
+     "blocks": [
+      {
+       "text": "**Folding** is the bending of rock layers when forces push them from both sides. An upfold is an **anticline** and a downfold is a **syncline**. Fold mountains include the Himalayas, the Alps, the Andes and the **Atlas** in North Africa."
+      },
+      {
+       "text": "**Faulting** is the breaking of rock, with movement along the break."
+      },
+      {
+       "table": [
+        [
+         "Fault",
+         "Force",
+         "Movement"
+        ],
+        [
+         "**Normal**",
+         "tension (pulling)",
+         "block slides down"
+        ],
+        [
+         "**Reverse**",
+         "compression (pushing)",
+         "block is pushed up"
+        ],
+        [
+         "**Strike-slip**",
+         "shearing",
+         "blocks slide sideways"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Horst",
+         "A block left standing high between two faults."
+        ],
+        [
+         "Graben",
+         "A block that dropped between two faults. The Ethiopian Rift Valley is one."
+        ]
+       ]
+      },
+      {
+       "careful": "Pulling apart gives **normal** faults. Pushing together gives **reverse** faults and folds. If you remember only one line about faults, take this one."
+      }
+     ]
+    },
+    {
+     "title": "Volcanoes and earthquakes",
+     "blocks": [
+      {
+       "text": "**Magma** is molten rock below the ground. **Lava** is the same material after it reaches the surface."
+      },
+      {
+       "text": "**Intrusive features** cool underground, so they cool slowly:"
+      },
+      {
+       "table": [
+        [
+         "Feature",
+         "Shape"
+        ],
+        [
+         "**Batholith**",
+         "very large, deep mass"
+        ],
+        [
+         "**Laccolith**",
+         "dome that lifts the rock above"
+        ],
+        [
+         "**Dike**",
+         "upright sheet that cuts across layers"
+        ],
+        [
+         "**Sill**",
+         "flat sheet between layers"
+        ]
+       ]
+      },
+      {
+       "text": "**Extrusive features** form on the surface: volcanic cones, lava plateaus such as the Ethiopian Highlands, craters and calderas. A **caldera** is a very wide hollow left when the top of a volcano collapses."
+      },
+      {
+       "text": "An **earthquake** is a sudden shaking caused when stored strain in the rocks is let go, mostly along faults."
+      },
+      {
+       "points": [
+        [
+         "Focus",
+         "The point underground where the break starts."
+        ],
+        [
+         "Epicentre",
+         "The point on the surface directly above the focus."
+        ],
+        [
+         "Seismograph",
+         "The instrument that records the waves."
+        ],
+        [
+         "Richter scale",
+         "Measures magnitude. Each step up means waves ten times larger."
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Magnitude",
+         "Usual effect"
+        ],
+        [
+         "under about 3.5",
+         "recorded, seldom felt"
+        ],
+        [
+         "about 3.5 to 5.4",
+         "felt, little damage"
+        ],
+        [
+         "about 5.5 to 6.9",
+         "damage, worst for weak buildings"
+        ],
+        [
+         "7 and above",
+         "serious, over wide areas"
+        ]
+       ]
+      },
+      {
+       "text": "The **Pacific Ring of Fire** is the belt around the Pacific Ocean where most of the world's earthquakes and active volcanoes occur, because of subduction. It includes Japan, Indonesia, the Philippines, New Zealand, Chile, Peru, Mexico and the west coast of the USA."
+      },
+      {
+       "careful": "No African country is in the Ring of Fire. Ethiopia's volcanoes, such as **Erta Ale**, belong to the East African Rift."
+      }
+     ]
+    },
+    {
+     "title": "Rocks",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Type",
+         "How it forms",
+         "Examples"
+        ],
+        [
+         "**Igneous**",
+         "molten rock cools",
+         "granite, basalt"
+        ],
+        [
+         "**Sedimentary**",
+         "pieces are pressed and cemented",
+         "sandstone, limestone, shale"
+        ],
+        [
+         "**Metamorphic**",
+         "heat and pressure change a rock",
+         "marble, slate, gneiss"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "Slow cooling underground gives **large** crystals, as in granite.",
+        "Fast cooling at the surface gives **tiny** crystals, as in basalt.",
+        "Limestone becomes marble, shale becomes slate, and sandstone becomes quartzite.",
+        "Only sedimentary rocks commonly hold fossils, coal and oil."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Weathering and mass wasting",
+     "blocks": [
+      {
+       "text": "**Weathering** breaks rock down where it stands. Nothing is carried away."
+      },
+      {
+       "bullets": [
+        "**Physical weathering** breaks rock into smaller pieces of the same rock: daily heating and cooling, frost, and growing roots.",
+        "**Chemical weathering** changes the minerals into new substances: rain water dissolving limestone (**carbonation**), and iron rusting (**oxidation**). Rain water is its main agent, so it is fastest in hot, wet places.",
+        "**Biological weathering** is done by living things. Plants do both kinds: roots split rock, and their acids attack it."
+       ]
+      },
+      {
+       "text": "**Mass wasting** is the movement of rock and soil down a slope under **gravity**. Creep is very slow. Landslides, mudflows and rock falls are fast. Heavy rain, steep slopes, earthquakes and cutting trees or roads into a slope all make it more likely."
+      },
+      {
+       "example": "which process is it?",
+       "blocks": [
+        {
+         "text": "After a week of heavy rain, a hillside near Dessie slides down and blocks a road. Is this weathering, erosion or mass wasting?"
+        },
+        {
+         "steps": [
+          "Weathering would leave the rock where it is, so it is not that.",
+          "Erosion needs a carrier such as a river, wind or ice.",
+          "The slope moved under its own weight."
+         ]
+        }
+       ],
+       "answer": "Mass wasting. The rain made the slope heavy and slippery, but gravity did the moving"
+      }
+     ]
+    },
+    {
+     "title": "Erosion and deposition",
+     "blocks": [
+      {
+       "text": "**Running water** is the main agent of erosion on land. **Sheet erosion** takes a thin layer of soil from a wide area. **Rill** erosion cuts small channels. **Gully** erosion cuts deep ones."
+      },
+      {
+       "table": [
+        [
+         "Agent",
+         "Made by erosion",
+         "Made by deposition"
+        ],
+        [
+         "**River**",
+         "V-shaped valley, gorge, waterfall",
+         "flood plain, delta, alluvial fan"
+        ],
+        [
+         "**Wind**",
+         "mushroom rock, yardang",
+         "barchan, seif dune, loess"
+        ],
+        [
+         "**Waves**",
+         "cliff, arch, stack",
+         "beach, spit, lagoon"
+        ],
+        [
+         "**Ice**",
+         "cirque, U-shaped valley",
+         "moraine"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Barchan",
+         "A crescent-shaped sand dune. Its horns point the way the wind is blowing."
+        ],
+        [
+         "Lagoon",
+         "Salt water cut off from the open sea by a bank of sand."
+        ],
+        [
+         "River capture",
+         "A strong river cuts back into the course of a weaker one and takes its water. The sharp bend at that point is the **elbow of capture**."
+        ]
+       ]
+      },
+      {
+       "careful": "A **delta** is made by a river where it meets the sea or a lake. A **lagoon** is made by waves. Both are on the coast, so papers like to mix them."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Dike: upright. Sill: flat. Batholith: huge and deep.",
+        "Tension gives normal faults. Compression gives reverse faults and folds.",
+        "Weathering stays in place. Gravity moves mass wasting. An agent carries erosion.",
+        "Slow cooling gives large crystals.",
+        "Laurasia north, Gondwanaland south.",
+        "Barchan: crescent dune made by wind."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Two oceanic plates move towards each other. What forms?",
+         "A trench and a curved line of volcanic islands, like the Mariana Islands."
+        ],
+        [
+         "Why did scientists of his time reject Wegener's idea?",
+         "He had no direct proof of movement and no force that could explain it."
+        ],
+        [
+         "A rock has crystals large enough to see. Did it cool above or below the ground?",
+         "Below the ground, slowly."
+        ],
+        [
+         "Limestone is dissolved by rain water. Which type of weathering is this?",
+         "Chemical weathering."
+        ],
+        [
+         "What is the difference between the focus and the epicentre?",
+         "The focus is underground where the break starts. The epicentre is on the surface above it."
+        ],
+        [
+         "Which fault made the sides of the Ethiopian Rift Valley, and which force?",
+         "Normal faults, by tension."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Climate Change"
+  },
+  {
+   "unit": 3,
+   "title": "Management of Conflict Over Resources"
+  },
+  {
+   "unit": 4,
+   "title": "Population Policies, Programs and the Environment"
+  },
+  {
+   "unit": 5,
+   "title": "Challenges of Economic Development"
+  },
+  {
+   "unit": 6,
+   "title": "Solutions to Environmental and Sustainability Problems"
+  },
+  {
+   "unit": 7,
+   "title": "Contemporary Global Geographic Issues and Public Concerns"
+  },
+  {
+   "unit": 8,
+   "title": "Geographical Enquiry and Map Making"
+  }
+ ]
+}

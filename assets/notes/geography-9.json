@@ -1,0 +1,412 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Geological History and Topography of Ethiopia",
+   "intro": [
+    {
+     "exam": "16 questions came from this unit in the 2014 to 2017 papers. They ask three things again and again: what happened in each geological era, where Ethiopia lies and what its shape and size mean, and which landform is where. Learn the table of eras first."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Geography and its branches",
+     "blocks": [
+      {
+       "text": "**Geography** studies the earth as the home of people: where things are, why they are there, and how people and nature affect each other. The word means \"writing about the earth\", and **Eratosthenes** was the first to use it."
+      },
+      {
+       "table": [
+        [
+         "Branch",
+         "Studies",
+         "Examples"
+        ],
+        [
+         "**Physical**",
+         "nature",
+         "climate, landforms, soils"
+        ],
+        [
+         "**Human**",
+         "people",
+         "population, towns, economy"
+        ],
+        [
+         "**Tools**",
+         "ways of showing data",
+         "maps, GIS"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Geomorphology",
+         "Study of landforms."
+        ],
+        [
+         "Climatology",
+         "Study of climate."
+        ],
+        [
+         "Biogeography",
+         "Study of where plants and animals live."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Where Ethiopia lies",
+     "blocks": [
+      {
+       "text": "**Absolute location** uses latitude and longitude. Ethiopia lies between about **3° N and 15° N**, and **33° E and 48° E**. It is wholly in the northern and eastern hemispheres and in the tropics."
+      },
+      {
+       "text": "**Relative location** compares it with other places."
+      },
+      {
+       "points": [
+        [
+         "Vicinal location",
+         "Position by **neighbours**: Eritrea, Djibouti, Somalia, Kenya, South Sudan and Sudan. The longest border is with **Somalia** and the shortest is with **Djibouti**."
+        ],
+        [
+         "Strategic location",
+         "Position by **lands and seas**: in **northeastern Africa**, south of Europe, southwest of Asia, near the Red Sea and in the Nile Basin."
+        ]
+       ]
+      },
+      {
+       "text": "**The Horn of Africa** is Ethiopia, Eritrea, Djibouti and Somalia. It has the Red Sea and the Gulf of Aden to the northeast, the Indian Ocean to the east, Sudan and South Sudan to the west and **Kenya to the south**."
+      },
+      {
+       "text": "**Why it matters:** Ethiopia is close to the Middle East, Europe and Asia, which helps trade and air travel. It is also near an important sea route, though it has no coast."
+      },
+      {
+       "careful": "\"Between Sudan and Somalia\" is **vicinal**. \"Near the Red Sea\" or \"in northeastern Africa\" is **strategic**. \"9° N, 38° E\" is **absolute**."
+      },
+      {
+       "example": "time from longitude",
+       "blocks": [
+        {
+         "text": "The earth turns 360° in 24 hours. Ethiopia uses the time of 45° E. How many hours is it ahead of Greenwich?"
+        },
+        {
+         "steps": [
+          "In one hour the earth turns 360 ÷ 24 = 15°.",
+          "45 ÷ 15 = 3."
+         ]
+        }
+       ],
+       "answer": "3 hours ahead, written UTC+3"
+      }
+     ]
+    },
+    {
+     "title": "Size and shape",
+     "blocks": [
+      {
+       "text": "Ethiopia covers about **1.1 million km^{2}**. It is the **tenth** largest country in Africa and the largest in the Horn."
+      },
+      {
+       "table": [
+        [
+         "Large size: good",
+         "Large size: hard"
+        ],
+        [
+         "many climates and crops",
+         "costly roads and services"
+        ],
+        [
+         "more farmland and minerals",
+         "**borders hard to control**"
+        ],
+        [
+         "many peoples and cultures",
+         "harder to govern far places"
+        ]
+       ]
+      },
+      {
+       "text": "**Shapes of countries:**"
+      },
+      {
+       "table": [
+        [
+         "Shape",
+         "Meaning",
+         "Example"
+        ],
+        [
+         "**Compact**",
+         "nearly round",
+         "**Ethiopia**"
+        ],
+        [
+         "**Elongated**",
+         "long and narrow",
+         "Malawi, Chile"
+        ],
+        [
+         "**Fragmented**",
+         "in pieces",
+         "Indonesia"
+        ],
+        [
+         "**Perforated**",
+         "another country inside it",
+         "South Africa (Lesotho)"
+        ],
+        [
+         "**Protruded**",
+         "a long arm sticks out",
+         "Namibia"
+        ]
+       ]
+      },
+      {
+       "text": "A **compact** country has a short border for its area. That makes defence, government and **economic integration** easier."
+      }
+     ]
+    },
+    {
+     "title": "Ethiopia through geological time",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Era",
+         "Main event in the Horn",
+         "Life"
+        ],
+        [
+         "**Precambrian**",
+         "mountains rise, then are worn down; **oldest rocks**",
+         "first simple life"
+        ],
+        [
+         "**Palaeozoic**",
+         "long wearing down to a plain",
+         "**sea animals without backbones**"
+        ],
+        [
+         "**Mesozoic**",
+         "sea comes in and goes out; **sedimentary rocks**",
+         "reptiles"
+        ],
+        [
+         "**Cenozoic**",
+         "uplift, lava, **Rift Valley**; present landscape",
+         "mammals, people"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Denudation",
+         "The wearing down of the land by weathering and erosion."
+        ],
+        [
+         "Peneplanation",
+         "Wearing the land down until it is nearly a plain."
+        ]
+       ]
+      },
+      {
+       "text": "**Precambrian.** The longest era. **Crystalline basement rock** formed. It lies beneath all other rocks, and it can be seen in parts of Tigray, Wollega, Sidama and Borena. Gold is found in it. At the end the mountains were worn down."
+      },
+      {
+       "text": "**Palaeozoic.** Erosion went on and almost no new rock formed in Ethiopia."
+      },
+      {
+       "text": "**Mesozoic.** The land sank and the sea came in from the southeast (**transgression**). Later the land rose and the sea went back (**regression**)."
+      },
+      {
+       "table": [
+        [
+         "Period",
+         "Rock formed"
+        ],
+        [
+         "**Triassic**",
+         "Adigrat sandstone, the oldest"
+        ],
+        [
+         "**Jurassic**",
+         "Hintalo limestone"
+        ],
+        [
+         "**Cretaceous**",
+         "Upper sandstone"
+        ]
+       ]
+      },
+      {
+       "text": "**Cenozoic.** It has two parts."
+      },
+      {
+       "bullets": [
+        "**Tertiary:** the land was pushed up into a great dome. Huge flows of lava, the **Trappean lavas**, built the highlands. Then the dome cracked, and the **Rift Valley** and the Red Sea began to form.",
+        "**Quaternary:** younger volcanoes such as **Erta Ale** and **Fentale**, hot springs, the lava fields of Metehara, and lake and river deposits."
+       ]
+      },
+      {
+       "careful": "Order of the Mesozoic rocks from the bottom: Adigrat **sandstone**, Hintalo **limestone**, Upper **sandstone**. The limestone is in the middle because the sea was deepest then."
+      }
+     ]
+    },
+    {
+     "title": "The landforms",
+     "blocks": [
+      {
+       "text": "About **56%** of Ethiopia lies above 1,000 m. For this reason it is called the **Roof of Eastern Africa**. The highest point is **Ras Dashen** (4,620 m in most school books) and the lowest is the **Kobar Sink** in the Danakil, about **116 m below sea level**."
+      },
+      {
+       "text": "**The Rift Valley** divides the highlands into two: the **western** highlands and the **southeastern** highlands."
+      },
+      {
+       "table": [
+        [
+         "Highland part",
+         "Found there"
+        ],
+        [
+         "**Tigray Plateau**",
+         "Mount Tsibet"
+        ],
+        [
+         "**North Central Massif**",
+         "Ras Dashen, Guna, Choke"
+        ],
+        [
+         "**Shewa Plateau**",
+         "centre; divides the waters of the **Abbay, Awash and Omo**"
+        ],
+        [
+         "**Southwestern Highlands**",
+         "Mount **Gughe**; the wettest"
+        ],
+        [
+         "**Arsi, Bale and Sidama**",
+         "Tullu Dimtu, Batu, Kaka"
+        ],
+        [
+         "**Hararghe Plateau**",
+         "Gara Muleta"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Watershed (water divide)",
+         "High ground that sends rain into different rivers. The **Shewa Plateau** separates the Awash from the Abbay."
+        ]
+       ]
+      },
+      {
+       "text": "**The Rift Valley** has three parts: the wide, hot **Afar** triangle in the north, the **main rift** with its lakes in the middle, and the **Chew Bahir** basin in the south."
+      },
+      {
+       "text": "**The lowlands** lie at the **edges of the country**, all around the highlands."
+      },
+      {
+       "bullets": [
+        "**Western:** Tekeze, Abbay, Baro-Akobo, and the **Omo-Ghibe** lowlands at the southern end.",
+        "**Southeastern:** Ogaden and Borena."
+       ]
+      },
+      {
+       "example": "how much of the relief?",
+       "blocks": [
+        {
+         "text": "Take Ras Dashen as 4,620 m and the Kobar Sink as 116 m below sea level. What is the difference in height?"
+        },
+        {
+         "steps": [
+          "The sink is below zero, so add: 4,620 + 116."
+         ]
+        }
+       ],
+       "answer": "4,736 m"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Location: 3° to 15° N, 33° to 48° E.",
+        "Precambrian: basement rock. Mesozoic: sedimentary rock. Cenozoic: highlands and Rift.",
+        "Compact shape: easier defence, government and economic integration.",
+        "Rift Valley divides the western and southeastern highlands.",
+        "Lowlands lie around the edges."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "In which era did the Rift Valley form?",
+         "The Cenozoic."
+        ],
+        [
+         "Which plateau is the divide between the Awash and the Abbay?",
+         "The Shewa Plateau."
+        ],
+        [
+         "\"Ethiopia is east of Sudan.\" Which kind of location is this?",
+         "Relative, and more exactly vicinal."
+        ],
+        [
+         "Why is the Hintalo rock limestone and not sandstone?",
+         "It formed in the sea, when the water was deeper, from the remains of sea life."
+        ],
+        [
+         "Give one advantage and one disadvantage of a large country.",
+         "It has many climates and resources. Its borders are hard to control."
+        ],
+        [
+         "Which mountain is in the southwestern highlands?",
+         "Mount Gughe."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Climate of Ethiopia"
+  },
+  {
+   "unit": 3,
+   "title": "Natural Resource Base of Ethiopia"
+  },
+  {
+   "unit": 4,
+   "title": "Population and Demographic Characteristics of Ethiopia"
+  },
+  {
+   "unit": 5,
+   "title": "Major Economic and Cultural Activities in Ethiopia"
+  },
+  {
+   "unit": 6,
+   "title": "Human-Natural Environment Interactions in Ethiopia"
+  },
+  {
+   "unit": 7,
+   "title": "Contemporary Geographic Issues and Public Concerns in Ethiopia"
+  },
+  {
+   "unit": 8,
+   "title": "Geographic Inquiry Skills and Techniques"
+  }
+ ]
+}

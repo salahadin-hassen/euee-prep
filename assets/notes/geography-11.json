@@ -1,0 +1,288 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Formation of the Continents",
+   "intro": [
+    {
+     "exam": "Only 3 questions came from this unit in the 2014 to 2017 papers. They asked when Pangaea broke up, which continent is smallest, and which lands belonged to Gondwanaland. The Grade 12 unit on plate tectonics builds on this one and is asked far more often, so learn this well and that unit will be easier."
+    }
+   ],
+   "sections": [
+    {
+     "title": "How the crust and continents began",
+     "blocks": [
+      {
+       "text": "The earth formed about **4.6 billion years ago** as a hot ball of dust and rock. As it cooled, heavy iron sank to the centre and lighter material rose. The lightest rock made the first **continental crust**."
+      },
+      {
+       "table": [
+        [
+         "",
+         "Continental crust",
+         "Oceanic crust"
+        ],
+        [
+         "Main rock",
+         "granite",
+         "basalt"
+        ],
+        [
+         "Thickness",
+         "about 35 km, more under mountains",
+         "about 7 km"
+        ],
+        [
+         "Oldest parts",
+         "about 4 billion years",
+         "about 200 million years"
+        ]
+       ]
+      },
+      {
+       "text": "The ocean floor is young because it is always being made at ridges and destroyed in trenches. Continents are too light to sink, so their oldest parts survive."
+      },
+      {
+       "points": [
+        [
+         "Shield (craton)",
+         "The very old, hard, stable centre of a continent. The rocks under the Ethiopian highlands and in parts of Wollega, Sidama and Tigray belong to such old rock."
+        ],
+        [
+         "Water on the earth",
+         "Steam from volcanoes, and probably ice from comets, cooled and filled the low places to make the oceans."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Theories about moving continents",
+     "blocks": [
+      {
+       "text": "**Continental drift.** In 1912 **Alfred Wegener** said that all continents were once joined in one land, **Pangaea**, surrounded by one ocean, **Panthalassa**. His evidence:"
+      },
+      {
+       "bullets": [
+        "**Fit:** the coasts of South America and Africa match like puzzle pieces.",
+        "**Fossils:** the reptile **Mesosaurus** is found only in southern Africa and South America. It could not have swum the Atlantic.",
+        "**Rocks:** mountain belts and rock types continue from one continent to the other.",
+        "**Old climate:** ice left marks in Africa and India, and coal from warm forests lies in cold lands."
+       ]
+      },
+      {
+       "text": "**Sea-floor spreading.** Around 1960 **Harry Hess** explained that new ocean floor forms at mid-ocean ridges and moves outward. Rocks get older as you go away from the ridge on both sides."
+      },
+      {
+       "text": "**Plate tectonics** joins the two ideas. The **lithosphere** is broken into plates that move on the soft **asthenosphere**. Heat inside the earth drives them. The largest plates are the Pacific, African, Eurasian, North American, South American, Antarctic and Indo-Australian."
+      },
+      {
+       "careful": "In plate tectonics it is the **plates** that move, and the continents ride on them. In Wegener's older idea the continents themselves pushed through the ocean floor. That part was wrong."
+      }
+     ]
+    },
+    {
+     "title": "Geological time",
+     "blocks": [
+      {
+       "text": "Geologists divide the earth's past by the life and events found in the rocks."
+      },
+      {
+       "table": [
+        [
+         "Era",
+         "Began (million years ago)",
+         "Known for"
+        ],
+        [
+         "**Precambrian**",
+         "4,600",
+         "first rocks, simple life; the longest"
+        ],
+        [
+         "**Palaeozoic**",
+         "about 540",
+         "fish, first land plants"
+        ],
+        [
+         "**Mesozoic**",
+         "about 250",
+         "dinosaurs; **Pangaea breaks up**"
+        ],
+        [
+         "**Cenozoic**",
+         "about 66",
+         "mammals, people, Rift Valley"
+        ]
+       ]
+      },
+      {
+       "text": "The names give the order. **Palaeo** means old, **meso** means middle and **ceno** means new life."
+      },
+      {
+       "bullets": [
+        "The Precambrian covers more than 85% of the earth's history.",
+        "The Cenozoic has two main parts, the **Tertiary** and the **Quaternary**. We live in the Quaternary."
+       ]
+      },
+      {
+       "example": "the history of the earth as one year",
+       "blocks": [
+        {
+         "text": "Suppose the 4,600 million years of the earth were squeezed into 365 days. On which day would the Cenozoic era, 66 million years ago, begin?"
+        },
+        {
+         "steps": [
+          "One day stands for 4,600 ÷ 365 = 12.6 million years.",
+          "66 ÷ 12.6 = 5.2 days before the end of the year."
+         ]
+        }
+       ],
+       "answer": "About 26 December. All of human history fits into the last minutes of 31 December"
+      }
+     ]
+    },
+    {
+     "title": "How rocks are dated",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Relative age",
+         "Says which rock is **older or younger**, without a number."
+        ],
+        [
+         "Absolute age",
+         "Gives the age in **years**."
+        ]
+       ]
+      },
+      {
+       "text": "**Relative dating** uses simple rules:"
+      },
+      {
+       "bullets": [
+        "**Superposition:** in layers that have not been disturbed, the lowest is the oldest.",
+        "**Cross-cutting:** a dike or a fault is younger than the rock it cuts.",
+        "**Fossils:** layers with the same key fossils are of the same age."
+       ]
+      },
+      {
+       "text": "**Absolute dating** uses radioactive elements, which decay at a steady rate. The **half-life** is the time for half of the element to decay. Potassium-argon dating suits very old volcanic rock, and it was used on the ash around Lucy's bones at Hadar. **Carbon-14** works only for once-living things up to about 50,000 years old."
+      },
+      {
+       "careful": "Carbon-14 cannot date a rock that is millions of years old. Almost none of the carbon would be left."
+      }
+     ]
+    },
+    {
+     "title": "Continents and oceans today",
+     "blocks": [
+      {
+       "text": "About **71%** of the earth's surface is water and **29%** is land."
+      },
+      {
+       "text": "**Continents from largest to smallest:** Asia, Africa, North America, South America, Antarctica, Europe, **Australia**."
+      },
+      {
+       "text": "**Oceans from largest to smallest:** Pacific, Atlantic, Indian, Southern, Arctic."
+      },
+      {
+       "bullets": [
+        "Most land is in the **northern hemisphere**. The southern hemisphere is mostly water.",
+        "Africa is the only continent crossed by the equator and by both tropics."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "How the map changed",
+     "blocks": [
+      {
+       "steps": [
+        "About 300 million years ago the lands were joined in **Pangaea**.",
+        "In the **Mesozoic**, about 200 million years ago, Pangaea split. The Tethys Sea opened between the two halves.",
+        "**Laurasia** in the north became North America, Europe and most of Asia.",
+        "**Gondwanaland** in the south became South America, Africa, Arabia, India, Australia and Antarctica.",
+        "The Atlantic opened. India moved north, hit Asia and raised the Himalayas.",
+        "In the Cenozoic, Arabia pulled away from Africa, and the Red Sea and the Rift Valley opened."
+       ]
+      },
+      {
+       "text": "The movement goes on. Before Pangaea there was an older supercontinent, **Rodinia**. In millions of years, eastern Africa may separate from the rest of the continent along the Rift."
+      },
+      {
+       "careful": "**India** is in Asia today, but it came from **Gondwanaland**. Papers use this to catch people who only look at the modern map."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Pangaea broke up in the Mesozoic era.",
+        "Laurasia north, Gondwanaland south.",
+        "Order of eras: Precambrian, Palaeozoic, Mesozoic, Cenozoic.",
+        "Smallest continent: Australia. Largest: Asia.",
+        "Relative age gives order. Absolute age gives years."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Name two lands of Gondwanaland that are now in the northern hemisphere, fully or partly.",
+         "India and Arabia. Part of Africa is another answer."
+        ],
+        [
+         "Why is no ocean floor older than about 200 million years?",
+         "Old floor sinks into the mantle at trenches and is destroyed."
+        ],
+        [
+         "A dike cuts through three layers of sandstone. Is it older or younger than them?",
+         "Younger, because the layers had to be there first."
+        ],
+        [
+         "Which fossil supports the idea that Africa and South America were joined?",
+         "Mesosaurus."
+        ],
+        [
+         "Which layer do the plates move on?",
+         "The asthenosphere."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Climate Classification and Climate Regions of Our World"
+  },
+  {
+   "unit": 3,
+   "title": "Natural Resources and Conflicts Over Resources"
+  },
+  {
+   "unit": 4,
+   "title": "Global Population Dynamics and Challenges"
+  },
+  {
+   "unit": 5,
+   "title": "Geography and Economic Development"
+  },
+  {
+   "unit": 6,
+   "title": "Major Global Environmental Changes"
+  },
+  {
+   "unit": 7,
+   "title": "Geographic Issues and Public Concerns"
+  },
+  {
+   "unit": 8,
+   "title": "Geo-spatial Information and Data Processing"
+  }
+ ]
+}

@@ -1,0 +1,339 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Landforms of Africa",
+   "intro": [
+    {
+     "exam": "9 questions came from this unit in the 2014 to 2016 papers. They ask about Africa's size, shape and coastline, its plateaus, and which part lies in both hemispheres. If you can describe a map of Africa from memory, you can answer most of them. Draw one from memory twice this week."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Major landforms of the world",
+     "blocks": [
+      {
+       "text": "**Landforms** are the natural shapes of the land. The three major ones are mountains, plateaus and plains."
+      },
+      {
+       "table": [
+        [
+         "Landform",
+         "What it is",
+         "Example"
+        ],
+        [
+         "**Mountain**",
+         "high, steep, narrow top",
+         "Ras Dashen"
+        ],
+        [
+         "**Plateau**",
+         "high and mostly flat on top",
+         "Shewa"
+        ],
+        [
+         "**Plain**",
+         "low and flat",
+         "the Nile Delta"
+        ]
+       ]
+      },
+      {
+       "text": "**Two kinds of force shape them:**"
+      },
+      {
+       "bullets": [
+        "**Internal (endogenic)** forces come from inside the earth: plate movement, folding, faulting and volcanoes. They mostly **build up**.",
+        "**External (exogenic)** forces act on the surface: rivers, wind, ice, waves and weathering. They mostly **wear down**. The Abbay Gorge, more than 1,000 m deep, was cut by a river."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Africa's position, size and shape",
+     "blocks": [
+      {
+       "bullets": [
+        "Area: about **30.3 million km^{2}**, around 20% of the earth's land.",
+        "It is the **second largest** continent after Asia, and also second in population.",
+        "Europe and Antarctica together would fit inside it.",
+        "It has **54** independent countries recognized by the UN. The African Union has 55 members.",
+        "The equator passes almost through the middle. Africa is the only continent crossed by both tropics **and** the equator."
+       ]
+      },
+      {
+       "example": "comparing areas",
+       "blocks": [
+        {
+         "text": "Europe is about 10.2 million km^{2} and Antarctica about 14.2 million km^{2}. Compare Africa with the two together."
+        },
+        {
+         "steps": [
+          "10.2 + 14.2 = 24.4 million km^{2}.",
+          "30.3 − 24.4 = 5.9 million km^{2}."
+         ]
+        }
+       ],
+       "answer": "Africa is larger by about 6 million km^{2}"
+      },
+      {
+       "text": "**Water around Africa:**"
+      },
+      {
+       "table": [
+        [
+         "Side",
+         "Water"
+        ],
+        [
+         "**North**",
+         "Mediterranean Sea"
+        ],
+        [
+         "**West**",
+         "**Atlantic Ocean** (longest coast)"
+        ],
+        [
+         "**East**",
+         "Indian Ocean"
+        ],
+        [
+         "**Northeast**",
+         "Red Sea, Gulf of Aden"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "**Suez Canal:** separates Africa from Asia and joins the Mediterranean to the Red Sea.",
+        "**Strait of Gibraltar:** separates Africa from Europe.",
+        "**Bab-el-Mandeb:** joins the Red Sea to the Gulf of Aden."
+       ]
+      },
+      {
+       "text": "**Shape and coast.** Africa is **compact**, with a smooth, unbroken coastline."
+      },
+      {
+       "table": [
+        [
+         "Compact shape, smooth coast",
+         "Result"
+        ],
+        [
+         "shorter borders for the size",
+         "easier to defend and to govern"
+        ],
+        [
+         "few bays and inlets",
+         "**few natural harbours**"
+        ]
+       ]
+      },
+      {
+       "careful": "Compact shape is an **advantage**. An unbroken coast is a **disadvantage** for ports. Check which of the two the question asks about."
+      }
+     ]
+    },
+    {
+     "title": "Regions of Africa",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Region",
+         "Some countries"
+        ],
+        [
+         "**Northern**",
+         "Egypt, Libya, Algeria, Morocco, Tunisia, Sudan"
+        ],
+        [
+         "**Western**",
+         "Nigeria, Ghana, Senegal, Mali"
+        ],
+        [
+         "**Central**",
+         "DR Congo, Cameroon, Chad, Gabon"
+        ],
+        [
+         "**Eastern**",
+         "Ethiopia, Kenya, Tanzania, Somalia, Uganda"
+        ],
+        [
+         "**Southern**",
+         "South Africa, Botswana, Namibia, Lesotho"
+        ]
+       ]
+      },
+      {
+       "text": "**Eastern Africa** lies in **both hemispheres**, because the equator crosses Kenya, Uganda and Somalia. Central Africa is also crossed by it, in Congo and Gabon. Every one of the five regions has some coast, so each region as a whole can reach the sea, although 16 countries cannot."
+      }
+     ]
+    },
+    {
+     "title": "How the land of Africa was made",
+     "blocks": [
+      {
+       "bullets": [
+        "**Precambrian:** very old hard rocks formed the base, or **shield**. Africa is one of the oldest landmasses. Gold, diamonds and copper are found in this old rock.",
+        "**Mesozoic:** Pangaea and then Gondwanaland broke up, and Africa became separate.",
+        "**Cenozoic:** the **present landscape** took shape. The Atlas Mountains were folded, lava built the Ethiopian Highlands, and the Rift Valley opened."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The main landform areas",
+     "blocks": [
+      {
+       "text": "Africa is often called the **plateau continent**. **Plateaus cover more than half of it**, and mountains and coastal plains are only a small part. Europe is mostly lowland plains."
+      },
+      {
+       "table": [
+        [
+         "Area",
+         "Main features"
+        ],
+        [
+         "**Alpine north**",
+         "**Atlas** fold mountains: Morocco, Algeria, Tunisia"
+        ],
+        [
+         "**Massif**",
+         "Sahara, Sahel, Congo Basin"
+        ],
+        [
+         "**East**",
+         "Ethiopian Highlands, Rift Valley, great lakes"
+        ],
+        [
+         "**South**",
+         "Drakensberg, Highveld, Kalahari, Namib"
+        ]
+       ]
+      },
+      {
+       "text": "**The Sahara**, the biggest of all hot deserts, covers about 9.2 million km^{2}. An **erg** is a sea of sand. A **reg** is a flat surface of pebbles. A **hamada** is bare rock. The **Sahel** is the dry belt just south of it."
+      },
+      {
+       "text": "**The Rift Valley** was formed by **normal faulting**, as the land was pulled apart and the middle block sank. It runs from the Red Sea through Ethiopia to Mozambique. In East Africa it has two branches. The western one holds Lake Tanganyika, the second deepest lake in the world."
+      },
+      {
+       "text": "**Highest mountains:**"
+      },
+      {
+       "table": [
+        [
+         "Mountain",
+         "Country",
+         "Height (m)"
+        ],
+        [
+         "**Kilimanjaro**",
+         "Tanzania",
+         "5,895"
+        ],
+        [
+         "**Kenya**",
+         "Kenya",
+         "5,199"
+        ],
+        [
+         "**Rwenzori**",
+         "Uganda, DR Congo",
+         "5,109"
+        ],
+        [
+         "**Ras Dashen**",
+         "Ethiopia",
+         "about 4,550 (older books: 4,620)"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "Kilimanjaro and Mount Kenya are **volcanic**. Rwenzori is a **block** (horst) mountain. The Atlas are **fold** mountains.",
+        "**Lowest point:** Lake Assal in Djibouti, about 155 m below sea level.",
+        "The **Namib** is a coastal desert made dry partly by the cold **Benguela** current. The **Kalahari** is inland, mostly in Botswana."
+       ]
+      },
+      {
+       "careful": "Lake Victoria lies **between** the two branches of the Rift Valley, not inside one. That is why it is wide and shallow, while Tanganyika and Malawi are long, narrow and deep."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Africa: second in area and in population.",
+        "Longest coast: the Atlantic.",
+        "Plateaus cover more than half of Africa.",
+        "The present landscape formed in the Cenozoic.",
+        "Atlas: fold. Kilimanjaro: volcanic. Rwenzori: block."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which canal divides Africa from Asia?",
+         "The Suez Canal."
+        ],
+        [
+         "Why does Africa have few natural harbours?",
+         "Its coast is smooth, with few bays and inlets."
+        ],
+        [
+         "What is the difference between an erg and a reg?",
+         "An erg is covered by sand. A reg is covered by pebbles."
+        ],
+        [
+         "What kind of faulting formed the Rift Valley?",
+         "Normal faulting, caused by tension."
+        ],
+        [
+         "Why is Lake Tanganyika much deeper than Lake Victoria?",
+         "Tanganyika lies in the floor of the Rift. Victoria lies in a shallow basin between the two branches."
+        ],
+        [
+         "Which desert is dry partly because of a cold ocean current?",
+         "The Namib."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Climate of Africa"
+  },
+  {
+   "unit": 3,
+   "title": "Natural Resource Base of Africa"
+  },
+  {
+   "unit": 4,
+   "title": "Population of Africa"
+  },
+  {
+   "unit": 5,
+   "title": "Major Economic and Cultural Activities of Africa"
+  },
+  {
+   "unit": 6,
+   "title": "Human-Natural Environment Interactions in Africa"
+  },
+  {
+   "unit": 7,
+   "title": "Geographic Issues and Public Concerns in Africa"
+  },
+  {
+   "unit": 8,
+   "title": "Geospatial Information and Data Processing"
+  }
+ ]
+}
