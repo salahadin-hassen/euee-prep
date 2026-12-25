@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// The color each EUEE subject is recognised by.
+/// The color and picture each EUEE subject is recognised by.
 ///
-/// Used on icon tiles, year tiles and per-subject bars, never on text.
+/// The color is for year tiles and per-subject bars, never for text.
 class SubjectPalette {
   SubjectPalette._();
 
@@ -23,7 +23,11 @@ class SubjectPalette {
   static Color accentOf(String slug) =>
       _subjects[slug] ?? AppColors.colorSecondary;
 
-  /// [accentOf] pulled towards the app's navy, for the solid icon tile.
-  static Color tileOf(String slug) =>
-      Color.lerp(accentOf(slug), AppColors.colorPrimary, 0.16)!;
+  /// Every subject with a picture.
+  static Iterable<String> get pictures =>
+      _subjects.keys.map((slug) => pictureOf(slug)!);
+
+  /// The subject's 3D picture, or null for a subject that has none yet.
+  static String? pictureOf(String slug) =>
+      _subjects.containsKey(slug) ? 'assets/subjects/$slug.webp' : null;
 }

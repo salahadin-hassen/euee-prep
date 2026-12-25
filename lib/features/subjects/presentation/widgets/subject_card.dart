@@ -47,7 +47,7 @@ class SubjectCard extends StatelessWidget {
           children: [
             SubjectIconTile(
               slug: subject.subjectId,
-              size: 48,
+              size: 56,
               locked: !isOpen,
             ),
             const SizedBox(width: AppSpacing.spaceMd),

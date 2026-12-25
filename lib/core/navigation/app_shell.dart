@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/subject_palette.dart';
 import '../design/tokens.dart';
 import '../design/widgets/app_bottom_nav.dart';
 import '../design/widgets/app_header.dart';
@@ -34,6 +35,15 @@ class _AppShellState extends ConsumerState<AppShell> {
       _refreshAccess();
       _sealStoredPapers();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ready before a tab needs them, so subject pictures don't pop in.
+    for (final picture in SubjectPalette.pictures) {
+      precacheImage(AssetImage(picture), context);
+    }
   }
 
   /// Once per launch, when signed in and online: brings the cached unlock in

@@ -66,7 +66,11 @@ class SubjectDetailScreen extends ConsumerWidget {
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.spaceMs),
-              child: SubjectIconTile(slug: subjectSlug, size: 40),
+              child: SubjectIconTile(
+                slug: subjectSlug,
+                size: 40,
+                onNavy: true,
+              ),
             ),
           ],
         ),
@@ -195,7 +199,8 @@ class _PaperListState extends ConsumerState<_PaperList> {
         ? rows
         : rows.where((r) => r.year == _year).toList();
     final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
-    final tiers = ref.watch(installedPaperAccessProvider).valueOrNull ?? const {};
+    final tiers =
+        ref.watch(installedPaperAccessProvider).valueOrNull ?? const {};
     // Locked papers are offered for unlocking, never downloaded or opened:
     // the server refuses them anyway (Decision 046).
     // An installed paper follows the tier it was downloaded with, unless the
@@ -489,8 +494,9 @@ class _PaperCard extends StatelessWidget {
     final isDownloading = isThis && download.isDownloading;
     final hasFailed = isThis && download.phase == PaperDownloadPhase.failed;
     final isWaiting = download.queued.contains(versionId);
-    final hasUpdate = availability?.state == PaperInstallState.updateAvailable &&
-        !updateLocked;
+    final hasUpdate =
+        availability?.state == PaperInstallState.updateAvailable &&
+            !updateLocked;
     final isFree = availability?.paper.access == PaperAccess.trial;
     // One download at a time: the other buttons wait for it.
     final start = download.isDownloading ? null : onDownload;
@@ -500,36 +506,36 @@ class _PaperCard extends StatelessWidget {
     final (String chip, Color chipColor, Color chipTint) = isLocked
         ? ('Locked', AppColors.colorWarning, AppColors.colorAccentTint)
         : isDownloading
-        ? ('Downloading', AppColors.colorSecondary, AppColors.colorTint)
-        : isWaiting
-            ? (
-                'Waiting',
-                AppColors.colorTextSecondary,
-                AppColors.colorSurfaceMuted
-              )
-            : local == null
+            ? ('Downloading', AppColors.colorSecondary, AppColors.colorTint)
+            : isWaiting
                 ? (
-                    isFree ? 'Free' : 'Not downloaded',
+                    'Waiting',
                     AppColors.colorTextSecondary,
-                    AppColors.colorSurfaceMuted,
+                    AppColors.colorSurfaceMuted
                   )
-                : local.isFinished
+                : local == null
                     ? (
-                        'Finished',
-                        AppColors.colorSuccess,
-                        AppColors.colorSuccessTint
+                        isFree ? 'Free' : 'Not downloaded',
+                        AppColors.colorTextSecondary,
+                        AppColors.colorSurfaceMuted,
                       )
-                    : local.isInProgress
+                    : local.isFinished
                         ? (
-                            '${(local.answered / local.total * 100).round()}% done',
-                            AppColors.colorSecondary,
-                            AppColors.colorTint,
+                            'Finished',
+                            AppColors.colorSuccess,
+                            AppColors.colorSuccessTint
                           )
-                        : (
-                            'Ready',
-                            AppColors.colorSecondary,
-                            AppColors.colorTint
-                          );
+                        : local.isInProgress
+                            ? (
+                                '${(local.answered / local.total * 100).round()}% done',
+                                AppColors.colorSecondary,
+                                AppColors.colorTint,
+                              )
+                            : (
+                                'Ready',
+                                AppColors.colorSecondary,
+                                AppColors.colorTint
+                              );
 
     final Widget action;
     if (isLocked) {
@@ -636,7 +642,7 @@ class _PaperCard extends StatelessWidget {
                       if (isLocked)
                         const Text(
                           'Part of the one-time unlock. Free papers stay '
-                              'open without an account.',
+                          'open without an account.',
                           style: AppTypography.typeCaption,
                         )
                       else if (local != null) ...[

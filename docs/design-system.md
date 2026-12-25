@@ -31,11 +31,12 @@ white cards with a hairline border, no shadows and no gradients.
 | `colorTextPrimary` / `colorTextSecondary` | #18233A / #596275 | Text |
 | `colorOutline` | #8C94A3 | Empty bubbles, chevrons |
 
-Each subject has an accent (`SubjectPalette`), used only on its icon tile and
-progress bars, never on text. The tile is solid, with a drawing in white made
-for this app (`SubjectArt`): something students of that subject would know,
-not a stock symbol. White carries the subject; a fainter white carries the
-supporting lines.
+Each subject has an accent (`SubjectPalette`), used on progress bars and year
+tiles, never on text, and a 3D picture (`SubjectIconTile`,
+`assets/subjects/`). The nine pictures were made as one set with an image
+generator, so a new subject's picture should match their light, angle and navy
+and gold details. They stand on the card without a tile, turn grey when the
+subject is locked, and get a white tile on navy.
 
 ## Type (`AppTypography`)
 
