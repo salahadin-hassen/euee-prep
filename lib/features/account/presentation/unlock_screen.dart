@@ -101,6 +101,32 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         if (mounted) setState(() => _order = order);
       });
 
+  /// Asks first: the button sits under "Send for checking", and a student who
+  /// has already sent the money must not lose the order to a stray tap.
+  Future<void> _confirmCancel() async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cancel this order?'),
+        content: const Text(
+          'If you have already sent the money, keep the order and tap '
+          '"Send for checking" instead.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Cancel order'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Keep order'),
+          ),
+        ],
+      ),
+    );
+    if (sure == true && mounted) await _cancel();
+  }
+
   Future<void> _cancel() => _run(() async {
         await _purchases.cancel(_order!.orderId);
         if (mounted) {
@@ -177,7 +203,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
                 busy: _busy,
                 now: widget.now ?? DateTime.now,
                 onSubmit: _submit,
-                onCancel: _cancel,
+                onCancel: _confirmCancel,
               )
             else
               _Checking(

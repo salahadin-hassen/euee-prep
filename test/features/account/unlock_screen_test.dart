@@ -211,6 +211,30 @@ void main() {
     expect(find.text('Every paper is unlocked'), findsNothing);
   });
 
+  testWidgets('cancelling an order asks first', (tester) async {
+    tall(tester);
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('unlock-start')));
+    await tester.pumpAndSettle();
+
+    final cancel = find.text('Cancel this order');
+    await tester.ensureVisible(cancel);
+    await tester.tap(cancel);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep order'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('unlock-submit')), findsOneWidget);
+
+    await tester.ensureVisible(cancel);
+    await tester.tap(cancel);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel order'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('unlock-submit')), findsNothing);
+    expect(find.textContaining('Order cancelled'), findsOneWidget);
+  });
+
   testWidgets('a rejected order shows the reason and offers a new order',
       (tester) async {
     tall(tester);

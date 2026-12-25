@@ -6,7 +6,6 @@ import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/widgets/app_card.dart';
 import '../../../core/design/widgets/status_message.dart';
-import '../../../core/design/widgets/subject_icon_tile.dart';
 import '../../../core/navigation/app_shell.dart';
 import '../../../core/providers.dart';
 import '../../subjects/domain/services/subject_catalog.dart';
@@ -43,6 +42,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
+      appBar: AppBar(
+        backgroundColor: AppColors.colorBackground,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: const Text('EUEE Prep', style: AppTypography.typeHeading2),
+      ),
       body: SafeArea(
         child: AsyncView(
           value: ref.watch(allStreamsProvider),
@@ -52,43 +57,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screen,
-                    AppSpacing.spaceXl,
-                    AppSpacing.screen,
+                    AppSpacing.spaceMd,
                     AppSpacing.spaceLg,
+                    AppSpacing.spaceMd,
+                    AppSpacing.spaceMd,
                   ),
                   children: [
-                    Text(
-                      'EUEE Prep',
-                      style: AppTypography.typeHeading3
-                          .copyWith(color: AppColors.colorSecondary),
-                    ),
-                    const SizedBox(height: AppSpacing.spaceSm),
                     const Text(
-                      'Which stream are you in?',
+                      'Choose your stream',
                       style: AppTypography.typeDisplay,
                     ),
-                    const SizedBox(height: AppSpacing.spaceSm),
-                    Text(
-                      'You will get past entrance exam papers for its '
-                      'subjects. You can switch later in Settings.',
-                      style: AppTypography.typeBody
-                          .copyWith(color: AppColors.colorTextSecondary),
+                    const SizedBox(height: AppSpacing.spaceMd),
+                    const Text(
+                      'Select the stream that matches your academic track. '
+                      'You can change this later in Settings.',
+                      style: AppTypography.typeBody,
                     ),
-                    const SizedBox(height: AppSpacing.spaceLg),
+                    const SizedBox(height: AppSpacing.spaceXl),
                     for (final stream in streams) ...[
                       _StreamOption(
                         stream: stream,
                         isSelected: _selected?.id == stream.id,
                         onTap: () => setState(() => _selected = stream),
                       ),
-                      const SizedBox(height: AppSpacing.spaceMs),
+                      const SizedBox(height: AppSpacing.spaceMd),
                     ],
                   ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.screen),
+                padding: const EdgeInsets.all(AppSpacing.spaceMd),
                 child: AppButton(
                   label: 'Continue',
                   isFullWidth: true,
@@ -103,7 +101,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-/// One stream, shown by the subjects only it has.
+/// One stream: its picture, name and subjects.
 class _StreamOption extends StatelessWidget {
   const _StreamOption({
     required this.stream,
@@ -118,14 +116,15 @@ class _StreamOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subjects = SubjectCatalog.byStream[stream.slug] ?? const {};
-    final own = subjects.keys
-        .where(
-          (slug) => SubjectCatalog.byStream.entries
-              .where((s) => s.key != stream.slug)
-              .every((s) => !s.value.containsKey(slug)),
-        )
-        .toList();
-
+    // The subjects only this stream has come first: they tell the two apart.
+    bool isShared(String slug) => SubjectCatalog.byStream.entries
+        .any((s) => s.key != stream.slug && s.value.containsKey(slug));
+    final titles = [
+      for (final s in subjects.entries)
+        if (!isShared(s.key)) s.value,
+      for (final s in subjects.entries)
+        if (isShared(s.key)) s.value,
+    ];
     return Semantics(
       label: streamDisplayName(stream.slug),
       button: true,
@@ -136,44 +135,56 @@ class _StreamOption extends StatelessWidget {
         onTap: onTap,
         color: isSelected ? AppColors.colorTint : AppColors.colorSurface,
         borderColor:
-            isSelected ? AppColors.colorSecondary : AppColors.colorBorder,
-        borderWidth:
-            isSelected ? AppStroke.strokeSelected : AppStroke.strokeThin,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+            isSelected ? AppColors.colorPrimary : AppColors.colorBorder,
+        borderWidth: isSelected ? 2 : AppStroke.strokeThin,
+        child: Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.colorPrimary
+                    : AppColors.colorDisabled.withValues(alpha: 0.3),
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                _pictures[stream.slug] ?? '\u{1F4DA}',
+                style: const TextStyle(fontSize: 24),
+                textScaler: TextScaler.noScaling,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.spaceMd),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     streamDisplayName(stream.slug),
-                    style: AppTypography.typeHeading2,
+                    style: AppTypography.typeHeading3,
                   ),
-                ),
-                Icon(
-                  isSelected
-                      ? Icons.check_circle_rounded
-                      : Icons.circle_outlined,
-                  color: isSelected
-                      ? AppColors.colorPrimary
-                      : AppColors.colorOutline,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.spaceXs),
-            Text(subjects.values.join(', '), style: AppTypography.typeCaption),
-            const SizedBox(height: AppSpacing.spaceMd),
-            Row(
-              children: [
-                for (final slug in own) ...[
-                  SubjectIconTile(slug: slug, size: 40),
-                  const SizedBox(width: AppSpacing.spaceSm),
+                  const SizedBox(height: AppSpacing.spaceXs),
+                  Text(
+                    titles.join(', '),
+                    style: AppTypography.typeCaption,
+                  ),
                 ],
-              ],
+              ),
             ),
+            if (isSelected) ...[
+              const SizedBox(width: AppSpacing.spaceSm),
+              const Icon(Icons.check_circle, color: AppColors.colorPrimary),
+            ],
           ],
         ),
       ),
     );
   }
 }
+
+/// Microscope and classical building.
+const _pictures = {
+  'natural_science': '\u{1F52C}',
+  'social_science': '\u{1F3DB}\u{FE0F}',
+};
