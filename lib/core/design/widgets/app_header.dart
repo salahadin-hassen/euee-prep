@@ -178,10 +178,9 @@ class TabRise extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final animation = context
-            .dependOnInheritedWidgetOfExactType<TabEntrance>()
-            ?.animation ??
-        kAlwaysCompleteAnimation;
+    final animation =
+        context.dependOnInheritedWidgetOfExactType<TabEntrance>()?.animation ??
+            kAlwaysCompleteAnimation;
     return ClipRect(
       child: AnimatedBuilder(
         animation: animation,
@@ -197,13 +196,23 @@ class TabRise extends StatelessWidget {
 
 /// A tab or screen under an [AppHeader].
 class HeaderPage extends StatelessWidget {
-  const HeaderPage({super.key, required this.header, required this.child});
+  const HeaderPage({
+    super.key,
+    required this.header,
+    required this.child,
+    this.rise = true,
+  });
 
   final Widget header;
   final Widget child;
 
+  /// False when the content carries on the header's navy, where moving it
+  /// would open a pale strip between the two.
+  final bool rise;
+
   @override
   Widget build(BuildContext context) {
+    final content = SafeArea(top: false, child: child);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -212,7 +221,7 @@ class HeaderPage extends StatelessWidget {
           child: MediaQuery.removePadding(
             context: context,
             removeTop: true,
-            child: TabRise(child: SafeArea(top: false, child: child)),
+            child: rise ? TabRise(child: content) : content,
           ),
         ),
       ],

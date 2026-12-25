@@ -125,8 +125,7 @@ class _UnlockAllCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      color: AppColors.colorTint,
-      borderColor: AppColors.colorTint,
+      borderColor: AppColors.colorSecondary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

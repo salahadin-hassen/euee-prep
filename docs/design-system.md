@@ -13,7 +13,7 @@ small sheet of dots, and results are the sheet marked: green for right, a
 hollow red ring for wrong, grey for blank. A missed answer can be told from a
 right one by its shape as well as its color.
 
-That is the only decorative idea. Everything around it is quiet: a warm page,
+That is the only decorative idea. Everything around it is quiet: a light blue page,
 white cards with a hairline border, no shadows and no gradients.
 
 ## Color (`AppColors`)
@@ -22,12 +22,12 @@ white cards with a hairline border, no shadows and no gradients.
 |---|---|---|
 | `colorPrimary` | #142A4E navy | Headings, main buttons, the one navy card on Home |
 | `colorSecondary` | #1C4E9C blue | Selection, links, progress |
-| `colorTint` | #E8EEF9 | Behind a selected option or an icon |
+| `colorTint` | #CFDFF9 | Behind a selected option or an icon |
 | `colorAccent` | #E5A33B gold | Flagged and saved questions, the next question |
-| `colorBackground` | #F6F3EC | Every page |
+| `colorBackground` | #DFE9FA | Every page |
 | `colorSurface` | #FFFFFF | Cards |
-| `colorBorder` | #E4DED2 | Card edges, dividers |
-| `colorSuccess` / `colorError` | #1F7A4D / #B3352B | A right / a wrong answer, and nothing else |
+| `colorBorder` | #C6D5EC | Card edges, dividers |
+| `colorSuccess` / `colorError` | #1B7046 / #B3352B | A right / a wrong answer, and nothing else |
 | `colorTextPrimary` / `colorTextSecondary` | #18233A / #596275 | Text |
 | `colorOutline` | #8C94A3 | Empty bubbles, chevrons |
 

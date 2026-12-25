@@ -31,6 +31,7 @@ class HomeScreen extends ConsumerWidget {
       backgroundColor: AppColors.colorBackground,
       body: HeaderPage(
         header: const AppHeader.tab(),
+        rise: false,
         child: AsyncView(
           value: ref.watch(preferredStreamIdProvider),
           onRetry: () => ref.invalidate(preferredStreamIdProvider),

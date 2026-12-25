@@ -256,7 +256,7 @@ class _Passage extends StatelessWidget {
       side: const BorderSide(color: AppColors.colorBorder),
     );
     return Material(
-      color: const Color(0xFFFAF8F3),
+      color: const Color(0xFFF4F8FE),
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
