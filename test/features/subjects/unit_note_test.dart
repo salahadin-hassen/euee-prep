@@ -142,7 +142,8 @@ void main() {
 
         for (final text in tester.widgetList<Text>(find.byType(Text))) {
           final shown = text.data ?? text.textSpan!.toPlainText();
-          expect(shown, isNot(contains(RegExp(r'\*\*|[_^{}]'))));
+          // Braces alone are fine: Mathematics writes sets as {1, 2, 3}.
+          expect(shown, isNot(contains(RegExp(r'\*\*|[_^]'))));
         }
       });
     }
