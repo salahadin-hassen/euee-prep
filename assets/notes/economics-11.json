@@ -1,0 +1,397 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Theory of Consumer Behavior and Demand",
+   "intro": [
+    {
+     "exam": "In the two Economics papers we have (2016 and 2017), every question we could place belongs to a Grade 12 unit, and none to this one. The entrance examination may still ask from Grade 11, so do not skip it. The best practice here is to find the consumer's best choice with numbers, and to read indifference curves and budget lines."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Two ways to think about satisfaction",
+     "blocks": [
+      {
+       "text": "**Utility** is the satisfaction that a person gets from using a good."
+      },
+      {
+       "table": [
+        [
+         "Cardinal approach",
+         "Ordinal approach"
+        ],
+        [
+         "utility **can be measured**, in \"utils\"",
+         "utility can only be **ranked**: first, second, third"
+        ],
+        [
+         "tool: marginal utility",
+         "tool: **indifference curves**"
+        ],
+        [
+         "older; Alfred Marshall",
+         "later; Hicks and Allen"
+        ]
+       ]
+      },
+      {
+       "careful": "Utility is not the same as usefulness. Cigarettes harm people, but they give utility to a smoker. It also differs from person to person."
+      }
+     ]
+    },
+    {
+     "title": "Review of the cardinal approach",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Total utility (TU)",
+         "All the satisfaction from the whole amount."
+        ],
+        [
+         "Marginal utility (MU)",
+         "The **extra** satisfaction from one more unit."
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "MU = change in TU ÷ change in quantity"
+       ],
+       "label": "Marginal utility"
+      },
+      {
+       "table": [
+        [
+         "Oranges",
+         "TU",
+         "MU"
+        ],
+        [
+         "1",
+         "10",
+         "10"
+        ],
+        [
+         "2",
+         "18",
+         "8"
+        ],
+        [
+         "3",
+         "23",
+         "5"
+        ],
+        [
+         "4",
+         "25",
+         "2"
+        ],
+        [
+         "5",
+         "25",
+         "0"
+        ],
+        [
+         "6",
+         "22",
+         "−3"
+        ]
+       ]
+      },
+      {
+       "text": "**Law of diminishing marginal utility:** each extra unit gives **less** extra satisfaction than the one before. When MU is **zero, TU is at its highest**. After that TU falls."
+      },
+      {
+       "text": "**The best choice (equilibrium):**"
+      },
+      {
+       "formula": [
+        "MU of X = price of X"
+       ],
+       "label": "One good"
+      },
+      {
+       "formula": [
+        "MU of X ÷ price of X = MU of Y ÷ price of Y"
+       ],
+       "label": "Two or more goods"
+      },
+      {
+       "text": "In words: the **last Birr** spent on each good must give the **same** extra satisfaction, and all income is used."
+      },
+      {
+       "example": "best basket with the cardinal method",
+       "blocks": [
+        {
+         "text": "Bread costs 10 Birr and tea 5 Birr. Dawit has 35 Birr. MU of bread: 40, 30, 20. MU of tea: 25, 15, 10. What should he buy?"
+        },
+        {
+         "steps": [
+          "MU for each Birr of bread: 4, 3, 2. Of tea: 5, 3, 2.",
+          "Buy in order: tea 1 (5), bread 1 (4), then bread 2 and tea 2 (3 each).",
+          "Cost: 2 × 10 + 2 × 5 = 30 Birr. 5 Birr are left, enough for tea 3 (2).",
+          "Now 2 breads and 3 teas cost 20 + 15 = 35 Birr."
+         ]
+        }
+       ],
+       "answer": "2 breads and 3 teas. Because goods come in whole units, the last values (3 and 2) are close, not exactly equal"
+      }
+     ]
+    },
+    {
+     "title": "Indifference curves",
+     "blocks": [
+      {
+       "text": "An **indifference curve** joins all combinations of two goods that give the consumer the **same satisfaction**. Many curves together form an **indifference map**."
+      },
+      {
+       "text": "**Four properties:**"
+      },
+      {
+       "steps": [
+        "They **slope down**. To get more of X the consumer must give up some Y.",
+        "They are **bowed towards the origin** (convex).",
+        "They **never cross**.",
+        "A curve **further from the origin** shows higher satisfaction."
+       ]
+      },
+      {
+       "text": "**Marginal rate of substitution (MRS):** how much Y the consumer will give up for one more X, and still be equally satisfied."
+      },
+      {
+       "formula": [
+        "MRS of X for Y = −(change in Y ÷ change in X) = MU of X ÷ MU of Y"
+       ],
+       "label": "MRS"
+      },
+      {
+       "text": "MRS **falls** as we move down the curve. The more X we have, the less Y we will give for another X. This is why the curve is convex."
+      },
+      {
+       "table": [
+        [
+         "Special case",
+         "Shape of curve",
+         "Example"
+        ],
+        [
+         "**Perfect substitutes**",
+         "straight line",
+         "two brands of the same salt"
+        ],
+        [
+         "**Perfect complements**",
+         "L shape",
+         "left and right shoe"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The budget line",
+     "blocks": [
+      {
+       "text": "The **budget line** shows all combinations that use up the consumer's income (M)."
+      },
+      {
+       "formula": [
+        "M = (price of X × quantity of X) + (price of Y × quantity of Y)"
+       ],
+       "label": "Budget line"
+      },
+      {
+       "formula": [
+        "Slope = −(price of X ÷ price of Y)"
+       ],
+       "label": "Slope"
+      },
+      {
+       "table": [
+        [
+         "Change",
+         "What the line does"
+        ],
+        [
+         "**income rises**",
+         "moves out, parallel"
+        ],
+        [
+         "**income falls**",
+         "moves in, parallel"
+        ],
+        [
+         "**price of X falls**",
+         "turns outward on the X axis"
+        ],
+        [
+         "**both prices double**",
+         "moves in, like half the income"
+        ]
+       ]
+      },
+      {
+       "example": "draw a budget line",
+       "blocks": [
+        {
+         "text": "Income is 240 Birr. X costs 12 Birr and Y costs 8 Birr. Find the ends and the slope."
+        },
+        {
+         "steps": [
+          "Only X: 240 ÷ 12 = 20 units.",
+          "Only Y: 240 ÷ 8 = 30 units.",
+          "Slope = −12 ÷ 8 = −1.5."
+         ]
+        }
+       ],
+       "answer": "The line joins 20 on the X axis and 30 on the Y axis. One more X costs 1.5 Y"
+      }
+     ]
+    },
+    {
+     "title": "The best choice of the consumer",
+     "blocks": [
+      {
+       "text": "The consumer wants the **highest indifference curve** that the budget allows. This is where the budget line just **touches** (is tangent to) a curve."
+      },
+      {
+       "formula": [
+        "MRS = price of X ÷ price of Y"
+       ],
+       "label": "Equilibrium"
+      },
+      {
+       "example": "equilibrium with a utility function",
+       "blocks": [
+        {
+         "text": "Utility is U = X × Y. Income is 120 Birr, X costs 6 and Y costs 4. For this function MU of X = Y and MU of Y = X."
+        },
+        {
+         "steps": [
+          "MU of X ÷ MU of Y = Y ÷ X = 6 ÷ 4, so Y = 1.5X.",
+          "Budget: 6X + 4Y = 120, so 6X + 4 × 1.5X = 12X = 120, and X = 10.",
+          "Y = 1.5 × 10 = 15. Check: 60 + 60 = 120."
+         ]
+        }
+       ],
+       "answer": "X = 10, Y = 15"
+      }
+     ]
+    },
+    {
+     "title": "When income and prices change",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Income consumption curve",
+         "Joins the best choices as **income** changes."
+        ],
+        [
+         "Engel curve",
+         "Shows income and the quantity of one good."
+        ],
+        [
+         "Price consumption curve",
+         "Joins the best choices as the **price** of one good changes. From it we get the **demand curve**."
+        ]
+       ]
+      },
+      {
+       "text": "**When a price falls, two things happen:**"
+      },
+      {
+       "bullets": [
+        "**Substitution effect:** the good is now cheaper than others, so people switch to it.",
+        "**Income effect:** the same income buys more."
+       ]
+      },
+      {
+       "table": [
+        [
+         "Good",
+         "When income rises, people buy"
+        ],
+        [
+         "**Normal**",
+         "more: meat, clothes"
+        ],
+        [
+         "**Inferior**",
+         "less: very cheap cloth, second-hand shoes"
+        ]
+       ]
+      },
+      {
+       "text": "A **Giffen good** is a rare inferior good for which the income effect is stronger than the substitution effect, so demand rises with price."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Cardinal: measured. Ordinal: ranked.",
+        "TU is highest when MU = 0.",
+        "Equal MU for each Birr spent.",
+        "Indifference curves: slope down, convex, never cross.",
+        "Best choice: MRS = price ratio."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "TU of 4 cups is 50 and of 5 cups 56. What is the MU of the fifth?",
+         "6 utils."
+        ],
+        [
+         "Why can two indifference curves not cross?",
+         "The crossing point would have two different levels of satisfaction, which is impossible."
+        ],
+        [
+         "Income is 500, the price of X is 25. How many X at most?",
+         "20."
+        ],
+        [
+         "What does an L-shaped curve show?",
+         "Perfect complements, used together in fixed amounts."
+        ],
+        [
+         "MU of X is 60 at a price of 20, MU of Y is 40 at a price of 10. What should the consumer do?",
+         "For X it is 3 a Birr, for Y 4 a Birr. Buy more Y and less X."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Market Structure and the Decision of Firms"
+  },
+  {
+   "unit": 3,
+   "title": "National Income Accounting"
+  },
+  {
+   "unit": 4,
+   "title": "Consumption, Saving and Investment"
+  },
+  {
+   "unit": 5,
+   "title": "Trade and Finance"
+  },
+  {
+   "unit": 6,
+   "title": "Economic Development"
+  },
+  {
+   "unit": 7,
+   "title": "Main Sectors, Sectorial Policies and Strategies of Ethiopia"
+  }
+ ]
+}

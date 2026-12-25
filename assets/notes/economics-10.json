@@ -1,0 +1,303 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Theory of Consumer Behaviour",
+   "intro": [
+    {
+     "exam": "In the two Economics papers we have (2016 and 2017), every question we could place belongs to a Grade 12 unit, and none to Grade 10. This unit is still worth your time, because Grade 11 Unit 1 builds on it. Learn to fill in a utility table and to find the best basket."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Utility",
+     "blocks": [
+      {
+       "text": "**Utility** is the satisfaction a person gets from using a good or service. A cup of water has great utility for a thirsty farmer and little for one who has just drunk."
+      },
+      {
+       "text": "So utility:"
+      },
+      {
+       "bullets": [
+        "**depends on the person**, the place and the time;",
+        "is **not the same as usefulness**;",
+        "has nothing to do with good or bad."
+       ]
+      },
+      {
+       "text": "There are two ways to study it. The **cardinal** way says that utility can be **counted**, in units called **utils**. The **ordinal** way says that we can only **put choices in order**."
+      }
+     ]
+    },
+    {
+     "title": "Total and marginal utility",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Total utility (TU)",
+         "Satisfaction from all the units together."
+        ],
+        [
+         "Marginal utility (MU)",
+         "The extra satisfaction from the last unit."
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "MU = change in TU ÷ change in quantity"
+       ],
+       "label": "Marginal utility"
+      },
+      {
+       "table": [
+        [
+         "Bananas",
+         "TU",
+         "MU"
+        ],
+        [
+         "0",
+         "0",
+         "–"
+        ],
+        [
+         "1",
+         "12",
+         "12"
+        ],
+        [
+         "2",
+         "21",
+         "9"
+        ],
+        [
+         "3",
+         "27",
+         "6"
+        ],
+        [
+         "4",
+         "30",
+         "3"
+        ],
+        [
+         "5",
+         "30",
+         "0"
+        ],
+        [
+         "6",
+         "27",
+         "−3"
+        ]
+       ]
+      },
+      {
+       "text": "**Law of diminishing marginal utility:** as we use more and more of a good, each new unit adds **less** satisfaction than the unit before."
+      },
+      {
+       "text": "**What the table shows:**"
+      },
+      {
+       "steps": [
+        "While MU is positive, TU rises.",
+        "When **MU = 0, TU is highest**. This is the point of **saturation**.",
+        "When MU is negative, TU falls. The sixth banana makes you ill."
+       ]
+      },
+      {
+       "careful": "MU can fall while TU still rises. From the second to the third banana MU falls from 9 to 6, but TU goes up from 21 to 27."
+      },
+      {
+       "text": "**The law supposes** that units are the same size, are used one after another, and that taste does not change."
+      }
+     ]
+    },
+    {
+     "title": "The best choice",
+     "blocks": [
+      {
+       "text": "**One good.** Buy until MU, counted in money, equals the price."
+      },
+      {
+       "formula": [
+        "MU of X = price of X"
+       ],
+       "label": "One good"
+      },
+      {
+       "text": "If MU is greater than the price, buy more. If it is less, buy less."
+      },
+      {
+       "text": "**Several goods.** Each last Birr must bring the same satisfaction."
+      },
+      {
+       "formula": [
+        "MU of X ÷ price of X = MU of Y ÷ price of Y"
+       ],
+       "label": "Several goods"
+      },
+      {
+       "example": "which to buy next?",
+       "blocks": [
+        {
+         "text": "A pen costs 20 Birr and its MU is 60. A notebook costs 40 Birr and its MU is 160. Which gives more for each Birr?"
+        },
+        {
+         "steps": [
+          "Pen: 60 ÷ 20 = 3 utils for each Birr.",
+          "Notebook: 160 ÷ 40 = 4 utils for each Birr."
+         ]
+        }
+       ],
+       "answer": "The notebook, although it costs more. As you buy more notebooks their MU falls, until the two numbers are equal"
+      },
+      {
+       "example": "find the best basket",
+       "blocks": [
+        {
+         "text": "Income is 28 Birr. X costs 4 and Y costs 2. MU of X: 32, 28, 24, 20, 16. MU of Y: 14, 12, 10, 8, 6. Find the best basket."
+        },
+        {
+         "steps": [
+          "MU for each Birr of X: 8, 7, 6, 5, 4. Of Y: 7, 6, 5, 4, 3.",
+          "Try the value 4: X = 5 and Y = 4.",
+          "Cost: 5 × 4 + 4 × 2 = 20 + 8 = 28 Birr. All income is used."
+         ]
+        }
+       ],
+       "answer": "5 units of X and 4 of Y. For both, the last Birr gives 4 utils"
+      }
+     ]
+    },
+    {
+     "title": "Weak points of the cardinal way",
+     "blocks": [
+      {
+       "bullets": [
+        "Nobody can really count satisfaction.",
+        "The MU of money is not always the same. One Birr means more to a poor person.",
+        "Use of one good can change the utility of another, as with bread and butter."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "First steps in the ordinal way",
+     "blocks": [
+      {
+       "text": "We ask the consumer only: \"Do you like basket A more than B, less, or the same?\""
+      },
+      {
+       "text": "An **indifference curve** joins all baskets that the person likes **equally**."
+      },
+      {
+       "table": [
+        [
+         "Basket",
+         "Bread",
+         "Milk"
+        ],
+        [
+         "A",
+         "1",
+         "12"
+        ],
+        [
+         "B",
+         "2",
+         "8"
+        ],
+        [
+         "C",
+         "3",
+         "5"
+        ],
+        [
+         "D",
+         "4",
+         "3"
+        ]
+       ]
+      },
+      {
+       "text": "All four give the same satisfaction. From A to B the person gives up 4 milk for 1 bread, from B to C only 3, from C to D only 2. This falling number is the **marginal rate of substitution**."
+      },
+      {
+       "text": "A curve **further out** means more satisfaction. Two curves **never cross**. In Grade 11 you will add the budget line."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Utility: satisfaction, different for each person.",
+        "MU = extra utility of the last unit.",
+        "TU is highest when MU = 0.",
+        "Best choice: same MU for each Birr.",
+        "Indifference curve: baskets liked equally."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "TU of 3 apples is 40 and of 4 apples 47. Find the MU of the fourth.",
+         "7 utils."
+        ],
+        [
+         "MU of a good is 15 and its price is 20, both counted in Birr. Should you buy it?",
+         "No. It gives less than it costs."
+        ],
+        [
+         "When does TU begin to fall?",
+         "When MU becomes negative."
+        ],
+        [
+         "What is a util?",
+         "An imagined unit for counting satisfaction."
+        ],
+        [
+         "How does the ordinal way describe preference?",
+         "By order: first, second, third."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Theories of Demand and Supply"
+  },
+  {
+   "unit": 3,
+   "title": "Theories of Production and Cost"
+  },
+  {
+   "unit": 4,
+   "title": "Market Structure"
+  },
+  {
+   "unit": 5,
+   "title": "Banking and Finance"
+  },
+  {
+   "unit": 6,
+   "title": "Economic Growth"
+  },
+  {
+   "unit": 7,
+   "title": "The Ethiopian Economy"
+  },
+  {
+   "unit": 8,
+   "title": "Business Startups and Innovation"
+  }
+ ]
+}

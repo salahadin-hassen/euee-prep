@@ -1,0 +1,393 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "The Fundamental Concepts of Macroeconomics",
+   "intro": [
+    {
+     "exam": "23 questions came from this unit in the 2016 and 2017 papers, the only years we have for Economics. Seven of them were small calculations: unemployment rate, labour force participation rate, inflation and real wage. Seven were on the schools of thought. These two groups give more than half of the marks, and both can be mastered in a day."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What macroeconomics studies",
+     "blocks": [
+      {
+       "text": "**Macroeconomics** studies the economy **as a whole**: total output, the general price level, employment and trade with other countries."
+      },
+      {
+       "table": [
+        [
+         "Microeconomics",
+         "Macroeconomics"
+        ],
+        [
+         "one buyer, one firm, one market",
+         "the **whole economy**"
+        ],
+        [
+         "price of teff",
+         "**inflation**"
+        ],
+        [
+         "output of one factory",
+         "**GDP**"
+        ],
+        [
+         "workers in one firm",
+         "national **unemployment**"
+        ]
+       ]
+      },
+      {
+       "careful": "Look for the word **aggregate**. It means \"total\". If a question speaks of the aggregate behaviour or performance of the economy, the answer is macroeconomics."
+      },
+      {
+       "text": "**Its five focus areas:** economic growth, inflation, unemployment, the business cycle and the balance of trade."
+      }
+     ]
+    },
+    {
+     "title": "Economic growth and GDP",
+     "blocks": [
+      {
+       "text": "**Gross Domestic Product (GDP)** is the market value of all **final** goods and services produced **within a country** in one year. **Economic growth** is a rise in real GDP."
+      },
+      {
+       "table": [
+        [
+         "Approach",
+         "What we add"
+        ],
+        [
+         "**Expenditure**",
+         "all spending: C + I + G + (X − M)"
+        ],
+        [
+         "**Income**",
+         "all incomes of the factors: wages, rent, interest, profit"
+        ],
+        [
+         "**Product**",
+         "the value added by every sector"
+        ]
+       ]
+      },
+      {
+       "text": "All three should give the same answer, because one person's spending is another person's income."
+      }
+     ]
+    },
+    {
+     "title": "Inflation",
+     "blocks": [
+      {
+       "text": "**Inflation** is a continuing rise in the **general** price level. The most common measure is the **Consumer Price Index (CPI)**, the cost of a fixed basket of goods compared with a base year."
+      },
+      {
+       "formula": [
+        "CPI = (cost of basket this year ÷ cost of basket in base year) × 100"
+       ],
+       "label": "CPI"
+      },
+      {
+       "formula": [
+        "Inflation = (new CPI − old CPI) ÷ old CPI × 100"
+       ],
+       "label": "Inflation rate"
+      },
+      {
+       "example": "inflation from a basket",
+       "blocks": [
+        {
+         "text": "A family buys 10 kg of teff and 4 litres of oil each month. In the base year teff cost 60 Birr a kg and oil 100 Birr a litre. A year later teff costs 75 Birr and oil 125 Birr. Find the inflation rate."
+        },
+        {
+         "steps": [
+          "Base year: 10 × 60 + 4 × 100 = 600 + 400 = 1,000 Birr.",
+          "Next year: 10 × 75 + 4 × 125 = 750 + 500 = 1,250 Birr.",
+          "CPI = 1,250 ÷ 1,000 × 100 = 125. In the base year CPI = 100.",
+          "Inflation = (125 − 100) ÷ 100 × 100 = 25%."
+         ]
+        }
+       ],
+       "answer": "25%"
+      },
+      {
+       "careful": "Keep the **quantities of the base year** for both years. Only the prices change."
+      },
+      {
+       "text": "**Kinds by cause:** **demand-pull** (too much spending for too few goods) and **cost-push** (higher costs, such as fuel). **Who loses:** people with fixed incomes, savers and lenders. **Who may gain:** borrowers."
+      },
+      {
+       "points": [
+        [
+         "Nominal wage",
+         "The wage in money."
+        ],
+        [
+         "Real wage",
+         "What the money can buy."
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "Real wage = nominal wage ÷ price index"
+       ],
+       "label": "Real wage"
+      },
+      {
+       "example": "has the worker become poorer?",
+       "blocks": [
+        {
+         "text": "A worker earns 90 Birr an hour. The price index rises from 1.50 to 1.80, and the wage does not change. What happens to the real wage?"
+        },
+        {
+         "steps": [
+          "Before: 90 ÷ 1.50 = 60.",
+          "After: 90 ÷ 1.80 = 50."
+         ]
+        }
+       ],
+       "answer": "The real wage falls by 10 Birr an hour, although the money wage is the same"
+      }
+     ]
+    },
+    {
+     "title": "Unemployment",
+     "blocks": [
+      {
+       "text": "A person is **unemployed** if they are of working age, **able and willing** to work, looking for work, and without a job."
+      },
+      {
+       "formula": [
+        "Labour force = employed + unemployed"
+       ],
+       "label": "Labour force"
+      },
+      {
+       "formula": [
+        "Unemployment rate = unemployed ÷ labour force × 100"
+       ],
+       "label": "Unemployment rate"
+      },
+      {
+       "formula": [
+        "LFPR = labour force ÷ adult population × 100"
+       ],
+       "label": "Labour force participation rate"
+      },
+      {
+       "example": "two rates from one table",
+       "blocks": [
+        {
+         "text": "A country has 40 million adults. 22 million have jobs and 3 million are looking for one. Find both rates."
+        },
+        {
+         "steps": [
+          "Labour force = 22 + 3 = 25 million.",
+          "Unemployment rate = 3 ÷ 25 × 100 = 12%.",
+          "LFPR = 25 ÷ 40 × 100 = 62.5%."
+         ]
+        }
+       ],
+       "answer": "Unemployment 12%, participation 62.5%"
+      },
+      {
+       "careful": "Divide the unemployed by the **labour force**, not by the population. Students, retired people and those who do not want a job are **outside** the labour force."
+      },
+      {
+       "table": [
+        [
+         "Type",
+         "Cause"
+        ],
+        [
+         "**Frictional**",
+         "between two jobs"
+        ],
+        [
+         "**Structural**",
+         "skills do not fit the jobs"
+        ],
+        [
+         "**Cyclical**",
+         "the economy is in recession"
+        ],
+        [
+         "**Seasonal**",
+         "work only at some times of the year"
+        ]
+       ]
+      },
+      {
+       "text": "**Full employment** does not mean zero unemployment. Frictional and structural unemployment remain. Together they are the **natural rate**."
+      }
+     ]
+    },
+    {
+     "title": "The business cycle",
+     "blocks": [
+      {
+       "text": "The economy does not grow in a straight line. It moves in waves."
+      },
+      {
+       "table": [
+        [
+         "Phase",
+         "What happens"
+        ],
+        [
+         "**Expansion** (recovery)",
+         "output and jobs rise; **prices are pushed up**"
+        ],
+        [
+         "**Peak**",
+         "highest output"
+        ],
+        [
+         "**Contraction** (recession)",
+         "output and jobs fall"
+        ],
+        [
+         "**Trough**",
+         "lowest point"
+        ]
+       ]
+      },
+      {
+       "text": "A very deep and long recession is a **depression**."
+      }
+     ]
+    },
+    {
+     "title": "Balance of trade and balance of payments",
+     "blocks": [
+      {
+       "formula": [
+        "Balance of trade = value of exports − value of imports"
+       ],
+       "label": "Balance of trade"
+      },
+      {
+       "text": "If exports are larger there is a **surplus**. If imports are larger there is a **deficit**, as in Ethiopia."
+      },
+      {
+       "text": "The **balance of payments** records all dealings with the rest of the world. In the **current account** we find exports and imports of goods and services, incomes and gifts. The **capital (financial) account** records investment and loans."
+      }
+     ]
+    },
+    {
+     "title": "Schools of thought",
+     "blocks": [
+      {
+       "table": [
+        [
+         "School",
+         "Main belief"
+        ],
+        [
+         "**Classical**",
+         "prices and wages are flexible, so the economy **returns by itself to full employment**. Recessions are **temporary**. Little need for government"
+        ],
+        [
+         "**Keynesian**",
+         "wages and prices are **sticky**, demand may be too low, so the **government must act**, above all with spending"
+        ],
+        [
+         "**Monetarist**",
+         "**money** matters most. The central bank should let the money supply grow at a **steady rate**"
+        ],
+        [
+         "**New Classical**",
+         "people have rational expectations; markets clear quickly"
+        ],
+        [
+         "**New Keynesian**",
+         "explains with firms' and workers' behaviour why prices and wages stay sticky"
+        ]
+       ]
+      },
+      {
+       "text": "**The Great Depression of the 1930s** was the turning point. **Until then the classical view ruled.** Unemployment stayed high for years, and this showed the need for **active stabilization policy**. **John Maynard Keynes** published his General Theory in 1936. **Milton Friedman** later led the monetarists."
+      },
+      {
+       "careful": "Keynesian: **wages fixed by contracts** do not fall quickly (\"nominal rigidity\"). Monetarist: **steady growth of money**. These two phrases settle most questions about the schools."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Unemployment rate: divide by the labour force.",
+        "LFPR: divide by the adult population.",
+        "Real wage = nominal wage ÷ price index.",
+        "Classical: self-correcting. Keynesian: government must act. Monetarist: steady money growth.",
+        "Trade in goods and services is in the current account."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "In a town the labour force is 80,000 and the unemployment rate is 5%. How many people have no job?",
+         "80,000 × 0.05 = 4,000 people."
+        ],
+        [
+         "The CPI rises from 160 to 184. What is the inflation rate?",
+         "(184 − 160) ÷ 160 × 100 = 15%."
+        ],
+        [
+         "Which approach adds wages, rent, interest and profit?",
+         "The income approach."
+        ],
+        [
+         "What did the Great Depression teach governments?",
+         "That active policy may be needed to stabilize the economy."
+        ],
+        [
+         "In which phase of the cycle are prices pushed upward?",
+         "In the expansion."
+        ],
+        [
+         "A country exports 4 billion dollars and imports 15 billion. What is its balance of trade?",
+         "4 − 15 = −11 billion dollars, a deficit."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Aggregate Demand and Aggregate Supply Analysis"
+  },
+  {
+   "unit": 3,
+   "title": "Market Failure and Consumer Protection"
+  },
+  {
+   "unit": 4,
+   "title": "Macroeconomic Policy Instruments"
+  },
+  {
+   "unit": 5,
+   "title": "Tax Theory and Practice"
+  },
+  {
+   "unit": 6,
+   "title": "Poverty and Inequality"
+  },
+  {
+   "unit": 7,
+   "title": "Macroeconomic Reforms in Ethiopia"
+  },
+  {
+   "unit": 8,
+   "title": "Economy, Environment and Climate Change"
+  }
+ ]
+}

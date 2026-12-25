@@ -1,0 +1,255 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Introducing Economics",
+   "intro": [
+    {
+     "exam": "In the two Economics papers we have (2016 and 2017), every question we could place belongs to a Grade 12 unit, and none to Grade 9. But the very first question type there is \"Which branch of economics studies the whole economy?\", and you learn the answer here. Know the definition, the two branches and the two kinds of statement."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What economics is",
+     "blocks": [
+      {
+       "text": "People want many things: food, clothes, a phone, a house, school. The things needed to make them are limited. So we must **choose**."
+      },
+      {
+       "text": "**Economics** is the social science that studies how people use **scarce resources** to satisfy **unlimited wants**."
+      },
+      {
+       "text": "It comes from the Greek word **oikonomia**, \"management of the household\". **Adam Smith**, who wrote The Wealth of Nations in **1776**, is called the father of modern economics."
+      },
+      {
+       "text": "**Why study it?**"
+      },
+      {
+       "bullets": [
+        "to make better choices with money and time;",
+        "to understand prices, jobs and taxes;",
+        "to judge the plans of leaders;",
+        "to run a business well."
+       ]
+      },
+      {
+       "careful": "Economics is not only about money. A student who decides between study and football also makes an economic choice: the use of **limited time**."
+      }
+     ]
+    },
+    {
+     "title": "The two branches",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Microeconomics",
+         "Macroeconomics"
+        ],
+        [
+         "studies the **parts**",
+         "studies the **whole**"
+        ],
+        [
+         "one person, one firm, one market",
+         "a country's economy"
+        ],
+        [
+         "the price of onions",
+         "**inflation**"
+        ],
+        [
+         "wages in one factory",
+         "**unemployment** in the country"
+        ]
+       ]
+      },
+      {
+       "text": "\"Micro\" means small and \"macro\" means large. We need both: to understand a forest, look at the trees and at the forest."
+      },
+      {
+       "example": "micro or macro?",
+       "blocks": [
+        {
+         "text": "Sort: (a) why the price of eggs rises before a holiday, (b) why the output of Ethiopia grew by 7%, (c) how many workers a bakery hires, (d) the effect of taxes on total jobs."
+        },
+        {
+         "steps": [
+          "(a) and (c) are about one market and one firm.",
+          "(b) and (d) are about the whole economy."
+         ]
+        }
+       ],
+       "answer": "(a) and (c) micro, (b) and (d) macro"
+      }
+     ]
+    },
+    {
+     "title": "Two ways of reasoning",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Deductive",
+         "Inductive"
+        ],
+        [
+         "from the **general** to the particular",
+         "from **particular** facts to the general"
+        ],
+        [
+         "begins with a principle",
+         "begins with observation"
+        ],
+        [
+         "\"People buy less when prices rise, so they will buy less sugar\"",
+         "\"In 50 shops sales fell when prices rose, so people buy less at higher prices\""
+        ]
+       ]
+      },
+      {
+       "text": "A good economist uses both: collect facts, make a theory, test it with new facts."
+      }
+     ]
+    },
+    {
+     "title": "Two kinds of statement",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Positive",
+         "Says what **is**. We can **test** it with facts."
+        ],
+        [
+         "Normative",
+         "Says what **ought to be**. It holds an **opinion** or value."
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Positive",
+         "Normative"
+        ],
+        [
+         "\"Bread costs 10 Birr\"",
+         "\"Bread should cost less\""
+        ],
+        [
+         "\"Unemployment rose last year\"",
+         "\"The state must create jobs\""
+        ]
+       ]
+      },
+      {
+       "careful": "A positive statement can be **false**. \"Ethiopia has 20 million people\" is wrong, but it is positive, because we can check it. Look for the words **should, must, good, fair**: they point to a normative statement."
+      }
+     ]
+    },
+    {
+     "title": "Who makes decisions?",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Unit",
+         "Gives",
+         "Decides"
+        ],
+        [
+         "**Households**",
+         "land, labour, capital, enterprise",
+         "what to buy; where to work"
+        ],
+        [
+         "**Firms**",
+         "goods and services",
+         "what and how to produce; whom to hire"
+        ],
+        [
+         "**Government**",
+         "public services, laws",
+         "taxes, spending, rules"
+        ]
+       ]
+      },
+      {
+       "text": "Households are the owners of the resources. Firms use them. Some models add a fourth unit, the **rest of the world**, with which we trade."
+      },
+      {
+       "text": "**Each has a goal:** households want the most **satisfaction**, firms the most **profit**, and the government the **welfare** of the people."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Economics: scarce resources, unlimited wants.",
+        "Micro: parts. Macro: the whole.",
+        "Deductive: general to particular. Inductive: facts to general.",
+        "Positive: what is. Normative: what ought to be.",
+        "Decision units: households, firms, government."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Who is the father of modern economics?",
+         "Adam Smith."
+        ],
+        [
+         "Is \"The minimum wage should be higher\" positive or normative?",
+         "Normative."
+        ],
+        [
+         "Which branch studies inflation?",
+         "Macroeconomics."
+        ],
+        [
+         "What is the goal of a firm?",
+         "The greatest profit."
+        ],
+        [
+         "A researcher asks 300 families and then states a rule. Which method is it?",
+         "The inductive method."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "The Basic Economic Problems and Economic Systems"
+  },
+  {
+   "unit": 3,
+   "title": "Economic Resources and Markets"
+  },
+  {
+   "unit": 4,
+   "title": "Introduction to Demand and Supply"
+  },
+  {
+   "unit": 5,
+   "title": "Introduction to Production and Cost"
+  },
+  {
+   "unit": 6,
+   "title": "Introduction to Money"
+  },
+  {
+   "unit": 7,
+   "title": "Introduction to Macroeconomics"
+  },
+  {
+   "unit": 8,
+   "title": "Basic Entrepreneurship"
+  }
+ ]
+}
