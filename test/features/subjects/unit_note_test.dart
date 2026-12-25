@@ -21,10 +21,11 @@ void main() {
   test('an unknown block is an error, not a gap in the note', () {
     expect(
       () => UnitNote.fromJson({
+        'unit': 1,
+        'title': 'One',
         'intro': [
           {'txt': 'x'},
         ],
-        'sections': <Object>[],
       }),
       throwsFormatException,
     );
@@ -46,44 +47,69 @@ void main() {
     File('assets/chapters/chapters.json').readAsStringSync(),
   ) as Map<String, dynamic>)['units'] as Map<String, dynamic>;
 
+  testWidgets('an answer is hidden until it is asked for', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: NoteView(blocks: [
+          NoteQuiz([('Why?', 'Because.')]),
+        ]),
+      ),
+    ));
+    expect(find.text('Because.'), findsNothing);
+    await tester.tap(find.text('Show answer'));
+    await tester.pump();
+    expect(find.text('Because.'), findsOneWidget);
+  });
+
   for (final file in Directory('assets/notes').listSync().cast<File>()) {
     final key = file.uri.pathSegments.last.replaceFirst('.json', '');
+    final notes = SubjectNotes.unitsFrom(
+      jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+    );
 
-    testWidgets('$key belongs to a unit and fits a small phone with big text',
-        (tester) async {
-      final [slug, grade, unit] = key.split('-');
-      final titles = (units[slug] as Map<String, dynamic>)[grade] as List;
-      expect(int.parse(unit), inInclusiveRange(1, titles.length));
-
-      final note = UnitNote.fromJson(
-        jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+    test('$key has the textbook units, some free and the rest without text',
+        () {
+      final [slug, grade] = key.split('-');
+      expect(
+        [for (final unit in notes) unit.title],
+        (units[slug] as Map<String, dynamic>)[grade],
       );
-      tester.view
-        ..physicalSize = const Size(320, 640)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        home: MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
-          child: Scaffold(
-            body: SingleChildScrollView(
-              child: Column(
-                children: [
-                  NoteView(blocks: note.intro),
-                  for (final section in note.sections)
-                    NoteSectionView(number: 1, section: section),
-                ],
+      expect([for (final unit in notes) unit.number],
+          List.generate(notes.length, (i) => i + 1));
+      // Paid text must never ship in the app or in this public repository.
+      expect(notes.where((unit) => !unit.isLocked), hasLength(1));
+    });
+
+    for (final note in notes.where((unit) => !unit.isLocked)) {
+      testWidgets('$key unit ${note.number} fits a small phone with big text',
+          (tester) async {
+        tester.view
+          ..physicalSize = const Size(320, 640)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    NoteView(blocks: note.intro),
+                    for (final section in note.sections)
+                      NoteSectionView(number: 1, section: section),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ));
-      expect(tester.takeException(), isNull);
+        ));
+        expect(tester.takeException(), isNull);
 
-      for (final text in tester.widgetList<Text>(find.byType(Text))) {
-        final shown = text.data ?? text.textSpan!.toPlainText();
-        expect(shown, isNot(contains(RegExp(r'\*\*|[_^{}]'))));
-      }
-    });
+        for (final text in tester.widgetList<Text>(find.byType(Text))) {
+          final shown = text.data ?? text.textSpan!.toPlainText();
+          expect(shown, isNot(contains(RegExp(r'\*\*|[_^{}]'))));
+        }
+      });
+    }
   }
 }

@@ -501,4 +501,18 @@ select pg_temp.expect('marking never removes an account that was given a role',
 select pg_temp.expect('other account updates keep the pending profile',
   (select role::text from public.profiles where id = '00000000-0000-0000-0000-0000005a7e03'), '^pending$');
 
+-- Notes: admins publish, the server reads, nobody else sees the table.
+\set NOTE '$q$insert into public.note_packs (subject_slug, version, size_bytes, unit_count) values (''chemistry'', ''1.0.0'', 10, 5)$q$'
+select pg_temp.expect('an admin can publish notes', pg_temp.probe(:ADMIN, :NOTE), '^allowed');
+select pg_temp.expect('a reviewer cannot publish notes', pg_temp.probe(:REVIEWER, :NOTE), '^denied');
+select pg_temp.expect('a student cannot publish notes', pg_temp.probe(:STUDENT, :NOTE), '^denied');
+select pg_temp.expect('anon cannot publish notes', pg_temp.probe(null, :NOTE), '^denied');
+insert into public.note_packs (subject_slug, version, size_bytes, unit_count) values ('chemistry', '1.0.0', 10, 5);
+select pg_temp.expect('anon cannot list notes', pg_temp.probe(null, 'select * from public.note_packs'), '^denied');
+select pg_temp.expect('a student sees no notes', pg_temp.probe(:STUDENT, 'select * from public.note_packs'), '^allowed:0$');
+select pg_temp.expect('the server lists notes', pg_temp.svc('select version from public.note_packs'), '^1.0.0$');
+select pg_temp.expect('a published version cannot be edited', pg_temp.probe(:ADMIN, 'update public.note_packs set size_bytes = 1'), '^denied');
+select pg_temp.expect('publishing notes is audited',
+  (select entity_key from public.content_audit_log where action = 'note_pack.insert' order by id desc limit 1), '^chemistry@1.0.0$');
+
 \echo 'all database access checks passed'

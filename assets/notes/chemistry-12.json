@@ -1,0 +1,24 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Acid-Base Equilibria"
+  },
+  {
+   "unit": 2,
+   "title": "Electrochemistry"
+  },
+  {
+   "unit": 3,
+   "title": "Industrial Chemistry"
+  },
+  {
+   "unit": 4,
+   "title": "Polymers"
+  },
+  {
+   "unit": 5,
+   "title": "Introduction to Environmental Chemistry"
+  }
+ ]
+}

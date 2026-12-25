@@ -1,0 +1,31 @@
+# Study notes
+
+Decision 050. Status: implemented and tested locally. The migration is not applied and the server code is not deployed, so no student can download notes yet. The free units work without either.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Source text of every note, and the tool that builds it | the private content repository, `notes/` and `tools/notes.py` |
+| Free units and the titles of the rest | `assets/notes/<subject>-<grade>.json`, written by `tools/notes.py sample` |
+| Paid notes | `notes/<subject>/<version>.zip` in the private `published-papers` bucket |
+| List of versions | table `note_packs` (migration `20261226000000_note_packs.sql`) |
+| Notes on the phone | `notes/<subject>.sealed` in the app's private folder |
+
+## Server
+
+- `GET /api/notes` lists the newest version of each subject with its size. It holds no links and no text.
+- `GET /api/notes/{subject}/{version}/download` needs a bearer token of an account with `all_papers_lifetime`: 401 without a sign-in, 403 without the unlock, otherwise a 302 to a 60-second signed URL. It uses the download log and limits of the papers, as `notes-<subject>`.
+- `/admin/notes` publishes a ZIP. It refuses a version that is not newer than the last, a file the app could not show, and the free sample. A published version cannot be edited.
+
+## App
+
+- `subjectNotesProvider` gives the free units, plus the downloaded notes while the account has the unlock. After a refund the download stays on the phone but does not open.
+- A download replaces the old notes only after the new file has been read through. A changed file, or one copied from another phone, counts as not downloaded.
+- A student with the unlock can still read what the screen shows. The sealing stops copying the file, not copying the text; see `docs/content-protection-offline.md`.
+
+## Before students can download
+
+1. A subject teacher checks the notes.
+2. The founder approves applying the migration and deploying the studio.
+3. An administrator uploads the ZIP at `/admin/notes`.

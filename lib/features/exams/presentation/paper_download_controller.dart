@@ -161,9 +161,7 @@ class PaperDownloadController extends Notifier<PaperDownloadState> {
     } else {
       if (result.failure == PaperDownloadFailure.notEntitled ||
           result.failure == PaperDownloadFailure.signInRequired) {
-        // The server is the authority: if it says no, bring the cached
-        // access in line (a refund or revocation since the last check).
-        await _resyncAccess();
+        await resyncAccess(ref);
       }
       _show(
         PaperDownloadState.failed(
@@ -174,15 +172,6 @@ class PaperDownloadController extends Notifier<PaperDownloadState> {
       );
     }
     return result;
-  }
-
-  Future<void> _resyncAccess() async {
-    try {
-      await ref.read(accountRepositoryProvider).syncEntitlements();
-    } catch (_) {
-      // Offline or signed out: the cache stays as it was.
-    }
-    ref.read(accountRevisionProvider.notifier).state++;
   }
 
   void _show(PaperDownloadState next) => state = next.withQueue(_queued);
@@ -212,4 +201,15 @@ class PaperDownloadController extends Notifier<PaperDownloadState> {
       return null;
     }
   }
+}
+
+/// The server is the authority: when it refuses a download, bring the cached
+/// access in line (a refund or revocation since the last check).
+Future<void> resyncAccess(Ref ref) async {
+  try {
+    await ref.read(accountRepositoryProvider).syncEntitlements();
+  } catch (_) {
+    // Offline or signed out: the cache stays as it was.
+  }
+  ref.read(accountRevisionProvider.notifier).state++;
 }

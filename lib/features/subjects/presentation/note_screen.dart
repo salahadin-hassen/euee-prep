@@ -5,36 +5,38 @@ import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/widgets/app_card.dart';
 import '../../../core/design/widgets/app_header.dart';
-import '../../../core/design/widgets/status_message.dart';
 import '../data/unit_note_provider.dart';
-import '../domain/models/chapter_index.dart';
 import '../domain/models/unit_note.dart';
 import 'widgets/note_view.dart';
 
-/// The study note of one unit, ending in that unit's questions.
+/// One chapter of a grade's note, ending in that unit's questions and the
+/// next chapter.
 class NoteScreen extends ConsumerWidget {
   const NoteScreen({
     super.key,
     required this.subjectSlug,
     required this.subjectName,
+    required this.grade,
     required this.unit,
     required this.questionCount,
     required this.onPractise,
+    this.onNext,
   });
 
   final String subjectSlug;
   final String subjectName;
-  final TextbookUnit unit;
+  final int grade;
+  final UnitNote unit;
   final int questionCount;
 
   /// Null when none of the unit's questions are on the phone.
   final VoidCallback? onPractise;
 
+  /// Null in the last chapter.
+  final VoidCallback? onNext;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = unitNoteProvider(
-      UnitNote.keyOf(subjectSlug, unit.grade, unit.number),
-    );
     final scale =
         ref.watch(noteTextScaleProvider).valueOrNull ?? NoteTextScale.normal;
     return Scaffold(
@@ -42,7 +44,7 @@ class NoteScreen extends ConsumerWidget {
       body: HeaderPage(
         header: AppHeader(
           title: unit.title,
-          subtitle: '$subjectName, Grade ${unit.grade}, Unit ${unit.number}',
+          subtitle: '$subjectName, Grade $grade, Unit ${unit.number}',
           leading: HeaderLeading.back,
           actions: [
             IconButton(
@@ -58,27 +60,31 @@ class NoteScreen extends ConsumerWidget {
             ),
           ],
         ),
-        child: AsyncView(
-          value: ref.watch(provider),
-          onRetry: () => ref.invalidate(provider),
-          data: (note) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(
-                MediaQuery.textScalerOf(context).scale(1) * scale,
-              ),
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(
+              MediaQuery.textScalerOf(context).scale(1) * scale,
             ),
-            child: _NoteBody(
-              note: note,
-              end: onPractise == null
-                  ? null
-                  : AppButton(
-                      label: questionCount == 1
-                          ? 'Practise 1 question'
-                          : 'Practise $questionCount questions',
-                      isFullWidth: true,
-                      onPressed: onPractise,
-                    ),
-            ),
+          ),
+          child: _NoteBody(
+            note: unit,
+            end: [
+              if (onPractise != null)
+                AppButton(
+                  label: questionCount == 1
+                      ? 'Practise 1 question'
+                      : 'Practise $questionCount questions',
+                  isFullWidth: true,
+                  onPressed: onPractise,
+                ),
+              if (onNext != null)
+                AppButton(
+                  label: 'Next: Unit ${unit.number + 1}',
+                  variant: AppButtonVariant.secondary,
+                  isFullWidth: true,
+                  onPressed: onNext,
+                ),
+            ],
           ),
         ),
       ),
@@ -90,7 +96,7 @@ class _NoteBody extends StatefulWidget {
   const _NoteBody({required this.note, required this.end});
 
   final UnitNote note;
-  final Widget? end;
+  final List<Widget> end;
 
   @override
   State<_NoteBody> createState() => _NoteBodyState();
@@ -173,9 +179,11 @@ class _NoteBodyState extends State<_NoteBody> {
                             section: section,
                           ),
                         ),
-                      if (widget.end case final end?) ...[
-                        const SizedBox(height: AppSpacing.spaceXl),
-                        end,
+                      if (widget.end.isNotEmpty)
+                        const SizedBox(height: AppSpacing.spaceLg),
+                      for (final button in widget.end) ...[
+                        const SizedBox(height: AppSpacing.spaceMs),
+                        button,
                       ],
                     ],
                   ),

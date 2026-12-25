@@ -4,44 +4,87 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:euee_prep/core/database/app_database.dart' hide Subject, Exam;
+import 'package:euee_prep/core/network/network_client.dart';
 import 'package:euee_prep/core/providers.dart';
+import 'package:euee_prep/features/account/presentation/unlock_screen.dart';
 import 'package:euee_prep/features/progress/domain/models/study_overview.dart';
 import 'package:euee_prep/features/subjects/data/chapter_index_provider.dart';
+import 'package:euee_prep/features/subjects/data/note_store.dart';
 import 'package:euee_prep/features/subjects/data/unit_note_provider.dart';
 import 'package:euee_prep/features/subjects/domain/models/chapter_index.dart';
 import 'package:euee_prep/features/subjects/domain/models/subject.dart';
 import 'package:euee_prep/features/subjects/domain/models/unit_note.dart';
 import 'package:euee_prep/features/subjects/presentation/notes_screen.dart';
 
+import '../exams/support/fakes.dart';
+
+UnitNote _unit(int number, String title) => UnitNote(
+      number: number,
+      title: title,
+      sections: [
+        NoteSection('One', [NoteParagraph('Text of $title')]),
+      ],
+    );
+
+/// Serves notes without files, which a widget test's clock would never read.
+class _FakeStore implements NoteStore {
+  SubjectNotes? onPhone;
+  Object? error;
+  int downloads = 0;
+
+  @override
+  Future<List<NotePack>> available() async => const [
+        NotePack(subjectSlug: 'chemistry', version: '1.0.0', sizeBytes: 18424),
+      ];
+
+  @override
+  Future<void> download(NotePack pack, {onProgress}) async {
+    downloads++;
+    if (error case final error?) throw error;
+    onPhone = SubjectNotes({
+      12: [_unit(1, 'Acids'), _unit(2, 'Electricity')],
+    }, version: pack.version);
+  }
+
+  @override
+  Future<SubjectNotes?> read(String subjectSlug) async => onPhone;
+}
+
 void main() {
-  testWidgets('a note is found by subject, then grade and unit',
-      (tester) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
+  late AppDatabase database;
+  late _FakeStore store;
+
+  setUp(() {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    store = _FakeStore();
+  });
+  tearDown(() => database.close());
+
+  Future<void> open(WidgetTester tester, {required bool hasAccess}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(database),
+          networkClientProvider.overrideWithValue(FakeNetworkClient()),
+          lifetimeAccessProvider.overrideWith((ref) => hasAccess),
+          noteStoreProvider.overrideWithValue(store),
           chapterIndexProvider.overrideWith(
             (ref) => ChapterIndex.fromJson(const {
-              'units': {
-                'chemistry': {
-                  '11': ['Atoms'],
-                  '12': ['Acids', 'Electricity'],
-                },
-              },
+              'units': <String, dynamic>{},
               'same_units': <String, dynamic>{},
               'papers': <String, dynamic>{},
             }),
           ),
-          unitNoteKeysProvider
-              .overrideWith((ref) => {'chemistry-12-1', 'chemistry-11-1'}),
-          unitNoteProvider.overrideWith(
-            (ref, key) => UnitNote(
-              sections: [
-                NoteSection('One', [NoteParagraph('Text of $key')]),
-              ],
-            ),
+          sampleNotesProvider.overrideWith(
+            (ref) => {
+              'chemistry': SubjectNotes({
+                11: [_unit(1, 'Atoms')],
+                12: [
+                  _unit(1, 'Acids'),
+                  const UnitNote(number: 2, title: 'Electricity'),
+                ],
+              }),
+            },
           ),
         ],
         child: MaterialApp(
@@ -69,28 +112,74 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('2 notes'), findsOneWidget);
+    expect(find.text('Grades 11 and 12'), findsOneWidget);
     expect(find.text('No notes yet'), findsOneWidget);
-
-    await tester.tap(find.text('English'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 notes'), findsOneWidget);
-
     await tester.tap(find.text('Chemistry'));
     await tester.pumpAndSettle();
-    expect(find.text('Atoms'), findsOneWidget);
-    expect(find.text('Electricity'), findsNothing);
+  }
+
+  testWidgets('without the unlock, free units open and the rest offer it',
+      (tester) async {
+    // Even with a download left on the phone, as after a refund.
+    store.onPhone = SubjectNotes({
+      12: [_unit(1, 'Acids'), _unit(2, 'Electricity')],
+    }, version: '1.0.0');
+    await open(tester, hasAccess: false);
     expect(
       tester.getTopLeft(find.text('Grade 12')).dy,
       lessThan(tester.getTopLeft(find.text('Grade 11')).dy),
     );
+    expect(find.text('Free'), findsNWidgets(2));
+    expect(find.text('Download notes'), findsNothing);
 
     await tester.tap(find.text('Acids'));
     await tester.pumpAndSettle();
-    expect(find.text('Text of chemistry-12-1'), findsOneWidget);
+    expect(find.text('Text of Acids'), findsOneWidget);
     expect(find.textContaining('Practise'), findsNothing);
 
-    double size() => tester.getSize(find.text('Text of chemistry-12-1')).height;
+    // The next chapter is a paid one.
+    await tester.tap(find.text('Next: Unit 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Text of Electricity'), findsNothing);
+    await tester.tap(find.text('Electricity'));
+    await tester.pumpAndSettle();
+    expect(find.byType(UnlockScreen), findsOneWidget);
+    expect(store.downloads, 0);
+  });
+
+  testWidgets('with the unlock, one download opens every unit', (tester) async {
+    await open(tester, hasAccess: true);
+    expect(find.textContaining('18 KB'), findsOneWidget);
+    expect(find.text('Free'), findsNothing);
+
+    store.error = NetworkRequestException(Uri());
+    await tester.tap(find.text('Download notes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No connection'), findsOneWidget);
+
+    store.error = null;
+    await tester.tap(find.text('Download notes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Download notes'), findsNothing);
+
+    await tester.tap(find.text('Acids'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next: Unit 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Text of Electricity'), findsOneWidget);
+    expect(find.textContaining('Next:'), findsNothing);
+
+    // Back goes to the list, not through every chapter.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Grade 12'), findsOneWidget);
+  });
+
+  testWidgets('the text size is kept', (tester) async {
+    await open(tester, hasAccess: false);
+    await tester.tap(find.text('Acids'));
+    await tester.pumpAndSettle();
+    double size() => tester.getSize(find.text('Text of Acids')).height;
     final normal = size();
     await tester.tap(find.byTooltip('Text size'));
     await tester.pumpAndSettle();

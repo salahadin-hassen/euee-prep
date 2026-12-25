@@ -208,7 +208,7 @@ void main() {
     expect(r.transactionReference, 'ABC12345');
     expect(r.amountMinor, 1000);
     expect(find.text('We are checking your payment'), findsOneWidget);
-    expect(find.text('Every paper is unlocked'), findsNothing);
+    expect(find.text('Every paper and note is unlocked'), findsNothing);
   });
 
   testWidgets('cancelling an order asks first', (tester) async {
@@ -253,14 +253,14 @@ void main() {
     purchases.next = _order('approved');
     await tester.pumpWidget(screen());
     await tester.pumpAndSettle();
-    expect(find.text('Every paper is unlocked'), findsNothing);
+    expect(find.text('Every paper and note is unlocked'), findsNothing);
   });
 
   testWidgets('the server\'s entitlement shows the unlock', (tester) async {
     tall(tester);
     await tester.pumpWidget(screen(owns: true));
     await tester.pumpAndSettle();
-    expect(find.text('Every paper is unlocked'), findsOneWidget);
+    expect(find.text('Every paper and note is unlocked'), findsOneWidget);
   });
 
   test('phone numbers follow the server rule', () {

@@ -20,8 +20,7 @@ import '../../progress/domain/models/study_overview.dart';
 import '../data/chapter_index_provider.dart';
 import '../data/unit_note_provider.dart';
 import '../domain/models/chapter_index.dart';
-import '../domain/models/unit_note.dart';
-import 'note_screen.dart';
+import 'notes_screen.dart';
 import 'subject_actions.dart';
 import 'widgets/unit_list.dart';
 
@@ -347,7 +346,8 @@ class _PaperListState extends ConsumerState<_PaperList> {
     String? year,
     VoidCallback? onOpenMissing,
   }) {
-    final notes = ref.watch(unitNoteKeysProvider).valueOrNull ?? const {};
+    final notes =
+        ref.watch(sampleNotesProvider).valueOrNull?[widget.subjectSlug];
 
     void practise(UnitQuestions unit) => openUnitPractice(
           context,
@@ -369,21 +369,15 @@ class _PaperListState extends ConsumerState<_PaperList> {
       accent: SubjectPalette.accentOf(widget.subjectSlug),
       isAnswered: widget.overview.latestAnswers.containsKey,
       onOpen: onOpenMissing == null ? practise : (_) => onOpenMissing(),
-      hasNote: (book) => notes.contains(
-        UnitNote.keyOf(widget.subjectSlug, book.grade, book.number),
-      ),
-      onReadNote: (unit) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NoteScreen(
-            subjectSlug: widget.subjectSlug,
-            subjectName: widget.subjectName,
-            unit: unit.unit!,
-            questionCount: unit.count,
-            onPractise: onOpenMissing != null || unit.questionIds.isEmpty
-                ? null
-                : () => practise(unit),
-          ),
-        ),
+      hasNote: (book) => notes?.unit(book.grade, book.number) != null,
+      onReadNote: (unit) => openUnitNote(
+        context,
+        ref,
+        overview: widget.overview,
+        subject: widget.overview.subjects
+            .firstWhere((s) => s.slug == widget.subjectSlug),
+        grade: unit.unit!.grade,
+        unit: unit.unit!.number,
       ),
     );
   }

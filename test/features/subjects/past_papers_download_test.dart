@@ -208,13 +208,20 @@ void main() {
                 'papers': <String, dynamic>{},
               }),
         ),
-        unitNoteKeysProvider.overrideWith((ref) => {'biology-9-1'}),
-        unitNoteProvider.overrideWith(
-          (ref, key) => const UnitNote(
-            sections: [
-              NoteSection('Cells', [NoteParagraph('All about cells')]),
-            ],
-          ),
+        sampleNotesProvider.overrideWith(
+          (ref) => const {
+            'biology': SubjectNotes({
+              9: [
+                UnitNote(
+                  number: 1,
+                  title: 'Cells',
+                  sections: [
+                    NoteSection('Cells', [NoteParagraph('All about cells')]),
+                  ],
+                ),
+              ],
+            }),
+          },
         ),
       ],
       child: const MaterialApp(
@@ -428,7 +435,7 @@ void main() {
 
       await tester.tap(find.text('Practise 1 question'));
       await tester.pumpAndSettle();
-      expect(find.text('Biology 2018 Grade 9 Unit 1'), findsOneWidget);
+      expect(find.text('Biology Grade 9 Unit 1'), findsOneWidget);
     });
 
     testWidgets('a unit of a paper not on the phone downloads the paper',
