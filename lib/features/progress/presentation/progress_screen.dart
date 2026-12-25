@@ -257,8 +257,7 @@ class _SubjectRow extends StatelessWidget {
                   Text(
                     mistakes == 0
                         ? '$right, no mistakes left'
-                        : '$right, practise $mistakes '
-                            '${mistakes == 1 ? 'mistake' : 'mistakes'}',
+                        : '$right, $mistakes to practise',
                     style: AppTypography.typeCaption,
                   ),
                 ],
