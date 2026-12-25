@@ -1154,10 +1154,24 @@ The placements were made from the books' contents pages and the questions, with 
 
 ## Study notes ship with the app, one file per textbook unit
 
-Status: Proposed (one sample: Grade 12 Chemistry Unit 1)
+Status: Replaced by Decision 050
 
 A note is `assets/notes/<subject>-<grade>-<unit>.json`: an intro and titled sections of text, formulas, lists, tables, terms and worked examples, with small marks for bold, subscript and superscript. More, Notes lists them by subject and grade, and a unit whose file exists shows "Read note"; the note ends in that unit's questions. No markdown or maths package is needed.
 
 Notes are original writing. The textbooks are under copyright and nothing is copied from them. They are written with AI help and need a teacher's check before release.
 
 Shipped this way, a note is readable by everyone and visible in this repository. If notes become part of the paid unlock, they must move to protected downloads like the papers.
+
+---
+
+# Decision 050 (NEW)
+
+## Notes are paid, one download per subject, with free units in the app
+
+Status: Implemented and tested locally. Migration not applied, server not deployed.
+
+Each subject has one note per grade, with the textbook units as chapters. The lifetime unlock that opens the papers opens the notes too. At least one unit per subject is free and ships in the app as `assets/notes/<subject>-<grade>.json`; that file holds only the titles of the paid units.
+
+The paid text lives in the private content repository and never in this one. An administrator uploads it as one ZIP per subject. The server checks the entitlement before every download, whatever `PAPER_ACCESS_MODE` says, and the phone stores the notes sealed with the same key as the papers. See `docs/study-notes.md`.
+
+Notes are original writing, made with AI help. The studio asks the administrator to confirm that a subject teacher has checked a file before it is published.

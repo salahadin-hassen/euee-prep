@@ -81,7 +81,7 @@ class MoreScreen extends ConsumerWidget {
                         isComing: false,
                         icon: Icons.sticky_note_2_outlined,
                         title: 'Notes',
-                        detail: 'Short notes for each unit',
+                        detail: 'Every unit explained, by grade',
                         onTap: overview == null
                             ? null
                             : () => Navigator.of(context).push(

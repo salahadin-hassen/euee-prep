@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
@@ -63,6 +65,14 @@ class NoteView extends StatelessWidget {
   Widget _block(NoteBlock block) => switch (block) {
         NoteParagraph(:final text) => NoteText(text),
         NoteExam(:final text) => _Exam(text: text),
+        NoteCareful(:final text) => _Careful(text: text),
+        NoteRemember(:final items) => _Remember(items: items),
+        NoteQuiz(:final questions) => AppListCard(
+            rows: [
+              for (final (question, answer) in questions)
+                _Question(question: question, answer: answer),
+            ],
+          ),
         NoteFormula(:final label, :final lines) =>
           _Formula(label: label, lines: lines),
         NoteList(:final items, :final isNumbered) =>
@@ -218,6 +228,121 @@ class _Exam extends StatelessWidget {
   }
 }
 
+class _Careful extends StatelessWidget {
+  const _Careful({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 20,
+                color: AppColors.colorWarning,
+              ),
+              const SizedBox(width: AppSpacing.spaceSm),
+              Expanded(
+                child: Text(
+                  'Watch out',
+                  style: AppTypography.typeHeading3
+                      .copyWith(color: AppColors.colorWarning),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.spaceXs),
+          NoteText(text),
+        ],
+      ),
+    );
+  }
+}
+
+class _Remember extends StatelessWidget {
+  const _Remember({required this.items});
+
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.colorSurfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadius.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Know these by heart',
+            style: AppTypography.typeHeading3
+                .copyWith(color: AppColors.colorSecondary),
+          ),
+          const SizedBox(height: AppSpacing.spaceSm),
+          _List(items: items, isNumbered: false),
+        ],
+      ),
+    );
+  }
+}
+
+/// The answer stays hidden until the student has had a go.
+class _Question extends StatefulWidget {
+  const _Question({required this.question, required this.answer});
+
+  final String question;
+  final String answer;
+
+  @override
+  State<_Question> createState() => _QuestionState();
+}
+
+class _QuestionState extends State<_Question> {
+  bool _isShown = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      expanded: _isShown,
+      child: InkWell(
+        onTap: () => setState(() => _isShown = !_isShown),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.spaceMd),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NoteText(widget.question),
+              const SizedBox(height: AppSpacing.spaceSm),
+              if (_isShown)
+                NoteText(
+                  widget.answer,
+                  style: AppTypography.typeNote.copyWith(
+                    color: AppColors.colorPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              else
+                Text(
+                  'Show answer',
+                  style: AppTypography.typeButtonLabel
+                      .copyWith(color: AppColors.colorSecondary),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Formula extends StatelessWidget {
   const _Formula({required this.label, required this.lines});
 
@@ -346,46 +471,96 @@ class _Table extends StatelessWidget {
 
   final List<List<String>> rows;
 
+  static final _cell =
+      AppTypography.typeNote.copyWith(fontSize: 15, height: 1.45);
+  static final _firstCell = _cell.copyWith(
+    fontWeight: FontWeight.w600,
+    color: AppColors.colorPrimary,
+  );
+  static const _padding = EdgeInsets.fromLTRB(
+    AppSpacing.spaceMs,
+    AppSpacing.spaceMs,
+    AppSpacing.spaceXs,
+    AppSpacing.spaceMs,
+  );
+
+  static TextStyle _style(int row, int column) => row == 0
+      ? _label
+      : column == 0
+          ? _firstCell
+          : _cell;
+
   @override
   Widget build(BuildContext context) {
-    final cell = AppTypography.typeNote.copyWith(fontSize: 15, height: 1.45);
     return AppCard(
       padding: EdgeInsets.zero,
-      child: Table(
-        border: const TableBorder(
-          horizontalInside: BorderSide(color: AppColors.colorBorder),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Table(
+          columnWidths: _widths(context, constraints.maxWidth),
+          border: const TableBorder(
+            horizontalInside: BorderSide(color: AppColors.colorBorder),
+          ),
+          children: [
+            for (final (i, row) in rows.indexed)
+              TableRow(
+                decoration: i == 0
+                    ? const BoxDecoration(color: AppColors.colorSurfaceMuted)
+                    : null,
+                children: [
+                  for (final (j, text) in row.indexed)
+                    Padding(
+                      padding: _padding,
+                      child: NoteText(text, style: _style(i, j)),
+                    ),
+                ],
+              ),
+          ],
         ),
-        children: [
-          for (final (i, row) in rows.indexed)
-            TableRow(
-              decoration: i == 0
-                  ? const BoxDecoration(color: AppColors.colorSurfaceMuted)
-                  : null,
-              children: [
-                for (final (j, text) in row.indexed)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.spaceMs,
-                      AppSpacing.spaceMs,
-                      AppSpacing.spaceXs,
-                      AppSpacing.spaceMs,
-                    ),
-                    child: NoteText(
-                      text,
-                      style: i == 0
-                          ? _label
-                          : j == 0
-                              ? cell.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.colorPrimary,
-                                )
-                              : cell,
-                    ),
-                  ),
-              ],
-            ),
-        ],
       ),
     );
+  }
+
+  /// Each column gets room for its longest word, so that no word is cut in
+  /// two, and what is left goes to the columns with longer text.
+  Map<int, TableColumnWidth> _widths(BuildContext context, double available) {
+    final scaler = MediaQuery.textScalerOf(context);
+    double measure(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: parseNoteText(text).map((run) => run.text).join(),
+          style: style.copyWith(fontWeight: FontWeight.w700),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width + _padding.horizontal + 1;
+    }
+
+    final least = <double>[];
+    final extra = <double>[];
+    for (var column = 0; column < rows.first.length; column++) {
+      var word = 0.0;
+      var whole = 0.0;
+      for (final (i, row) in rows.indexed) {
+        final style = _style(i, column);
+        whole = max(whole, measure(row[column], style));
+        for (final part in row[column].split(' ')) {
+          word = max(word, measure(part, style));
+        }
+      }
+      least.add(word);
+      // Text longer than half the table wraps in any case.
+      extra.add(max(min(whole, available / 2) - word, 0) + 1);
+    }
+    final spare = max(available - least.reduce((a, b) => a + b), 0);
+    final wanted = extra.reduce((a, b) => a + b);
+    return {
+      for (var column = 0; column < least.length; column++)
+        column: FlexColumnWidth(
+          least[column] + spare * extra[column] / wanted,
+        ),
+    };
   }
 }

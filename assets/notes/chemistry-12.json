@@ -1,0 +1,490 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Acid-Base Equilibria",
+   "intro": [
+    {
+     "exam": "27 questions came from this unit in the 2014 to 2018 papers, more than from any other unit of Grade 12. Twelve were about pH, K_{a}, K_{b} or percent ionization. If time is short, learn sections 2, 3 and 6 first."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Acids, bases and conjugate pairs",
+     "blocks": [
+      {
+       "text": "There are three definitions. Each one covers more substances than the one before."
+      },
+      {
+       "table": [
+        [
+         "",
+         "Acid",
+         "Base"
+        ],
+        [
+         "Arrhenius",
+         "gives H^{+} in water",
+         "gives OH^{−} in water"
+        ],
+        [
+         "Brønsted-Lowry",
+         "gives away a proton",
+         "takes a proton"
+        ],
+        [
+         "Lewis",
+         "accepts an electron pair",
+         "donates an electron pair"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "**NH_{3}** has no OH, yet it takes a proton. It is a Brønsted-Lowry base, and a Lewis base because of its lone pair.",
+        "**BF_{3}** and **AlCl_{3}** have no hydrogen, yet the central atom has room for an electron pair. They are Lewis acids.",
+        "Metal ions such as Cu^{2+} and Fe^{3+} also accept electron pairs, so they are Lewis acids too."
+       ]
+      },
+      {
+       "text": "**Conjugate pairs differ by exactly one H^{+}.** The acid is always the one with the extra H^{+}."
+      },
+      {
+       "text": "HF + H_{2}O ⇌ H_{3}O^{+} + F^{−}"
+      },
+      {
+       "text": "Here HF and F^{−} are one pair. H_{3}O^{+} and H_{2}O are the other."
+      },
+      {
+       "points": [
+        [
+         "To find the conjugate base",
+         "Remove one H and lower the charge by 1. H_{2}PO_{4}^{−} becomes HPO_{4}^{2−}."
+        ],
+        [
+         "To find the conjugate acid",
+         "Add one H and raise the charge by 1. NH_{3} becomes NH_{4}^{+}."
+        ],
+        [
+         "Amphiprotic",
+         "Can do both jobs. H_{2}O, HCO_{3}^{−}, HSO_{4}^{−} and H_{2}PO_{4}^{−} are the usual examples."
+        ]
+       ]
+      },
+      {
+       "text": "**The stronger the acid, the weaker its conjugate base.** Cl^{−} comes from a strong acid, so it is far too weak a base to change the pH of water. CH_{3}COO^{−} comes from a weak acid, so it does change it."
+      },
+      {
+       "careful": "H_{2}SO_{4} and SO_{4}^{2−} are **not** a conjugate pair. They differ by two H^{+}. The conjugate base of H_{2}SO_{4} is HSO_{4}^{−}."
+      }
+     ]
+    },
+    {
+     "title": "Water, pH and pOH",
+     "blocks": [
+      {
+       "text": "Water ionizes very slightly by itself: 2H_{2}O ⇌ H_{3}O^{+} + OH^{−}"
+      },
+      {
+       "formula": [
+        "K_{w} = [H_{3}O^{+}][OH^{−}]",
+        "K_{w} = 1.0 × 10^{−14}"
+       ],
+       "label": "Water at 25 °C"
+      },
+      {
+       "text": "Water itself is left out of the expression because its concentration hardly changes."
+      },
+      {
+       "formula": [
+        "pH = −log[H_{3}O^{+}]",
+        "pOH = −log[OH^{−}]",
+        "pH + pOH = 14 (at 25 °C)",
+        "[H_{3}O^{+}] = 10^{−pH}"
+       ],
+       "label": "pH and pOH"
+      },
+      {
+       "text": "One pH unit is a factor of ten. A solution of pH 3 has 100 times more H_{3}O^{+} than one of pH 5."
+      },
+      {
+       "example": "pH of a strong base",
+       "blocks": [
+        {
+         "text": "Find the pH of 0.010 M Ba(OH)_{2}."
+        },
+        {
+         "steps": [
+          "Each Ba(OH)_{2} gives **two** OH^{−}, so [OH^{−}] = 0.020 M.",
+          "pOH = −log(0.020) = 1.70",
+          "pH = 14 − 1.70 = 12.30"
+         ]
+        }
+       ],
+       "answer": "pH = 12.30"
+      },
+      {
+       "careful": "**Neutral does not always mean pH 7.** Neutral means [H_{3}O^{+}] = [OH^{−}]. Ionizing water absorbs heat, so K_{w} grows as water warms. At 37 °C, K_{w} is about 2.5 × 10^{−14} and pure water has pH 6.80. It is still neutral."
+      }
+     ]
+    },
+    {
+     "title": "Weak acids and weak bases",
+     "blocks": [
+      {
+       "text": "A strong acid ionizes completely, so its [H_{3}O^{+}] is just its concentration. Learn the strong ones, and treat every other acid as weak:"
+      },
+      {
+       "bullets": [
+        "**Strong acids:** HCl, HBr, HI, HNO_{3}, HClO_{4}, H_{2}SO_{4} (first H^{+})",
+        "**Strong bases:** LiOH, NaOH, KOH, Ca(OH)_{2}, Sr(OH)_{2}, Ba(OH)_{2}"
+       ]
+      },
+      {
+       "text": "A weak acid stops at equilibrium with most of it un-ionized."
+      },
+      {
+       "formula": [
+        "K_{a} = [H_{3}O^{+}][A^{−}] / [HA]",
+        "K_{b} = [BH^{+}][OH^{−}] / [B]",
+        "K_{a} × K_{b} = K_{w} (for a conjugate pair)",
+        "pK_{a} = −log K_{a}"
+       ],
+       "label": "Ionization constants"
+      },
+      {
+       "text": "**A larger K_{a}, or a smaller pK_{a}, means a stronger acid.**"
+      },
+      {
+       "formula": [
+        "[H_{3}O^{+}] ≈ √(K_{a} × C)",
+        "[OH^{−}] ≈ √(K_{b} × C)",
+        "% ionization = [H_{3}O^{+}] / C × 100"
+       ],
+       "label": "Shortcuts, with C the starting concentration"
+      },
+      {
+       "text": "The shortcuts hold when less than 5% is ionized. Otherwise solve the quadratic equation."
+      },
+      {
+       "example": "pH from K_{a}",
+       "blocks": [
+        {
+         "text": "0.20 M acetic acid has K_{a} = 1.8 × 10^{−5}. Find the pH and the percent ionization."
+        },
+        {
+         "steps": [
+          "[H_{3}O^{+}] ≈ √(1.8 × 10^{−5} × 0.20) = 1.9 × 10^{−3} M",
+          "pH = −log(1.9 × 10^{−3}) = 2.72",
+          "% ionization = 1.9 × 10^{−3} / 0.20 × 100 = 0.95%, so the shortcut was fine."
+         ]
+        }
+       ],
+       "answer": "pH = 2.72 and 0.95% ionized"
+      },
+      {
+       "example": "K_{a} from pH",
+       "blocks": [
+        {
+         "text": "A 0.050 M weak acid has pH 3.00. Find K_{a}."
+        },
+        {
+         "steps": [
+          "[H_{3}O^{+}] = [A^{−}] = 1.0 × 10^{−3} M",
+          "[HA] left = 0.050 − 0.001 = 0.049 M",
+          "K_{a} = (1.0 × 10^{−3})^{2} / 0.049"
+         ]
+        }
+       ],
+       "answer": "K_{a} = 2.0 × 10^{−5}"
+      },
+      {
+       "example": "a weak base",
+       "blocks": [
+        {
+         "text": "0.10 M NH_{3} has K_{b} = 1.8 × 10^{−5}. Find the pH."
+        },
+        {
+         "steps": [
+          "[OH^{−}] ≈ √(1.8 × 10^{−6}) = 1.3 × 10^{−3} M",
+          "pOH = 2.87",
+          "pH = 14 − 2.87 = 11.13"
+         ]
+        }
+       ],
+       "answer": "pH = 11.13"
+      },
+      {
+       "careful": "With a base, the square root gives [OH^{−}], so −log gives **pOH**. Forgetting the last step, 14 − pOH, is the most common lost mark here. A base must end with a pH above 7."
+      },
+      {
+       "text": "**Dilution:** when you dilute a weak acid, [H_{3}O^{+}] falls but the **percent** ionized rises. K_{a} does not change. Only temperature changes K_{a}."
+      }
+     ]
+    },
+    {
+     "title": "Common ions and buffers",
+     "blocks": [
+      {
+       "text": "Add sodium acetate to acetic acid and you add more CH_{3}COO^{−}. Le Chatelier's principle pushes the equilibrium back to the un-ionized acid. Less H_{3}O^{+} is left and the pH rises. This is the **common-ion effect**."
+      },
+      {
+       "text": "It is a large effect. In 0.10 M acetic acid the pH is 2.87. Make the solution 0.10 M in sodium acetate as well and it becomes 4.74."
+      },
+      {
+       "text": "A **buffer** holds a weak acid and its conjugate base, or a weak base and its conjugate acid, in similar amounts."
+      },
+      {
+       "bullets": [
+        "Added OH^{−} is used up by the acid part: CH_{3}COOH + OH^{−} → CH_{3}COO^{−} + H_{2}O",
+        "Added H_{3}O^{+} is used up by the base part: CH_{3}COO^{−} + H_{3}O^{+} → CH_{3}COOH + H_{2}O"
+       ]
+      },
+      {
+       "formula": [
+        "pH = pK_{a} + log([base] / [acid])"
+       ],
+       "label": "pH of a buffer"
+      },
+      {
+       "text": "With equal amounts, log 1 = 0 and pH = pK_{a}."
+      },
+      {
+       "points": [
+        [
+         "How to spot a buffer",
+         "Look for a **weak** partner. CH_{3}COOH + CH_{3}COONa is one, and so is NH_{3} + NH_{4}Cl. HCl + NaCl is not."
+        ],
+        [
+         "The hidden buffer",
+         "A weak acid mixed with **less** strong base than needed. Part of the acid turns into its conjugate base, so both are there."
+        ]
+       ]
+      },
+      {
+       "example": "a buffer made by mixing",
+       "blocks": [
+        {
+         "text": "100 mL of 0.30 M acetic acid (pK_{a} 4.74) is mixed with 50 mL of 0.20 M NaOH. Find the pH."
+        },
+        {
+         "steps": [
+          "Count moles: 30 mmol acid and 10 mmol OH^{−}.",
+          "React them: 20 mmol acid is left and 10 mmol acetate is made.",
+          "pH = 4.74 + log(10/20) = 4.74 − 0.30"
+         ]
+        }
+       ],
+       "answer": "pH = 4.44"
+      },
+      {
+       "careful": "In any mixing problem, **react first, then use the formula**. Work in moles, not in the starting concentrations."
+      }
+     ]
+    },
+    {
+     "title": "Salts in water",
+     "blocks": [
+      {
+       "text": "Ask which acid and which base made the salt. The stronger parent decides."
+      },
+      {
+       "table": [
+        [
+         "Acid",
+         "Base",
+         "Solution"
+        ],
+        [
+         "strong",
+         "strong",
+         "neutral: NaCl, KNO_{3}"
+        ],
+        [
+         "weak",
+         "strong",
+         "basic: CH_{3}COONa, Na_{2}CO_{3}"
+        ],
+        [
+         "strong",
+         "weak",
+         "acidic: NH_{4}Cl, CuSO_{4}"
+        ],
+        [
+         "weak",
+         "weak",
+         "compare K_{a} and K_{b}"
+        ]
+       ]
+      },
+      {
+       "text": "Only the ion of the **weak** parent reacts with water. This reaction is **hydrolysis**."
+      },
+      {
+       "bullets": [
+        "CO_{3}^{2−} + H_{2}O ⇌ HCO_{3}^{−} + OH^{−} makes sodium carbonate solution basic.",
+        "NH_{4}^{+} + H_{2}O ⇌ NH_{3} + H_{3}O^{+} makes ammonium chloride solution acidic."
+       ]
+      },
+      {
+       "example": "pH of a basic salt",
+       "blocks": [
+        {
+         "text": "Find the pH of 0.10 M CH_{3}COONa. K_{a} of acetic acid is 1.8 × 10^{−5}."
+        },
+        {
+         "steps": [
+          "The acetate ion is a base: K_{b} = 1.0 × 10^{−14} / 1.8 × 10^{−5} = 5.6 × 10^{−10}",
+          "[OH^{−}] ≈ √(5.6 × 10^{−10} × 0.10) = 7.5 × 10^{−6} M",
+          "pOH = 5.13, so pH = 14 − 5.13"
+         ]
+        }
+       ],
+       "answer": "pH = 8.87"
+      }
+     ]
+    },
+    {
+     "title": "Titration and indicators",
+     "blocks": [
+      {
+       "text": "A titration finds an unknown concentration by adding a solution of known concentration until the acid and base have just used each other up."
+      },
+      {
+       "points": [
+        [
+         "Equivalence point",
+         "The amounts exactly match. It is a fact about the chemistry."
+        ],
+        [
+         "End point",
+         "The indicator changes colour. It is what you see. A good indicator brings the two together."
+        ],
+        [
+         "Equivalent mass",
+         "Molar mass divided by the number of H^{+} (acid) or OH^{−} (base) that react. For H_{2}SO_{4}: 98 / 2 = 49 g."
+        ],
+        [
+         "Normality (N)",
+         "Molarity × that same number. 0.5 M H_{2}SO_{4} is 1 N."
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "N_{acid} × V_{acid} = N_{base} × V_{base}"
+       ],
+       "label": "At the equivalence point"
+      },
+      {
+       "table": [
+        [
+         "Titration",
+         "pH at equivalence",
+         "Indicator"
+        ],
+        [
+         "strong acid, strong base",
+         "7",
+         "almost any"
+        ],
+        [
+         "weak acid, strong base",
+         "above 7",
+         "phenolphthalein"
+        ],
+        [
+         "strong acid, weak base",
+         "below 7",
+         "methyl orange, methyl red"
+        ],
+        [
+         "weak acid, weak base",
+         "near 7, no sharp change",
+         "none works well"
+        ]
+       ]
+      },
+      {
+       "text": "An indicator is itself a weak acid whose two forms have different colours. It changes over about pK_{a} ± 1. Phenolphthalein goes from colourless to pink between about pH 8.3 and 10."
+      },
+      {
+       "example": "titrating a diprotic acid",
+       "blocks": [
+        {
+         "text": "25.0 mL of H_{2}SO_{4} needs 40.0 mL of 0.20 M NaOH. Find the molarity of the acid."
+        },
+        {
+         "steps": [
+          "NaOH gives one OH^{−}, so it is 0.20 N.",
+          "N_{acid} = 0.20 × 40.0 / 25.0 = 0.32 N",
+          "H_{2}SO_{4} gives two H^{+}, so M = 0.32 / 2"
+         ]
+        }
+       ],
+       "answer": "0.16 M"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "pH + pOH = 14 at 25 °C, and K_{a} × K_{b} = K_{w} for a conjugate pair.",
+        "[H_{3}O^{+}] ≈ √(K_{a} × C) for a weak acid. For a weak base it gives [OH^{−}].",
+        "pH = pK_{a} + log([base] / [acid]) for a buffer.",
+        "The stronger parent decides whether a salt is acidic or basic.",
+        "Only temperature changes K_{w}, K_{a} and K_{b}."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "What is the conjugate base of HCO_{3}^{−}, and what is its conjugate acid?",
+         "The base is CO_{3}^{2−} (one H^{+} removed). The acid is H_{2}CO_{3} (one H^{+} added)."
+        ],
+        [
+         "Solution A has pH 2 and solution B has pH 5. How many times more H_{3}O^{+} does A have?",
+         "1000 times. Three pH units is 10 × 10 × 10."
+        ],
+        [
+         "Which of these is a buffer: HNO_{3} + KNO_{3}, or HF + NaF?",
+         "HF + NaF. HF is weak and F^{−} is its conjugate base. HNO_{3} is strong, so that mixture cannot be a buffer."
+        ],
+        [
+         "A weak acid is diluted ten times. What happens to K_{a} and to the percent ionized?",
+         "K_{a} stays the same. The percent ionized rises."
+        ],
+        [
+         "Is a solution of KCN acidic, neutral or basic?",
+         "Basic. KOH is strong and HCN is weak, so CN^{−} takes H^{+} from water and leaves OH^{−}."
+        ],
+        [
+         "How many grams of H_{2}SO_{4} make 500 mL of a 0.10 N solution?",
+         "2.45 g. That is 0.050 equivalents × 49 g."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Electrochemistry"
+  },
+  {
+   "unit": 3,
+   "title": "Industrial Chemistry"
+  },
+  {
+   "unit": 4,
+   "title": "Polymers"
+  },
+  {
+   "unit": 5,
+   "title": "Introduction to Environmental Chemistry"
+  }
+ ]
+}

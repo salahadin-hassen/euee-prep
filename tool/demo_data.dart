@@ -7,11 +7,13 @@
 // changed, and an ordinary build shows it again. Nothing in lib/ uses this
 // file, so it can't end up in a release. The questions are made up.
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:drift/native.dart';
 import 'package:euee_prep/core/database/app_database.dart';
+import 'package:euee_prep/core/network/network_client.dart';
 import 'package:euee_prep/core/providers.dart';
 import 'package:euee_prep/features/progress/data/study_store.dart';
 import 'package:euee_prep/features/streams/domain/models/stream_model.dart';
@@ -19,16 +21,68 @@ import 'package:euee_prep/features/subjects/domain/services/subject_catalog.dart
 import 'package:euee_prep/main.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final database = await demoDatabase();
   runApp(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(database)],
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        lifetimeAccessProvider.overrideWith((ref) => true),
+        networkClientProvider.overrideWithValue(_DemoNetwork()),
+      ],
       child: const EueePrepApp(),
     ),
   );
+}
+
+/// Offline, except that it serves the paid Chemistry notes from
+/// `files/demo-notes.zip` when someone has put that file on this phone. The
+/// notes themselves are never part of the build.
+class _DemoNetwork implements NetworkClient {
+  Future<File> get _zip async =>
+      File('${(await getApplicationSupportDirectory()).path}/demo-notes.zip');
+
+  @override
+  Future<String> getString(Uri uri) async {
+    final zip = await _zip;
+    if (uri.path != '/api/notes' || !await zip.exists()) {
+      throw NetworkRequestException(uri, 'demo');
+    }
+    return jsonEncode({
+      'notes': [
+        {
+          'subject_slug': 'chemistry',
+          'version': '1.0.0',
+          'size_bytes': await zip.length(),
+        },
+      ],
+    });
+  }
+
+  @override
+  Future<HttpResult> send(
+    String method,
+    Uri uri, {
+    Map<String, String> headers = const {},
+    Object? jsonBody,
+  }) =>
+      throw NetworkRequestException(uri, 'demo');
+
+  @override
+  Future<void> downloadToFile(
+    Uri uri, {
+    required File destination,
+    void Function(int receivedBytes, int? totalBytes)? onProgress,
+    Map<String, String> headers = const {},
+  }) async {
+    if (!uri.path.startsWith('/api/notes/')) {
+      throw NetworkRequestException(uri, 'demo');
+    }
+    await (await _zip).copy(destination.path);
+  }
 }
 
 /// Subject, year, questions, answered, share right, days since last touched.

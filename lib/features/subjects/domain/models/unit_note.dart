@@ -1,14 +1,57 @@
-/// A short study note for one textbook unit, as shipped in
-/// `assets/notes/<subject>-<grade>-<unit>.json`.
-///
-/// Text may hold `**bold**`, `_{subscript}` and `^{superscript}`.
+/// The notes of one subject: one note per grade, its textbook units as
+/// chapters. Text may hold `**bold**`, `_{subscript}` and `^{superscript}`.
+class SubjectNotes {
+  const SubjectNotes(this.grades, {this.version});
+
+  /// The file a subject's download holds.
+  factory SubjectNotes.fromJson(Map<String, dynamic> json) {
+    if (json['format'] != 1) {
+      throw FormatException('Unknown notes format: ${json['format']}');
+    }
+    return SubjectNotes(
+      {
+        for (final grade in json['grades'] as List)
+          (grade as Map<String, dynamic>)['grade'] as int: unitsFrom(grade),
+      },
+      version: json['version'] as String,
+    );
+  }
+
+  static List<UnitNote> unitsFrom(Map<String, dynamic> grade) => [
+        for (final unit in grade['units'] as List)
+          UnitNote.fromJson(unit as Map<String, dynamic>),
+      ];
+
+  final Map<int, List<UnitNote>> grades;
+
+  /// Of the download on this phone. Null when only the free units are here.
+  final String? version;
+
+  bool get isEmpty => grades.isEmpty;
+
+  /// Whether some units need the download.
+  bool get hasLocked =>
+      grades.values.any((units) => units.any((unit) => unit.isLocked));
+
+  UnitNote? unit(int grade, int number) =>
+      grades[grade]?.where((unit) => unit.number == number).firstOrNull;
+}
+
+/// One chapter of a grade's note.
 class UnitNote {
-  const UnitNote({this.intro = const [], required this.sections});
+  const UnitNote({
+    required this.number,
+    required this.title,
+    this.intro = const [],
+    this.sections = const [],
+  });
 
   factory UnitNote.fromJson(Map<String, dynamic> json) => UnitNote(
-        intro: _blocks(json['intro']),
+        number: json['unit'] as int,
+        title: json['title'] as String,
+        intro: _blocks(json['intro'] ?? const <Object>[]),
         sections: [
-          for (final section in json['sections'] as List)
+          for (final section in json['sections'] as List? ?? const <Object>[])
             NoteSection(
               (section as Map<String, dynamic>)['title'] as String,
               _blocks(section['blocks']),
@@ -16,13 +59,16 @@ class UnitNote {
         ],
       );
 
+  final int number;
+  final String title;
+
   /// Before the first section.
   final List<NoteBlock> intro;
+
+  /// Empty for a paid unit that is not on this phone.
   final List<NoteSection> sections;
 
-  /// The name a unit's note is filed under.
-  static String keyOf(String subjectSlug, int grade, int unit) =>
-      '$subjectSlug-$grade-$unit';
+  bool get isLocked => sections.isEmpty;
 }
 
 List<NoteBlock> _blocks(Object? json) =>
@@ -30,20 +76,28 @@ List<NoteBlock> _blocks(Object? json) =>
 
 List<String> _strings(Object? json) => (json as List).cast<String>();
 
+List<(String, String)> _pairs(List<dynamic> json) => [
+      for (final pair in json)
+        if (_strings(pair) case [final first, final second])
+          (first, second)
+        else
+          throw FormatException('Expected two texts: $pair'),
+    ];
+
 NoteBlock _block(Map<String, dynamic> json) => switch (json) {
       {'text': final String text} => NoteParagraph(text),
       {'exam': final String text} => NoteExam(text),
+      {'careful': final String text} => NoteCareful(text),
+      {'remember': final List<dynamic> items} => NoteRemember(_strings(items)),
+      {'quiz': final List<dynamic> pairs} => NoteQuiz(_pairs(pairs)),
       {'formula': final List<dynamic> lines, 'label': final String label} =>
         NoteFormula(label, _strings(lines)),
       {'bullets': final List<dynamic> items} => NoteList(_strings(items)),
       {'steps': final List<dynamic> items} =>
         NoteList(_strings(items), isNumbered: true),
       {'points': final List<dynamic> points} => NotePoints([
-          for (final point in points)
-            if (_strings(point) case [final title, final detail])
-              (title: title, detail: detail)
-            else
-              throw FormatException('A point is a title and a detail: $point'),
+          for (final (title, detail) in _pairs(points))
+            (title: title, detail: detail),
         ]),
       {'table': final List<dynamic> rows} =>
         NoteTable([for (final row in rows) _strings(row)]),
@@ -77,6 +131,24 @@ class NoteExam extends NoteBlock {
   final String text;
 }
 
+/// A mistake that costs marks.
+class NoteCareful extends NoteBlock {
+  const NoteCareful(this.text);
+  final String text;
+}
+
+/// The few facts to know by heart.
+class NoteRemember extends NoteBlock {
+  const NoteRemember(this.items);
+  final List<String> items;
+}
+
+/// Questions to answer before looking.
+class NoteQuiz extends NoteBlock {
+  const NoteQuiz(this.questions);
+  final List<(String question, String answer)> questions;
+}
+
 class NoteFormula extends NoteBlock {
   const NoteFormula(this.label, this.lines);
   final String label;
@@ -89,7 +161,7 @@ class NoteList extends NoteBlock {
   final bool isNumbered;
 }
 
-/// Terms or mistakes, each with a line of explanation.
+/// Terms, each with a line of explanation.
 class NotePoints extends NoteBlock {
   const NotePoints(this.points);
   final List<({String title, String detail})> points;

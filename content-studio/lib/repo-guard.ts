@@ -15,6 +15,7 @@ export const FORBIDDEN_TYPES =
 /** Images are allowed only where the app's own icons and art live. */
 const IMAGE = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
 const IMAGE_FOLDERS = [
+  /^assets\/subjects\/[a-z]+\.webp$/, // the subject icons
   /^android\/app\/src\/main\/res\//,
   /^ios\/Runner\/Assets\.xcassets\//,
   /^macos\/Runner\/Assets\.xcassets\//,

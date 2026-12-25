@@ -619,6 +619,7 @@ class _Explanation extends StatelessWidget {
     const points = [
       'Pay once. There is no subscription and nothing to renew.',
       'Every paper in the app opens, including papers added later.',
+      'All study notes open too, for every grade.',
       'Lasts for as long as EUEE Prep is offered.',
       'Downloaded papers keep working without internet.',
       'Sign in on a new phone to get it back.',
@@ -657,14 +658,14 @@ class _Unlocked extends StatelessWidget {
             size: 48, color: AppColors.colorSuccess),
         const SizedBox(height: AppSpacing.spaceMd),
         const Text(
-          'Every paper is unlocked',
+          'Every paper and note is unlocked',
           style: AppTypography.typeHeading2,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.spaceSm),
         const Text(
-          'Download any paper from its subject. Downloaded papers work '
-          'without internet.',
+          'Download papers from their subject, and notes from More, Notes. '
+          'Downloads work without internet.',
           style: AppTypography.typeBody,
           textAlign: TextAlign.center,
         ),

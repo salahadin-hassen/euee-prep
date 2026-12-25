@@ -251,6 +251,8 @@ describe("every write path is guarded", () => {
           file.startsWith("app/api/worker/") ||
           file === "app/api/published-papers/route.ts" ||
           file === "app/api/papers/[packId]/[version]/download/route.ts" ||
+          file === "app/api/notes/route.ts" ||
+          file === "app/api/notes/[subject]/[version]/download/route.ts" ||
           file === "lib/api-deps.ts",
         `${file} uses the service role`,
       );

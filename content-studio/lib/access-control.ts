@@ -67,9 +67,18 @@ export async function authorizePaper(
   }
   if (tier === "trial") return { allowed: true, tier, userId: null };
 
+  return authorizePaid(headers, deps, "this paper");
+}
+
+/** Paid content: a verified account holding the lifetime entitlement. */
+export async function authorizePaid(
+  headers: Headers,
+  deps: Pick<AccessDeps, "resolveUser" | "hasEntitlement">,
+  what: string,
+): Promise<AccessDecision> {
   const token = bearerToken(headers);
   if (!token) {
-    return { allowed: false, status: 401, error: "Sign in to download this paper.", reason: "signin_required" };
+    return { allowed: false, status: 401, error: `Sign in to download ${what}.`, reason: "signin_required" };
   }
   const user = await deps.resolveUser(token);
   if (!user) {
@@ -77,12 +86,12 @@ export async function authorizePaper(
   }
   const entitled = await deps.hasEntitlement(user.id);
   if (typeof entitled !== "boolean") {
-    return { allowed: false, status: 502, error: "Could not check access to this paper.", reason: "entitlement_lookup" };
+    return { allowed: false, status: 502, error: `Could not check access to ${what}.`, reason: "entitlement_lookup" };
   }
   if (!entitled) {
-    return { allowed: false, status: 403, error: "Unlock all papers to download this one.", reason: "not_entitled" };
+    return { allowed: false, status: 403, error: `Unlock everything to download ${what}.`, reason: "not_entitled" };
   }
-  return { allowed: true, tier, userId: user.id };
+  return { allowed: true, tier: "paid", userId: user.id };
 }
 
 /** Real dependencies over a service-role Supabase client. */
