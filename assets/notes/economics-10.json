@@ -1,0 +1,36 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Theory of Consumer Behaviour"
+  },
+  {
+   "unit": 2,
+   "title": "Theories of Demand and Supply"
+  },
+  {
+   "unit": 3,
+   "title": "Theories of Production and Cost"
+  },
+  {
+   "unit": 4,
+   "title": "Market Structure"
+  },
+  {
+   "unit": 5,
+   "title": "Banking and Finance"
+  },
+  {
+   "unit": 6,
+   "title": "Economic Growth"
+  },
+  {
+   "unit": 7,
+   "title": "The Ethiopian Economy"
+  },
+  {
+   "unit": 8,
+   "title": "Business Startups and Innovation"
+  }
+ ]
+}
