@@ -65,7 +65,7 @@ the navy card and sheets 20, bubbles round.
 | `AnswerBubble`, `AnswerSheetGrid`, `AnswerSheetMap` | The answer sheet in its three sizes |
 | `StatusMessage`, `AsyncView`, `CardListSkeleton` | Empty, loading and failed states, always with a next step |
 | `AppHeader`, `HeaderPage`, `AppMenu` | The navy band on every tab and screen: menu (three bars) or back, title, subtitle; `AppMenu` opens the side menu |
-| `AppBottomNav` | Home, Subjects, Progress, More; the tinted pill slides to the chosen tab and the tab fades in |
+| `AppBottomNav` | Home, Subjects, Progress, More; the tinted pill slides to the chosen tab. Tabs swap at once with a solid header; only the content under it settles up (`TabRise`). Never fade a whole tab: the page shows through the navy header as a white flash |
 
 ## Behaviour
 

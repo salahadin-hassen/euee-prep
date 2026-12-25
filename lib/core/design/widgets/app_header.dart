@@ -143,6 +143,44 @@ class AppHeader extends StatelessWidget {
   }
 }
 
+/// Runs from 0 to 1 when the tab around it is chosen.
+class TabEntrance extends InheritedWidget {
+  const TabEntrance({super.key, required this.animation, required super.child});
+
+  final Animation<double> animation;
+
+  @override
+  bool updateShouldNotify(TabEntrance old) => old.animation != animation;
+}
+
+/// Content under a tab's header: settles up a few pixels when the tab opens.
+/// Outside the tabs it does nothing.
+class TabRise extends StatelessWidget {
+  const TabRise({super.key, required this.child});
+
+  final Widget child;
+
+  static const _distance = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final animation = context
+            .dependOnInheritedWidgetOfExactType<TabEntrance>()
+            ?.animation ??
+        kAlwaysCompleteAnimation;
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (_, child) => Transform.translate(
+          offset: Offset(0, _distance * (1 - animation.value)),
+          child: child,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// A tab or screen under an [AppHeader].
 class HeaderPage extends StatelessWidget {
   const HeaderPage({super.key, required this.header, required this.child});
@@ -160,7 +198,7 @@ class HeaderPage extends StatelessWidget {
           child: MediaQuery.removePadding(
             context: context,
             removeTop: true,
-            child: SafeArea(top: false, child: child),
+            child: TabRise(child: SafeArea(top: false, child: child)),
           ),
         ),
       ],

@@ -80,7 +80,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           key: _scaffold,
           backgroundColor: AppColors.colorBackground,
           drawer: const AppMenuDrawer(),
-          body: _FadeIndexedStack(
+          body: _TabStack(
             index: _index,
             children: [
               HomeScreen(onViewAll: () => _select(_subjects)),
@@ -97,34 +97,32 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
-/// An [IndexedStack] whose newly chosen child fades in and rises a little.
-class _FadeIndexedStack extends StatefulWidget {
-  const _FadeIndexedStack({required this.index, required this.children});
+/// An [IndexedStack] that swaps tabs at once. The tab that arrives stays
+/// solid, header included; only the content under its header settles upwards
+/// ([TabRise]). Fading the whole tab let the pale page show through the navy
+/// header, which looked like a white flash.
+class _TabStack extends StatefulWidget {
+  const _TabStack({required this.index, required this.children});
 
   final int index;
   final List<Widget> children;
 
   @override
-  State<_FadeIndexedStack> createState() => _FadeIndexedStackState();
+  State<_TabStack> createState() => _TabStackState();
 }
 
-class _FadeIndexedStackState extends State<_FadeIndexedStack>
+class _TabStackState extends State<_TabStack>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 260),
+    duration: const Duration(milliseconds: 220),
     value: 1,
   );
-  late final _fade =
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut);
-  late final _rise = Tween(begin: const Offset(0, 0.015), end: Offset.zero)
-      .animate(
-          CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-
-  static const _still = AlwaysStoppedAnimation(Offset.zero);
+  late final _rise =
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
 
   @override
-  void didUpdateWidget(_FadeIndexedStack old) {
+  void didUpdateWidget(_TabStack old) {
     super.didUpdateWidget(old);
     if (old.index != widget.index) {
       if (MediaQuery.disableAnimationsOf(context)) {
@@ -137,6 +135,7 @@ class _FadeIndexedStackState extends State<_FadeIndexedStack>
 
   @override
   void dispose() {
+    _rise.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -148,12 +147,9 @@ class _FadeIndexedStackState extends State<_FadeIndexedStack>
       children: [
         // Every tab is wrapped alike, so switching keeps each one's state.
         for (var i = 0; i < widget.children.length; i++)
-          FadeTransition(
-            opacity: i == widget.index ? _fade : kAlwaysCompleteAnimation,
-            child: SlideTransition(
-              position: i == widget.index ? _rise : _still,
-              child: widget.children[i],
-            ),
+          TabEntrance(
+            animation: i == widget.index ? _rise : kAlwaysCompleteAnimation,
+            child: widget.children[i],
           ),
       ],
     );

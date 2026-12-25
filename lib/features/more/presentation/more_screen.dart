@@ -32,84 +32,87 @@ class MoreScreen extends ConsumerWidget {
             subtitle: 'Study smarter beyond past papers',
           ),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen,
-                AppSpacing.screen,
-                AppSpacing.screen,
-                AppSpacing.spaceLg,
-              ),
-              children: [
-                const Text('Your study tools',
-                    style: AppTypography.typeHeading2),
-                const SizedBox(height: AppSpacing.spaceXs),
-                Text(
-                  'Different ways to review and understand each subject.',
-                  style: AppTypography.typeBody
-                      .copyWith(color: AppColors.colorTextSecondary),
+            child: TabRise(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  AppSpacing.screen,
+                  AppSpacing.screen,
+                  AppSpacing.spaceLg,
                 ),
-                const SizedBox(height: AppSpacing.spaceMd),
-                _Grid(
-                  tools: [
-                    _Tool(
-                      isComing: false,
-                      icon: Icons.bookmark_outline_rounded,
-                      title: 'Saved questions',
-                      detail: saved == 1 ? '1 question' : '$saved questions',
-                      onTap: overview == null
-                          ? null
-                          : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      SavedQuestionsScreen(overview: overview),
+                children: [
+                  const Text('Your study tools',
+                      style: AppTypography.typeHeading2),
+                  const SizedBox(height: AppSpacing.spaceXs),
+                  Text(
+                    'Different ways to review and understand each subject.',
+                    style: AppTypography.typeBody
+                        .copyWith(color: AppColors.colorTextSecondary),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMd),
+                  _Grid(
+                    tools: [
+                      _Tool(
+                        isComing: false,
+                        icon: Icons.bookmark_outline_rounded,
+                        title: 'Saved questions',
+                        detail: saved == 1 ? '1 question' : '$saved questions',
+                        onTap: overview == null
+                            ? null
+                            : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => SavedQuestionsScreen(
+                                        overview: overview),
+                                  ),
                                 ),
-                              ),
-                    ),
-                    _Tool(
-                      isComing: false,
-                      icon: Icons.replay_rounded,
-                      title: 'Your mistakes',
-                      detail: mistakes == 0
-                          ? 'Nothing to redo yet'
-                          : mistakes == 1
-                              ? '1 question to get right'
-                              : '$mistakes questions to get right',
-                      onTap: overview == null || mistakes == 0
-                          ? null
-                          : () => openMistakes(context, ref, overview),
-                    ),
-                    const _Tool(
-                      icon: Icons.style_outlined,
-                      title: 'Flashcards',
-                      detail: 'Review important concepts',
-                    ),
-                    const _Tool(
-                      icon: Icons.account_tree_outlined,
-                      title: 'Mind maps',
-                      detail: 'Explore visual summaries',
-                    ),
-                    const _Tool(
-                      icon: Icons.sticky_note_2_outlined,
-                      title: 'Notes',
-                      detail: 'Keep your own study notes',
-                    ),
-                    const _Tool(
-                      icon: Icons.menu_book_outlined,
-                      title: 'Study resources',
-                      detail: 'Browse revision materials',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.spaceLg),
-                const Text('Online practice',
-                    style: AppTypography.typeHeading3),
-                const SizedBox(height: AppSpacing.spaceSm),
-                const _WideTool(
-                  icon: Icons.language_rounded,
-                  title: 'Pilot exams',
-                  detail: 'Timed mock exams, taken online with other students',
-                ),
-              ],
+                      ),
+                      _Tool(
+                        isComing: false,
+                        icon: Icons.replay_rounded,
+                        title: 'Your mistakes',
+                        detail: mistakes == 0
+                            ? 'Nothing to redo yet'
+                            : mistakes == 1
+                                ? '1 question to get right'
+                                : '$mistakes questions to get right',
+                        onTap: overview == null || mistakes == 0
+                            ? null
+                            : () => openMistakes(context, ref, overview),
+                      ),
+                      const _Tool(
+                        icon: Icons.style_outlined,
+                        title: 'Flashcards',
+                        detail: 'Review important concepts',
+                      ),
+                      const _Tool(
+                        icon: Icons.account_tree_outlined,
+                        title: 'Mind maps',
+                        detail: 'Explore visual summaries',
+                      ),
+                      const _Tool(
+                        icon: Icons.sticky_note_2_outlined,
+                        title: 'Notes',
+                        detail: 'Keep your own study notes',
+                      ),
+                      const _Tool(
+                        icon: Icons.menu_book_outlined,
+                        title: 'Study resources',
+                        detail: 'Browse revision materials',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.spaceLg),
+                  const Text('Online practice',
+                      style: AppTypography.typeHeading3),
+                  const SizedBox(height: AppSpacing.spaceSm),
+                  const _WideTool(
+                    icon: Icons.language_rounded,
+                    title: 'Pilot exams',
+                    detail:
+                        'Timed mock exams, taken online with other students',
+                  ),
+                ],
+              ),
             ),
           ),
         ],
