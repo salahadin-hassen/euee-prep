@@ -1156,7 +1156,7 @@ The placements were made from the books' contents pages and the questions, with 
 
 Status: Proposed (one sample: Grade 12 Chemistry Unit 1)
 
-A note is `assets/notes/<subject>-<grade>-<unit>.json`: headings, text, formulas, lists, tables and cards, with small marks for bold, subscript and superscript. More, Notes lists them by subject and grade, and a unit whose file exists shows "Read note"; the note ends in that unit's questions. No markdown or maths package is needed.
+A note is `assets/notes/<subject>-<grade>-<unit>.json`: an intro and titled sections of text, formulas, lists, tables, terms and worked examples, with small marks for bold, subscript and superscript. More, Notes lists them by subject and grade, and a unit whose file exists shows "Read note"; the note ends in that unit's questions. No markdown or maths package is needed.
 
 Notes are original writing. The textbooks are under copyright and nothing is copied from them. They are written with AI help and need a teacher's check before release.
 

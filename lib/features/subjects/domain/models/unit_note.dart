@@ -3,12 +3,22 @@
 ///
 /// Text may hold `**bold**`, `_{subscript}` and `^{superscript}`.
 class UnitNote {
-  const UnitNote(this.blocks);
+  const UnitNote({this.intro = const [], required this.sections});
 
-  factory UnitNote.fromJson(Map<String, dynamic> json) =>
-      UnitNote(_blocks(json['blocks']));
+  factory UnitNote.fromJson(Map<String, dynamic> json) => UnitNote(
+        intro: _blocks(json['intro']),
+        sections: [
+          for (final section in json['sections'] as List)
+            NoteSection(
+              (section as Map<String, dynamic>)['title'] as String,
+              _blocks(section['blocks']),
+            ),
+        ],
+      );
 
-  final List<NoteBlock> blocks;
+  /// Before the first section.
+  final List<NoteBlock> intro;
+  final List<NoteSection> sections;
 
   /// The name a unit's note is filed under.
   static String keyOf(String subjectSlug, int grade, int unit) =>
@@ -21,26 +31,39 @@ List<NoteBlock> _blocks(Object? json) =>
 List<String> _strings(Object? json) => (json as List).cast<String>();
 
 NoteBlock _block(Map<String, dynamic> json) => switch (json) {
-      {'heading': final String text} => NoteHeading(text),
       {'text': final String text} => NoteParagraph(text),
-      {'formula': final List<dynamic> lines} => NoteFormula(_strings(lines)),
+      {'exam': final String text} => NoteExam(text),
+      {'formula': final List<dynamic> lines, 'label': final String label} =>
+        NoteFormula(label, _strings(lines)),
       {'bullets': final List<dynamic> items} => NoteList(_strings(items)),
       {'steps': final List<dynamic> items} =>
         NoteList(_strings(items), isNumbered: true),
+      {'points': final List<dynamic> points} => NotePoints([
+          for (final point in points)
+            if (_strings(point) case [final title, final detail])
+              (title: title, detail: detail)
+            else
+              throw FormatException('A point is a title and a detail: $point'),
+        ]),
       {'table': final List<dynamic> rows} =>
         NoteTable([for (final row in rows) _strings(row)]),
-      {'card': final String title, 'blocks': final List<dynamic> blocks} =>
-        NoteCard(title, _blocks(blocks)),
+      {
+        'example': final String title,
+        'blocks': final List<dynamic> blocks,
+        'answer': final String answer,
+      } =>
+        NoteExample(title, _blocks(blocks), answer),
       _ => throw FormatException('Unknown note block: ${json.keys}'),
     };
 
-sealed class NoteBlock {
-  const NoteBlock();
+class NoteSection {
+  const NoteSection(this.title, this.blocks);
+  final String title;
+  final List<NoteBlock> blocks;
 }
 
-class NoteHeading extends NoteBlock {
-  const NoteHeading(this.text);
-  final String text;
+sealed class NoteBlock {
+  const NoteBlock();
 }
 
 class NoteParagraph extends NoteBlock {
@@ -48,8 +71,15 @@ class NoteParagraph extends NoteBlock {
   final String text;
 }
 
+/// What past papers asked from this unit, and so what to learn first.
+class NoteExam extends NoteBlock {
+  const NoteExam(this.text);
+  final String text;
+}
+
 class NoteFormula extends NoteBlock {
-  const NoteFormula(this.lines);
+  const NoteFormula(this.label, this.lines);
+  final String label;
   final List<String> lines;
 }
 
@@ -59,16 +89,23 @@ class NoteList extends NoteBlock {
   final bool isNumbered;
 }
 
+/// Terms or mistakes, each with a line of explanation.
+class NotePoints extends NoteBlock {
+  const NotePoints(this.points);
+  final List<({String title, String detail})> points;
+}
+
 /// The first row names the columns.
 class NoteTable extends NoteBlock {
   const NoteTable(this.rows);
   final List<List<String>> rows;
 }
 
-class NoteCard extends NoteBlock {
-  const NoteCard(this.title, this.blocks);
+class NoteExample extends NoteBlock {
+  const NoteExample(this.title, this.blocks, this.answer);
   final String title;
   final List<NoteBlock> blocks;
+  final String answer;
 }
 
 enum NoteScript { none, sub, sup }
