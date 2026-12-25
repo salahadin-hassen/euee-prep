@@ -1,0 +1,40 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Further on Sets"
+  },
+  {
+   "unit": 2,
+   "title": "The Number System"
+  },
+  {
+   "unit": 3,
+   "title": "Solving Equations"
+  },
+  {
+   "unit": 4,
+   "title": "Solving Inequalities"
+  },
+  {
+   "unit": 5,
+   "title": "Introduction to Trigonometry"
+  },
+  {
+   "unit": 6,
+   "title": "Regular Polygons"
+  },
+  {
+   "unit": 7,
+   "title": "Congruency and Similarity"
+  },
+  {
+   "unit": 8,
+   "title": "Vectors in Two Dimensions"
+  },
+  {
+   "unit": 9,
+   "title": "Statistics and Probability"
+  }
+ ]
+}

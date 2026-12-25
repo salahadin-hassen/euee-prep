@@ -1,0 +1,24 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Sequences and Series"
+  },
+  {
+   "unit": 2,
+   "title": "Introduction to Calculus"
+  },
+  {
+   "unit": 3,
+   "title": "Statistics"
+  },
+  {
+   "unit": 4,
+   "title": "Introduction to Linear Programming"
+  },
+  {
+   "unit": 5,
+   "title": "Mathematical Applications in Business"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Relations and Functions"
+  },
+  {
+   "unit": 2,
+   "title": "Polynomial Functions"
+  },
+  {
+   "unit": 3,
+   "title": "Exponential and Logarithmic Functions"
+  },
+  {
+   "unit": 4,
+   "title": "Trigonometric Functions"
+  },
+  {
+   "unit": 5,
+   "title": "Circles"
+  },
+  {
+   "unit": 6,
+   "title": "Solid Figures"
+  },
+  {
+   "unit": 7,
+   "title": "Coordinate Geometry"
+  }
+ ]
+}

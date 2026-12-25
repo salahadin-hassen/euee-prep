@@ -1,0 +1,36 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Relations and Functions"
+  },
+  {
+   "unit": 2,
+   "title": "Rational Expressions and Rational Functions"
+  },
+  {
+   "unit": 3,
+   "title": "Matrices"
+  },
+  {
+   "unit": 4,
+   "title": "Determinants and Their Properties"
+  },
+  {
+   "unit": 5,
+   "title": "Vectors"
+  },
+  {
+   "unit": 6,
+   "title": "Transformations of the Plane"
+  },
+  {
+   "unit": 7,
+   "title": "Statistics"
+  },
+  {
+   "unit": 8,
+   "title": "Probability"
+  }
+ ]
+}
