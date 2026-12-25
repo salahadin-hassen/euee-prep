@@ -20,19 +20,10 @@ class SubjectListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final streamId = ref.watch(preferredStreamIdProvider).valueOrNull;
-    final stream = (ref.watch(allStreamsProvider).valueOrNull ?? const [])
-        .where((s) => s.id == streamId)
-        .firstOrNull;
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
       body: HeaderPage(
-        header: AppHeader(
-          title: 'Subjects',
-          subtitle: stream == null
-              ? 'Past papers by subject'
-              : '${streamDisplayName(stream.slug)}, past papers by subject',
-        ),
+        header: const AppHeader.tab(),
         child: AsyncView(
           value: ref.watch(preferredStreamIdProvider),
           onRetry: () => ref.invalidate(preferredStreamIdProvider),

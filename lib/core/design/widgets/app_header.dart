@@ -34,6 +34,16 @@ class AppHeader extends StatelessWidget {
     this.bottom,
   });
 
+  /// The same quiet header on every tab: only the app's name. The bottom bar
+  /// already says which tab is open, and nothing moves up here on a switch.
+  const AppHeader.tab({super.key})
+      : title = 'EUEE Prep',
+        subtitle = null,
+        leading = HeaderLeading.menu,
+        actions = const [],
+        child = null,
+        bottom = null;
+
   final String title;
   final String? subtitle;
   final HeaderLeading leading;
@@ -75,7 +85,11 @@ class AppHeader extends StatelessWidget {
                   lead == null ? AppSpacing.screen : AppSpacing.spaceXs,
                   AppSpacing.spaceSm,
                   AppSpacing.spaceXs,
-                  child == null ? AppSpacing.spaceMd : 0,
+                  child != null
+                      ? 0
+                      : subtitle == null
+                          ? AppSpacing.spaceSm
+                          : AppSpacing.spaceMd,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

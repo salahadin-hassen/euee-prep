@@ -54,6 +54,7 @@ void main() {
             reason: '$tab, frame $frame');
       }
       await tester.pumpAndSettle();
+      expect(find.text('EUEE Prep'), findsOneWidget, reason: '$tab header');
     }
   });
 }

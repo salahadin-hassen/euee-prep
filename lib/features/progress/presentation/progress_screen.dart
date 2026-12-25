@@ -29,10 +29,7 @@ class ProgressScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.colorBackground,
       body: HeaderPage(
-        header: const AppHeader(
-          title: 'Progress',
-          subtitle: 'How your study is going',
-        ),
+        header: const AppHeader.tab(),
         child: AsyncView(
           value: ref.watch(preferredStreamIdProvider),
           onRetry: () => ref.invalidate(preferredStreamIdProvider),

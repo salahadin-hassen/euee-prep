@@ -64,7 +64,7 @@ the navy card and sheets 20, bubbles round.
 | `PageTitle`, `SectionTitle` | Tab titles and group titles |
 | `AnswerBubble`, `AnswerSheetGrid`, `AnswerSheetMap` | The answer sheet in its three sizes |
 | `StatusMessage`, `AsyncView`, `CardListSkeleton` | Empty, loading and failed states, always with a next step |
-| `AppHeader`, `HeaderPage`, `AppMenu` | The navy band on every tab and screen: menu (three bars) or back, title, subtitle; `AppMenu` opens the side menu |
+| `AppHeader`, `HeaderPage`, `AppMenu` | The navy band on every tab and screen: menu (three bars) or back, title, subtitle; `AppMenu` opens the side menu. The four tabs share `AppHeader.tab`: only "EUEE Prep", since the bottom bar names the tab |
 | `AppBottomNav` | Home, Subjects, Progress, More; the tinted pill slides to the chosen tab. Tabs swap at once with a solid header; only the content under it settles up (`TabRise`). Never fade a whole tab: the page shows through the navy header as a white flash |
 
 ## Behaviour
@@ -74,8 +74,9 @@ the navy card and sheets 20, bubbles round.
   number in bold over a coloured rule (blue, gold when flagged, green or red
   once marked), the question, then the options as full-width radio rows. The
   chosen row is tinted across the card.
-* The navy header shows the clock in large figures (or the paper's name when
-  no clock is shown), where the student is and how many are answered, and
+* The navy header shows the paper's name, then one small line: the clock and
+  where the student is (and how many are answered while no clock is shown).
+  The clock is caption-sized so it does not pull the eye off the question. The header has
   three actions: show or hide the clock, hand in or finish (the check mark),
   and the question list, which jumps anywhere and filters to blank, flagged
   or wrong questions.

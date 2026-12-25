@@ -20,7 +20,7 @@ class PracticeTimer extends StatelessWidget {
     super.key,
     required this.seconds,
     this.totalSeconds,
-    this.isLarge = false,
+    this.onNavy = false,
   });
 
   final int seconds;
@@ -28,8 +28,9 @@ class PracticeTimer extends StatelessWidget {
   /// Set when counting down.
   final int? totalSeconds;
 
-  /// Large white figures, for the navy paper header.
-  final bool isLarge;
+  /// Plain small figures for the navy paper header: easy to find, easy to
+  /// ignore while reading.
+  final bool onNavy;
 
   @override
   Widget build(BuildContext context) {
@@ -37,17 +38,14 @@ class PracticeTimer extends StatelessWidget {
     final isLast = total != null && seconds <= 5 * 60;
     final isLow = total != null && seconds < total / 10;
     final text = formatClock(seconds);
-    if (isLarge) {
+    if (onNavy) {
       return Semantics(
         label: total == null ? 'Time spent $text' : 'Time left $text',
         excludeSemantics: true,
         child: Text(
           text,
           maxLines: 1,
-          style: TextStyle(
-            fontFamily: AppTypography.fontUi,
-            fontSize: 28,
-            height: 1.1,
+          style: AppTypography.typeCaption.copyWith(
             fontWeight: FontWeight.w600,
             fontFeatures: AppTypography.tabularFigures,
             color: isLast

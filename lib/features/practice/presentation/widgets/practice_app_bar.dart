@@ -4,10 +4,9 @@ import 'package:flutter/services.dart';
 import '../../../../core/design/tokens.dart';
 import 'practice_timer.dart';
 
-/// The navy band over a paper: the clock in large figures, where the
-/// student is, and the actions.
-///
-/// With the clock hidden, or none running, the paper's name takes its place.
+/// The navy band over a paper: its name, then one small line with the clock
+/// and where the student is, and the actions. The question is what should be
+/// read, so the clock stays small and only changes colour when time is short.
 class PracticeAppBar extends StatelessWidget {
   const PracticeAppBar({
     super.key,
@@ -75,31 +74,40 @@ class PracticeAppBar extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (showClock)
-                        PracticeTimer(
-                          seconds: seconds!,
-                          totalSeconds: totalSeconds,
-                          isLarge: true,
-                        )
-                      else
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.typeHeading2.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
                       Text(
-                        '${currentIndex + 1} of $totalQuestions, '
-                        '$answeredCount answered',
-                        semanticsLabel: 'Question ${currentIndex + 1} of '
-                            '$totalQuestions, $answeredCount answered',
-                        maxLines: 2,
-                        style: AppTypography.typeCaption.copyWith(
-                          color: faded,
-                          fontFeatures: AppTypography.tabularFigures,
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.typeHeading3.copyWith(
+                          color: Colors.white,
                         ),
+                      ),
+                      const SizedBox(height: 2),
+                      // Wraps instead of clipping when the text is large.
+                      Wrap(
+                        spacing: AppSpacing.spaceMs,
+                        children: [
+                          if (showClock)
+                            PracticeTimer(
+                              seconds: seconds!,
+                              totalSeconds: totalSeconds,
+                              onNavy: true,
+                            ),
+                          Text(
+                            // The count of answers gives way to the clock;
+                            // the question navigator always has it.
+                            showClock
+                                ? '${currentIndex + 1} of $totalQuestions'
+                                : '${currentIndex + 1} of $totalQuestions, '
+                                    '$answeredCount answered',
+                            semanticsLabel: 'Question ${currentIndex + 1} of '
+                                '$totalQuestions, $answeredCount answered',
+                            style: AppTypography.typeCaption.copyWith(
+                              color: faded,
+                              fontFeatures: AppTypography.tabularFigures,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

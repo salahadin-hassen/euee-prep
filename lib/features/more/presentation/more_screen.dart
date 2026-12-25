@@ -27,10 +27,7 @@ class MoreScreen extends ConsumerWidget {
       backgroundColor: AppColors.colorBackground,
       body: Column(
         children: [
-          const AppHeader(
-            title: 'More',
-            subtitle: 'Study smarter beyond past papers',
-          ),
+          const AppHeader.tab(),
           Expanded(
             child: TabRise(
               child: ListView(
