@@ -210,7 +210,11 @@ void main() {
         ),
         unitNoteKeysProvider.overrideWith((ref) => {'biology-9-1'}),
         unitNoteProvider.overrideWith(
-          (ref, key) => const UnitNote([NoteParagraph('All about cells')]),
+          (ref, key) => const UnitNote(
+            sections: [
+              NoteSection('Cells', [NoteParagraph('All about cells')]),
+            ],
+          ),
         ),
       ],
       child: const MaterialApp(

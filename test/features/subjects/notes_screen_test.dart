@@ -37,7 +37,11 @@ void main() {
           unitNoteKeysProvider
               .overrideWith((ref) => {'chemistry-12-1', 'chemistry-11-1'}),
           unitNoteProvider.overrideWith(
-            (ref, key) => UnitNote([NoteParagraph('Text of $key')]),
+            (ref, key) => UnitNote(
+              sections: [
+                NoteSection('One', [NoteParagraph('Text of $key')]),
+              ],
+            ),
           ),
         ],
         child: MaterialApp(
@@ -85,5 +89,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Text of chemistry-12-1'), findsOneWidget);
     expect(find.textContaining('Practise'), findsNothing);
+
+    double size() => tester.getSize(find.text('Text of chemistry-12-1')).height;
+    final normal = size();
+    await tester.tap(find.byTooltip('Text size'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Largest'));
+    await tester.pumpAndSettle();
+    expect(size(), greaterThan(normal));
+    expect(await database.getSetting('note_text_scale'), '1.3');
   });
 }

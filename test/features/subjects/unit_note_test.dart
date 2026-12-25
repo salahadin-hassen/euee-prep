@@ -21,9 +21,10 @@ void main() {
   test('an unknown block is an error, not a gap in the note', () {
     expect(
       () => UnitNote.fromJson({
-        'blocks': [
-          {'heading ': 'x'},
+        'intro': [
+          {'txt': 'x'},
         ],
+        'sections': <Object>[],
       }),
       throwsFormatException,
     );
@@ -65,7 +66,15 @@ void main() {
         home: MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
           child: Scaffold(
-            body: SingleChildScrollView(child: NoteView(blocks: note.blocks)),
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  NoteView(blocks: note.intro),
+                  for (final section in note.sections)
+                    NoteSectionView(number: 1, section: section),
+                ],
+              ),
+            ),
           ),
         ),
       ));

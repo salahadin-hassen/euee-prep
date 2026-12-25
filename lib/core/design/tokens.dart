@@ -132,6 +132,17 @@ class AppTypography {
     color: AppColors.colorTextPrimary,
   );
 
+  /// Study notes. Not [typeReading]: its font file has no bold of its own,
+  /// and notes lean on bold.
+  static const TextStyle typeNote = TextStyle(
+    fontFamily: fontUi,
+    fontSize: 17,
+    height: 1.6,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w400,
+    color: AppColors.colorTextPrimary,
+  );
+
   /// The question itself.
   static const TextStyle typeQuestion = TextStyle(
     fontFamily: fontUi,
