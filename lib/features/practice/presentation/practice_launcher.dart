@@ -7,6 +7,7 @@ import '../../content/domain/models/exam.dart';
 import '../../entitlements/domain/services/paper_access_policy.dart';
 import '../../progress/data/study_store.dart';
 import '../../progress/domain/models/study_overview.dart';
+import '../../subjects/domain/models/subject.dart';
 import 'models/practice_models.dart';
 import 'models/question_mapper.dart';
 import 'practice_screen.dart';
@@ -150,8 +151,7 @@ Future<List<QuestionUiModel>> loadQuestionSet(
   List<int> questionIds,
   StudyOverview overview,
 ) async {
-  final locked =
-      await lockedExamIds(ref, overview.papers.map((p) => p.exam));
+  final locked = await lockedExamIds(ref, overview.papers.map((p) => p.exam));
   final paperByQuestion = {
     for (final paper in overview.papers)
       if (!locked.contains(paper.exam.id))
@@ -173,20 +173,28 @@ Future<List<QuestionUiModel>> loadQuestionSet(
 /// How many questions one mistakes session holds. Short enough to finish.
 const mistakesPerSession = 20;
 
-/// Practises the most recent mistakes again. A question leaves the list once
-/// it is answered right.
+/// Practises the most recent mistakes again, all of them or one [subject]'s.
+/// A question leaves the list once it is answered right.
 Future<void> openMistakes(
   BuildContext context,
   WidgetRef ref,
-  StudyOverview overview,
-) async {
+  StudyOverview overview, {
+  Subject? subject,
+}) async {
+  final ids = subject == null
+      ? overview.mistakeQuestionIds
+      : overview.mistakesBySubject[subject.id] ?? const <int>[];
   final questions = await loadQuestionSet(
     ref,
-    overview.mistakeQuestionIds.take(mistakesPerSession).toList(),
+    ids.take(mistakesPerSession).toList(),
     overview,
   );
   if (questions.isEmpty || !context.mounted) return;
-  await openQuestions(context, questions, title: 'Your mistakes');
+  await openQuestions(
+    context,
+    questions,
+    title: subject == null ? 'Your mistakes' : '${subject.title} mistakes',
+  );
 }
 
 Future<void> openQuestions(

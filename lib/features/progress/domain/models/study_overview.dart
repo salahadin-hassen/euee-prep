@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart';
+
 import '../../../content/domain/models/exam.dart';
 import '../../../content/domain/models/question.dart';
 import '../../../subjects/domain/models/subject.dart';
@@ -66,6 +68,26 @@ class SubjectStats {
       answeredCount == 0 ? null : correctCount / answeredCount;
 }
 
+/// Every answer given in one stretch of seven days.
+class StudyWeek {
+  const StudyWeek({
+    required this.weeksAgo,
+    required this.answered,
+    required this.correct,
+  });
+
+  /// Fewer answers than this say little about how the week went.
+  static const minAnswers = 10;
+
+  /// 0 is the last seven days.
+  final int weeksAgo;
+  final int answered;
+  final int correct;
+
+  /// 0.0–1.0, or null with too few answers to tell.
+  double? get accuracy => answered < minAnswers ? null : correct / answered;
+}
+
 /// Everything Home, Subjects and Progress say about one stream, worked out
 /// from the exam and attempt rows each time and never stored.
 class StudyOverview {
@@ -74,7 +96,12 @@ class StudyOverview {
     required this.papers,
     required this.stats,
     required this.mistakeQuestionIds,
+    this.mistakesBySubject = const {},
+    this.weeks = const [],
   });
+
+  /// How many weeks [weeks] looks back over.
+  static const weekCount = 5;
 
   factory StudyOverview.compute({
     required List<Subject> subjects,
@@ -138,8 +165,12 @@ class StudyOverview {
 
     final stats = <int, SubjectStats>{};
     final mistakes = <Attempt>[];
+    final subjectOf = <int, int>{};
     for (final subject in subjects) {
       final ids = questionIdsBySubject[subject.id] ?? const <int>{};
+      for (final id in ids) {
+        subjectOf[id] = subject.id;
+      }
       final latest = [
         for (final id in ids)
           if (latestByQuestion[id] != null) latestByQuestion[id]!,
@@ -154,11 +185,41 @@ class StudyOverview {
     }
     mistakes.sort((a, b) => b.attemptedAt.compareTo(a.attemptedAt));
 
+    final mistakeIds = [
+      for (final a in mistakes) aliases.question(a.questionId),
+    ];
+    final mistakesBySubject = <int, List<int>>{};
+    for (final id in mistakeIds) {
+      mistakesBySubject.putIfAbsent(subjectOf[id]!, () => []).add(id);
+    }
+
+    final now = clock.now();
+    final answered = List.filled(weekCount, 0);
+    final correct = List.filled(weekCount, 0);
+    for (final attempt in attempts) {
+      if (!subjectOf.containsKey(aliases.question(attempt.questionId))) {
+        continue;
+      }
+      final at = DateTime.tryParse(attempt.attemptedAt);
+      if (at == null) continue;
+      final days = now.difference(at).inDays;
+      // A phone whose clock was ahead leaves answers "from the future".
+      final week = days < 0 ? 0 : days ~/ 7;
+      if (week >= weekCount) continue;
+      answered[week]++;
+      if (attempt.isCorrect) correct[week]++;
+    }
+
     return StudyOverview(
       subjects: subjects,
       papers: papers,
       stats: stats,
-      mistakeQuestionIds: [for (final a in mistakes) aliases.question(a.questionId)],
+      mistakeQuestionIds: mistakeIds,
+      mistakesBySubject: mistakesBySubject,
+      weeks: [
+        for (var i = weekCount - 1; i >= 0; i--)
+          StudyWeek(weeksAgo: i, answered: answered[i], correct: correct[i]),
+      ],
     );
   }
 
@@ -172,6 +233,12 @@ class StudyOverview {
 
   /// Questions whose latest answer was wrong, most recent first.
   final List<int> mistakeQuestionIds;
+
+  /// The same, by subject id. A subject without mistakes is absent.
+  final Map<int, List<int>> mistakesBySubject;
+
+  /// The last [weekCount] weeks, oldest first.
+  final List<StudyWeek> weeks;
 
   int get questionsAnswered =>
       stats.values.fold(0, (sum, s) => sum + s.answeredCount);
@@ -260,4 +327,3 @@ class VersionAliases {
   int question(int id) => _questions[id] ?? id;
   int exam(int id) => _exams[id] ?? id;
 }
-

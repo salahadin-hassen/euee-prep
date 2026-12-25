@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:drift/native.dart';
 import 'package:euee_prep/core/database/app_database.dart' as db;
 import 'package:euee_prep/features/content/domain/models/exam.dart';
@@ -29,6 +30,60 @@ Attempt _attempt(int question, bool correct, String at, {int exam = 1}) =>
     );
 
 void main() {
+  test('answers are counted by week, and a thin week gives no share', () {
+    final now = DateTime.utc(2026, 3, 30, 12);
+    String at(int days) => now.subtract(Duration(days: days)).toIso8601String();
+    final overview = withClock(
+      Clock.fixed(now),
+      () => StudyOverview.compute(
+        subjects: const [_biology],
+        exams: [_exam(1)],
+        attempts: [
+          for (var i = 0; i < 10; i++) _attempt(1, i < 6, at(8)),
+          for (var i = 0; i < 9; i++) _attempt(1, true, at(6)),
+          _attempt(1, true, at(-1)),
+          _attempt(1, true, at(35)),
+          _attempt(99, true, at(1)),
+        ],
+      ),
+    );
+    expect(overview.weeks.map((w) => w.weeksAgo), [4, 3, 2, 1, 0]);
+    expect(overview.weeks.map((w) => w.answered), [0, 0, 0, 10, 10]);
+    expect(overview.weeks.map((w) => w.accuracy), [null, null, null, 0.6, 1]);
+    expect(
+      const StudyWeek(weeksAgo: 0, answered: 9, correct: 9).accuracy,
+      isNull,
+    );
+  });
+
+  test('mistakes are also kept by subject', () {
+    const physics =
+        Subject(id: 2, streamId: 1, slug: 'physics', title: 'Physics');
+    final overview = StudyOverview.compute(
+      subjects: const [_biology, physics],
+      exams: [
+        _exam(1),
+        Exam(
+          id: 2,
+          sourcePackId: 'phy#1.0.0',
+          packLocalId: 'paper',
+          subjectId: 2,
+          examYearEc: 2017,
+          questionIds: const [4, 5],
+        ),
+      ],
+      attempts: [
+        _attempt(1, false, '2026-01-01T00:00:00Z'),
+        _attempt(4, false, '2026-01-02T00:00:00Z', exam: 2),
+        _attempt(5, true, '2026-01-03T00:00:00Z', exam: 2),
+      ],
+    );
+    expect(overview.mistakesBySubject, {
+      1: [1],
+      2: [4],
+    });
+  });
+
   test('the latest answer counts, and only wrong ones stay to practise', () {
     final overview = StudyOverview.compute(
       subjects: const [_biology],
@@ -73,7 +128,10 @@ void main() {
   test('an updated paper replaces the version before it', () {
     final overview = StudyOverview.compute(
       subjects: const [_biology],
-      exams: [_exam(1), _exam(2, pack: 'bio#1.1.0', questions: [4, 5])],
+      exams: [
+        _exam(1),
+        _exam(2, pack: 'bio#1.1.0', questions: [4, 5])
+      ],
       attempts: const [],
     );
     expect(overview.papers.single.exam.id, 2);
@@ -92,7 +150,8 @@ void main() {
         },
       ),
     );
-    final rows = await old.customSelect('SELECT id, slug, title FROM subjects').get();
+    final rows =
+        await old.customSelect('SELECT id, slug, title FROM subjects').get();
     expect(
       {for (final r in rows) r.read<int>('id'): r.read<String>('slug')},
       {1: 'sat', 3: 'sat'},

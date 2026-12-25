@@ -33,12 +33,12 @@ Future<void> main() async {
 
 /// Subject, year, questions, answered, share right, days since last touched.
 const _papers = [
-  ('physics', 2016, 50, 31, 0.52, 0),
-  ('mathematics', 2016, 65, 65, 0.63, 2),
-  ('biology', 2016, 100, 100, 0.84, 5),
-  ('chemistry', 2016, 80, 44, 0.59, 8),
-  ('english', 2016, 120, 120, 0.78, 12),
-  ('sat', 2016, 60, 18, 0.72, 17),
+  ('physics', 2016, 50, 31, 0.58, 0),
+  ('biology', 2016, 100, 100, 0.84, 2),
+  ('mathematics', 2016, 65, 65, 0.71, 8),
+  ('chemistry', 2016, 80, 44, 0.64, 10),
+  ('english', 2016, 120, 120, 0.62, 16),
+  ('sat', 2016, 60, 18, 0.56, 23),
   ('biology', 2015, 100, 0, 0.0, 0),
 ];
 

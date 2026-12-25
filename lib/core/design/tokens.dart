@@ -17,6 +17,9 @@ class AppColors {
   /// Blue behind a selected item or an icon.
   static const Color colorTint = Color(0xFFCFDFF9);
 
+  /// Earlier weeks in a chart, beside [colorSecondary] for the latest.
+  static const Color colorTrend = Color(0xFF8FAEDD);
+
   /// Gold: a flag, a saved question, the question to do next.
   static const Color colorAccent = Color(0xFFE5A33B);
   static const Color colorAccentTint = Color(0xFFFBF0DC);
