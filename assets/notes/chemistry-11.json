@@ -1,0 +1,637 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Atomic Structure and Periodic Properties of the Elements",
+   "intro": [
+    {
+     "exam": "24 questions came from this unit in the 2014 to 2018 papers. Electron configurations and quantum numbers come up nearly every year, followed by light, photon energy and the Bohr model. If time is short, start with quantum numbers and electron configuration."
+    }
+   ],
+   "sections": [
+    {
+     "title": "How the model of the atom grew",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Scientist",
+         "Model or discovery"
+        ],
+        [
+         "Dalton",
+         "tiny solid spheres that cannot be divided"
+        ],
+        [
+         "Thomson",
+         "electrons spread through a positive sphere"
+        ],
+        [
+         "Rutherford",
+         "a tiny positive nucleus with electrons around it"
+        ],
+        [
+         "Bohr",
+         "electrons in fixed orbits with fixed energies"
+        ],
+        [
+         "Schrödinger",
+         "electrons in orbitals, described by probability"
+        ]
+       ]
+      },
+      {
+       "text": "**The experiments behind them:**"
+      },
+      {
+       "bullets": [
+        "**Cathode rays (Thomson):** the same particles came from every metal, so electrons are in all atoms. He measured their charge-to-mass ratio.",
+        "**Oil drops (Millikan):** gave the charge of one electron, 1.6 × 10^{−19} C.",
+        "**Gold foil (Rutherford):** most alpha particles went straight through, so the atom is mostly empty. A few bounced back, so the nucleus is small, heavy and positive.",
+        "**Neutron (Chadwick):** fast neutral particles knocked out of beryllium."
+       ]
+      },
+      {
+       "text": "**What modern theory changed in Dalton's:**"
+      },
+      {
+       "table": [
+        [
+         "Dalton said",
+         "We now know"
+        ],
+        [
+         "Atoms cannot be divided",
+         "they contain protons, neutrons and electrons"
+        ],
+        [
+         "Atoms of an element are identical",
+         "isotopes have different masses"
+        ],
+        [
+         "Atoms combine in simple whole-number ratios",
+         "still correct"
+        ]
+       ]
+      },
+      {
+       "text": "**Radioactivity** is the breakdown of an unstable nucleus, which gives out radiation:"
+      },
+      {
+       "table": [
+        [
+         "Ray",
+         "What it is",
+         "Charge"
+        ],
+        [
+         "alpha (α)",
+         "helium nucleus",
+         "+2"
+        ],
+        [
+         "beta (β)",
+         "fast electron",
+         "−1"
+        ],
+        [
+         "gamma (γ)",
+         "high-energy radiation",
+         "0"
+        ]
+       ]
+      },
+      {
+       "text": "Gamma rays pass through matter best. Alpha particles are stopped by paper."
+      }
+     ]
+    },
+    {
+     "title": "Particles, isotopes and average mass",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Atomic number (Z)",
+         "The number of protons. It decides which element it is."
+        ],
+        [
+         "Mass number (A)",
+         "Protons + neutrons. So neutrons = A − Z."
+        ],
+        [
+         "Isotopes",
+         "Atoms of one element with different numbers of neutrons. Their chemistry is almost the same."
+        ],
+        [
+         "Ions",
+         "A positive ion has lost electrons. A negative ion has gained them. The nucleus does not change."
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "average = sum of (mass × fraction of each isotope)"
+       ],
+       "label": "Average atomic mass"
+      },
+      {
+       "example": "average mass of chlorine",
+       "blocks": [
+        {
+         "text": "Chlorine is 75.8% Cl-35 and 24.2% Cl-37. Find its average atomic mass."
+        },
+        {
+         "steps": [
+          "35 × 0.758 = 26.53",
+          "37 × 0.242 = 8.95",
+          "Add: 26.53 + 8.95"
+         ]
+        }
+       ],
+       "answer": "35.5"
+      }
+     ]
+    },
+    {
+     "title": "Light and photons",
+     "blocks": [
+      {
+       "text": "Light is a wave **and** a stream of particles called photons."
+      },
+      {
+       "formula": [
+        "c = λ × ν",
+        "E = h × ν = h × c / λ",
+        "c = 3.00 × 10^{8} m/s",
+        "h = 6.63 × 10^{−34} J s"
+       ],
+       "label": "The two equations for light"
+      },
+      {
+       "bullets": [
+        "λ (wavelength) and ν (frequency) are **inversely** related. One goes up and the other goes down.",
+        "Photon energy is **directly** proportional to frequency.",
+        "All electromagnetic waves have the same speed in a vacuum."
+       ]
+      },
+      {
+       "text": "**From low energy to high:** radio, microwave, infrared, visible (red to violet), ultraviolet, X-ray, gamma."
+      },
+      {
+       "example": "energy of a photon",
+       "blocks": [
+        {
+         "text": "Find the frequency and photon energy of green light of 500 nm."
+        },
+        {
+         "steps": [
+          "λ = 500 × 10^{−9} m = 5.00 × 10^{−7} m",
+          "ν = 3.00 × 10^{8} / 5.00 × 10^{−7} = 6.00 × 10^{14} Hz",
+          "E = 6.63 × 10^{−34} × 6.00 × 10^{14}"
+         ]
+        }
+       ],
+       "answer": "6.00 × 10^{14} Hz and 3.98 × 10^{−19} J"
+      },
+      {
+       "careful": "Change nanometres to metres first: 1 nm = 10^{−9} m. If your frequency for visible light is not close to 10^{14} or 10^{15} Hz, you forgot this step."
+      },
+      {
+       "text": "**The photoelectric effect** shows that light is made of particles. Light knocks electrons out of a metal only if its **frequency** is high enough. Brighter light frees **more** electrons, but not faster ones."
+      },
+      {
+       "text": "**De Broglie** turned the idea around: moving particles also behave as waves. λ = h / (m × v). It matters only for very light things such as electrons."
+      }
+     ]
+    },
+    {
+     "title": "The Bohr model and spectra",
+     "blocks": [
+      {
+       "text": "Bohr's ideas for the hydrogen atom:"
+      },
+      {
+       "steps": [
+        "The electron moves only in certain circular orbits, each with a fixed energy.",
+        "While it stays in an orbit it gives out no energy.",
+        "It **absorbs** a photon to jump up and **emits** a photon when it falls."
+       ]
+      },
+      {
+       "formula": [
+        "E_{n} = −2.18 × 10^{−18} J / n^{2}",
+        "ΔE = 2.18 × 10^{−18} J × (1/n_{1}^{2} − 1/n_{2}^{2})"
+       ],
+       "label": "Energy of the hydrogen atom"
+      },
+      {
+       "text": "n_{1} is the lower level and n_{2} the higher one. n = 1 is the **ground state**. Anything above it is an excited state."
+      },
+      {
+       "text": "Because only certain jumps are possible, only certain colours come out. This is why atoms give a **line spectrum**, not a rainbow."
+      },
+      {
+       "table": [
+        [
+         "Series",
+         "Falls to",
+         "Region"
+        ],
+        [
+         "Lyman",
+         "n = 1",
+         "ultraviolet"
+        ],
+        [
+         "Balmer",
+         "n = 2",
+         "visible"
+        ],
+        [
+         "Paschen",
+         "n = 3",
+         "infrared"
+        ]
+       ]
+      },
+      {
+       "example": "a jump in hydrogen",
+       "blocks": [
+        {
+         "text": "An electron falls from n = 3 to n = 2. Find the energy and wavelength of the light."
+        },
+        {
+         "steps": [
+          "ΔE = 2.18 × 10^{−18} × (1/4 − 1/9) = 2.18 × 10^{−18} × 0.1389",
+          "ΔE = 3.03 × 10^{−19} J",
+          "λ = h × c / E = 6.63 × 10^{−34} × 3.00 × 10^{8} / 3.03 × 10^{−19} = 6.57 × 10^{−7} m"
+         ]
+        }
+       ],
+       "answer": "3.03 × 10^{−19} J, about 657 nm (red)"
+      },
+      {
+       "text": "**Where Bohr fails:** it works only for one-electron atoms such as H and He^{+}, and an electron does not really move on a fixed path."
+      },
+      {
+       "text": "**Heisenberg's uncertainty principle:** you cannot know exactly both the position and the momentum of an electron. So we speak of the **probability** of finding it. An **orbital** is the region where it is most likely to be."
+      }
+     ]
+    },
+    {
+     "title": "Quantum numbers",
+     "blocks": [
+      {
+       "text": "Four numbers describe each electron, like an address."
+      },
+      {
+       "table": [
+        [
+         "Number",
+         "Tells you",
+         "Allowed values"
+        ],
+        [
+         "n, principal",
+         "shell: size and energy",
+         "1, 2, 3, ..."
+        ],
+        [
+         "ℓ, angular",
+         "subshell: shape",
+         "0 to n − 1"
+        ],
+        [
+         "m_{ℓ}, magnetic",
+         "direction in space",
+         "−ℓ to +ℓ"
+        ],
+        [
+         "m_{s}, spin",
+         "direction of spin",
+         "+1/2 or −1/2"
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Subshell",
+         "ℓ",
+         "Orbitals",
+         "Electrons"
+        ],
+        [
+         "s",
+         "0",
+         "1",
+         "2"
+        ],
+        [
+         "p",
+         "1",
+         "3",
+         "6"
+        ],
+        [
+         "d",
+         "2",
+         "5",
+         "10"
+        ],
+        [
+         "f",
+         "3",
+         "7",
+         "14"
+        ]
+       ]
+      },
+      {
+       "text": "An s orbital is a sphere, a p orbital is a dumbbell, and most d orbitals look like a four-leaf clover."
+      },
+      {
+       "formula": [
+        "orbitals in shell n = n^{2}",
+        "most electrons in shell n = 2n^{2}"
+       ],
+       "label": "Counting in a shell"
+      },
+      {
+       "example": "quantum numbers of an electron",
+       "blocks": [
+        {
+         "text": "Give possible quantum numbers for an electron in a 3p orbital."
+        },
+        {
+         "steps": [
+          "The 3 gives n = 3.",
+          "The p gives ℓ = 1.",
+          "m_{ℓ} can be −1, 0 or +1.",
+          "m_{s} can be +1/2 or −1/2."
+         ]
+        }
+       ],
+       "answer": "For example 3, 1, 0, +1/2"
+      },
+      {
+       "careful": "**ℓ can never equal n.** So 2d, 1p and 3f do not exist. When a question asks which set is not allowed, check ℓ against n first, then m_{ℓ} against ℓ."
+      }
+     ]
+    },
+    {
+     "title": "Electron configuration",
+     "blocks": [
+      {
+       "text": "Three rules put the electrons in place:"
+      },
+      {
+       "points": [
+        [
+         "Aufbau principle",
+         "Fill the lowest energy first."
+        ],
+        [
+         "Pauli exclusion principle",
+         "No two electrons in an atom have the same four quantum numbers. So an orbital holds two electrons at most, with opposite spins."
+        ],
+        [
+         "Hund's rule",
+         "In a subshell, put one electron in each orbital, spins the same way, before pairing any."
+        ]
+       ]
+      },
+      {
+       "text": "**Filling order:** 1s, 2s, 2p, 3s, 3p, **4s, 3d**, 4p, 5s, 4d, 5p, 6s, 4f, 5d, 6p"
+      },
+      {
+       "text": "Phosphorus (Z = 15) is 1s^{2} 2s^{2} 2p^{6} 3s^{2} 3p^{3}, or in short [Ne] 3s^{2} 3p^{3}."
+      },
+      {
+       "text": "**Two exceptions that are asked again and again:**"
+      },
+      {
+       "bullets": [
+        "Cr (Z = 24): [Ar] 4s^{1} 3d^{5}, not 4s^{2} 3d^{4}",
+        "Cu (Z = 29): [Ar] 4s^{1} 3d^{10}, not 4s^{2} 3d^{9}"
+       ]
+      },
+      {
+       "text": "A half-full or full d subshell is more stable."
+      },
+      {
+       "example": "configuration of an ion",
+       "blocks": [
+        {
+         "text": "Write the configuration of Co^{2+}. (Z = 27)"
+        },
+        {
+         "steps": [
+          "The atom is [Ar] 4s^{2} 3d^{7}.",
+          "Metals of the d-block lose their **4s** electrons first.",
+          "Take away two 4s electrons."
+         ]
+        }
+       ],
+       "answer": "[Ar] 3d^{7}"
+      },
+      {
+       "careful": "4s fills before 3d, but it also **empties** before 3d. Writing [Ar] 4s^{2} 3d^{5} for Co^{2+} is the usual mistake."
+      }
+     ]
+    },
+    {
+     "title": "The periodic table",
+     "blocks": [
+      {
+       "text": "**Modern periodic law:** the properties of elements repeat when they are arranged by **atomic number**."
+      },
+      {
+       "text": "**Finding the place from the configuration:**"
+      },
+      {
+       "bullets": [
+        "**Period** = the highest n.",
+        "**Block** = the subshell filled last.",
+        "**Group** of an s- or p-block element = number of outer s and p electrons. ns^{2}np^{4} is Group VIA."
+       ]
+      },
+      {
+       "table": [
+        [
+         "Block",
+         "Elements"
+        ],
+        [
+         "s",
+         "Groups IA and IIA"
+        ],
+        [
+         "p",
+         "Groups IIIA to VIIIA"
+        ],
+        [
+         "d",
+         "transition elements"
+        ],
+        [
+         "f",
+         "lanthanides and actinides"
+        ]
+       ]
+      },
+      {
+       "example": "finding the place",
+       "blocks": [
+        {
+         "text": "An element ends in 4s^{2} 3d^{10} 4p^{3}. Where is it?"
+        },
+        {
+         "steps": [
+          "Highest n is 4, so Period 4.",
+          "The last subshell is p, so it is in the p-block.",
+          "Outer electrons: 2 + 3 = 5."
+         ]
+        }
+       ],
+       "answer": "Period 4, Group VA (arsenic)"
+      }
+     ]
+    },
+    {
+     "title": "Trends in the periodic table",
+     "blocks": [
+      {
+       "text": "Two things explain every trend. **Across a period**, the nuclear charge grows while the shell stays the same, so electrons are pulled in more tightly. **Down a group**, each element has one more shell, so the outer electrons are farther away and better shielded."
+      },
+      {
+       "table": [
+        [
+         "Property",
+         "Across",
+         "Down"
+        ],
+        [
+         "Atomic radius",
+         "decreases",
+         "increases"
+        ],
+        [
+         "Ionization energy",
+         "increases",
+         "decreases"
+        ],
+        [
+         "Electron affinity",
+         "increases",
+         "decreases"
+        ],
+        [
+         "Electronegativity",
+         "increases",
+         "decreases"
+        ],
+        [
+         "Metallic character",
+         "decreases",
+         "increases"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Ionization energy",
+         "The energy needed to remove an electron from a gaseous atom. The second is always larger than the first."
+        ],
+        [
+         "Electron affinity",
+         "The energy change when a gaseous atom gains an electron. Chlorine releases the most."
+        ],
+        [
+         "Electronegativity",
+         "How strongly an atom pulls shared electrons. Fluorine is the highest at 4.0."
+        ]
+       ]
+      },
+      {
+       "text": "**Two dips in ionization energy:** B is lower than Be, because its 2p electron is easier to remove than a 2s. O is lower than N, because N has a stable half-full 2p and O has a pair that repel each other."
+      },
+      {
+       "text": "**Size of ions:** a cation is **smaller** than its atom and an anion is **larger**. If ions have the same number of electrons, the one with more protons is smaller:"
+      },
+      {
+       "text": "O^{2−} > F^{−} > Na^{+} > Mg^{2+}"
+      },
+      {
+       "text": "**Finding the group from ionization energies:** look for the big jump. If the third ionization energy is suddenly far larger than the second, two electrons left easily, so the element is in Group IIA."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "c = λν and E = hν. High frequency means short wavelength and high energy.",
+        "ℓ goes from 0 to n − 1. m_{ℓ} goes from −ℓ to +ℓ.",
+        "Cr is 4s^{1} 3d^{5} and Cu is 4s^{1} 3d^{10}.",
+        "Ions of d-block metals lose 4s first.",
+        "Across a period: smaller atoms, higher ionization energy."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Can an electron have n = 2, ℓ = 2, m_{ℓ} = 0, m_{s} = +1/2?",
+         "No. With n = 2, ℓ can only be 0 or 1."
+        ],
+        [
+         "How many unpaired electrons does a nitrogen atom have?",
+         "Three. Hund's rule puts one electron in each 2p orbital."
+        ],
+        [
+         "Which has the higher photon energy, red light or blue light?",
+         "Blue. Its frequency is higher."
+        ],
+        [
+         "How many electrons can the shell n = 3 hold?",
+         "18. That is 2 × 3^{2}."
+        ],
+        [
+         "Write the short configuration of Fe^{2+}. (Z = 26)",
+         "[Ar] 3d^{6}. The two 4s electrons leave first."
+        ],
+        [
+         "Arrange Na, Mg and K from smallest to largest atom.",
+         "Mg, Na, K. Mg is to the right of Na, and K has one more shell."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Chemical Bonding"
+  },
+  {
+   "unit": 3,
+   "title": "Physical States of Matter"
+  },
+  {
+   "unit": 4,
+   "title": "Chemical Kinetics"
+  },
+  {
+   "unit": 5,
+   "title": "Chemical Equilibrium"
+  },
+  {
+   "unit": 6,
+   "title": "Some Important Oxygen-Containing Organic Compounds"
+  }
+ ]
+}
