@@ -1,0 +1,378 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "History, Historiography and Human Evolution",
+   "intro": [
+    {
+     "exam": "28 questions came from this unit in the 2014 to 2017 papers. Nearly half were about the study of history and its sources. Most of the others were about human evolution and the Stone Age, and four were about how the first states began. Learn the difference between primary and secondary sources and the table of early humans first."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What history is",
+     "blocks": [
+      {
+       "text": "**History** is the systematic study of the human past, based on evidence. The word comes from the Greek **istoria**, \"inquiry\". **Herodotus** is called the father of history."
+      },
+      {
+       "text": "**Its first use is to help us understand the past.** From this other uses follow. History helps us to:"
+      },
+      {
+       "bullets": [
+        "understand the **present**, because today's problems have roots;",
+        "learn how to judge evidence and weigh different views;",
+        "know who we are, and respect others."
+       ]
+      },
+      {
+       "points": [
+        [
+         "Prehistory",
+         "The time **before writing**. We know it from tools, bones and other remains."
+        ],
+        [
+         "History (narrow sense)",
+         "The time since writing began, about 5,500 years ago."
+        ]
+       ]
+      },
+      {
+       "careful": "\"Prehistory\" does not mean \"before people\". People lived through all of it. They only had no writing."
+      }
+     ]
+    },
+    {
+     "title": "Sources of history",
+     "blocks": [
+      {
+       "table": [
+        [
+         "",
+         "Primary source",
+         "Secondary source"
+        ],
+        [
+         "Made",
+         "**at the time**, by people close to the event",
+         "**later**, using other sources"
+        ],
+        [
+         "Examples",
+         "**eyewitness reports**, letters, coins, inscriptions, tools",
+         "textbooks, articles, biographies"
+        ]
+       ]
+      },
+      {
+       "text": "**By form:** written, archaeological (material remains), and **oral** (told by people from memory)."
+      },
+      {
+       "text": "**Oral sources** are the key for peoples without old written records. For example, they are essential for the history of **southern Ethiopia**."
+      },
+      {
+       "text": "**Every source must be tested.** A historian asks: who made it, when, why, and does other evidence agree? This is **critical evaluation**, or source criticism."
+      },
+      {
+       "points": [
+        [
+         "Objectivity",
+         "Letting the evidence decide, and keeping one's own feelings and wishes out as far as possible."
+        ],
+        [
+         "Subjectivity",
+         "Letting personal feeling or interest shape the story."
+        ],
+        [
+         "Historiography",
+         "The history of how history has been written: its methods and its views."
+        ]
+       ]
+      },
+      {
+       "example": "which source is stronger?",
+       "blocks": [
+        {
+         "text": "A student studies the Battle of Adwa. Source A is a letter written by a soldier a week after it. Source B is a school book of 1995. Which is primary, and is it always right?"
+        },
+        {
+         "steps": [
+          "A was made at the time by a person who was there: primary.",
+          "B was written later from other works: secondary.",
+          "The soldier saw only a part of the battle and may exaggerate."
+         ]
+        }
+       ],
+       "answer": "A is primary, but it must still be checked against other sources"
+      }
+     ]
+    },
+    {
+     "title": "Writing Ethiopian history",
+     "blocks": [
+      {
+       "bullets": [
+        "Older works were **chronicles** of kings and lives of saints, written at court or in monasteries.",
+        "**Hiob Ludolf** (1624 to 1704) began Ethiopian studies in Europe.",
+        "Until the 1960s history was mostly about **kings, wars and the Christian north**. The heavy weight on **political history** is its main weakness.",
+        "**Since the 1960s** the field has widened, because historians learned to **collect and check oral sources**. The Department of History at the university in Addis Ababa was important in this."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Dividing time",
+     "blocks": [
+      {
+       "text": "**Periodization** cuts the past into ages, such as ancient, medieval and modern. It helps us to see what **changed** and what **continued**."
+      },
+      {
+       "table": [
+        [
+         "Way of counting",
+         "Note"
+        ],
+        [
+         "**BC / BCE**",
+         "counts **backward** to the start of the era"
+        ],
+        [
+         "**AD / CE**",
+         "counts **forward**"
+        ],
+        [
+         "**Hijra calendar**",
+         "begins in 622 AD"
+        ],
+        [
+         "**Ethiopian calendar**",
+         "7 to 8 years behind the Gregorian"
+        ]
+       ]
+      },
+      {
+       "example": "years between BC and AD",
+       "blocks": [
+        {
+         "text": "How many years passed from 44 BC to 476 AD?"
+        },
+        {
+         "steps": [
+          "Add the two numbers: 44 + 476 = 520.",
+          "There is no year 0, so take away 1."
+         ]
+        }
+       ],
+       "answer": "519 years"
+      }
+     ]
+    },
+    {
+     "title": "Human evolution",
+     "blocks": [
+      {
+       "text": "**Two views of human origin:** the **religious** view says that God created human beings. The **scientific** view, linked to **Charles Darwin** (1859), says that humans developed from earlier beings over millions of years by **natural selection and adaptation**."
+      },
+      {
+       "careful": "Darwin did **not** say that people came from today's monkeys. He said that they share an ancient common ancestor."
+      },
+      {
+       "table": [
+        [
+         "Species",
+         "Age (years ago)",
+         "Known for"
+        ],
+        [
+         "**Australopithecus**",
+         "about 4 to 2 million",
+         "walked upright; **small brain, large face**"
+        ],
+        [
+         "**Homo habilis**",
+         "about 2.4 to 1.5 million",
+         "\"handy person\"; Oldowan tools"
+        ],
+        [
+         "**Homo erectus**",
+         "about 1.9 million to 110,000",
+         "**left Africa**; fire; **Acheulean** hand axes"
+        ],
+        [
+         "**Neanderthals**",
+         "about 400,000 to 40,000",
+         "Europe, cold climate; buried the dead"
+        ],
+        [
+         "**Homo sapiens**",
+         "from about 300,000",
+         "modern humans"
+        ]
+       ]
+      },
+      {
+       "text": "**Ethiopia and human origins.** The **Awash and Omo valleys** are the richest places."
+      },
+      {
+       "bullets": [
+        "**Ardipithecus ramidus** (\"Ardi\"), 4.4 million years, Aramis.",
+        "**Australopithecus afarensis:** \"**Lucy**\" (Dinknesh), 3.2 million years, **Hadar**, found in 1974. \"Selam\", Dikika.",
+        "Homo sapiens at **Omo Kibish** (about 200,000 years or more) and **Herto** (160,000 years)."
+       ]
+      },
+      {
+       "text": "Because the oldest remains are in Africa, science holds that humans **began in Africa and spread** to the other continents."
+      }
+     ]
+    },
+    {
+     "title": "The Stone Age",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Age",
+         "Life"
+        ],
+        [
+         "**Palaeolithic** (old)",
+         "hunting and gathering; rough stone tools"
+        ],
+        [
+         "**Mesolithic** (middle)",
+         "tiny sharp stones (microliths); fishing"
+        ],
+        [
+         "**Neolithic** (new)",
+         "**farming**, tamed animals, pottery, polished tools"
+        ]
+       ]
+      },
+      {
+       "text": "In the **Upper Palaeolithic** people made **composite tools**, joining stone, bone and wood, and they painted caves."
+      },
+      {
+       "text": "**The Neolithic Revolution** (from about 10,000 BC in the Near East) changed food **gathering** into food **producing**. People settled, stored food and grew in number."
+      },
+      {
+       "text": "**In Ethiopia** its traces come from **Gobedra** near Axum, **Lake Beseka** near Metehara, Lalibela Cave and Laga Oda. Ethiopia is a home of teff, enset, dagussa, noog and coffee."
+      }
+     ]
+    },
+    {
+     "title": "How the first states arose",
+     "blocks": [
+      {
+       "text": "Settled farming gave a **surplus**. Then some people could stop farming and become craftsmen, priests, soldiers and rulers. The first states began about 6,000 years ago in river valleys."
+      },
+      {
+       "table": [
+        [
+         "Theory",
+         "States began because"
+        ],
+        [
+         "**Religious (theocratic)**",
+         "**priests**, who spoke to the gods, became rulers"
+        ],
+        [
+         "**War leadership**",
+         "successful war leaders kept their power"
+        ],
+        [
+         "**Trade**",
+         "someone had to protect and tax trade routes"
+        ],
+        [
+         "**Irrigation (Oriental Despotism)**",
+         "large **irrigation works** needed one strong authority"
+        ]
+       ]
+      },
+      {
+       "text": "The last idea is Karl Wittfogel's."
+      },
+      {
+       "careful": "Early states were **not equal** societies. There were kings, nobles, commoners and slaves. An answer that says all residents were equal citizens is false."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Primary source: from the time. Secondary: made later.",
+        "Prehistory: before writing.",
+        "Homo erectus: left Africa, used fire, Acheulean tools.",
+        "Lucy: Australopithecus afarensis, Hadar.",
+        "Oriental Despotism: irrigation.",
+        "Oral sources opened up Ethiopian history after the 1960s."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Is a coin of King Ezana a primary or a secondary source for Aksum?",
+         "Primary."
+        ],
+        [
+         "What is the main weakness of older Ethiopian history writing?",
+         "It deals mostly with politics, kings and wars."
+        ],
+        [
+         "What is periodization good for?",
+         "Showing continuity and change through time."
+        ],
+        [
+         "Which age came just before the Neolithic?",
+         "The Mesolithic."
+        ],
+        [
+         "Which two valleys in Ethiopia are richest in early human remains?",
+         "The Awash and the Omo."
+        ],
+        [
+         "Why does farming make a state possible?",
+         "It gives a surplus, so some people can do other work such as ruling, fighting and crafts."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Major Spots of Ancient World Civilizations up to c. 500 AD"
+  },
+  {
+   "unit": 3,
+   "title": "Peoples, States and Historical Processes in Ethiopia and the Horn to the End of the 13th Century"
+  },
+  {
+   "unit": 4,
+   "title": "The Middle Ages and Early Modern World, c. 500 to 1789"
+  },
+  {
+   "unit": 5,
+   "title": "Peoples and States of Africa to 1500"
+  },
+  {
+   "unit": 6,
+   "title": "Africa and the Outside World, 1500 to 1880s"
+  },
+  {
+   "unit": 7,
+   "title": "States, Principalities, Population Movements and Interactions in Ethiopia"
+  },
+  {
+   "unit": 8,
+   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century"
+  },
+  {
+   "unit": 9,
+   "title": "The Age of Revolutions, 1789 to 1815"
+  }
+ ]
+}

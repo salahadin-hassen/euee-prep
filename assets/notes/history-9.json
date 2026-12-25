@@ -1,0 +1,308 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "The Discipline of History and Human Evolution",
+   "intro": [
+    {
+     "exam": "We found no past question that belongs only to Grade 9. The same topic returns in Grade 11 Unit 1, where 28 questions from the 2014 to 2017 papers are listed. Build the base here: what history is, how we know the past, and how humans and the first states began."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What is history?",
+     "blocks": [
+      {
+       "text": "**History** is the study of the human past, based on **evidence**. It asks four questions: **what** happened, **when**, **why**, and **what followed**."
+      },
+      {
+       "text": "The word comes from the Greek **istoria**, which means \"inquiry\", or finding out. **Herodotus**, a Greek of the 5th century BC, is called the \"father of history\"."
+      },
+      {
+       "text": "**Why we study it:**"
+      },
+      {
+       "bullets": [
+        "to understand how the present came about;",
+        "to learn from success and failure;",
+        "to know our identity and respect that of others;",
+        "to practise thinking carefully about evidence."
+       ]
+      },
+      {
+       "careful": "The past and history are not the same. The past is **everything** that happened. History is the part that we can **study and explain** from evidence."
+      }
+     ]
+    },
+    {
+     "title": "Sources",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Source",
+         "Anything that tells us about the past."
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Kind",
+         "Examples"
+        ],
+        [
+         "**Primary** (from the time)",
+         "coins, letters, stelae, tools, a witness"
+        ],
+        [
+         "**Secondary** (made later)",
+         "textbooks, history articles"
+        ]
+       ]
+      },
+      {
+       "text": "Sources can be **written**, **material** (things) or **oral** (spoken). Oral sources are very important for African peoples who did not write."
+      },
+      {
+       "text": "**A good historian tests each source:** Who made it? When? Why? Do others agree?"
+      },
+      {
+       "text": "**Historiography** is the study of how history has been written. In Ethiopia it began with royal **chronicles** and lives of saints. University research grew from the 1960s."
+      }
+     ]
+    },
+    {
+     "title": "Counting time",
+     "blocks": [
+      {
+       "bullets": [
+        "**BC:** before the birth of Christ. The numbers get **smaller** as time goes on.",
+        "**AD:** after it. The numbers get **bigger**.",
+        "A **decade** is 10 years, a **century** 100, a **millennium** 1,000."
+       ]
+      },
+      {
+       "example": "which century?",
+       "blocks": [
+        {
+         "text": "In which century is the year 1529? And the year 330?"
+        },
+        {
+         "steps": [
+          "Take the number of full hundreds and add 1.",
+          "1529 has 15 hundreds: 15 + 1 = 16. The year 330 has 3: 3 + 1 = 4."
+         ]
+        }
+       ],
+       "answer": "1529 is in the 16th century. 330 is in the 4th century"
+      }
+     ]
+    },
+    {
+     "title": "Prehistory and human origins",
+     "blocks": [
+      {
+       "text": "**Prehistory** is the long time before writing. **Archaeologists** study it from bones and tools."
+      },
+      {
+       "text": "**Two explanations of human origin:** religion teaches that God created humans. Science teaches **evolution**: living things change slowly over a very long time, and those best fitted to their surroundings survive (**natural selection**, Charles Darwin)."
+      },
+      {
+       "table": [
+        [
+         "Early humans",
+         "What to remember"
+        ],
+        [
+         "**Australopithecus**",
+         "walked on two legs; small brain; **Lucy**"
+        ],
+        [
+         "**Homo habilis**",
+         "made the first simple tools of our genus"
+        ],
+        [
+         "**Homo erectus**",
+         "used fire; left Africa"
+        ],
+        [
+         "**Homo sapiens**",
+         "us"
+        ]
+       ]
+      },
+      {
+       "text": "**Ethiopia** is one of the homes of humankind. **Lucy (Dinknesh)**, about 3.2 million years old, was found at **Hadar** in the Afar region in **1974**. **Ardi**, at 4.4 million, is older still."
+      }
+     ]
+    },
+    {
+     "title": "The Stone Age",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Age",
+         "How people lived"
+        ],
+        [
+         "**Old** (Palaeolithic)",
+         "hunted and gathered; moved about; found fire"
+        ],
+        [
+         "**Middle** (Mesolithic)",
+         "small sharp tools; began to stay longer"
+        ],
+        [
+         "**New** (Neolithic)",
+         "**farmed**, kept animals, made pots, lived in villages"
+        ]
+       ]
+      },
+      {
+       "text": "The change to farming is the **Neolithic Revolution**. It is called a revolution because it changed everything: food could be stored, people settled, numbers grew, and crafts began."
+      }
+     ]
+    },
+    {
+     "title": "How states began",
+     "blocks": [
+      {
+       "text": "A **state** has people, land, a government and **sovereignty**, the right to rule itself."
+      },
+      {
+       "text": "When farms gave more food than needed, some people became rulers, priests, soldiers and craftsmen. Scholars explain the rise of the state in different ways:"
+      },
+      {
+       "bullets": [
+        "**religion:** priests became rulers;",
+        "**war:** a strong leader kept power;",
+        "**trade:** routes and markets needed protection;",
+        "**irrigation:** great water works needed one authority."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "How to answer \"why\" questions",
+     "blocks": [
+      {
+       "text": "History questions often ask for a **cause** or a **result**. Sort them before you answer."
+      },
+      {
+       "table": [
+        [
+         "Kind",
+         "Meaning"
+        ],
+        [
+         "**Basic cause**",
+         "deep reason, working for years"
+        ],
+        [
+         "**Immediate cause**",
+         "the event that set it off"
+        ],
+        [
+         "**Short-term result**",
+         "what followed at once"
+        ],
+        [
+         "**Long-term result**",
+         "what lasted"
+        ]
+       ]
+      },
+      {
+       "example": "causes of a village quarrel",
+       "blocks": [
+        {
+         "text": "Two villages share a spring. For years there has been too little water. One day a boy's ox is chased from the spring, and a fight begins. Name the basic and the immediate cause."
+        },
+        {
+         "steps": [
+          "The lack of water was there for years: basic cause.",
+          "The chased ox set the fight off: immediate cause."
+         ]
+        }
+       ],
+       "answer": "Basic: too little water. Immediate: the chased ox. Wars between states can be studied in the same way"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "History is based on evidence.",
+        "Primary: from the time. Secondary: later.",
+        "Prehistory: before writing.",
+        "Lucy: Hadar, 1974, 3.2 million years.",
+        "Neolithic: beginning of farming.",
+        "A state has people, land, government and sovereignty."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Is an old coin a primary or a secondary source?",
+         "Primary."
+        ],
+        [
+         "Which came first, 500 BC or 300 BC?",
+         "500 BC."
+        ],
+        [
+         "In which century is the year 1896?",
+         "The 19th."
+        ],
+        [
+         "Which early human left Africa first?",
+         "Homo erectus."
+        ],
+        [
+         "Why could people build villages in the New Stone Age?",
+         "Farming gave them food in one place."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Ancient World Civilizations up to c. 500 AD"
+  },
+  {
+   "unit": 3,
+   "title": "Peoples and States in Ethiopia and the Horn to the End of the 13th Century"
+  },
+  {
+   "unit": 4,
+   "title": "The Middle Ages and Early Modern World, c. 500 to 1750s"
+  },
+  {
+   "unit": 5,
+   "title": "Peoples and States of Africa to 1500"
+  },
+  {
+   "unit": 6,
+   "title": "Africa and the Outside World, 1500 to 1880s"
+  },
+  {
+   "unit": 7,
+   "title": "States, Principalities, Population Movements and Interactions in Ethiopia, 13th to Mid-16th Century"
+  },
+  {
+   "unit": 8,
+   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century"
+  },
+  {
+   "unit": 9,
+   "title": "The Age of Revolutions, 1750s to 1815"
+  }
+ ]
+}
