@@ -1,0 +1,36 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Landforms of Africa"
+  },
+  {
+   "unit": 2,
+   "title": "Climate of Africa"
+  },
+  {
+   "unit": 3,
+   "title": "Natural Resource Base of Africa"
+  },
+  {
+   "unit": 4,
+   "title": "Population of Africa"
+  },
+  {
+   "unit": 5,
+   "title": "Major Economic and Cultural Activities of Africa"
+  },
+  {
+   "unit": 6,
+   "title": "Human-Natural Environment Interactions in Africa"
+  },
+  {
+   "unit": 7,
+   "title": "Geographic Issues and Public Concerns in Africa"
+  },
+  {
+   "unit": 8,
+   "title": "Geospatial Information and Data Processing"
+  }
+ ]
+}
