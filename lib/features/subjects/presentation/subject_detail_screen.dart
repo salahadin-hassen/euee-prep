@@ -18,7 +18,10 @@ import '../../practice/presentation/models/practice_models.dart';
 import '../../practice/presentation/practice_launcher.dart';
 import '../../progress/domain/models/study_overview.dart';
 import '../data/chapter_index_provider.dart';
+import '../data/unit_note_provider.dart';
 import '../domain/models/chapter_index.dart';
+import '../domain/models/unit_note.dart';
+import 'note_screen.dart';
 import 'subject_actions.dart';
 import 'widgets/unit_list.dart';
 
@@ -343,28 +346,47 @@ class _PaperListState extends ConsumerState<_PaperList> {
     List<UnitQuestions> units, {
     String? year,
     VoidCallback? onOpenMissing,
-  }) =>
-      UnitListCard(
-        units: units,
-        accent: SubjectPalette.accentOf(widget.subjectSlug),
-        isAnswered: widget.overview.latestAnswers.containsKey,
-        onOpen: (unit) => onOpenMissing != null
-            ? onOpenMissing()
-            : openUnitPractice(
-                context,
-                ref,
-                widget.overview,
-                questionIds: unit.questionIds,
-                title: [
-                  widget.subjectName,
-                  if (year != null) year,
-                  if (unit.unit case final book?)
-                    'Grade ${book.grade} Unit ${book.number}'
-                  else
-                    'older topics',
-                ].join(' '),
-              ),
-      );
+  }) {
+    final notes = ref.watch(unitNoteKeysProvider).valueOrNull ?? const {};
+
+    void practise(UnitQuestions unit) => openUnitPractice(
+          context,
+          ref,
+          widget.overview,
+          questionIds: unit.questionIds,
+          title: [
+            widget.subjectName,
+            if (year != null) year,
+            if (unit.unit case final book?)
+              'Grade ${book.grade} Unit ${book.number}'
+            else
+              'older topics',
+          ].join(' '),
+        );
+
+    return UnitListCard(
+      units: units,
+      accent: SubjectPalette.accentOf(widget.subjectSlug),
+      isAnswered: widget.overview.latestAnswers.containsKey,
+      onOpen: onOpenMissing == null ? practise : (_) => onOpenMissing(),
+      hasNote: (book) => notes.contains(
+        UnitNote.keyOf(widget.subjectSlug, book.grade, book.number),
+      ),
+      onReadNote: (unit) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => NoteScreen(
+            subjectSlug: widget.subjectSlug,
+            subjectName: widget.subjectName,
+            unit: unit.unit!,
+            questionCount: unit.count,
+            onPractise: onOpenMissing != null || unit.questionIds.isEmpty
+                ? null
+                : () => practise(unit),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// The units one paper asks about, under its card. [onOpenMissing] is set
   /// while its questions can't be opened: it downloads or unlocks the paper.

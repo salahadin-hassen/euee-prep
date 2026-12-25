@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design/app_button.dart';
 import '../../../../core/design/tokens.dart';
 import '../../../../core/design/widgets/app_card.dart';
 import '../../../../core/design/widgets/progress_bar.dart';
@@ -13,12 +14,16 @@ class UnitListCard extends StatelessWidget {
     required this.accent,
     required this.isAnswered,
     required this.onOpen,
+    required this.hasNote,
+    required this.onReadNote,
   });
 
   final List<UnitQuestions> units;
   final Color accent;
   final bool Function(int questionId) isAnswered;
   final ValueChanged<UnitQuestions> onOpen;
+  final bool Function(TextbookUnit unit) hasNote;
+  final ValueChanged<UnitQuestions> onReadNote;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,9 @@ class UnitListCard extends StatelessWidget {
             answered: unit.questionIds.where(isAnswered).length,
             accent: accent,
             onTap: unit.count == 0 ? null : () => onOpen(unit),
+            onReadNote: unit.unit != null && hasNote(unit.unit!)
+                ? () => onReadNote(unit)
+                : null,
           ),
       ],
     );
@@ -47,12 +55,16 @@ class _UnitRow extends StatelessWidget {
     required this.answered,
     required this.accent,
     required this.onTap,
+    required this.onReadNote,
   });
 
   final UnitQuestions unit;
   final int answered;
   final Color accent;
   final VoidCallback? onTap;
+
+  /// Null when the unit has no note.
+  final VoidCallback? onReadNote;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +77,7 @@ class _UnitRow extends StatelessWidget {
         : answered == 0
             ? questions
             : '$answered of $questions';
-    return Semantics(
+    final row = Semantics(
       button: onTap != null,
       label: '${unitName(book)}, ${book?.title ?? 'older topics'}, $count',
       excludeSemantics: true,
@@ -125,12 +137,35 @@ class _UnitRow extends StatelessWidget {
         ),
       ),
     );
+    if (onReadNote == null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        Padding(
+          // Under the unit's title.
+          padding: const EdgeInsets.only(
+            left: AppSpacing.spaceMd + GradeBadge.size + AppSpacing.spaceMs,
+            bottom: AppSpacing.spaceMs,
+          ),
+          child: AppButton(
+            label: 'Read note',
+            icon: Icons.menu_book_rounded,
+            variant: AppButtonVariant.tonal,
+            isCompact: true,
+            onPressed: onReadNote,
+          ),
+        ),
+      ],
+    );
   }
 }
 
 /// The grade in a circle, darker the higher it is.
 class GradeBadge extends StatelessWidget {
   const GradeBadge({super.key, required this.grade, this.isMuted = false});
+
+  static const double size = 44;
 
   /// Null for questions outside the textbooks.
   final int? grade;
@@ -148,8 +183,8 @@ class GradeBadge extends StatelessWidget {
             _ => (AppColors.colorSurfaceMuted, AppColors.colorTextSecondary),
           };
     return Container(
-      width: 44,
-      height: 44,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
       child: grade == null

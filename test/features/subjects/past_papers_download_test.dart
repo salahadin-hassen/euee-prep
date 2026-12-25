@@ -21,6 +21,8 @@ import 'package:euee_prep/features/streams/domain/models/stream_model.dart';
 import 'package:euee_prep/features/subjects/data/chapter_index_provider.dart';
 import 'package:euee_prep/features/subjects/data/local_data_sources/subject_local_data_source.dart';
 import 'package:euee_prep/features/subjects/data/repositories/subject_repository_impl.dart';
+import 'package:euee_prep/features/subjects/data/unit_note_provider.dart';
+import 'package:euee_prep/features/subjects/domain/models/unit_note.dart';
 import 'package:euee_prep/features/subjects/domain/models/chapter_index.dart';
 import 'package:euee_prep/features/subjects/domain/models/subject.dart';
 import 'package:euee_prep/features/subjects/presentation/subject_detail_screen.dart';
@@ -206,6 +208,10 @@ void main() {
                 'papers': <String, dynamic>{},
               }),
         ),
+        unitNoteKeysProvider.overrideWith((ref) => {'biology-9-1'}),
+        unitNoteProvider.overrideWith(
+          (ref, key) => const UnitNote([NoteParagraph('All about cells')]),
+        ),
       ],
       child: const MaterialApp(
         home: SubjectDetailScreen(
@@ -235,8 +241,7 @@ void main() {
     expect(find.text('No papers available'), findsNothing);
   });
 
-  testWidgets('tapping Download drives the download pipeline',
-      (tester) async {
+  testWidgets('tapping Download drives the download pipeline', (tester) async {
     final remote = _FakeRemote([
       _paper(packId: 'bio-2018', packVersion: '1.0.0'),
     ]);
@@ -397,6 +402,29 @@ void main() {
       expect(find.text('1 question'), findsNWidgets(3));
       expect(find.text('No questions yet'), findsNWidgets(3));
       expect(find.text('Download paper'), findsNothing);
+    });
+
+    testWidgets('a unit with a note opens it, and it ends in its questions',
+        (tester) async {
+      await seedExam(sourcePackId: 'bio-2018#1.0.0');
+      await tester.pumpWidget(buildDetail(
+        remote: _FakeRemote(const []),
+        service: _FakeDownloadService(),
+        index: _index,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2018').first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Read note'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read note'));
+      await tester.pumpAndSettle();
+      expect(find.text('Biology, Grade 9, Unit 1'), findsOneWidget);
+      expect(find.text('All about cells'), findsOneWidget);
+
+      await tester.tap(find.text('Practise 1 question'));
+      await tester.pumpAndSettle();
+      expect(find.text('Biology 2018 Grade 9 Unit 1'), findsOneWidget);
     });
 
     testWidgets('a unit of a paper not on the phone downloads the paper',

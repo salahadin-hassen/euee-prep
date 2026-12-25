@@ -1147,3 +1147,17 @@ Each question of the seven textbook subjects belongs to one unit of the 2023 Gra
 English and SAT follow no textbook units and show none. The History books of Grades 9 and 11 share their units, as do 10 and 12: their questions are placed in the later book and shown under both.
 
 The placements were made from the books' contents pages and the questions, with AI help, and have not been checked by a teacher.
+
+---
+
+# Decision 049 (NEW)
+
+## Study notes ship with the app, one file per textbook unit
+
+Status: Proposed (one sample: Grade 12 Chemistry Unit 1)
+
+A note is `assets/notes/<subject>-<grade>-<unit>.json`: headings, text, formulas, lists, tables and cards, with small marks for bold, subscript and superscript. A unit whose file exists shows "Read note"; the note ends in that unit's questions. No markdown or maths package is needed.
+
+Notes are original writing. The textbooks are under copyright and nothing is copied from them. They are written with AI help and need a teacher's check before release.
+
+Shipped this way, a note is readable by everyone and visible in this repository. If notes become part of the paid unlock, they must move to protected downloads like the papers.
