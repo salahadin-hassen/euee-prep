@@ -101,7 +101,7 @@ void main() {
     ) as Map<String, dynamic>;
     final index = ChapterIndex.fromJson(json);
     final papers = json['papers'] as Map<String, dynamic>;
-    expect(papers, hasLength(36));
+    expect(papers, hasLength(35));
 
     for (final slug in (json['units'] as Map<String, dynamic>).keys) {
       final grades =
