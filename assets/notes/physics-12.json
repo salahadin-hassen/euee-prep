@@ -1,0 +1,24 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Application of Physics in Other Fields"
+  },
+  {
+   "unit": 2,
+   "title": "Two-Dimensional Motion"
+  },
+  {
+   "unit": 3,
+   "title": "Fluid Mechanics"
+  },
+  {
+   "unit": 4,
+   "title": "Electromagnetism"
+  },
+  {
+   "unit": 5,
+   "title": "Basics of Electronics"
+  }
+ ]
+}

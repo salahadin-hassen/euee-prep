@@ -1,0 +1,32 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Physics and Human Society"
+  },
+  {
+   "unit": 2,
+   "title": "Vectors"
+  },
+  {
+   "unit": 3,
+   "title": "Motion in One and Two Dimensions"
+  },
+  {
+   "unit": 4,
+   "title": "Dynamics"
+  },
+  {
+   "unit": 5,
+   "title": "Heat Conduction and Calorimetry"
+  },
+  {
+   "unit": 6,
+   "title": "Electrostatics and Electric Circuit"
+  },
+  {
+   "unit": 7,
+   "title": "Nuclear Physics"
+  }
+ ]
+}

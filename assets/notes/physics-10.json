@@ -1,0 +1,28 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Vector Quantities"
+  },
+  {
+   "unit": 2,
+   "title": "Uniformly Accelerated Motion"
+  },
+  {
+   "unit": 3,
+   "title": "Elasticity and Static Equilibrium of Rigid Body"
+  },
+  {
+   "unit": 4,
+   "title": "Static and Current Electricity"
+  },
+  {
+   "unit": 5,
+   "title": "Magnetism"
+  },
+  {
+   "unit": 6,
+   "title": "Electromagnetic Waves and Geometrical Optics"
+  }
+ ]
+}
