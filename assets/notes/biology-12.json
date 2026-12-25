@@ -1,0 +1,324 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Application of Biology",
+   "intro": [
+    {
+     "exam": "14 questions came from this unit in the 2014 to 2018 papers. Most ask what a word means (transgenic, bioremediation, biological warfare) or how a microbe is put to work. Learn the list of uses in sections 2 to 5 and you can answer nearly all of them."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Conservation, food and citizens",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Natural resources",
+         "Things nature supplies that we use: soil, water, air, minerals, forests, wildlife."
+        ],
+        [
+         "Renewable",
+         "Can be replaced as fast as we use it, if we are careful. Forests, fish, wind, sunlight."
+        ],
+        [
+         "Non-renewable",
+         "Fixed amount. Once used it is gone. Coal, oil, natural gas, gold."
+        ],
+        [
+         "Conservation",
+         "Using resources wisely so that they last, and protecting living things from extinction."
+        ]
+       ]
+      },
+      {
+       "text": "**Biology helps conservation** by finding which species are in danger, how fast they are being lost, and what habitat they need."
+      },
+      {
+       "table": [
+        [
+         "",
+         "Food security",
+         "Nutrition security"
+        ],
+        [
+         "Question",
+         "Is there enough?",
+         "Is it the right food?"
+        ],
+        [
+         "Needs",
+         "food people can reach and pay for",
+         "also clean water, health care, hygiene"
+        ]
+       ]
+      },
+      {
+       "text": "**Forms of malnutrition:** wasting is being too thin for your height. Stunting is being too short for your age. Over-nutrition is having too much body fat. Lack of vitamins and minerals can hide in a person who looks well."
+      },
+      {
+       "careful": "Food security is not only about growing food. People must also be able to **reach** it and **afford** it, and it must be safe and steady all year."
+      },
+      {
+       "text": "A **conscious citizen** thinks about how their choices affect other people and the living world, and acts on it. **Sustainable development** meets our needs today without taking away the chance of later generations to meet theirs. It balances three things: society, economy and environment."
+      }
+     ]
+    },
+    {
+     "title": "Traditional biotechnology",
+     "blocks": [
+      {
+       "text": "**Biotechnology** is using living things, or parts of them, to make something useful. People did it for thousands of years without knowing about microbes."
+      },
+      {
+       "table": [
+        [
+         "Product",
+         "Microbe",
+         "What it does"
+        ],
+        [
+         "Injera, bread",
+         "yeast",
+         "makes CO_{2} bubbles"
+        ],
+        [
+         "Tella, tej, beer",
+         "yeast",
+         "makes ethanol"
+        ],
+        [
+         "Yoghurt, ergo",
+         "lactic acid bacteria",
+         "make lactic acid"
+        ],
+        [
+         "Cheese",
+         "bacteria, moulds",
+         "curdle and flavour"
+        ]
+       ]
+      },
+      {
+       "text": "**Fermentation** is the key process: microbes break down sugar without oxygen."
+      },
+      {
+       "text": "C_{6}H_{12}O_{6} → 2C_{2}H_{5}OH + 2CO_{2}"
+      },
+      {
+       "bullets": [
+        "In **injera**, the CO_{2} escapes through the batter and leaves the \"eyes\" that give the soft, open texture.",
+        "In **bread**, the CO_{2} makes the dough rise and the ethanol evaporates in the oven.",
+        "In **yoghurt**, lactic acid makes the milk proteins clump, so the milk thickens. The low pH also stops many harmful microbes."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Genetic engineering",
+     "blocks": [
+      {
+       "text": "**Genetic engineering** moves a gene from one organism into another. An organism that carries a gene from another species is **transgenic**, also called a genetically modified organism (GMO)."
+      },
+      {
+       "text": "**How bacteria are made to produce human insulin:**"
+      },
+      {
+       "steps": [
+        "Cut out the human insulin gene with a **restriction enzyme**.",
+        "Take a **plasmid**, a small ring of DNA, from a bacterium. Cut it open with the same enzyme, so the ends match.",
+        "Join the gene into the plasmid with **DNA ligase**. This is now **recombinant** DNA.",
+        "Put the plasmid into a bacterium.",
+        "Grow the bacterium in a fermenter. Every new cell carries the gene and makes insulin."
+       ]
+      },
+      {
+       "points": [
+        [
+         "Restriction enzyme",
+         "The scissors. Cuts DNA at a certain sequence."
+        ],
+        [
+         "Ligase",
+         "The glue. Joins DNA pieces."
+        ],
+        [
+         "Vector",
+         "The carrier. Takes the gene into the new cell. Usually a plasmid or a virus."
+        ],
+        [
+         "Host",
+         "The cell that receives it, often a bacterium."
+        ]
+       ]
+      },
+      {
+       "careful": "The enzymes are easy to swap by mistake. **Restriction** enzymes cut and **ligase** joins."
+      },
+      {
+       "text": "**Gene therapy** puts a working copy of a gene into the cells of a person whose own copy is faulty. It is being used for some inherited diseases of the blood and the immune system."
+      }
+     ]
+    },
+    {
+     "title": "Biotechnology in farming",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Herbicide-resistant crops",
+         "They carry a gene for an enzyme that lets them survive a weedkiller such as **glyphosate**. The farmer sprays the field, the weeds die and the crop lives."
+        ],
+        [
+         "Insect-resistant crops",
+         "Bt cotton and Bt maize carry a gene from the soil bacterium **Bacillus thuringiensis**. The plant makes a protein that poisons insects that eat it."
+        ],
+        [
+         "Better food",
+         "Golden rice has added genes to make beta-carotene, which the body turns into vitamin A."
+        ],
+        [
+         "Tissue culture",
+         "Small pieces of a plant grow on sterile jelly with nutrients and hormones. It gives many identical, disease-free plants quickly. Used for banana, enset, coffee and sugar cane."
+        ],
+        [
+         "Biopesticides",
+         "Bacteria, fungi or their products used to kill pests. They harm fewer other species than chemical sprays do."
+        ],
+        [
+         "Biofertilizers",
+         "Living microbes such as **Rhizobium** that add nitrogen to the soil."
+        ],
+        [
+         "Artificial insemination",
+         "Sperm from a good bull is used for many cows, to improve milk or meat."
+        ]
+       ]
+      },
+      {
+       "text": "**What worries people about GM crops:** insects may become resistant, the new gene may spread to wild plants, and other insects may be harmed."
+      },
+      {
+       "example": "choosing the right reason",
+       "blocks": [
+        {
+         "text": "A company makes a rice plant that contains a gene from a daffodil, so that the grain has more vitamin A. What kind of organism is it, and why was it made?"
+        },
+        {
+         "steps": [
+          "It carries a gene from **another species**, so it is transgenic.",
+          "The gene changes the food value of the grain."
+         ]
+        }
+       ],
+       "answer": "A transgenic plant, made so that a wanted gene improves nutrition"
+      }
+     ]
+    },
+    {
+     "title": "Medicine, industry and the environment",
+     "blocks": [
+      {
+       "text": "**In medicine:** insulin and growth hormone from bacteria, antibiotics from moulds, vaccines, and tests for disease. Many Ethiopian plants are also used as medicine. **Kosso** (Hagenia abyssinica) and pumpkin seed, **dubba** (Cucurbita pepo), are used against tapeworm."
+      },
+      {
+       "text": "**In industry:** enzymes in **biological washing powder** break stains into small, soluble pieces. Proteases digest blood and egg. Lipases digest grease. Amylases digest starch."
+      },
+      {
+       "careful": "Biological washing powder saves energy because its enzymes work well in **warm** water, so there is no need to boil. Very hot water would **denature** the enzymes."
+      },
+      {
+       "points": [
+        [
+         "Bioremediation",
+         "Using living things, mostly microbes, to break down or remove pollution, such as spilled oil or sewage."
+        ],
+        [
+         "Biosensor",
+         "A device with a living part, such as an enzyme or a microbe, that gives a signal when it meets a chemical. Used to detect **pollutants**, and to measure blood glucose."
+        ],
+        [
+         "Biogas",
+         "Methane made when bacteria break down dung and waste without oxygen. Used for cooking and light."
+        ],
+        [
+         "Bioleaching",
+         "Bacteria free metals such as copper from poor ores."
+        ]
+       ]
+      },
+      {
+       "text": "**In the law:** DNA from blood, hair, saliva or skin can link a person to a crime scene. It can also show who a child's parents are."
+      },
+      {
+       "text": "**Biological warfare** is using disease-causing organisms or their toxins on purpose to kill or harm people, animals or crops. Anthrax is one example. It is banned by an international agreement, because it cannot be controlled and it harms people who are not fighting."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Transgenic: carries a gene from another species.",
+        "Restriction enzyme cuts, ligase joins, plasmid carries.",
+        "Yeast gives CO_{2} (injera, bread) and ethanol (tella, tej).",
+        "Bioremediation: living things clean up pollution.",
+        "Bt crops kill insects. Glyphosate-resistant crops survive weedkiller."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Why are the same restriction enzymes used on the gene and on the plasmid?",
+         "So that their cut ends match and can join."
+        ],
+        [
+         "Which gas makes the eyes in injera, and which organism makes it?",
+         "Carbon dioxide, made by yeast."
+        ],
+        [
+         "Oil has spilled in a lake. Which use of biology could clean it?",
+         "Bioremediation, with bacteria that break down oil."
+        ],
+        [
+         "Why does biological washing powder work badly at 90 °C?",
+         "Its enzymes are denatured."
+        ],
+        [
+         "Is a tella-making yeast a transgenic organism?",
+         "No. It has only its own genes. Making tella is traditional biotechnology."
+        ],
+        [
+         "What does a biosensor in a river do?",
+         "It detects a pollutant and gives a signal that can be measured."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Microorganisms"
+  },
+  {
+   "unit": 3,
+   "title": "Energy Transformation"
+  },
+  {
+   "unit": 4,
+   "title": "Evolution"
+  },
+  {
+   "unit": 5,
+   "title": "Human Body System"
+  },
+  {
+   "unit": 6,
+   "title": "Climate Change"
+  }
+ ]
+}

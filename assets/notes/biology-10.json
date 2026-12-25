@@ -1,0 +1,367 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Sub-fields of Biology",
+   "intro": [
+    {
+     "exam": "4 questions came from this unit in the 2014 to 2018 papers, one almost every year. All of them were about Ethiopian scientists and research institutes, so section 4 is the part to learn well."
+    }
+   ],
+   "sections": [
+    {
+     "title": "The branches",
+     "blocks": [
+      {
+       "text": "Biology has three big divisions: **zoology** (animals), **botany** (plants) and **microbiology** (microbes)."
+      },
+      {
+       "table": [
+        [
+         "Branch",
+         "Studies"
+        ],
+        [
+         "Morphology",
+         "outside form"
+        ],
+        [
+         "Anatomy",
+         "inside structure"
+        ],
+        [
+         "Histology",
+         "tissues"
+        ],
+        [
+         "Cytology",
+         "cells"
+        ],
+        [
+         "Physiology",
+         "how parts work"
+        ],
+        [
+         "Embryology",
+         "growth before birth"
+        ],
+        [
+         "Genetics",
+         "inheritance"
+        ],
+        [
+         "Ecology",
+         "living things and surroundings"
+        ],
+        [
+         "Taxonomy",
+         "naming and grouping"
+        ],
+        [
+         "Palaeontology",
+         "fossils"
+        ]
+       ]
+      },
+      {
+       "text": "**Branches named after a group**"
+      },
+      {
+       "table": [
+        [
+         "Branch",
+         "Studies"
+        ],
+        [
+         "Entomology",
+         "insects"
+        ],
+        [
+         "Ornithology",
+         "birds"
+        ],
+        [
+         "Ichthyology",
+         "fish"
+        ],
+        [
+         "Herpetology",
+         "reptiles, amphibians"
+        ],
+        [
+         "Mammalogy",
+         "mammals"
+        ],
+        [
+         "Mycology",
+         "fungi"
+        ],
+        [
+         "Bacteriology",
+         "bacteria"
+        ],
+        [
+         "Virology",
+         "viruses"
+        ],
+        [
+         "Parasitology",
+         "parasites"
+        ]
+       ]
+      },
+      {
+       "careful": "**Anatomy or physiology?** Anatomy asks what it is made of. Physiology asks how it works. The chambers of the heart are anatomy. How the heart beats is physiology."
+      }
+     ]
+    },
+    {
+     "title": "Pure and applied biology",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Pure biology",
+         "Finding out how life works, for its own sake. Genetics, ecology, evolution, taxonomy."
+        ],
+        [
+         "Applied biology",
+         "Using that knowledge to solve a problem. Medicine, agriculture, forestry, biotechnology."
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Applied field",
+         "Is about"
+        ],
+        [
+         "Horticulture",
+         "fruit, vegetables, flowers"
+        ],
+        [
+         "Apiculture",
+         "bees and honey"
+        ],
+        [
+         "Sericulture",
+         "silkworms"
+        ],
+        [
+         "Pisciculture",
+         "fish farming"
+        ],
+        [
+         "Pharmacognosy",
+         "medicines from nature"
+        ],
+        [
+         "Forensic science",
+         "solving crimes"
+        ],
+        [
+         "Pathology",
+         "disease"
+        ]
+       ]
+      },
+      {
+       "example": "pure or applied?",
+       "blocks": [
+        {
+         "text": "One scientist counts how many bird species live in a forest. Another uses wasps to kill pests in maize. Which is which?"
+        },
+        {
+         "steps": [
+          "Counting species is done to know more: pure.",
+          "Killing pests solves a problem: applied."
+         ]
+        }
+       ],
+       "answer": "The first is pure (ecology) and the second is applied (agriculture)"
+      }
+     ]
+    },
+    {
+     "title": "Discoveries that changed biology",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Who",
+         "What"
+        ],
+        [
+         "Robert Hooke",
+         "first saw and named cells, 1665"
+        ],
+        [
+         "Leeuwenhoek",
+         "first saw living microbes"
+        ],
+        [
+         "Edward Jenner",
+         "first vaccine, smallpox, 1796"
+        ],
+        [
+         "Schleiden and Schwann",
+         "cell theory"
+        ],
+        [
+         "Charles Darwin",
+         "natural selection, 1859"
+        ],
+        [
+         "Louis Pasteur",
+         "germs cause disease"
+        ],
+        [
+         "Gregor Mendel",
+         "laws of inheritance, 1866"
+        ],
+        [
+         "Alexander Fleming",
+         "**penicillin**, 1928"
+        ],
+        [
+         "Watson and Crick",
+         "shape of DNA, 1953"
+        ]
+       ]
+      },
+      {
+       "text": "Watson and Crick used X-ray pictures made by **Rosalind Franklin**."
+      },
+      {
+       "text": "**How they helped us:** the microscope let us see the causes of disease. Vaccines ended smallpox. Penicillin has saved millions from infection. Mendel's laws gave us better crops and animals."
+      }
+     ]
+    },
+    {
+     "title": "Ethiopian biologists and institutes",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Scientist",
+         "Known for"
+        ],
+        [
+         "Aklilu Lemma",
+         "**endod** kills the snails that carry **bilharzia**"
+        ],
+        [
+         "Gebisa Ejeta",
+         "sorghum that resists drought and **Striga** weed"
+        ],
+        [
+         "Tilahun Yilma",
+         "vaccine against **rinderpest** in cattle"
+        ],
+        [
+         "Melaku Worede",
+         "saved the seeds of Ethiopian farmers"
+        ],
+        [
+         "Tewolde Berhan Gebre Egziabher",
+         "rules for the safe use of GM organisms"
+        ],
+        [
+         "Sebsebe Demissew",
+         "plants of Ethiopia"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "**Aklilu Lemma** saw that dead snails lay near places where people washed clothes with endod (soapberry, Phytolacca dodecandra).",
+        "**Gebisa Ejeta** won the **World Food Prize in 2009**."
+       ]
+      },
+      {
+       "table": [
+        [
+         "Institute",
+         "Work"
+        ],
+        [
+         "Ethiopian Biodiversity Institute",
+         "conserves genetic resources, houses a large **gene bank**"
+        ],
+        [
+         "Armauer Hansen Research Institute (AHRI)",
+         "drugs and vaccines for **TB, leprosy and leishmaniasis**"
+        ],
+        [
+         "Ethiopian Institute of Agricultural Research",
+         "better crops and livestock"
+        ],
+        [
+         "Ethiopian Public Health Institute",
+         "disease control, nutrition"
+        ]
+       ]
+      },
+      {
+       "text": "The Ethiopian Biodiversity Institute was once called the **Institute of Biodiversity Conservation**. Older exam papers use that name. It conserves plants, animals and microbes. It does not work on soil conservation."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Aklilu Lemma: endod. Gebisa Ejeta: sorghum. Tilahun Yilma: rinderpest.",
+        "Gene bank: Ethiopian Biodiversity Institute.",
+        "AHRI: TB, leprosy, leishmaniasis.",
+        "Pure: to know. Applied: to use."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which branch studies insects?",
+         "Entomology."
+        ],
+        [
+         "How does endod help stop bilharzia?",
+         "It kills the water snails that the parasite needs."
+        ],
+        [
+         "Is beekeeping pure or applied biology?",
+         "Applied. It is apiculture."
+        ],
+        [
+         "Which weed attacks the roots of sorghum?",
+         "Striga."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Plants"
+  },
+  {
+   "unit": 3,
+   "title": "Biochemical Molecules"
+  },
+  {
+   "unit": 4,
+   "title": "Cell Reproduction"
+  },
+  {
+   "unit": 5,
+   "title": "Human Biology"
+  },
+  {
+   "unit": 6,
+   "title": "Ecological Interaction"
+  }
+ ]
+}

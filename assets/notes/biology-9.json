@@ -1,0 +1,313 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Introduction to Biology",
+   "intro": [
+    {
+     "exam": "9 questions came from this unit in the 2014 to 2018 papers. Most give a small story and ask for the **next step of the scientific method**, or for the order of a report. Laboratory tools are the other favourite."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Biology and why we study it",
+     "blocks": [
+      {
+       "text": "**Biology** is the study of living things. The word comes from Greek: bios (life) and logos (study)."
+      },
+      {
+       "text": "We study it to understand our own bodies, fight disease, grow more food, protect nature, and choose careers in medicine, farming and research."
+      }
+     ]
+    },
+    {
+     "title": "The scientific method",
+     "blocks": [
+      {
+       "steps": [
+        "**Observe** something and **ask a question**.",
+        "Make a **hypothesis**: a possible answer that can be tested.",
+        "Make a **prediction**: what should happen if the hypothesis is right.",
+        "Do an **experiment**.",
+        "Record and study the **results**.",
+        "Draw a **conclusion**: accept or reject the hypothesis.",
+        "**Report** it, so that others can check."
+       ]
+      },
+      {
+       "points": [
+        [
+         "Hypothesis",
+         "An idea that can be tested."
+        ],
+        [
+         "Theory",
+         "An explanation that many experiments support."
+        ],
+        [
+         "Independent variable",
+         "What **you change**."
+        ],
+        [
+         "Dependent variable",
+         "What **you measure**."
+        ],
+        [
+         "Controlled variables",
+         "What you keep the same."
+        ],
+        [
+         "Control group",
+         "Gets no treatment, or a **placebo** (a harmless fake). You compare with it."
+        ],
+        [
+         "Experimental group",
+         "Gets the treatment."
+        ]
+       ]
+      },
+      {
+       "example": "finding the variables",
+       "blocks": [
+        {
+         "text": "A student waters ten bean plants with fertilizer and ten with plain water, then measures their height after three weeks. Name the parts."
+        },
+        {
+         "steps": [
+          "The student changes the fertilizer.",
+          "The student measures height.",
+          "Plain water plants are there to compare with."
+         ]
+        }
+       ],
+       "answer": "Independent: fertilizer. Dependent: height. Control group: plain water plants."
+      },
+      {
+       "careful": "The **first** step is always an observation that leads to a **question**. If the options start with \"do an experiment\", look for a better one."
+      },
+      {
+       "text": "**A scientific report, in order:** title, hypothesis, prediction, procedure, results, conclusion, evaluation, acknowledgement. Telling other scientists what you found is called **reporting**."
+      }
+     ]
+    },
+    {
+     "title": "Tools of a biologist",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Tool",
+         "Used for"
+        ],
+        [
+         "Petri dish",
+         "**growing microbes**"
+        ],
+        [
+         "Test tube",
+         "mixing, heating small amounts"
+        ],
+        [
+         "Pipette",
+         "moving exact small volumes"
+        ],
+        [
+         "Measuring cylinder",
+         "measuring volume"
+        ],
+        [
+         "Bunsen burner",
+         "heating"
+        ],
+        [
+         "**Centrifuge**",
+         "separating by mass"
+        ],
+        [
+         "Autoclave",
+         "killing microbes with steam"
+        ],
+        [
+         "Scalpel, forceps",
+         "cutting, holding"
+        ],
+        [
+         "Balance",
+         "measuring mass"
+        ]
+       ]
+      },
+      {
+       "text": "**A centrifuge** spins tubes very fast. The **heaviest** parts go to the **bottom** and the lightest stay on top."
+      },
+      {
+       "text": "**In the field:** hand lens, insect net, plant press, quadrat (a square frame for counting plants), binoculars, GPS."
+      }
+     ]
+    },
+    {
+     "title": "The light microscope",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Part",
+         "Job"
+        ],
+        [
+         "Eyepiece",
+         "lens you look through"
+        ],
+        [
+         "Objective lenses",
+         "magnify most"
+        ],
+        [
+         "Stage",
+         "holds the slide"
+        ],
+        [
+         "Mirror or lamp",
+         "gives light"
+        ],
+        [
+         "Condenser",
+         "gathers light on the slide"
+        ],
+        [
+         "Diaphragm",
+         "controls how much light"
+        ],
+        [
+         "Coarse knob",
+         "quick focus, low power only"
+        ],
+        [
+         "Fine knob",
+         "sharp focus"
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "total = eyepiece × objective"
+       ],
+       "label": "Total magnification"
+      },
+      {
+       "formula": [
+        "real size = size of the image / magnification"
+       ],
+       "label": "Size"
+      },
+      {
+       "points": [
+        [
+         "Magnification",
+         "How many times larger it looks."
+        ],
+        [
+         "Resolution",
+         "How well **two close points are seen as separate**."
+        ]
+       ]
+      },
+      {
+       "text": "**How to use it**"
+      },
+      {
+       "steps": [
+        "Set it up with light and the **lowest** power lens.",
+        "Put the slide on the stage.",
+        "Look from the side and bring the lens near the slide.",
+        "Look through the eyepiece and focus by moving **away** from the slide.",
+        "Change to higher power and use only the fine knob."
+       ]
+      },
+      {
+       "example": "real size",
+       "blocks": [
+        {
+         "text": "An eyepiece is 10× and the objective is 40×. A cell looks 8 mm wide. How wide is it really?"
+        },
+        {
+         "steps": [
+          "Magnification = 10 × 40 = 400",
+          "8 / 400 = 0.02 mm",
+          "0.02 mm × 1,000"
+         ]
+        }
+       ],
+       "answer": "20 micrometres (μm)"
+      },
+      {
+       "text": "**An electron microscope** uses electrons in place of light. It magnifies and resolves far more, but it shows only dead cells."
+      }
+     ]
+    },
+    {
+     "title": "Safety",
+     "blocks": [
+      {
+       "text": "Wear a coat, goggles and gloves. Do not eat or drink. Read labels. Tie back long hair near a flame. Point test tubes away from people. Wash your hands. Report every accident to the teacher."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Observe, question, hypothesis, prediction, experiment, results, conclusion.",
+        "Independent: you change it. Dependent: you measure it.",
+        "Total magnification = eyepiece × objective.",
+        "Resolution: two points seen as two.",
+        "Centrifuge: heaviest at the bottom."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "A farmer sees that hens lay fewer eggs in the rainy season. What is the first scientific step?",
+         "Ask a question about why it happens."
+        ],
+        [
+         "Why is a placebo given to the control group?",
+         "So that both groups are treated alike and only the drug is different."
+        ],
+        [
+         "How many times does a 15× eyepiece with a 20× objective magnify?",
+         "300 times."
+        ],
+        [
+         "Which knob must you not use at high power?",
+         "The coarse knob. It could break the slide."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Characteristics and Classification of Organisms"
+  },
+  {
+   "unit": 3,
+   "title": "Cells"
+  },
+  {
+   "unit": 4,
+   "title": "Reproduction"
+  },
+  {
+   "unit": 5,
+   "title": "Human Health, Nutrition and Disease"
+  },
+  {
+   "unit": 6,
+   "title": "Ecology"
+  }
+ ]
+}

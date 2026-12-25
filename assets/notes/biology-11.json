@@ -1,0 +1,227 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Biology and Technology",
+   "intro": [
+    {
+     "exam": "Only 4 questions came from this unit in the 2014 to 2018 papers. They ask what biology gives society, and what makes a use of biology an ethical question. An hour is enough here."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Learning from nature",
+     "blocks": [
+      {
+       "text": "Engineers often copy living things. This is called **biomimicry** (biomimetics)."
+      },
+      {
+       "table": [
+        [
+         "Nature",
+         "Copied as"
+        ],
+        [
+         "Bird's wing",
+         "aeroplane wing"
+        ],
+        [
+         "Burdock seed hooks",
+         "Velcro"
+        ],
+        [
+         "Lotus leaf",
+         "surfaces that clean themselves"
+        ],
+        [
+         "Bat's echoes",
+         "sonar, ultrasound"
+        ],
+        [
+         "Termite mound",
+         "buildings that stay cool"
+        ],
+        [
+         "Spider's silk",
+         "strong, light fibres"
+        ],
+        [
+         "Kingfisher's beak",
+         "nose of a fast train"
+        ]
+       ]
+      },
+      {
+       "text": "Nature has tested its designs for millions of years, so they use little energy and little material."
+      }
+     ]
+    },
+    {
+     "title": "How biology and technology help each other",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Biology gives technology",
+         "Ideas for design, enzymes, medicines, biofuels, better crops."
+        ],
+        [
+         "Technology gives biology",
+         "Microscopes, X-ray and MRI machines, DNA sequencers, computers that store and compare genes."
+        ]
+       ]
+      },
+      {
+       "text": "**The promise of biology for the future**"
+      },
+      {
+       "bullets": [
+        "**Stem cells** can turn into many kinds of cell. They may repair a damaged heart or spinal cord, or grow a new organ.",
+        "**Gene therapy** may cure inherited diseases.",
+        "Drugs may be fitted to each person's own genes.",
+        "New crops may resist drought, salt and pests."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Good and bad effects",
+     "blocks": [
+      {
+       "table": [
+        [
+         "",
+         "Helps",
+         "Harms"
+        ],
+        [
+         "Medicine",
+         "vaccines, antibiotics",
+         "overuse makes resistant microbes"
+        ],
+        [
+         "Farming",
+         "more food",
+         "pesticides kill useful insects"
+        ],
+        [
+         "Industry",
+         "jobs, goods",
+         "pollution, waste"
+        ],
+        [
+         "Genetics",
+         "insulin, better crops",
+         "new genes may escape"
+        ]
+       ]
+      },
+      {
+       "careful": "A change can help and harm at the same time. DDT saved many lives from malaria, but it also builds up in food chains. When a question asks you to **evaluate**, give both sides."
+      }
+     ]
+    },
+    {
+     "title": "Ethics in biology",
+     "blocks": [
+      {
+       "text": "**Ethics** is about what is right and wrong. **Bioethics** asks how we should use biological knowledge."
+      },
+      {
+       "text": "**Questions people argue about:** cloning, changing the genes of embryos, GM food, testing on animals, using embryos for stem cells, and who may see your DNA data."
+      },
+      {
+       "text": "**Rules for using animals in research, the three Rs**"
+      },
+      {
+       "points": [
+        [
+         "Replace",
+         "Use cells or computer models in place of animals if you can."
+        ],
+        [
+         "Reduce",
+         "Use as few animals as possible."
+        ],
+        [
+         "Refine",
+         "Cause as little pain as possible."
+        ]
+       ]
+      },
+      {
+       "text": "**With plants:** do not collect rare species, take only what you need, and do not release foreign plants."
+      },
+      {
+       "text": "**With people:** they must understand the study and agree freely (**informed consent**). Their data must stay private."
+      },
+      {
+       "example": "is it an ethical issue?",
+       "blocks": [
+        {
+         "text": "A city wants to release engineered bacteria that eat plastic. Some officials say no, because nobody knows what else the bacteria may do. What kind of disagreement is this?"
+        },
+        {
+         "steps": [
+          "The science works. The question is not \"can we?\" but \"**should** we?\".",
+          "It weighs a benefit (less plastic) against a possible harm to nature."
+         ]
+        }
+       ],
+       "answer": "An ethical issue about using a biological discovery"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Biomimicry: copying nature's designs.",
+        "Stem cells can become many kinds of cell.",
+        "Three Rs: replace, reduce, refine.",
+        "An ethical issue asks \"should we?\", not \"can we?\"."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which invention came from the hooks on burdock seeds?",
+         "Velcro."
+        ],
+        [
+         "A scientist uses 10 mice where 50 were planned. Which R is this?",
+         "Reduce."
+        ],
+        [
+         "Why are stem cells useful in medicine?",
+         "They can turn into other cell types and replace damaged ones."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Animals"
+  },
+  {
+   "unit": 3,
+   "title": "Enzymes"
+  },
+  {
+   "unit": 4,
+   "title": "Genetics"
+  },
+  {
+   "unit": 5,
+   "title": "The Human Body Systems"
+  },
+  {
+   "unit": 6,
+   "title": "Population and Natural Resources"
+  }
+ ]
+}
