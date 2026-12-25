@@ -1,0 +1,40 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "The Discipline of History and Human Evolution"
+  },
+  {
+   "unit": 2,
+   "title": "Ancient World Civilizations up to c. 500 AD"
+  },
+  {
+   "unit": 3,
+   "title": "Peoples and States in Ethiopia and the Horn to the End of the 13th Century"
+  },
+  {
+   "unit": 4,
+   "title": "The Middle Ages and Early Modern World, c. 500 to 1750s"
+  },
+  {
+   "unit": 5,
+   "title": "Peoples and States of Africa to 1500"
+  },
+  {
+   "unit": 6,
+   "title": "Africa and the Outside World, 1500 to 1880s"
+  },
+  {
+   "unit": 7,
+   "title": "States, Principalities, Population Movements and Interactions in Ethiopia, 13th to Mid-16th Century"
+  },
+  {
+   "unit": 8,
+   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century"
+  },
+  {
+   "unit": 9,
+   "title": "The Age of Revolutions, 1750s to 1815"
+  }
+ ]
+}
