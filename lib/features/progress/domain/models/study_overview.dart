@@ -97,6 +97,7 @@ class StudyOverview {
     required this.stats,
     required this.mistakeQuestionIds,
     this.mistakesBySubject = const {},
+    this.latestAnswers = const {},
     this.weeks = const [],
   });
 
@@ -216,6 +217,7 @@ class StudyOverview {
       stats: stats,
       mistakeQuestionIds: mistakeIds,
       mistakesBySubject: mistakesBySubject,
+      latestAnswers: latestByQuestion,
       weeks: [
         for (var i = weekCount - 1; i >= 0; i--)
           StudyWeek(weeksAgo: i, answered: answered[i], correct: correct[i]),
@@ -236,6 +238,9 @@ class StudyOverview {
 
   /// The same, by subject id. A subject without mistakes is absent.
   final Map<int, List<int>> mistakesBySubject;
+
+  /// The last answer to each question, by question id, wherever it was given.
+  final Map<int, Attempt> latestAnswers;
 
   /// The last [weekCount] weeks, oldest first.
   final List<StudyWeek> weeks;

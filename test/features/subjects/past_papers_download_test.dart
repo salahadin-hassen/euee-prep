@@ -18,8 +18,10 @@ import 'package:euee_prep/features/exams/domain/services/paper_download_service.
 import 'package:euee_prep/features/streams/data/local_data_sources/stream_local_data_source.dart';
 import 'package:euee_prep/features/streams/data/repositories/stream_repository_impl.dart';
 import 'package:euee_prep/features/streams/domain/models/stream_model.dart';
+import 'package:euee_prep/features/subjects/data/chapter_index_provider.dart';
 import 'package:euee_prep/features/subjects/data/local_data_sources/subject_local_data_source.dart';
 import 'package:euee_prep/features/subjects/data/repositories/subject_repository_impl.dart';
+import 'package:euee_prep/features/subjects/domain/models/chapter_index.dart';
 import 'package:euee_prep/features/subjects/domain/models/subject.dart';
 import 'package:euee_prep/features/subjects/presentation/subject_detail_screen.dart';
 
@@ -105,6 +107,21 @@ PublishedPaper _paper({
       downloadUrl: 'https://example.com/biology-2018.zip',
     );
 
+/// Biology with two units; the paper `bio-2018` asks 1 and 2 about them, 3
+/// about neither.
+final _index = ChapterIndex.fromJson(const {
+  'units': {
+    'biology': {
+      '9': ['Cells'],
+      '10': ['Plants'],
+      '11': ['Enzymes'],
+      '12': ['Microorganisms', 'Evolution'],
+    },
+  },
+  'same_units': <String, dynamic>{},
+  'papers': {'bio-2018': '12-1 9-1 x'},
+});
+
 void main() {
   late db.AppDatabase database;
 
@@ -173,12 +190,22 @@ void main() {
   Widget buildDetail({
     required _FakeRemote remote,
     required _FakeDownloadService service,
+    ChapterIndex? index,
   }) {
     return ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(database),
         publishedPaperRemoteDataSourceProvider.overrideWithValue(remote),
         paperDownloadServiceProvider.overrideWithValue(service),
+        chapterIndexProvider.overrideWith(
+          (ref) =>
+              index ??
+              ChapterIndex.fromJson(const {
+                'units': <String, dynamic>{},
+                'same_units': <String, dynamic>{},
+                'papers': <String, dynamic>{},
+              }),
+        ),
       ],
       child: const MaterialApp(
         home: SubjectDetailScreen(
@@ -320,5 +347,75 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
     expect(find.text('No papers available'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  group('textbook units', () {
+    testWidgets('a year lists the units its paper asks about', (tester) async {
+      await seedExam(sourcePackId: 'bio-2018#1.0.0');
+      await tester.pumpWidget(buildDetail(
+        remote: _FakeRemote(const []),
+        service: _FakeDownloadService(),
+        index: _index,
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('By textbook unit'), findsNothing);
+
+      await tester.tap(find.text('2018').first);
+      await tester.pumpAndSettle();
+      expect(find.text('By textbook unit'), findsOneWidget);
+      expect(find.text('Microorganisms'), findsOneWidget);
+      expect(find.text('Cells'), findsOneWidget);
+      expect(find.text('Not in the new textbooks'), findsOneWidget);
+      expect(find.text('Evolution'), findsNothing);
+
+      await tester.ensureVisible(find.text('Cells'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cells'));
+      await tester.pumpAndSettle();
+      expect(find.text('Biology 2018 Grade 9 Unit 1'), findsOneWidget);
+      expect(find.textContaining('Question 2'), findsWidgets);
+      expect(find.textContaining('Question 1'), findsNothing);
+    });
+
+    testWidgets('Units shows all four grades, also those without questions',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 4000);
+      addTearDown(tester.view.reset);
+      await seedExam(sourcePackId: 'bio-2018#1.0.0');
+      await tester.pumpWidget(buildDetail(
+        remote: _FakeRemote(const []),
+        service: _FakeDownloadService(),
+        index: _index,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Units'));
+      await tester.pumpAndSettle();
+
+      for (final grade in [9, 10, 11, 12]) {
+        expect(find.text('Grade $grade'), findsOneWidget);
+      }
+      expect(find.text('1 question'), findsNWidgets(3));
+      expect(find.text('No questions yet'), findsNWidgets(3));
+      expect(find.text('Download paper'), findsNothing);
+    });
+
+    testWidgets('a unit of a paper not on the phone downloads the paper',
+        (tester) async {
+      final service = _FakeDownloadService();
+      await tester.pumpWidget(buildDetail(
+        remote: _FakeRemote([
+          _paper(packId: 'bio-2018', packVersion: '1.0.0'),
+        ]),
+        service: service,
+        index: _index,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2018').first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Microorganisms'));
+      await tester.tap(find.text('Microorganisms'));
+      await tester.pumpAndSettle();
+      expect(service.lastPaper?.packId, 'bio-2018');
+    });
   });
 }

@@ -33,13 +33,13 @@ Future<void> main() async {
 
 /// Subject, year, questions, answered, share right, days since last touched.
 const _papers = [
-  ('physics', 2016, 50, 31, 0.58, 0),
+  ('physics', 2016, 60, 31, 0.58, 0),
   ('biology', 2016, 100, 100, 0.84, 2),
-  ('mathematics', 2016, 65, 65, 0.71, 8),
+  ('mathematics', 2016, 60, 60, 0.71, 8),
   ('chemistry', 2016, 80, 44, 0.64, 10),
   ('english', 2016, 120, 120, 0.62, 16),
   ('sat', 2016, 60, 18, 0.56, 23),
-  ('biology', 2015, 100, 0, 0.0, 0),
+  ('biology', 2015, 97, 0, 0.0, 0),
 ];
 
 Future<AppDatabase> demoDatabase() async {
@@ -67,11 +67,12 @@ Future<AppDatabase> demoDatabase() async {
   for (final (index, paper) in _papers.indexed) {
     final (slug, year, total, answered, share, daysAgo) = paper;
     final examId = index + 1;
-    final packId = 'demo-$slug-$year#1';
+    // The real pack ids, so questions land in their textbook units.
+    final packId = '$slug-$year-natural_science#1';
     await db.into(db.contentPacks).insert(
           ContentPacksCompanion.insert(
             id: packId,
-            packKey: 'demo-$slug-$year',
+            packKey: '$slug-$year-natural_science',
             subjectId: idOf[slug]!,
             packVersion: '1',
             schemaVersion: '1',

@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/design/tokens.dart';
+import '../../../../core/design/widgets/app_card.dart';
+import '../../../../core/design/widgets/progress_bar.dart';
+import '../../domain/models/chapter_index.dart';
+
+/// Textbook units on one card: grade, unit, how many questions, how far.
+class UnitListCard extends StatelessWidget {
+  const UnitListCard({
+    super.key,
+    required this.units,
+    required this.accent,
+    required this.isAnswered,
+    required this.onOpen,
+  });
+
+  final List<UnitQuestions> units;
+  final Color accent;
+  final bool Function(int questionId) isAnswered;
+  final ValueChanged<UnitQuestions> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppListCard(
+      rows: [
+        for (final unit in units)
+          _UnitRow(
+            unit: unit,
+            answered: unit.questionIds.where(isAnswered).length,
+            accent: accent,
+            onTap: unit.count == 0 ? null : () => onOpen(unit),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Grade 12, Unit 2" or, without a unit, what those questions are.
+String unitName(TextbookUnit? unit) => unit == null
+    ? 'Not in the new textbooks'
+    : 'Grade ${unit.grade}, Unit ${unit.number}';
+
+class _UnitRow extends StatelessWidget {
+  const _UnitRow({
+    required this.unit,
+    required this.answered,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final UnitQuestions unit;
+  final int answered;
+  final Color accent;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = unit.unit;
+    final isEmpty = unit.count == 0;
+    final questions =
+        unit.count == 1 ? '1 question' : '${unit.count} questions';
+    final count = isEmpty
+        ? 'No questions yet'
+        : answered == 0
+            ? questions
+            : '$answered of $questions';
+    return Semantics(
+      button: onTap != null,
+      label: '${unitName(book)}, ${book?.title ?? 'older topics'}, $count',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.spaceMd,
+            vertical: 14,
+          ),
+          child: Row(
+            children: [
+              GradeBadge(grade: book?.grade, isMuted: isEmpty),
+              const SizedBox(width: AppSpacing.spaceMs),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      book == null
+                          ? 'Older topics'
+                          : book.sameAsGrade == null
+                              ? 'Unit ${book.number}'
+                              : 'Unit ${book.number}, also in '
+                                  'Grade ${book.sameAsGrade}',
+                      style: AppTypography.typeCaption,
+                    ),
+                    Text(
+                      book?.title ?? 'Not in the new textbooks',
+                      style: AppTypography.typeBody.copyWith(
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: isEmpty ? AppColors.colorTextSecondary : null,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.spaceXs),
+                    Text(count, style: AppTypography.typeCaption),
+                    if (answered > 0) ...[
+                      const SizedBox(height: AppSpacing.spaceSm),
+                      ProgressBar(
+                        progress: answered / unit.count,
+                        fillColor: accent,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: AppSpacing.spaceSm),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.colorOutline,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The grade in a circle, darker the higher it is.
+class GradeBadge extends StatelessWidget {
+  const GradeBadge({super.key, required this.grade, this.isMuted = false});
+
+  /// Null for questions outside the textbooks.
+  final int? grade;
+  final bool isMuted;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fill, ink) = isMuted
+        ? (AppColors.colorSurfaceMuted, AppColors.colorTextSecondary)
+        : switch (grade) {
+            12 => (AppColors.colorPrimary, AppColors.colorSurface),
+            11 => (AppColors.colorSecondary, AppColors.colorSurface),
+            10 => (AppColors.colorTrend, AppColors.colorPrimary),
+            9 => (AppColors.colorTint, AppColors.colorPrimary),
+            _ => (AppColors.colorSurfaceMuted, AppColors.colorTextSecondary),
+          };
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
+      child: grade == null
+          ? Icon(Icons.history_rounded,
+              size: AppIconSize.iconSizeMd, color: ink)
+          : Text(
+              '$grade',
+              textScaler: TextScaler.noScaling,
+              style: AppTypography.typeHeading3
+                  .copyWith(color: ink, fontWeight: FontWeight.w700),
+            ),
+    );
+  }
+}

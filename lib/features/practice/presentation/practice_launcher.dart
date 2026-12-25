@@ -197,10 +197,45 @@ Future<void> openMistakes(
   );
 }
 
+/// Practises one textbook unit: from the first question without an answer, or
+/// afresh once all of them have one.
+Future<void> openUnitPractice(
+  BuildContext context,
+  WidgetRef ref,
+  StudyOverview overview, {
+  required List<int> questionIds,
+  required String title,
+}) async {
+  final questions = await loadQuestionSet(ref, questionIds, overview);
+  if (!context.mounted) return;
+  if (questions.isEmpty) return openLifetimeUnlock(context);
+
+  final answers = overview.latestAnswers;
+  final next =
+      questions.indexWhere((q) => !answers.containsKey(q.dbQuestionId));
+  await openQuestions(
+    context,
+    questions,
+    title: title,
+    initialIndex: next < 0 ? 0 : next,
+    initialStates: next < 0
+        ? null
+        : [
+            for (final q in questions)
+              QuestionAttemptState(
+                selectedIndex: answers[q.dbQuestionId]?.selectedChoiceIndex,
+                isSubmitted: answers.containsKey(q.dbQuestionId),
+              ),
+          ],
+  );
+}
+
 Future<void> openQuestions(
   BuildContext context,
   List<QuestionUiModel> questions, {
   required String title,
+  List<QuestionAttemptState>? initialStates,
+  int initialIndex = 0,
 }) =>
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -208,6 +243,8 @@ Future<void> openQuestions(
           mode: PracticeMode.practice,
           questions: questions,
           title: title,
+          initialStates: initialStates,
+          initialIndex: initialIndex,
         ),
       ),
     );

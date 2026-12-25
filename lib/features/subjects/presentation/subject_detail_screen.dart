@@ -6,6 +6,7 @@ import '../../../core/design/subject_palette.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/widgets/app_card.dart';
 import '../../../core/design/widgets/app_header.dart';
+import '../../../core/design/widgets/section_title.dart';
 import '../../../core/design/widgets/status_message.dart';
 import '../../../core/design/widgets/subject_icon_tile.dart';
 import '../../../core/providers.dart';
@@ -16,7 +17,10 @@ import '../../exams/presentation/paper_download_controller.dart';
 import '../../practice/presentation/models/practice_models.dart';
 import '../../practice/presentation/practice_launcher.dart';
 import '../../progress/domain/models/study_overview.dart';
+import '../data/chapter_index_provider.dart';
+import '../domain/models/chapter_index.dart';
 import 'subject_actions.dart';
+import 'widgets/unit_list.dart';
 
 /// One subject's past papers, newest first: the ones on the phone and the
 /// ones that can be downloaded.
@@ -116,6 +120,7 @@ class SubjectDetailScreen extends ConsumerWidget {
               },
               child: _PaperList(
                 rows: rows,
+                overview: data,
                 subjectName: subjectName,
                 subjectSlug: subjectSlug,
                 stats: data.stats[subjectId] ?? SubjectStats.empty,
@@ -160,11 +165,15 @@ class _PaperRow {
   final PaperAvailability? availability;
 
   int get year => local?.exam.examYearEc ?? availability!.paper.year;
+  String? get packId => local == null
+      ? availability!.paper.packId
+      : packIdOf(local!.exam.sourcePackId);
 }
 
 class _PaperList extends ConsumerStatefulWidget {
   const _PaperList({
     required this.rows,
+    required this.overview,
     required this.subjectName,
     required this.subjectSlug,
     required this.stats,
@@ -174,6 +183,7 @@ class _PaperList extends ConsumerStatefulWidget {
   });
 
   final List<_PaperRow> rows;
+  final StudyOverview overview;
   final String subjectName;
   final String subjectSlug;
   final SubjectStats stats;
@@ -186,7 +196,7 @@ class _PaperList extends ConsumerStatefulWidget {
 }
 
 class _PaperListState extends ConsumerState<_PaperList> {
-  /// Null shows every year.
+  /// Null shows every year, [_unitsTab] every textbook unit.
   int? _year;
 
   @override
@@ -194,7 +204,11 @@ class _PaperListState extends ConsumerState<_PaperList> {
     final download = ref.watch(paperDownloadControllerProvider);
     final controller = ref.read(paperDownloadControllerProvider.notifier);
     final rows = widget.rows;
-    final years = [for (final r in rows) r.year].toSet().toList();
+    final years = {for (final r in rows) r.year}.toList();
+    // Until the index is read, and for English and SAT, there are no units.
+    final index = ref.watch(chapterIndexProvider).valueOrNull;
+    final hasUnits = index != null && index.hasUnits(widget.subjectSlug);
+    final showsUnits = hasUnits && _year == _unitsTab;
     final shown = _year == null || !years.contains(_year)
         ? rows
         : rows.where((r) => r.year == _year).toList();
@@ -226,10 +240,11 @@ class _PaperListState extends ConsumerState<_PaperList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (years.length > 1)
+        if (years.length > 1 || hasUnits)
           _YearTabs(
             years: years,
-            selected: years.contains(_year) ? _year : null,
+            hasUnits: hasUnits,
+            selected: showsUnits || years.contains(_year) ? _year : null,
             onSelect: (year) => setState(() => _year = year),
           ),
         Expanded(
@@ -242,47 +257,62 @@ class _PaperListState extends ConsumerState<_PaperList> {
               AppSpacing.spaceLg,
             ),
             children: [
-              Text(
-                [
-                  paperCountText(widget.stats, widget.publishedCount),
-                  if (accuracy != null) '${(accuracy * 100).round()}% right',
-                ].join(', '),
-                style: AppTypography.typeBody
-                    .copyWith(color: AppColors.colorTextSecondary),
-              ),
-              const SizedBox(height: AppSpacing.spaceMs),
-              if (waiting.length > 1 && _year == null) ...[
-                AppButton(
-                  label: download.isDownloading
-                      ? 'Downloading papers'
-                      : 'Download all ${waiting.length} papers '
-                          '(${formatSize(waiting.fold(0, (sum, p) => sum + p.sizeBytes))})',
-                  icon: Icons.download_rounded,
-                  variant: AppButtonVariant.secondary,
-                  isFullWidth: true,
-                  onPressed: download.isDownloading
-                      ? null
-                      : () => controller.downloadAll(waiting),
-                ),
-                const SizedBox(height: AppSpacing.spaceMd),
-              ],
-              for (final row in shown) ...[
-                _PaperCard(
-                  row: row,
-                  subjectSlug: widget.subjectSlug,
-                  isLocked: locked(row),
-                  updateLocked: row.availability != null &&
-                      PaperAccessPolicy.isLocked(
-                        row.availability!.paper.access,
-                        hasLifetimeAccess: hasAccess,
-                      ),
-                  onUnlock: () => openLifetimeUnlock(context),
-                  download: download,
-                  onDownload: () =>
-                      controller.download(row.availability!.paper),
-                  onOpen: () => _showStartSheet(context, ref, row.local!),
+              if (showsUnits)
+                ..._allUnits(index, rows.where((r) => !locked(r)))
+              else ...[
+                Text(
+                  [
+                    paperCountText(widget.stats, widget.publishedCount),
+                    if (accuracy != null) '${(accuracy * 100).round()}% right',
+                  ].join(', '),
+                  style: AppTypography.typeBody
+                      .copyWith(color: AppColors.colorTextSecondary),
                 ),
                 const SizedBox(height: AppSpacing.spaceMs),
+                if (waiting.length > 1 && _year == null) ...[
+                  AppButton(
+                    label: download.isDownloading
+                        ? 'Downloading papers'
+                        : 'Download all ${waiting.length} papers '
+                            '(${formatSize(waiting.fold(0, (sum, p) => sum + p.sizeBytes))})',
+                    icon: Icons.download_rounded,
+                    variant: AppButtonVariant.secondary,
+                    isFullWidth: true,
+                    onPressed: download.isDownloading
+                        ? null
+                        : () => controller.downloadAll(waiting),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMd),
+                ],
+                for (final row in shown) ...[
+                  _PaperCard(
+                    row: row,
+                    subjectSlug: widget.subjectSlug,
+                    isLocked: locked(row),
+                    updateLocked: row.availability != null &&
+                        PaperAccessPolicy.isLocked(
+                          row.availability!.paper.access,
+                          hasLifetimeAccess: hasAccess,
+                        ),
+                    onUnlock: () => openLifetimeUnlock(context),
+                    download: download,
+                    onDownload: () =>
+                        controller.download(row.availability!.paper),
+                    onOpen: () => _showStartSheet(context, ref, row.local!),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMs),
+                  if (hasUnits && _year == row.year)
+                    ..._unitsOf(
+                      index,
+                      row,
+                      onOpenMissing: locked(row)
+                          ? () => openLifetimeUnlock(context)
+                          : row.local == null
+                              ? () =>
+                                  controller.download(row.availability!.paper)
+                              : null,
+                    ),
+                ],
               ],
               if (widget.isListMissing)
                 AppCard(
@@ -307,6 +337,82 @@ class _PaperListState extends ConsumerState<_PaperList> {
         ),
       ],
     );
+  }
+
+  UnitListCard _unitCard(
+    List<UnitQuestions> units, {
+    String? year,
+    VoidCallback? onOpenMissing,
+  }) =>
+      UnitListCard(
+        units: units,
+        accent: SubjectPalette.accentOf(widget.subjectSlug),
+        isAnswered: widget.overview.latestAnswers.containsKey,
+        onOpen: (unit) => onOpenMissing != null
+            ? onOpenMissing()
+            : openUnitPractice(
+                context,
+                ref,
+                widget.overview,
+                questionIds: unit.questionIds,
+                title: [
+                  widget.subjectName,
+                  if (year != null) year,
+                  if (unit.unit case final book?)
+                    'Grade ${book.grade} Unit ${book.number}'
+                  else
+                    'older topics',
+                ].join(' '),
+              ),
+      );
+
+  /// The units one paper asks about, under its card. [onOpenMissing] is set
+  /// while its questions can't be opened: it downloads or unlocks the paper.
+  List<Widget> _unitsOf(
+    ChapterIndex index,
+    _PaperRow row, {
+    required VoidCallback? onOpenMissing,
+  }) {
+    final units = index.unitsOfPaper(
+      widget.subjectSlug,
+      row.packId ?? '',
+      questionIds: onOpenMissing == null ? row.local!.exam.questionIds : null,
+    );
+    if (units.isEmpty) return const [];
+    return [
+      const SectionTitle(title: 'By textbook unit'),
+      _unitCard(units, year: '${row.year}', onOpenMissing: onOpenMissing),
+      const SizedBox(height: AppSpacing.spaceMd),
+    ];
+  }
+
+  /// All four grades, with the questions of every paper that can be opened.
+  List<Widget> _allUnits(ChapterIndex index, Iterable<_PaperRow> open) {
+    final papers = [
+      for (final row in open)
+        if (row.local != null) row.local!,
+    ];
+    final units = index.unitsOfSubject(widget.subjectSlug, papers);
+    final byGrade = <int?, List<UnitQuestions>>{};
+    for (final unit in units) {
+      byGrade.putIfAbsent(unit.unit?.grade, () => []).add(unit);
+    }
+    return [
+      Text(
+        papers.isEmpty
+            ? 'Download a paper to practise its questions by unit.'
+            : 'Questions from the ${papers.length == 1 ? 'paper' : '${papers.length} papers'} '
+                'on your phone, sorted by textbook unit.',
+        style: AppTypography.typeBody
+            .copyWith(color: AppColors.colorTextSecondary),
+      ),
+      const SizedBox(height: AppSpacing.spaceSm),
+      for (final MapEntry(key: grade, value: units) in byGrade.entries) ...[
+        SectionTitle(title: grade == null ? 'Other' : 'Grade $grade'),
+        _unitCard(units),
+        const SizedBox(height: AppSpacing.spaceSm),
+      ],
+    ];
   }
 
   void _showStartSheet(
@@ -363,15 +469,20 @@ String formatDuration(int seconds) {
   return minutes == 0 ? '$hours h' : '$hours h $minutes min';
 }
 
-/// All, then one tab per year, under the header.
+/// Stands in for a year in [_YearTabs]: every unit of the subject.
+const _unitsTab = 0;
+
+/// All, the textbook units, then one tab per year, under the header.
 class _YearTabs extends StatelessWidget {
   const _YearTabs({
     required this.years,
+    required this.hasUnits,
     required this.selected,
     required this.onSelect,
   });
 
   final List<int> years;
+  final bool hasUnits;
   final int? selected;
   final ValueChanged<int?> onSelect;
 
@@ -379,6 +490,7 @@ class _YearTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final tabs = <(String, int?)>[
       ('All', null),
+      if (hasUnits) ('Units', _unitsTab),
       for (final y in years) ('$y', y),
     ];
     return Material(

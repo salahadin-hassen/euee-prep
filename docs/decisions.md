@@ -1133,3 +1133,17 @@ No affordable gateway is available yet, and students already pay this way. Appro
 Tradeoff:
 
 Approval is slow, from hours up to a day, and takes the founder's time every day. Fraud depends on careful checking: a forged screenshot means nothing, but approving without finding the transfer in the statement does. Payer names and phone numbers are personal data, so they are kept minimal and shown only to administrators. No receipt upload is built.
+
+---
+
+# Decision 048 (NEW)
+
+## Questions are sorted by textbook unit in the app, not in the packs
+
+Each question of the seven textbook subjects belongs to one unit of the 2023 Grade 9 to 12 textbooks, or to none when the new books dropped its topic. The placements ship with the app in `assets/chapters/chapters.json`, matched by pack id and question position, so published packs and the database are unchanged. They hold unit titles and numbers only, never question text.
+
+`tool/chapters/*.map` are the source. `tool/chapters/build.py` writes the asset and stops unless every question of every paper is placed exactly once. A pack whose length differs from the index shows no units rather than wrong ones, so a reordered or changed paper needs its map updated and the app released.
+
+English and SAT follow no textbook units and show none. The History books of Grades 9 and 11 share their units, as do 10 and 12: their questions are placed in the later book and shown under both.
+
+The placements were made from the books' contents pages and the questions, with AI help, and have not been checked by a teacher.
