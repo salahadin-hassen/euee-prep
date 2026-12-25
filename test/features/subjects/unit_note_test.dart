@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:euee_prep/features/subjects/domain/models/unit_note.dart';
@@ -41,6 +43,39 @@ void main() {
     ));
     expect(tester.getTopLeft(find.text('4')).dx, greaterThan(20));
     expect(tester.getTopLeft(find.text('4')).dy, greaterThan(20));
+  });
+
+  testWidgets('a crowded table gets smaller text, not words cut in two',
+      (tester) async {
+    // The test font is far wider than the one the app uses.
+    final font = File('assets/fonts/HankenGrotesk.ttf').readAsBytesSync();
+    await (FontLoader('HankenGrotesk')
+          ..addFont(Future.value(ByteData.sublistView(font))))
+        .load();
+    await tester.pumpWidget(const MaterialApp(
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 280,
+          child: NoteView(blocks: [
+            NoteTable([
+              ['', 'Solution', 'Colloid', 'Suspension'],
+              ['Filtered?', 'no', 'no', 'yes'],
+            ]),
+          ]),
+        ),
+      ),
+    ));
+    for (final word in ['Solution', 'Colloid', 'Suspension', 'Filtered?']) {
+      final shown = tester.renderObject<RenderParagraph>(
+        find.byWidgetPredicate(
+          (widget) => widget is RichText && widget.text.toPlainText() == word,
+        ),
+      );
+      expect(shown.getMinIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(shown.size.width),
+          reason: word);
+    }
   });
 
   final units = (jsonDecode(

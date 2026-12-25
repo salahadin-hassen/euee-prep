@@ -1,0 +1,465 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Chemical Reactions and Stoichiometry",
+   "intro": [
+    {
+     "exam": "21 questions came from this unit in the 2014 to 2018 papers. Most are about types of reactions, oxidation and reduction, and the limiting reactant. The ideas are also used in every other unit, so this is the best place to start Grade 10."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Writing and balancing equations",
+     "blocks": [
+      {
+       "text": "A chemical equation shows the **reactants** on the left and the **products** on the right. The state goes in brackets: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water."
+      },
+      {
+       "text": "Atoms are never made or destroyed, so both sides must have the same number of each atom. This is the **law of conservation of mass**."
+      },
+      {
+       "text": "**How to balance:**"
+      },
+      {
+       "steps": [
+        "Write the correct formulas first.",
+        "Balance the elements that appear in only one place on each side.",
+        "Leave H and O for later, and single elements such as O_{2} for last.",
+        "If you get a fraction, multiply everything by 2.",
+        "Count every atom again."
+       ]
+      },
+      {
+       "example": "balancing a combustion",
+       "blocks": [
+        {
+         "text": "Balance C_{4}H_{10} + O_{2} → CO_{2} + H_{2}O"
+        },
+        {
+         "steps": [
+          "C: 4 on the left, so 4CO_{2}.",
+          "H: 10 on the left, so 5H_{2}O.",
+          "O on the right: 8 + 5 = 13, so 13/2 O_{2}.",
+          "Multiply everything by 2."
+         ]
+        }
+       ],
+       "answer": "2C_{4}H_{10} + 13O_{2} → 8CO_{2} + 10H_{2}O"
+      },
+      {
+       "careful": "Change only the **coefficients** (the big numbers in front). If you change a small number inside a formula, you have written a different substance."
+      }
+     ]
+    },
+    {
+     "title": "Types of chemical reactions",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Type",
+         "Pattern",
+         "Example"
+        ],
+        [
+         "Combination",
+         "A + B → AB",
+         "2Mg + O_{2} → 2MgO"
+        ],
+        [
+         "Decomposition",
+         "AB → A + B",
+         "2KClO_{3} → 2KCl + 3O_{2}"
+        ],
+        [
+         "Single displacement",
+         "A + BC → AC + B",
+         "Zn + CuSO_{4} → ZnSO_{4} + Cu"
+        ],
+        [
+         "Double displacement",
+         "AB + CD → AD + CB",
+         "AgNO_{3} + KBr → AgBr + KNO_{3}"
+        ]
+       ]
+      },
+      {
+       "text": "**How to recognize them:**"
+      },
+      {
+       "bullets": [
+        "Two or more substances become **one**: combination. It is also called synthesis or direct combination.",
+        "**One** substance breaks into two or more: decomposition. Many need heat.",
+        "An **element** takes the place of another in a compound: single displacement.",
+        "Two compounds **exchange ions**: double displacement. A solid, a gas or water usually forms."
+       ]
+      },
+      {
+       "text": "Neutralization of an acid by a base is a double displacement reaction."
+      }
+     ]
+    },
+    {
+     "title": "Oxidation and reduction",
+     "blocks": [
+      {
+       "table": [
+        [
+         "",
+         "Oxidation",
+         "Reduction"
+        ],
+        [
+         "Electrons",
+         "lost",
+         "gained"
+        ],
+        [
+         "Oxidation number",
+         "goes up",
+         "goes down"
+        ],
+        [
+         "Oxygen",
+         "gained",
+         "lost"
+        ],
+        [
+         "Hydrogen",
+         "lost",
+         "gained"
+        ]
+       ]
+      },
+      {
+       "text": "They always happen **together**, because the electrons lost by one substance are gained by another. A reaction with both is a **redox** reaction."
+      },
+      {
+       "text": "**Rules for oxidation numbers:**"
+      },
+      {
+       "steps": [
+        "A free element is 0, as in Na, O_{2} or P_{4}.",
+        "A simple ion has the same number as its charge.",
+        "Group IA is +1, Group IIA is +2, Al is +3 and F is −1.",
+        "H is +1, but −1 with metals, as in NaH.",
+        "O is −2, but −1 in peroxides such as H_{2}O_{2}.",
+        "The sum is 0 in a compound, and equal to the charge in an ion."
+       ]
+      },
+      {
+       "example": "finding an oxidation number",
+       "blocks": [
+        {
+         "text": "Find the oxidation number of Cr in K_{2}Cr_{2}O_{7}."
+        },
+        {
+         "steps": [
+          "K is +1 and O is −2.",
+          "2(+1) + 2x + 7(−2) = 0",
+          "2x = 12"
+         ]
+        }
+       ],
+       "answer": "+6"
+      },
+      {
+       "text": "**The agents:**"
+      },
+      {
+       "bullets": [
+        "The **oxidizing agent** takes electrons, so it is itself **reduced**.",
+        "The **reducing agent** gives electrons, so it is itself **oxidized**."
+       ]
+      },
+      {
+       "example": "naming the agents",
+       "blocks": [
+        {
+         "text": "In CuO + H_{2} → Cu + H_{2}O, find both agents."
+        },
+        {
+         "steps": [
+          "Cu goes from +2 to 0. It is reduced.",
+          "H goes from 0 to +1. It is oxidized."
+         ]
+        }
+       ],
+       "answer": "CuO is the oxidizing agent and H_{2} is the reducing agent"
+      },
+      {
+       "careful": "Name the agent by the whole **reactant**, not by the atom or the product. The oxidizing agent above is CuO, not Cu and not H_{2}O."
+      },
+      {
+       "text": "**Is it redox?** Check the oxidation numbers. If none changes, it is not. Combination and decomposition may or may not be redox, single displacement always is, and double displacement never is."
+      },
+      {
+       "text": "**Balancing by oxidation numbers:** make the total rise equal to the total fall."
+      },
+      {
+       "example": "balancing a redox equation",
+       "blocks": [
+        {
+         "text": "Balance Fe_{2}O_{3} + CO → Fe + CO_{2}"
+        },
+        {
+         "steps": [
+          "Fe falls from +3 to 0. For two Fe atoms that is 6.",
+          "C rises from +2 to +4. That is 2.",
+          "To make 6, take 3 CO."
+         ]
+        }
+       ],
+       "answer": "Fe_{2}O_{3} + 3CO → 2Fe + 3CO_{2}"
+      }
+     ]
+    },
+    {
+     "title": "Moles and formulas",
+     "blocks": [
+      {
+       "text": "One **mole** is 6.02 × 10^{23} particles. This is Avogadro's number. The mass of one mole in grams is the **molar mass**, and it has the same value as the formula mass."
+      },
+      {
+       "formula": [
+        "n = mass / molar mass",
+        "n = number of particles / (6.02 × 10^{23})",
+        "n = volume of gas at STP / 22.4 L"
+       ],
+       "label": "Moles, three ways"
+      },
+      {
+       "example": "moles and molecules",
+       "blocks": [
+        {
+         "text": "How many molecules are in 9.0 g of water? (18 g/mol)"
+        },
+        {
+         "steps": [
+          "n = 9.0 / 18 = 0.50 mol",
+          "0.50 × 6.02 × 10^{23}"
+         ]
+        }
+       ],
+       "answer": "3.01 × 10^{23} molecules"
+      },
+      {
+       "points": [
+        [
+         "Empirical formula",
+         "The simplest whole-number ratio of the atoms. For glucose it is CH_{2}O."
+        ],
+        [
+         "Molecular formula",
+         "The real number of each atom in a molecule. For glucose it is C_{6}H_{12}O_{6}."
+        ]
+       ]
+      },
+      {
+       "example": "from percentages to a formula",
+       "blocks": [
+        {
+         "text": "A compound is 40.0% C, 6.7% H and 53.3% O. Its molar mass is 180 g/mol. Find both formulas."
+        },
+        {
+         "steps": [
+          "Moles in 100 g: C = 40.0/12 = 3.33, H = 6.7/1 = 6.7, O = 53.3/16 = 3.33",
+          "Divide by the smallest: 1 : 2 : 1, so the empirical formula is CH_{2}O, with mass 30.",
+          "180 / 30 = 6"
+         ]
+        }
+       ],
+       "answer": "CH_{2}O and C_{6}H_{12}O_{6}"
+      }
+     ]
+    },
+    {
+     "title": "Stoichiometry",
+     "blocks": [
+      {
+       "text": "The coefficients give the **mole ratio**. Almost every calculation has the same three steps:"
+      },
+      {
+       "steps": [
+        "Change what you know into moles.",
+        "Use the ratio from the balanced equation.",
+        "Change the moles into what is asked."
+       ]
+      },
+      {
+       "example": "mass to mass",
+       "blocks": [
+        {
+         "text": "How much iron comes from 80 g of Fe_{2}O_{3} in Fe_{2}O_{3} + 3CO → 2Fe + 3CO_{2}? (Fe_{2}O_{3} = 160, Fe = 56)"
+        },
+        {
+         "steps": [
+          "n = 80 / 160 = 0.50 mol",
+          "1 mol of Fe_{2}O_{3} gives 2 mol of Fe, so 1.0 mol",
+          "1.0 × 56"
+         ]
+        }
+       ],
+       "answer": "56 g"
+      },
+      {
+       "example": "mass to volume",
+       "blocks": [
+        {
+         "text": "13 g of zinc reacts with excess HCl: Zn + 2HCl → ZnCl_{2} + H_{2}. Find the volume of H_{2} at STP. (Zn = 65)"
+        },
+        {
+         "steps": [
+          "n = 13 / 65 = 0.20 mol of Zn",
+          "The ratio is 1 : 1, so 0.20 mol of H_{2}",
+          "0.20 × 22.4"
+         ]
+        }
+       ],
+       "answer": "4.48 L"
+      },
+      {
+       "text": "**Volume to volume:** for gases at the same temperature and pressure, the volume ratio is the same as the mole ratio. No other step is needed."
+      }
+     ]
+    },
+    {
+     "title": "Limiting reactant and yield",
+     "blocks": [
+      {
+       "text": "The **limiting reactant** is used up first, so it decides how much product forms. The other one is in **excess**."
+      },
+      {
+       "text": "**The quick test:** divide the moles of each reactant by its coefficient. The **smallest** answer is the limiting reactant."
+      },
+      {
+       "example": "limiting reactant",
+       "blocks": [
+        {
+         "text": "28 g of N_{2} is mixed with 4.0 g of H_{2} for N_{2} + 3H_{2} → 2NH_{3}. Find the limiting reactant and the mass of NH_{3}. (17 g/mol)"
+        },
+        {
+         "steps": [
+          "N_{2}: 28/28 = 1.0 mol. Divided by 1, it is 1.0.",
+          "H_{2}: 4.0/2 = 2.0 mol. Divided by 3, it is 0.67. This is smaller.",
+          "NH_{3} = 2.0 × 2/3 = 1.33 mol",
+          "1.33 × 17"
+         ]
+        }
+       ],
+       "answer": "H_{2} is limiting, and 22.7 g of NH_{3} can form"
+      },
+      {
+       "careful": "The limiting reactant is not always the one with the smaller **mass**, or even the one with fewer **moles**. You must divide by the coefficient."
+      },
+      {
+       "formula": [
+        "% yield = actual yield / theoretical yield × 100",
+        "% atom economy = mass of wanted product / mass of all products × 100"
+       ],
+       "label": "Yield and atom economy"
+      },
+      {
+       "bullets": [
+        "**Theoretical yield** is the calculated amount. **Actual yield** is what you really get, and it is usually smaller.",
+        "**Atom economy** asks how much of the material ends up in the product you want. A combination reaction has 100%."
+       ]
+      },
+      {
+       "example": "percentage yield",
+       "blocks": [
+        {
+         "text": "In the last example only 17.0 g of NH_{3} was collected."
+        },
+        {
+         "steps": [
+          "17.0 / 22.7 × 100"
+         ]
+        }
+       ],
+       "answer": "75%"
+      },
+      {
+       "example": "atom economy",
+       "blocks": [
+        {
+         "text": "Hydrogen is made by C + 2H_{2}O → CO_{2} + 2H_{2}. Find the atom economy."
+        },
+        {
+         "steps": [
+          "Wanted: 2 × 2 = 4 g",
+          "All products: 44 + 4 = 48 g",
+          "4 / 48 × 100"
+         ]
+        }
+       ],
+       "answer": "8.3%"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Oxidation is loss of electrons. Reduction is gain.",
+        "The oxidizing agent is reduced. The reducing agent is oxidized.",
+        "Moles first, then the ratio, then the answer.",
+        "Limiting reactant: the smallest value of moles divided by coefficient."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "What type of reaction is CaO + H_{2}O → Ca(OH)_{2}?",
+         "Combination. Two substances become one."
+        ],
+        [
+         "What is the oxidation number of S in H_{2}SO_{4}?",
+         "+6. That is 2(+1) + x + 4(−2) = 0."
+        ],
+        [
+         "In Mg + 2HCl → MgCl_{2} + H_{2}, which is the reducing agent?",
+         "Mg. It goes from 0 to +2, so it loses electrons."
+        ],
+        [
+         "How many moles are in 11.2 L of any gas at STP?",
+         "0.50 mol."
+        ],
+        [
+         "2 mol of H_{2} and 2 mol of O_{2} react to give water. Which is limiting?",
+         "H_{2}. For 2H_{2} + O_{2} → 2H_{2}O, H_{2} gives 2/2 = 1 and O_{2} gives 2/1 = 2."
+        ],
+        [
+         "The empirical formula is CH_{2} and the molar mass is 56 g/mol. Find the molecular formula.",
+         "C_{4}H_{8}. The mass of CH_{2} is 14, and 56/14 = 4."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Solutions"
+  },
+  {
+   "unit": 3,
+   "title": "Important Inorganic Compounds"
+  },
+  {
+   "unit": 4,
+   "title": "Energy Changes and Electrochemistry"
+  },
+  {
+   "unit": 5,
+   "title": "Metals and Nonmetals"
+  },
+  {
+   "unit": 6,
+   "title": "Hydrocarbons and Their Natural Sources"
+  }
+ ]
+}

@@ -1,0 +1,275 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Chemistry and Its Importance",
+   "intro": [
+    {
+     "exam": "Only 1 question came from this unit in the 2014 to 2018 papers, and it was about industries and what they make. Read this unit once, learn the lists, and spend your time on Units 3 and 5."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What chemistry is",
+     "blocks": [
+      {
+       "text": "**Chemistry** is the science that studies **matter**: what it is made of (composition), how its parts are arranged (structure), how it behaves (properties), how it changes, and the **energy** that goes in or out when it changes."
+      },
+      {
+       "points": [
+        [
+         "Matter",
+         "Anything that has mass and takes up space."
+        ],
+        [
+         "Composition",
+         "What a substance is made of, and how much of each part."
+        ],
+        [
+         "Structure",
+         "How the parts are arranged and joined."
+        ],
+        [
+         "Property",
+         "What makes one substance different from another, such as colour or boiling point."
+        ],
+        [
+         "Transformation",
+         "A change of a substance into a new one, or into another form."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The branches of chemistry",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Branch",
+         "What it studies"
+        ],
+        [
+         "Organic",
+         "carbon compounds"
+        ],
+        [
+         "Inorganic",
+         "all other compounds, such as salts and metals"
+        ],
+        [
+         "Physical",
+         "energy, speed and the laws behind changes"
+        ],
+        [
+         "Analytical",
+         "what is in a sample, and how much"
+        ],
+        [
+         "Biochemistry",
+         "chemistry inside living things"
+        ]
+       ]
+      },
+      {
+       "careful": "A few simple carbon compounds are counted as **inorganic**: CO, CO_{2}, carbonates such as CaCO_{3}, and cyanides."
+      },
+      {
+       "example": "choosing the branch",
+       "blocks": [
+        {
+         "text": "Which branch does each job belong to? (a) Measuring the fluoride in well water. (b) Studying how the stomach digests protein. (c) Making a new plastic."
+        },
+        {
+         "steps": [
+          "(a) It finds how much of something is there: analytical.",
+          "(b) It happens in a living thing: biochemistry.",
+          "(c) Plastics are carbon compounds: organic."
+         ]
+        }
+       ],
+       "answer": "Analytical, biochemistry, organic"
+      }
+     ]
+    },
+    {
+     "title": "Chemistry and the other sciences",
+     "blocks": [
+      {
+       "text": "Chemistry is called the **central science**, because it links the others."
+      },
+      {
+       "table": [
+        [
+         "Where it meets",
+         "The shared field"
+        ],
+        [
+         "Biology",
+         "biochemistry"
+        ],
+        [
+         "Physics",
+         "chemical physics"
+        ],
+        [
+         "Geology",
+         "geochemistry"
+        ],
+        [
+         "Medicine",
+         "medicinal chemistry"
+        ]
+       ]
+      },
+      {
+       "text": "Mathematics is used in all of them, for measuring and calculating."
+      }
+     ]
+    },
+    {
+     "title": "Chemistry in life and industry",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Food and farming",
+         "Fertilizers, pesticides, food preservatives."
+        ],
+        [
+         "Health",
+         "Antibiotics kill bacteria. Analgesics stop pain. Anaesthetics remove feeling during an operation. Antiseptics and disinfectants kill germs."
+        ],
+        [
+         "Clothing",
+         "Dyes and synthetic fibres such as nylon and polyester."
+        ],
+        [
+         "Building",
+         "Cement, steel, glass and paint."
+        ],
+        [
+         "Energy",
+         "Fuels, batteries and solar cells."
+        ]
+       ]
+      },
+      {
+       "text": "Chemistry can also do harm. Smoke, plastic waste and poisonous chemicals pollute air, water and soil, and some gases warm the climate. The answer is to use chemical knowledge to make less waste."
+      },
+      {
+       "text": "**Chemical industries in Ethiopia**"
+      },
+      {
+       "table": [
+        [
+         "Industry",
+         "Products",
+         "Places"
+        ],
+        [
+         "Cement",
+         "cement",
+         "Mugher, Dire Dawa, Mesobo, Derba"
+        ],
+        [
+         "Sugar",
+         "sugar, molasses",
+         "Metehara, Wonji, Finchaa"
+        ],
+        [
+         "Soda ash",
+         "sodium carbonate",
+         "Abijata"
+        ],
+        [
+         "Caustic soda",
+         "NaOH",
+         "Ziway"
+        ],
+        [
+         "Pesticide",
+         "crop sprays",
+         "Adami Tulu"
+        ],
+        [
+         "Paper",
+         "pulp and paper",
+         "Wonji"
+        ],
+        [
+         "Medicine",
+         "drugs",
+         "Addis Ababa, Adigrat"
+        ],
+        [
+         "Textile",
+         "cloth",
+         "Arba Minch"
+        ],
+        [
+         "Soap",
+         "soap, detergent",
+         "Addis Ababa, Hawassa"
+        ]
+       ]
+      },
+      {
+       "text": "To answer a \"which is wrongly matched\" question, match each industry with its **raw material**: glass comes from sand, soap from fats or oils, cement from limestone and clay, paper from plant fibre, and cloth from cotton."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Chemistry studies composition, structure, properties, changes and energy.",
+        "Five branches: organic, inorganic, physical, analytical, biochemistry.",
+        "It is the central science.",
+        "Match an industry with its raw material."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which branch studies the speed of reactions?",
+         "Physical chemistry."
+        ],
+        [
+         "Is Na_{2}CO_{3} organic or inorganic?",
+         "Inorganic. Carbonates are not counted as organic."
+        ],
+        [
+         "Which field joins chemistry and geology?",
+         "Geochemistry."
+        ],
+        [
+         "What does a tannery make, and from what?",
+         "Leather, from animal skins and hides."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Measurements and Scientific Methods"
+  },
+  {
+   "unit": 3,
+   "title": "Structure of the Atom"
+  },
+  {
+   "unit": 4,
+   "title": "Periodic Classification of Elements"
+  },
+  {
+   "unit": 5,
+   "title": "Chemical Bonding"
+  }
+ ]
+}

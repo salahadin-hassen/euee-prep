@@ -471,8 +471,10 @@ class _Table extends StatelessWidget {
 
   final List<List<String>> rows;
 
-  static final _cell =
-      AppTypography.typeNote.copyWith(fontSize: 15, height: 1.45);
+  // The spacing is set, not inherited, so that [_fit] measures what is shown.
+  static final _cell = AppTypography.typeNote
+      .copyWith(fontSize: 15, height: 1.45, letterSpacing: 0);
+  static final _heading = _label.copyWith(letterSpacing: 0);
   static final _firstCell = _cell.copyWith(
     fontWeight: FontWeight.w600,
     color: AppColors.colorPrimary,
@@ -484,8 +486,13 @@ class _Table extends StatelessWidget {
     AppSpacing.spaceMs,
   );
 
+  static const _smallest = 0.75;
+
+  /// Where a line may break: at a space, or after a hyphen.
+  static final _breaks = RegExp('(?<=-)| ');
+
   static TextStyle _style(int row, int column) => row == 0
-      ? _label
+      ? _heading
       : column == 0
           ? _firstCell
           : _cell;
@@ -495,34 +502,45 @@ class _Table extends StatelessWidget {
     return AppCard(
       padding: EdgeInsets.zero,
       child: LayoutBuilder(
-        builder: (context, constraints) => Table(
-          columnWidths: _widths(context, constraints.maxWidth),
-          border: const TableBorder(
-            horizontalInside: BorderSide(color: AppColors.colorBorder),
-          ),
-          children: [
-            for (final (i, row) in rows.indexed)
-              TableRow(
-                decoration: i == 0
-                    ? const BoxDecoration(color: AppColors.colorSurfaceMuted)
-                    : null,
-                children: [
-                  for (final (j, text) in row.indexed)
-                    Padding(
-                      padding: _padding,
-                      child: NoteText(text, style: _style(i, j)),
-                    ),
-                ],
-              ),
-          ],
-        ),
+        builder: (context, constraints) {
+          final (widths, scale) = _fit(context, constraints.maxWidth);
+          return Table(
+            columnWidths: widths,
+            border: const TableBorder(
+              horizontalInside: BorderSide(color: AppColors.colorBorder),
+            ),
+            children: [
+              for (final (i, row) in rows.indexed)
+                TableRow(
+                  decoration: i == 0
+                      ? const BoxDecoration(color: AppColors.colorSurfaceMuted)
+                      : null,
+                  children: [
+                    for (final (j, text) in row.indexed)
+                      Padding(
+                        padding: _padding,
+                        child: NoteText(
+                          text,
+                          style: _style(i, j).apply(fontSizeFactor: scale),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 
   /// Each column gets room for its longest word, so that no word is cut in
-  /// two, and what is left goes to the columns with longer text.
-  Map<int, TableColumnWidth> _widths(BuildContext context, double available) {
+  /// two, and what is left goes to the columns with longer text. If even the
+  /// longest words do not fit side by side, the text gets smaller, down to
+  /// [_smallest] of its size.
+  (Map<int, TableColumnWidth>, double) _fit(
+    BuildContext context,
+    double available,
+  ) {
     final scaler = MediaQuery.textScalerOf(context);
     double measure(String text, TextStyle style) {
       final painter = TextPainter(
@@ -535,7 +553,7 @@ class _Table extends StatelessWidget {
       )..layout();
       final width = painter.width;
       painter.dispose();
-      return width + _padding.horizontal + 1;
+      return width;
     }
 
     final least = <double>[];
@@ -546,7 +564,7 @@ class _Table extends StatelessWidget {
       for (final (i, row) in rows.indexed) {
         final style = _style(i, column);
         whole = max(whole, measure(row[column], style));
-        for (final part in row[column].split(' ')) {
+        for (final part in row[column].split(_breaks)) {
           word = max(word, measure(part, style));
         }
       }
@@ -554,13 +572,22 @@ class _Table extends StatelessWidget {
       // Text longer than half the table wraps in any case.
       extra.add(max(min(whole, available / 2) - word, 0) + 1);
     }
-    final spare = max(available - least.reduce((a, b) => a + b), 0);
+    final room = available - least.length * (_padding.horizontal + 1);
+    final words = least.reduce((a, b) => a + b);
+    final scale = (room / words).clamp(_smallest, 1.0);
+    final spare = max(room - words * scale, 0);
     final wanted = extra.reduce((a, b) => a + b);
-    return {
-      for (var column = 0; column < least.length; column++)
-        column: FlexColumnWidth(
-          least[column] + spare * extra[column] / wanted,
-        ),
-    };
+    return (
+      {
+        for (var column = 0; column < least.length; column++)
+          column: FlexColumnWidth(
+            least[column] * scale +
+                _padding.horizontal +
+                1 +
+                spare * extra[column] / wanted,
+          ),
+      },
+      scale,
+    );
   }
 }
