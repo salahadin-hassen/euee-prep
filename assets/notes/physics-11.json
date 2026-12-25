@@ -1,0 +1,223 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Physics and Human Society",
+   "intro": [
+    {
+     "exam": "One question came from this unit in the 2014 to 2018 papers, in 2018. It asked how technology and physics help each other. Read the unit once for the ideas, then go on to Unit 4 and Unit 6, which carry the most marks in Grade 11."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Why physics matters to people",
+     "blocks": [
+      {
+       "text": "Physics is the study of matter, energy and the forces between them. You meet its results every day."
+      },
+      {
+       "table": [
+        [
+         "Area",
+         "What physics made possible"
+        ],
+        [
+         "Health",
+         "X-ray, ultrasound, MRI, radiotherapy"
+        ],
+        [
+         "Energy",
+         "hydropower, wind, solar and geothermal plants"
+        ],
+        [
+         "Transport",
+         "engines, trains, aircraft"
+        ],
+        [
+         "Communication",
+         "radio, phones, optical fibre, satellites"
+        ],
+        [
+         "Farming",
+         "irrigation pumps, weather forecasts, food preservation"
+        ]
+       ]
+      },
+      {
+       "text": "Ethiopia gets most of its electricity from falling water. The path is all physics: potential energy of water, kinetic energy of water, rotation of a turbine, and electrical energy from a generator."
+      }
+     ]
+    },
+    {
+     "title": "Physics and technology feed each other",
+     "blocks": [
+      {
+       "text": "This is the idea the exam asks about. The help goes **both ways**."
+      },
+      {
+       "points": [
+        [
+         "Physics helps technology",
+         "A discovery comes first, and a device follows. Induction was discovered, then generators were built. The transistor grew out of the physics of semiconductors."
+        ],
+        [
+         "Technology helps physics",
+         "A new tool comes first, and a discovery follows. The telescope showed the moons of Jupiter. Particle accelerators showed the parts of the nucleus. Fast computers test theories."
+        ]
+       ]
+      },
+      {
+       "careful": "To decide which way an example goes, ask **who gains?** If medicine, industry or daily life gains, physics is helping technology. If scientists can now measure or discover something new, technology is helping physics."
+      },
+      {
+       "example": "Which direction?",
+       "blocks": [
+        {
+         "text": "\"Very sensitive detectors made it possible to observe gravitational waves.\" Does this show physics helping technology, or technology helping physics?"
+        },
+        {
+         "steps": [
+          "The tool (the detector) came first.",
+          "The gain is new knowledge about the universe."
+         ]
+        }
+       ],
+       "answer": "Technology helping physics."
+      }
+     ]
+    },
+    {
+     "title": "How physics knowledge is made",
+     "blocks": [
+      {
+       "text": "Physics grows by testing ideas against nature. The usual steps are:"
+      },
+      {
+       "steps": [
+        "Observe something and ask a question.",
+        "Suggest an answer that can be tested. This is a **hypothesis**.",
+        "Predict what should happen if the hypothesis is right.",
+        "Do an experiment and collect data.",
+        "Compare. Keep, change or drop the hypothesis.",
+        "Share the work so that others can repeat it."
+       ]
+      },
+      {
+       "table": [
+        [
+         "Word",
+         "Meaning"
+        ],
+        [
+         "Hypothesis",
+         "a possible answer that can be tested"
+        ],
+        [
+         "Law",
+         "a short statement of **what** happens, often a formula"
+        ],
+        [
+         "Theory",
+         "a well-tested explanation of **why** it happens"
+        ],
+        [
+         "Model",
+         "a simple picture of something too large, small or complex to see"
+        ]
+       ]
+      },
+      {
+       "careful": "A theory is **not** a guess. It has passed many tests. It does not \"grow up\" to become a law either: laws describe and theories explain."
+      },
+      {
+       "text": "Physics knowledge can change. Newton's laws work very well for cars and planets. For speeds near that of light we need Einstein's relativity, and for atoms we need quantum mechanics."
+      }
+     ]
+    },
+    {
+     "title": "Physics communities and careers",
+     "blocks": [
+      {
+       "text": "Scientists work together, check each other's results and share them in journals and meetings."
+      },
+      {
+       "points": [
+        [
+         "Ethiopian Physical Society (EPS)",
+         "A professional society of Ethiopian physicists. It supports physics teaching and research in the country."
+        ],
+        [
+         "International bodies",
+         "Examples are the International Union of Pure and Applied Physics (IUPAP) and the European laboratory CERN."
+        ]
+       ]
+      },
+      {
+       "text": "Careers that use physics include teaching, engineering, medical physics, meteorology, geophysics, astronomy, energy, computing and aviation."
+      },
+      {
+       "text": "**Peer review** means that other experts check a piece of work before it is published. It helps to remove mistakes."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Physics gives technology its principles; technology gives physics better tools.",
+        "A law says what happens; a theory explains why.",
+        "A hypothesis must be testable.",
+        "The Ethiopian Physical Society promotes physics education and research in Ethiopia."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "\"The telescope let astronomers find new planets.\" Which way is the help going?",
+         "Technology is helping physics."
+        ],
+        [
+         "\"Knowledge of nuclear physics gave us cancer treatment.\" Which way now?",
+         "Physics is helping technology and medicine."
+        ],
+        [
+         "Why must an experiment be repeatable?",
+         "So that others can check it. A result seen only once may be a mistake."
+        ],
+        [
+         "Did Einstein's theory make Newton's laws useless?",
+         "No. Newton's laws are still accurate for everyday speeds and sizes."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Vectors"
+  },
+  {
+   "unit": 3,
+   "title": "Motion in One and Two Dimensions"
+  },
+  {
+   "unit": 4,
+   "title": "Dynamics"
+  },
+  {
+   "unit": 5,
+   "title": "Heat Conduction and Calorimetry"
+  },
+  {
+   "unit": 6,
+   "title": "Electrostatics and Electric Circuit"
+  },
+  {
+   "unit": 7,
+   "title": "Nuclear Physics"
+  }
+ ]
+}

@@ -1,0 +1,318 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Application of Physics in Other Fields",
+   "intro": [
+    {
+     "exam": "Only 4 questions came from this unit in the 2014 to 2018 papers, and they were easy marks. They ask you to match an idea of physics with the job it does in medicine, engineering or defence. Read this unit once or twice and spend your time on Units 2 to 5."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Physics and the other sciences",
+     "blocks": [
+      {
+       "text": "Physics studies matter, energy and how they act on each other. The other sciences use its laws to explain what they see."
+      },
+      {
+       "table": [
+        [
+         "Field",
+         "What physics gives it"
+        ],
+        [
+         "Chemistry",
+         "atoms, bonds, energy of reactions, spectra"
+        ],
+        [
+         "Biology",
+         "blood flow, nerve signals, how the eye and ear work"
+        ],
+        [
+         "Geology",
+         "earthquake waves, gravity and magnetism of rocks"
+        ],
+        [
+         "Astronomy",
+         "gravity, light and motion of stars and planets"
+        ]
+       ]
+      },
+      {
+       "text": "Some subjects stand on the border and carry both names:"
+      },
+      {
+       "points": [
+        [
+         "Biophysics",
+         "Uses physics to study living things, such as how a muscle pulls or how a nerve carries a signal."
+        ],
+        [
+         "Geophysics",
+         "Uses physics to study the Earth, such as earthquakes, volcanoes and underground water."
+        ],
+        [
+         "Astrophysics",
+         "Uses physics to study the birth, life and death of stars."
+        ],
+        [
+         "Chemical physics",
+         "Uses physics to study atoms, molecules and reactions."
+        ],
+        [
+         "Medical physics",
+         "Uses physics to find and treat disease."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Physics and engineering",
+     "blocks": [
+      {
+       "text": "Science asks **why** something happens. Engineering uses the answer to **build** something useful and safe."
+      },
+      {
+       "table": [
+        [
+         "Engineering",
+         "Main ideas from physics"
+        ],
+        [
+         "Mechanical",
+         "force, motion, stress, heat (thermodynamics)"
+        ],
+        [
+         "Civil",
+         "equilibrium, stress, pressure of water and soil"
+        ],
+        [
+         "Electrical",
+         "current, fields, electromagnetism, electronics"
+        ],
+        [
+         "Aerospace",
+         "fluid flow, lift, gravity, motion of satellites"
+        ]
+       ]
+      },
+      {
+       "text": "The Grand Ethiopian Renaissance Dam is a good example to remember. Civil engineers balance the push of the water against the weight of the wall. Mechanical engineers turn falling water into the rotation of turbines. Electrical engineers turn that rotation into current by electromagnetic induction."
+      },
+      {
+       "careful": "A question may offer a list of ideas that all belong to physics. Choose the ones the job uses **every day**. A mechanical engineer lives with forces, motion, stress and heat, not with nuclear decay or optics."
+      }
+     ]
+    },
+    {
+     "title": "Medical physics",
+     "blocks": [
+      {
+       "text": "Doctors need to see inside the body without cutting it. Each machine uses a different part of physics."
+      },
+      {
+       "table": [
+        [
+         "Machine",
+         "What it uses",
+         "Best for"
+        ],
+        [
+         "X-ray",
+         "short-wave radiation that bone absorbs",
+         "bones, teeth, lungs"
+        ],
+        [
+         "CT scan",
+         "many X-ray pictures joined by computer",
+         "detailed slices of the body"
+        ],
+        [
+         "Ultrasound",
+         "echoes of very high sound",
+         "unborn babies, soft organs"
+        ],
+        [
+         "MRI",
+         "strong magnet and radio waves",
+         "brain, joints, soft tissue"
+        ],
+        [
+         "Radiotherapy",
+         "gamma rays or X-rays",
+         "killing cancer cells"
+        ],
+        [
+         "ECG",
+         "voltages made by the heart",
+         "heartbeat"
+        ],
+        [
+         "Endoscope",
+         "light in optical fibres",
+         "stomach, intestine"
+        ]
+       ]
+      },
+      {
+       "text": "**How an ultrasound picture is made.** A probe sends sound far above 20,000 Hz into the body. At every border between two tissues some sound is reflected. The machine measures how long each echo takes and how strong it is, then draws a dot for it."
+      },
+      {
+       "table": [
+        [
+         "Word",
+         "On the screen",
+         "Why"
+        ],
+        [
+         "Anechoic",
+         "black",
+         "no echo returns, as from clear fluid"
+        ],
+        [
+         "Hypoechoic",
+         "dark grey",
+         "weak echo"
+        ],
+        [
+         "Hyperechoic",
+         "bright white",
+         "strong echo, as from bone"
+        ]
+       ]
+      },
+      {
+       "example": "Depth from an echo",
+       "blocks": [
+        {
+         "text": "Sound travels at 1540 m/s in soft tissue. An echo returns after 80 μs. How deep is the border?"
+        },
+        {
+         "steps": [
+          "The sound goes down and comes back, so the total path is 1540 × 80 × 10^{−6} = 0.1232 m.",
+          "The depth is half of this: 0.1232/2 = 0.0616 m"
+         ]
+        }
+       ],
+       "answer": "About 6.2 cm deep."
+      },
+      {
+       "careful": "**Ultrasound and MRI use no ionizing radiation.** X-rays, CT and gamma rays do, so they can damage cells. That is why ultrasound is chosen for an unborn baby."
+      }
+     ]
+    },
+    {
+     "title": "Defence and communication",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Technology",
+         "How it works"
+        ],
+        [
+         "Radar",
+         "sends radio waves and times the echo from a plane or ship"
+        ],
+        [
+         "Sonar",
+         "does the same with sound under water"
+        ],
+        [
+         "Infrared (night vision)",
+         "detects the heat that warm bodies give off, so it works in the dark"
+        ],
+        [
+         "Missile",
+         "thrust and projectile motion, guided by sensors"
+        ],
+        [
+         "GPS",
+         "satellites send timed radio signals, and the receiver works out its position"
+        ]
+       ]
+      },
+      {
+       "text": "**Radar uses radio waves. Sonar uses sound.** Radio waves are absorbed quickly in water, so a submarine needs sonar. Sound cannot travel in empty space, so nothing in space can use sonar."
+      },
+      {
+       "text": "In communication, the message (voice, picture or data) is turned into an electrical signal, carried by a wave, and changed back by the receiver."
+      },
+      {
+       "points": [
+        [
+         "Radio and TV",
+         "Radio waves spread out in all directions from an aerial."
+        ],
+        [
+         "Mobile phone",
+         "Microwaves link the phone to the nearest tower."
+        ],
+        [
+         "Satellite",
+         "A satellite receives a signal from one place and sends it down to another."
+        ],
+        [
+         "Optical fibre",
+         "Light stays inside a thin glass thread by total internal reflection. It carries far more data than a copper wire."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Medical physics uses physics in the diagnosis and treatment of disease.",
+        "Ultrasound works by echoes of sound; MRI uses a strong magnet and radio waves.",
+        "Anechoic means no echo and appears black.",
+        "Radar uses radio waves; sonar uses sound.",
+        "Infrared devices detect heat given off by objects."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Why does an ultrasound picture show a full bladder as black?",
+         "Urine is a clear fluid with no borders inside it, so no sound is reflected back."
+        ],
+        [
+         "Which is safer for repeated use, CT or ultrasound? Why?",
+         "Ultrasound. It uses sound, while CT uses X-rays, which can damage cells."
+        ],
+        [
+         "A soldier must find a person hiding in a dark field. Which device helps and why?",
+         "An infrared device, because the body gives off heat even with no light."
+        ],
+        [
+         "What keeps light inside an optical fibre?",
+         "Total internal reflection."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Two-Dimensional Motion"
+  },
+  {
+   "unit": 3,
+   "title": "Fluid Mechanics"
+  },
+  {
+   "unit": 4,
+   "title": "Electromagnetism"
+  },
+  {
+   "unit": 5,
+   "title": "Basics of Electronics"
+  }
+ ]
+}

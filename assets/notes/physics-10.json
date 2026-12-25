@@ -1,0 +1,352 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Vector Quantities",
+   "intro": [
+    {
+     "exam": "7 questions came from this unit in the 2015 to 2018 papers. They are short: telling vectors from scalars, adding two displacements at right angles, and the largest and smallest possible resultant. Aim for full marks here."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Scalars and vectors",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Scalar",
+         "Has size (magnitude) and a unit only. You add scalars like ordinary numbers."
+        ],
+        [
+         "Vector",
+         "Has size, a unit **and a direction**. Direction changes the way you add them."
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Scalars",
+         "Vectors"
+        ],
+        [
+         "distance, speed",
+         "displacement, velocity"
+        ],
+        [
+         "mass, time",
+         "acceleration"
+        ],
+        [
+         "temperature, energy, work",
+         "force, weight"
+        ],
+        [
+         "pressure, density",
+         "momentum, torque"
+        ],
+        [
+         "charge, current, voltage",
+         "electric and magnetic field"
+        ]
+       ]
+      },
+      {
+       "careful": "Three pairs often confuse students. **Distance** is a scalar, **displacement** a vector. **Speed** is a scalar, **velocity** a vector. **Mass** is a scalar, **weight** a vector. Electric current has an arrow in diagrams, but it is a scalar."
+      }
+     ]
+    },
+    {
+     "title": "Drawing a vector",
+     "blocks": [
+      {
+       "text": "A vector is drawn as an arrow. The **length** shows the size, to a chosen scale. The **arrowhead** shows the direction. In print a vector is a bold letter or a letter with an arrow over it."
+      },
+      {
+       "example": "Choosing a scale",
+       "blocks": [
+        {
+         "text": "You must draw a force of 60 N on a page with a scale of 1 cm for 15 N. How long is the arrow?"
+        },
+        {
+         "steps": [
+          "Length = 60/15 = 4 cm"
+         ]
+        }
+       ],
+       "answer": "4 cm, drawn in the direction of the force."
+      },
+      {
+       "text": "Directions are given from the main compass lines. \"30° **north of east**\" means face east, then turn 30° toward north. \"30° **east of north**\" means face north, then turn 30° toward east."
+      },
+      {
+       "table": [
+        [
+         "Type",
+         "Meaning"
+        ],
+        [
+         "Equal vectors",
+         "same size and direction"
+        ],
+        [
+         "Opposite vectors",
+         "same size, opposite direction"
+        ],
+        [
+         "Parallel (collinear)",
+         "same or opposite direction"
+        ],
+        [
+         "Unit vector",
+         "size 1"
+        ],
+        [
+         "Zero vector",
+         "size 0"
+        ]
+       ]
+      },
+      {
+       "text": "You may slide a vector to a new place. If its length and direction stay the same, it is still the same vector."
+      }
+     ]
+    },
+    {
+     "title": "Adding vectors",
+     "blocks": [
+      {
+       "text": "The **resultant** is the one vector that has the same effect as all the others together."
+      },
+      {
+       "points": [
+        [
+         "Triangle (head-to-tail) method",
+         "Draw the first. Start the second at the head of the first. Join the first tail to the last head."
+        ],
+        [
+         "Parallelogram method",
+         "Draw both from one point. Complete the parallelogram. The diagonal from that point is the resultant."
+        ],
+        [
+         "Polygon method",
+         "Head-to-tail for three or more vectors. The order does not matter."
+        ]
+       ]
+      },
+      {
+       "text": "**The three special cases**"
+      },
+      {
+       "table": [
+        [
+         "The two vectors are",
+         "Resultant"
+        ],
+        [
+         "in the same direction",
+         "A + B"
+        ],
+        [
+         "in opposite directions",
+         "larger minus smaller"
+        ],
+        [
+         "at right angles",
+         "√(A^{2} + B^{2})"
+        ]
+       ]
+      },
+      {
+       "text": "So the resultant of two vectors always lies **between A − B and A + B**."
+      },
+      {
+       "example": "Two legs at right angles",
+       "blocks": [
+        {
+         "text": "A farmer walks 90 m east and then 120 m south. Find the displacement."
+        },
+        {
+         "steps": [
+          "The legs meet at 90°, so use Pythagoras.",
+          "R = √(90^{2} + 120^{2}) = √(22500) = 150 m",
+          "tan θ = 120/90 = 1.33, so θ = 53° south of east"
+         ]
+        }
+       ],
+       "answer": "150 m, 53° south of east. The distance walked is 210 m."
+      },
+      {
+       "text": "Learn the common triangles: 3–4–5, 6–8–10, 5–12–13. Their multiples appear again and again."
+      },
+      {
+       "example": "What sizes are possible?",
+       "blocks": [
+        {
+         "text": "Two forces are 8 N and 5 N. Can their resultant be 2 N? Can it be 10 N?"
+        },
+        {
+         "steps": [
+          "Smallest: 8 − 5 = 3 N",
+          "Largest: 8 + 5 = 13 N"
+         ]
+        }
+       ],
+       "answer": "2 N is impossible. 10 N is possible."
+      },
+      {
+       "text": "**Subtracting:** A − B is A plus the opposite of B. Turn B around and add."
+      }
+     ]
+    },
+    {
+     "title": "Resolving a vector",
+     "blocks": [
+      {
+       "text": "Resolving means splitting one vector into two parts at right angles."
+      },
+      {
+       "formula": [
+        "A_{x} = A cos θ",
+        "A_{y} = A sin θ",
+        "A = √(A_{x}^{2} + A_{y}^{2})",
+        "tan θ = A_{y}/A_{x}"
+       ],
+       "label": "Components"
+      },
+      {
+       "text": "θ is the angle from the x-axis. The part **next to** the angle takes cos."
+      },
+      {
+       "table": [
+        [
+         "Angle",
+         "sin",
+         "cos"
+        ],
+        [
+         "30°",
+         "0.5",
+         "0.87"
+        ],
+        [
+         "37°",
+         "0.6",
+         "0.8"
+        ],
+        [
+         "45°",
+         "0.71",
+         "0.71"
+        ],
+        [
+         "53°",
+         "0.8",
+         "0.6"
+        ],
+        [
+         "60°",
+         "0.87",
+         "0.5"
+        ]
+       ]
+      },
+      {
+       "example": "Pulling a cart",
+       "blocks": [
+        {
+         "text": "A rope pulls a cart with 50 N at 37° above the ground. Find the forward and upward parts."
+        },
+        {
+         "steps": [
+          "Forward: 50 × 0.8 = 40 N",
+          "Upward: 50 × 0.6 = 30 N"
+         ]
+        }
+       ],
+       "answer": "40 N forward and 30 N upward"
+      },
+      {
+       "text": "To add many vectors, resolve each one, add all the x parts, add all the y parts, and use Pythagoras on the two totals."
+      },
+      {
+       "example": "Two forces at right angles",
+       "blocks": [
+        {
+         "text": "F_{1} = 30 N points 37° east of north. F_{2} = 40 N points 53° west of north. Find the resultant."
+        },
+        {
+         "steps": [
+          "The angle between them is 37° + 53° = 90°.",
+          "R = √(30^{2} + 40^{2}) = 50 N",
+          "East part: 30 × 0.6 − 40 × 0.8 = 18 − 32 = −14 N. North part: 30 × 0.8 + 40 × 0.6 = 48 N"
+         ]
+        }
+       ],
+       "answer": "50 N, about 16° west of north."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "A vector has magnitude and direction; a scalar has magnitude only.",
+        "The length of the arrow shows the magnitude.",
+        "Same direction: add. Opposite: subtract. Right angles: Pythagoras.",
+        "The resultant lies between A − B and A + B.",
+        "A_{x} = A cos θ, A_{y} = A sin θ."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which is a scalar: weight, momentum, energy or displacement?",
+         "Energy."
+        ],
+        [
+         "You walk 8 m west and 15 m north. How far are you from the start?",
+         "√(64 + 225) = 17 m."
+        ],
+        [
+         "When is the resultant of two vectors largest?",
+         "When they point the same way."
+        ],
+        [
+         "Two forces of 6 N act in opposite directions. What is the resultant?",
+         "Zero."
+        ],
+        [
+         "A plane flies at 200 km/h, 30° north of east. What is its northward part?",
+         "200 × 0.5 = 100 km/h."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Uniformly Accelerated Motion"
+  },
+  {
+   "unit": 3,
+   "title": "Elasticity and Static Equilibrium of Rigid Body"
+  },
+  {
+   "unit": 4,
+   "title": "Static and Current Electricity"
+  },
+  {
+   "unit": 5,
+   "title": "Magnetism"
+  },
+  {
+   "unit": 6,
+   "title": "Electromagnetic Waves and Geometrical Optics"
+  }
+ ]
+}

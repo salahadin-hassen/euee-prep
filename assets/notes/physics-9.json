@@ -1,0 +1,211 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Physics and Human Society",
+   "intro": [
+    {
+     "exam": "2 questions came from this unit in the 2014 to 2018 papers: one on how physics is related to biology, and one on the Ethiopian Physical Society. It is a short reading unit. Learn the branches and the related fields."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What physics is",
+     "blocks": [
+      {
+       "text": "Physics is the study of **matter, energy and how they act on each other**. The word comes from a Greek word for nature. It is an experimental science: an idea is accepted only if measurements agree with it."
+      },
+      {
+       "text": "Physics tries to explain very different things with a few laws. The law that pulls a falling mango to the ground also keeps the Moon in its orbit."
+      }
+     ]
+    },
+    {
+     "title": "Branches of physics",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Branch",
+         "Studies"
+        ],
+        [
+         "Mechanics",
+         "motion, force, energy"
+        ],
+        [
+         "Thermodynamics (heat)",
+         "heat, temperature, engines"
+        ],
+        [
+         "Acoustics",
+         "sound"
+        ],
+        [
+         "Optics",
+         "light, mirrors, lenses"
+        ],
+        [
+         "Electromagnetism",
+         "electricity and magnetism"
+        ],
+        [
+         "Atomic physics",
+         "atoms and their electrons"
+        ],
+        [
+         "Nuclear physics",
+         "the nucleus, radioactivity"
+        ],
+        [
+         "Astrophysics",
+         "stars and planets"
+        ]
+       ]
+      },
+      {
+       "text": "**Classical physics** covers everyday sizes and speeds (mechanics, heat, sound, light, electricity). **Modern physics** began around 1900 and covers the very small and the very fast (atoms, nuclei, relativity)."
+      }
+     ]
+    },
+    {
+     "title": "Physics and its neighbours",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Physics and chemistry",
+         "Physics explains atoms and the forces that hold them together. Chemistry studies how they combine."
+        ],
+        [
+         "Physics and biology",
+         "Physics explains blood flow, sight, hearing and nerve signals. Biology studies living things. Biophysics joins the two."
+        ],
+        [
+         "Physics and mathematics",
+         "Mathematics is the language of physics. Laws are written as formulas."
+        ],
+        [
+         "Physics and engineering",
+         "Engineers use the laws of physics to design buildings, machines and electronics."
+        ],
+        [
+         "Physics and medicine",
+         "X-rays, ultrasound and lasers came from physics."
+        ],
+        [
+         "Physics and geology",
+         "Earthquake waves show what lies deep inside the Earth."
+        ]
+       ]
+      },
+      {
+       "careful": "Physics and biology are related, but they do **not** have the same main concern. Physics looks for general laws of matter and energy. Biology studies living organisms."
+      }
+     ]
+    },
+    {
+     "title": "People who built physics",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Person",
+         "Known for"
+        ],
+        [
+         "Archimedes",
+         "floating, levers"
+        ],
+        [
+         "Galileo",
+         "falling bodies, use of the telescope"
+        ],
+        [
+         "Newton",
+         "laws of motion, gravitation"
+        ],
+        [
+         "Faraday",
+         "electromagnetic induction"
+        ],
+        [
+         "Maxwell",
+         "light as an electromagnetic wave"
+        ],
+        [
+         "Marie Curie",
+         "radioactivity"
+        ],
+        [
+         "Einstein",
+         "relativity, light as particles"
+        ]
+       ]
+      },
+      {
+       "text": "The **Ethiopian Physical Society (EPS)** was set up by Ethiopian physicists to help physics education and research in the country grow."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Physics studies matter, energy and their interaction.",
+        "Classical physics: everyday sizes. Modern physics: atoms and very high speeds.",
+        "Mathematics is the language of physics.",
+        "The Ethiopian Physical Society supports physics education and research."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which branch studies echoes and musical notes?",
+         "Acoustics."
+        ],
+        [
+         "Which branch explains how a camera lens works?",
+         "Optics."
+        ],
+        [
+         "Which science joins physics with the study of the heart's electrical signals?",
+         "Biophysics."
+        ],
+        [
+         "Why is physics called an experimental science?",
+         "Its ideas must be tested by measurement."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Physical Quantities"
+  },
+  {
+   "unit": 3,
+   "title": "Motion in a Straight Line"
+  },
+  {
+   "unit": 4,
+   "title": "Force, Work, Energy and Power"
+  },
+  {
+   "unit": 5,
+   "title": "Simple Machines"
+  },
+  {
+   "unit": 6,
+   "title": "Mechanical Oscillation and Sound Wave"
+  },
+  {
+   "unit": 7,
+   "title": "Temperature and Thermometry"
+  }
+ ]
+}
