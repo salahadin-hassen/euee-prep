@@ -1,0 +1,28 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Biology and Technology"
+  },
+  {
+   "unit": 2,
+   "title": "Animals"
+  },
+  {
+   "unit": 3,
+   "title": "Enzymes"
+  },
+  {
+   "unit": 4,
+   "title": "Genetics"
+  },
+  {
+   "unit": 5,
+   "title": "The Human Body Systems"
+  },
+  {
+   "unit": 6,
+   "title": "Population and Natural Resources"
+  }
+ ]
+}

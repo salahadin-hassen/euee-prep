@@ -38,26 +38,29 @@ Future<void> main() async {
   );
 }
 
-/// Offline, except that it serves the paid Chemistry notes from
-/// `files/demo-notes.zip` when someone has put that file on this phone. The
-/// notes themselves are never part of the build.
+/// Offline, except that it serves the paid notes someone has put on this phone
+/// as `files/demo-notes/<subject>.zip`. The notes themselves are never part of
+/// the build.
 class _DemoNetwork implements NetworkClient {
-  Future<File> get _zip async =>
-      File('${(await getApplicationSupportDirectory()).path}/demo-notes.zip');
+  Future<Directory> get _folder async => Directory(
+        '${(await getApplicationSupportDirectory()).path}/demo-notes',
+      );
 
   @override
   Future<String> getString(Uri uri) async {
-    final zip = await _zip;
-    if (uri.path != '/api/notes' || !await zip.exists()) {
+    final folder = await _folder;
+    if (uri.path != '/api/notes' || !await folder.exists()) {
       throw NetworkRequestException(uri, 'demo');
     }
     return jsonEncode({
       'notes': [
-        {
-          'subject_slug': 'chemistry',
-          'version': '1.0.0',
-          'size_bytes': await zip.length(),
-        },
+        await for (final file in folder.list())
+          if (file is File && file.path.endsWith('.zip'))
+            {
+              'subject_slug': file.uri.pathSegments.last.split('.').first,
+              'version': '1.0.0',
+              'size_bytes': await file.length(),
+            },
       ],
     });
   }
@@ -78,10 +81,12 @@ class _DemoNetwork implements NetworkClient {
     void Function(int receivedBytes, int? totalBytes)? onProgress,
     Map<String, String> headers = const {},
   }) async {
+    // /api/notes/<subject>/<version>/download
     if (!uri.path.startsWith('/api/notes/')) {
       throw NetworkRequestException(uri, 'demo');
     }
-    await (await _zip).copy(destination.path);
+    await File('${(await _folder).path}/${uri.pathSegments[2]}.zip')
+        .copy(destination.path);
   }
 }
 
