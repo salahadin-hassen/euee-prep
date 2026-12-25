@@ -1,0 +1,411 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Sequences and Series",
+   "intro": [
+    {
+     "exam": "24 questions came from this unit in the 2014 to 2018 papers. Arithmetic and geometric sequences give the most: find a term, a sum, or the first term and the ratio. After them come sigma notation and deciding whether an infinite series converges. Every formula you need fits on half a page."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Sequences and their terms",
+     "blocks": [
+      {
+       "text": "A **sequence** is a list of numbers in a fixed order. Each number is a **term**. The rule that gives the n-th term is the **general term** a_{n}."
+      },
+      {
+       "text": "A rule can be given in two ways:"
+      },
+      {
+       "points": [
+        [
+         "By a formula",
+         "a_{n} = 3n − 2 gives 1, 4, 7, 10, …"
+        ],
+        [
+         "By recursion",
+         "a_{1} = 2 and a_{n+1} = 3a_{n} gives 2, 6, 18, 54, … Each term is made from the one before."
+        ]
+       ]
+      },
+      {
+       "careful": "Check where n starts. If n starts at **0**, the first term is a_{0}, so the **fifth** term is a_{4}, not a_{5}."
+      },
+      {
+       "example": "Finding a pattern",
+       "blocks": [
+        {
+         "text": "Find the next term of 5, 7, 11, 17, 25, …"
+        },
+        {
+         "steps": [
+          "Look at the differences: 2, 4, 6, 8. They grow by 2.",
+          "The next difference is 10."
+         ]
+        }
+       ],
+       "answer": "25 + 10 = 35"
+      }
+     ]
+    },
+    {
+     "title": "Bounded, monotone and convergent",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Word",
+         "Meaning"
+        ],
+        [
+         "Increasing",
+         "each term is not smaller than the one before"
+        ],
+        [
+         "Decreasing",
+         "each term is not larger than the one before"
+        ],
+        [
+         "Monotone",
+         "always increasing, or always decreasing"
+        ],
+        [
+         "Upper bound",
+         "a number that no term goes above"
+        ],
+        [
+         "Lower bound",
+         "a number that no term goes below"
+        ],
+        [
+         "Bounded",
+         "has both an upper and a lower bound"
+        ]
+       ]
+      },
+      {
+       "text": "A sequence **converges** to L if its terms get as close as you like to L. If there is no such number, it **diverges**."
+      },
+      {
+       "bullets": [
+        "**Every bounded monotone sequence converges.** This is asked as a true statement.",
+        "A bounded sequence that is not monotone may diverge: 1, −1, 1, −1, …",
+        "A sequence has many upper bounds. If 3 is one, then 4 and 10 are upper bounds too."
+       ]
+      },
+      {
+       "text": "**Limits of fractions in n.** Divide top and bottom by the highest power of n in the bottom."
+      },
+      {
+       "example": "A limit",
+       "blocks": [
+        {
+         "text": "Find the limit of a_{n} = (6n − 1)/(2n + 5)."
+        },
+        {
+         "steps": [
+          "Divide by n: (6 − 1/n)/(2 + 5/n)",
+          "1/n and 5/n go to 0."
+         ]
+        }
+       ],
+       "answer": "6/2 = 3. The sequence converges to 3."
+      },
+      {
+       "text": "If a_{n} goes to A and b_{n} goes to B, then a_{n} + b_{n} goes to A + B, a_{n} b_{n} goes to AB, and a_{n}/b_{n} goes to A/B (when B ≠ 0)."
+      }
+     ]
+    },
+    {
+     "title": "Arithmetic sequences",
+     "blocks": [
+      {
+       "text": "The **difference** between neighbours is constant: d = a_{n+1} − a_{n}."
+      },
+      {
+       "formula": [
+        "A_{n} = A_{1} + (n − 1)d",
+        "S_{n} = (n/2)(A_{1} + A_{n})",
+        "S_{n} = (n/2)[2A_{1} + (n − 1)d]",
+        "d = (A_{m} − A_{k})/(m − k)"
+       ],
+       "label": "Arithmetic sequence"
+      },
+      {
+       "text": "The last formula is the fast way to find d from any two terms."
+      },
+      {
+       "example": "From two terms to a sum",
+       "blocks": [
+        {
+         "text": "The 4th term is 13 and the 9th is 33. Find the sum of the first 20 terms."
+        },
+        {
+         "steps": [
+          "d = (33 − 13)/(9 − 4) = 4",
+          "A_{1} = 13 − 3 × 4 = 1",
+          "S_{20} = (20/2) × (2 × 1 + 19 × 4) = 10 × 78 = 780"
+         ]
+        }
+       ],
+       "answer": "780"
+      },
+      {
+       "text": "**Arithmetic mean:** if a, m, b are in arithmetic sequence, m = (a + b)/2."
+      },
+      {
+       "careful": "The number multiplied by d is **n − 1**, not n. The 10th term is only 9 steps away from the first."
+      }
+     ]
+    },
+    {
+     "title": "Geometric sequences",
+     "blocks": [
+      {
+       "text": "The **ratio** between neighbours is constant and not zero: r = a_{n+1}/a_{n}."
+      },
+      {
+       "formula": [
+        "G_{n} = G_{1} r^{n−1}",
+        "S_{n} = G_{1}(1 − r^{n})/(1 − r), r ≠ 1",
+        "r^{m−k} = G_{m}/G_{k}"
+       ],
+       "label": "Geometric sequence"
+      },
+      {
+       "example": "From two terms to the first",
+       "blocks": [
+        {
+         "text": "The 2nd term is 6 and the 5th is 162. Find r and the first term."
+        },
+        {
+         "steps": [
+          "r^{3} = 162/6 = 27, so r = 3",
+          "G_{1} = 6/3 = 2"
+         ]
+        }
+       ],
+       "answer": "r = 3 and G_{1} = 2"
+      },
+      {
+       "example": "A partial sum",
+       "blocks": [
+        {
+         "text": "Find the sum of the first 6 terms of 5, 10, 20, …"
+        },
+        {
+         "steps": [
+          "r = 2",
+          "S_{6} = 5(2^{6} − 1)/(2 − 1) = 5 × 63 = 315"
+         ]
+        }
+       ],
+       "answer": "315"
+      },
+      {
+       "text": "**A shortcut with equal steps.** From the 1st to the 4th term and from the 4th to the 7th there are three steps each, so the same multiplier acts twice. If G_{1} = 3 and G_{4} = 12, the multiplier is 4, so G_{7} = 48. You do not need r at all."
+      },
+      {
+       "careful": "If r^{2} = 9, then r may be 3 **or** −3. With an even power, read whether the question says that r is positive."
+      }
+     ]
+    },
+    {
+     "title": "Sigma notation",
+     "blocks": [
+      {
+       "text": "Σ means \"add up\". Under it is the first value of the counter, above it the last."
+      },
+      {
+       "text": "Σ_{k=1}^{4} (2k + 1) = 3 + 5 + 7 + 9 = 24"
+      },
+      {
+       "formula": [
+        "Σ (a_{k} + b_{k}) = Σ a_{k} + Σ b_{k}",
+        "Σ c·a_{k} = c Σ a_{k}",
+        "Σ_{k=1}^{n} c = nc",
+        "Σ_{k=1}^{n} k = n(n + 1)/2",
+        "Σ_{k=1}^{n} k^{2} = n(n + 1)(2n + 1)/6",
+        "Σ_{k=1}^{n} k^{3} = [n(n + 1)/2]^{2}"
+       ],
+       "label": "Rules for sums"
+      },
+      {
+       "example": "Using the rules",
+       "blocks": [
+        {
+         "text": "Find Σ_{k=1}^{10} (3k − 2)."
+        },
+        {
+         "steps": [
+          "3 × Σk = 3 × 10 × 11/2 = 165",
+          "Subtract 10 × 2 = 20",
+          "165 − 20 = 145"
+         ]
+        }
+       ],
+       "answer": "145"
+      },
+      {
+       "careful": "If the sum is short (four or five terms), just write the terms and add. It is faster and safer than a formula. A sum of products is **not** the product of the sums."
+      }
+     ]
+    },
+    {
+     "title": "Infinite series",
+     "blocks": [
+      {
+       "text": "Add the terms one at a time: S_{1}, S_{2}, S_{3}, … If these partial sums approach a number S, the series **converges** and its sum is S."
+      },
+      {
+       "formula": [
+        "S = G_{1}/(1 − r), only if |r| < 1",
+        "if |r| ≥ 1, it diverges"
+       ],
+       "label": "Infinite geometric series"
+      },
+      {
+       "example": "Does it converge?",
+       "blocks": [
+        {
+         "text": "Find the sum of 12 + 4 + 4/3 + …"
+        },
+        {
+         "steps": [
+          "r = 4/12 = 1/3, which is below 1 in size, so it converges.",
+          "S = 12/(1 − 1/3) = 12 × 3/2 = 18"
+         ]
+        }
+       ],
+       "answer": "18"
+      },
+      {
+       "text": "**Recurring decimals** are infinite geometric series."
+      },
+      {
+       "example": "Decimal to fraction",
+       "blocks": [
+        {
+         "text": "Write 0.474747… as a fraction."
+        },
+        {
+         "steps": [
+          "0.47 + 0.0047 + … has first term 0.47 and ratio 0.01.",
+          "S = 0.47/(1 − 0.01) = 0.47/0.99"
+         ]
+        }
+       ],
+       "answer": "47/99"
+      },
+      {
+       "text": "If the terms of a series do not go to 0, it diverges. But terms going to 0 is **not enough**: 1 + 1/2 + 1/3 + 1/4 + … grows without end."
+      },
+      {
+       "example": "Letters instead of numbers",
+       "blocks": [
+        {
+         "text": "For which x does Σ (x/5)^{n} converge?"
+        },
+        {
+         "steps": [
+          "The ratio is x/5.",
+          "|x/5| < 1 means |x| < 5."
+         ]
+        }
+       ],
+       "answer": "−5 < x < 5"
+      }
+     ]
+    },
+    {
+     "title": "In daily life",
+     "blocks": [
+      {
+       "bullets": [
+        "A salary that rises by the same **amount** each year is arithmetic. If a monthly salary goes up once a year, the yearly totals are 12 times the monthly ones.",
+        "Money or a population that rises by the same **percentage** is geometric, with r = 1 + rate.",
+        "A ball that bounces to a fixed part of its height gives an infinite geometric series."
+       ]
+      },
+      {
+       "example": "A yearly raise",
+       "blocks": [
+        {
+         "text": "Sara earns Birr 8,000 a month in the first year. Her monthly pay rises by Birr 500 each year. How much does she earn in 5 years?"
+        },
+        {
+         "steps": [
+          "Fifth-year monthly pay: 8000 + 4 × 500 = 10,000",
+          "Sum of the five monthly values: (5/2) × (8000 + 10,000) = 45,000",
+          "Each is paid 12 times: 45,000 × 12 = 540,000"
+         ]
+        }
+       ],
+       "answer": "Birr 540,000"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "A_{n} = A_{1} + (n − 1)d; S_{n} = (n/2)(A_{1} + A_{n}).",
+        "G_{n} = G_{1} r^{n−1}; S_{n} = G_{1}(1 − r^{n})/(1 − r).",
+        "S = G_{1}/(1 − r) only when |r| < 1.",
+        "Bounded + monotone → convergent.",
+        "Σk = n(n + 1)/2."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Find the 15th term of 7, 4, 1, …",
+         "7 + 14 × (−3) = −35."
+        ],
+        [
+         "The 3rd term of a geometric sequence is 20 and the 6th is 2.5. Find r.",
+         "r^{3} = 0.125, so r = 1/2."
+        ],
+        [
+         "Does Σ (−2)^{n} converge?",
+         "No. |r| = 2 is not below 1."
+        ],
+        [
+         "Find Σ_{k=1}^{5} k^{2}.",
+         "1 + 4 + 9 + 16 + 25 = 55."
+        ],
+        [
+         "What is the limit of (3n^{2} + 1)/(n^{2} − 4)?",
+         "3."
+        ],
+        [
+         "Is 100 an upper bound of the sequence 1/n?",
+         "Yes. No term is above 100. The least upper bound is 1."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Introduction to Calculus"
+  },
+  {
+   "unit": 3,
+   "title": "Statistics"
+  },
+  {
+   "unit": 4,
+   "title": "Introduction to Linear Programming"
+  },
+  {
+   "unit": 5,
+   "title": "Mathematical Applications in Business"
+  }
+ ]
+}

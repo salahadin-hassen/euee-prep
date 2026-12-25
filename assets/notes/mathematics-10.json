@@ -1,0 +1,300 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Relations and Functions",
+   "intro": [
+    {
+     "exam": "15 questions came from this unit in the 2014 to 2018 papers. They ask about products of sets, the domain and range of a relation (often from a picture), combining two functions, and the vertex of a parabola. The parabola gives the most marks, so learn to complete the square."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Relations",
+     "blocks": [
+      {
+       "text": "The **Cartesian product** A × B is the set of all ordered pairs (a, b) with a in A and b in B."
+      },
+      {
+       "example": "Cartesian product",
+       "blocks": [
+        {
+         "text": "A = {1, 4} and B = {2, 3, 5}. Write B × A and count its pairs."
+        },
+        {
+         "steps": [
+          "Take each member of B with each member of A."
+         ]
+        }
+       ],
+       "answer": "{(2,1), (2,4), (3,1), (3,4), (5,1), (5,4)}, 6 pairs"
+      },
+      {
+       "text": "If A has m members and B has n, then A × B has mn pairs. A × B and B × A are usually **different**, because (2, 1) is not (1, 2)."
+      },
+      {
+       "text": "A **relation** from A to B is **any subset** of A × B. The **domain** is the set of first numbers and the **range** the set of second numbers."
+      },
+      {
+       "careful": "A set of pairs is a relation from A to B only if every first number is in A **and** every second number is in B."
+      },
+      {
+       "text": "**Relations with inequalities.** y ≤ x + 2 is the region on and below the line y = x + 2. To read the domain and range from a shaded picture, look how far the region goes left and right (domain), then down and up (range)."
+      }
+     ]
+    },
+    {
+     "title": "Functions",
+     "blocks": [
+      {
+       "text": "A **function** is a relation in which each x has **exactly one** y. Two pairs with the same x and different y mean it is not a function."
+      },
+      {
+       "bullets": [
+        "**Vertical line test:** if some vertical line cuts the graph twice, it is not a function.",
+        "y = x^{2} is a function of x. x = y^{2} is not, because x = 4 gives y = 2 and y = −2."
+       ]
+      },
+      {
+       "example": "Domain and range",
+       "blocks": [
+        {
+         "text": "Find the domain and range of f(x) = 1/√(2x − 8)."
+        },
+        {
+         "steps": [
+          "The inside of the root must be positive (it is also in the bottom): 2x − 8 > 0",
+          "x > 4. The value of the fraction is always positive."
+         ]
+        }
+       ],
+       "answer": "Domain (4, ∞), range (0, ∞)"
+      }
+     ]
+    },
+    {
+     "title": "Combining functions",
+     "blocks": [
+      {
+       "formula": [
+        "(f + g)(x) = f(x) + g(x)",
+        "(f − g)(x) = f(x) − g(x)",
+        "(fg)(x) = f(x) · g(x)",
+        "(f/g)(x) = f(x)/g(x), g(x) ≠ 0"
+       ],
+       "label": "Combinations"
+      },
+      {
+       "text": "The domain is the part where **both** functions are defined. For f/g, also leave out the zeros of g."
+      },
+      {
+       "example": "Value of a combination",
+       "blocks": [
+        {
+         "text": "f(x) = x^{2} + 2x and g(x) = x − 4. Find (f/g)(3) and (f − 2g)(3)."
+        },
+        {
+         "steps": [
+          "f(3) = 15 and g(3) = −1",
+          "f/g: 15/(−1) = −15",
+          "f − 2g: 15 + 2 = 17"
+         ]
+        }
+       ],
+       "answer": "−15 and 17"
+      },
+      {
+       "text": "To find a value, work out f(3) and g(3) first and combine the numbers. There is no need to multiply out."
+      }
+     ]
+    },
+    {
+     "title": "Linear functions",
+     "blocks": [
+      {
+       "text": "f(x) = ax + b has a straight line as its graph. a is the slope and b the y-intercept."
+      },
+      {
+       "bullets": [
+        "a > 0: goes up. a < 0: goes down. a = 0: flat (constant function).",
+        "x-intercept: put f(x) = 0."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Quadratic functions",
+     "blocks": [
+      {
+       "text": "f(x) = ax^{2} + bx + c, a ≠ 0. The graph is a **parabola**."
+      },
+      {
+       "formula": [
+        "f(x) = a(x − h)^{2} + k, vertex (h, k)",
+        "h = −b/(2a), k = f(h)",
+        "axis of symmetry: x = h"
+       ],
+       "label": "Vertex form"
+      },
+      {
+       "table": [
+        [
+         "",
+         "a > 0",
+         "a < 0"
+        ],
+        [
+         "Opens",
+         "upward",
+         "downward"
+        ],
+        [
+         "Vertex is",
+         "lowest point",
+         "highest point"
+        ],
+        [
+         "Range",
+         "[k, ∞)",
+         "(−∞, k]"
+        ]
+       ]
+      },
+      {
+       "example": "Vertex and range",
+       "blocks": [
+        {
+         "text": "Find the vertex and range of f(x) = 2x^{2} − 12x + 11."
+        },
+        {
+         "steps": [
+          "h = 12/4 = 3",
+          "k = 2 × 9 − 36 + 11 = −7",
+          "a = 2 is positive, so the parabola opens upward."
+         ]
+        }
+       ],
+       "answer": "Vertex (3, −7), least value −7, range [−7, ∞)"
+      },
+      {
+       "text": "**Moving the graph of x^{2}**"
+      },
+      {
+       "table": [
+        [
+         "Formula",
+         "Change"
+        ],
+        [
+         "x^{2} + c",
+         "up by c"
+        ],
+        [
+         "x^{2} − c",
+         "down by c"
+        ],
+        [
+         "(x − h)^{2}",
+         "**right** by h"
+        ],
+        [
+         "(x + h)^{2}",
+         "**left** by h"
+        ],
+        [
+         "−x^{2}",
+         "turned upside down"
+        ],
+        [
+         "ax^{2}, a > 1",
+         "narrower"
+        ]
+       ]
+      },
+      {
+       "careful": "(x − 3)^{2} moves the graph to the **right**, although you see a minus sign. The vertex is where the bracket is zero."
+      },
+      {
+       "example": "From graph to formula",
+       "blocks": [
+        {
+         "text": "A parabola has vertex (1, 8) and passes through (3, 0). Find its formula."
+        },
+        {
+         "steps": [
+          "f(x) = a(x − 1)^{2} + 8",
+          "0 = 4a + 8, so a = −2",
+          "−2(x^{2} − 2x + 1) + 8 = −2x^{2} + 4x + 6"
+         ]
+        }
+       ],
+       "answer": "f(x) = −2x^{2} + 4x + 6"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "A × B has mn pairs; a relation is any subset of A × B.",
+        "Function: one y for each x (vertical line test).",
+        "Vertex: h = −b/(2a), k = f(h).",
+        "a > 0 gives a minimum, a < 0 a maximum.",
+        "(x − h)^{2} moves right by h."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Is {(1, 2), (2, 2), (3, 2)} a function?",
+         "Yes. Each x has one y."
+        ],
+        [
+         "What is the greatest value of 10 − (x + 4)^{2}?",
+         "10, at x = −4."
+        ],
+        [
+         "A has 4 members and B has 5. How many pairs has A × B?",
+         "20."
+        ],
+        [
+         "f(x) = 3x and g(x) = x^{2} − 1. Find (fg)(2).",
+         "6 × 3 = 18."
+        ],
+        [
+         "What is the range of −3x^{2} + 5?",
+         "(−∞, 5]."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Polynomial Functions"
+  },
+  {
+   "unit": 3,
+   "title": "Exponential and Logarithmic Functions"
+  },
+  {
+   "unit": 4,
+   "title": "Trigonometric Functions"
+  },
+  {
+   "unit": 5,
+   "title": "Circles"
+  },
+  {
+   "unit": 6,
+   "title": "Solid Figures"
+  },
+  {
+   "unit": 7,
+   "title": "Coordinate Geometry"
+  }
+ ]
+}

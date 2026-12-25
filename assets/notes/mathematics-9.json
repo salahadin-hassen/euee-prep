@@ -1,0 +1,371 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Further on Sets",
+   "intro": [
+    {
+     "exam": "12 questions came from this unit in the 2014 to 2018 papers. The power set, set differences, and counting the elements of a union come back most often. The usual trap is a set that has another set, or ∅, as an element."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Sets and how to write them",
+     "blocks": [
+      {
+       "text": "A **set** is a well-defined collection of objects, its **elements**. \"Well-defined\" means you can always decide whether something belongs. \"The tall students\" is not a set, because people may disagree."
+      },
+      {
+       "table": [
+        [
+         "Way",
+         "Example"
+        ],
+        [
+         "In words",
+         "the set of even numbers from 2 to 8"
+        ],
+        [
+         "Listing",
+         "{2, 4, 6, 8}"
+        ],
+        [
+         "Set builder",
+         "{x: x is even and 2 ≤ x ≤ 8}"
+        ]
+       ]
+      },
+      {
+       "text": "Order and repeats do not matter: {1, 2, 2} = {2, 1}."
+      },
+      {
+       "table": [
+        [
+         "Symbol",
+         "Set"
+        ],
+        [
+         "ℕ",
+         "natural numbers 1, 2, 3, …"
+        ],
+        [
+         "ℤ",
+         "integers … −1, 0, 1, …"
+        ],
+        [
+         "ℚ",
+         "rational numbers"
+        ],
+        [
+         "ℝ",
+         "real numbers"
+        ]
+       ]
+      },
+      {
+       "example": "From set builder to a list",
+       "blocks": [
+        {
+         "text": "List A = {x ∈ ℤ: −3 < x ≤ 2}."
+        },
+        {
+         "steps": [
+          "x is an integer. −3 is not included, 2 is."
+         ]
+        }
+       ],
+       "answer": "{−2, −1, 0, 1, 2}"
+      },
+      {
+       "careful": "Look at the letter after \"∈\". {x ∈ ℕ: x ≤ 2} is {1, 2}, but {x ∈ ℤ: −1 ≤ x ≤ 2} has four elements, and {x ∈ ℝ: x ≤ 2} is an endless interval that you cannot list."
+      }
+     ]
+    },
+    {
+     "title": "Kinds of sets",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Empty set",
+         "Has no elements: ∅ or { }."
+        ],
+        [
+         "Finite",
+         "Its elements can be counted to an end."
+        ],
+        [
+         "Infinite",
+         "Never ends, like ℕ."
+        ],
+        [
+         "Equal sets",
+         "Exactly the same elements."
+        ],
+        [
+         "Equivalent sets",
+         "The **same number** of elements. {1, 2} and {a, b} are equivalent, not equal."
+        ],
+        [
+         "Universal set U",
+         "The set that holds everything we talk about in a problem."
+        ]
+       ]
+      },
+      {
+       "careful": "{∅} is **not** empty. It has one element, namely ∅. The set {0} is not empty either."
+      }
+     ]
+    },
+    {
+     "title": "Subsets and the power set",
+     "blocks": [
+      {
+       "text": "**A ⊆ B** means every element of A is also in B. **A ⊂ B** (proper subset) also needs A ≠ B."
+      },
+      {
+       "bullets": [
+        "∅ is a subset of every set.",
+        "Every set is a subset of itself."
+       ]
+      },
+      {
+       "formula": [
+        "subsets: 2^{n}",
+        "proper subsets: 2^{n} − 1"
+       ],
+       "label": "Counting subsets of a set with n elements"
+      },
+      {
+       "text": "The **power set** P(A) is the set of **all subsets** of A."
+      },
+      {
+       "example": "Power set",
+       "blocks": [
+        {
+         "text": "Find the power set of {3, {5}}."
+        },
+        {
+         "steps": [
+          "There are two elements: 3 and {5}. So 2^{2} = 4 subsets.",
+          "The empty set, each element alone in braces, and the whole set."
+         ]
+        }
+       ],
+       "answer": "{∅, {3}, {{5}}, {3, {5}}}"
+      },
+      {
+       "careful": "Every member of a power set is a **set**, so it has its own braces. If {5} is an element of A, the subset with only that element is {{5}}, with **two** pairs of braces."
+      }
+     ]
+    },
+    {
+     "title": "Operations",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Operation",
+         "Contains",
+         "Symbol"
+        ],
+        [
+         "Union",
+         "in A **or** B (or both)",
+         "A ∪ B"
+        ],
+        [
+         "Intersection",
+         "in A **and** B",
+         "A ∩ B"
+        ],
+        [
+         "Difference",
+         "in A but **not** in B",
+         "A \\ B"
+        ],
+        [
+         "Symmetric difference",
+         "in exactly **one** of them",
+         "A Δ B"
+        ],
+        [
+         "Complement",
+         "in U but not in A",
+         "A′"
+        ]
+       ]
+      },
+      {
+       "text": "A \\ B is also called the relative complement of B with respect to A. \"The relative complement of A **with respect to B**\" is B \\ A: start from B and take away A."
+      },
+      {
+       "example": "All operations",
+       "blocks": [
+        {
+         "text": "A = {1, 2, 3, 4} and B = {3, 4, 5}. Find A ∪ B, A ∩ B, A \\ B, B \\ A and A Δ B."
+        },
+        {
+         "steps": [
+          "Both: 3 and 4",
+          "Only A: 1 and 2. Only B: 5"
+         ]
+        }
+       ],
+       "answer": "{1,2,3,4,5}; {3,4}; {1,2}; {5}; {1,2,5}"
+      },
+      {
+       "example": "With intervals",
+       "blocks": [
+        {
+         "text": "A = {x ∈ ℝ: 0 ≤ x ≤ 6} and B = {x ∈ ℝ: x > 4}. Find A \\ B."
+        },
+        {
+         "steps": [
+          "Take away from A everything above 4.",
+          "4 itself is not in B, so it stays."
+         ]
+        }
+       ],
+       "answer": "{x: 0 ≤ x ≤ 4}"
+      },
+      {
+       "text": "**Laws**"
+      },
+      {
+       "table": [
+        [
+         "Law",
+         ""
+        ],
+        [
+         "De Morgan",
+         "(A ∪ B)′ = A′ ∩ B′"
+        ],
+        [
+         "De Morgan",
+         "(A ∩ B)′ = A′ ∪ B′"
+        ],
+        [
+         "Distributive",
+         "A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)"
+        ],
+        [
+         "With ∅",
+         "A ∪ ∅ = A, A ∩ ∅ = ∅"
+        ],
+        [
+         "With itself",
+         "A ∪ A = A, A ∩ A = A"
+        ]
+       ]
+      },
+      {
+       "text": "If A ⊆ B, then A ∪ B = B, A ∩ B = A and A \\ B = ∅."
+      }
+     ]
+    },
+    {
+     "title": "Counting with sets",
+     "blocks": [
+      {
+       "formula": [
+        "n(A ∪ B) = n(A) + n(B) − n(A ∩ B)",
+        "n(A \\ B) = n(A) − n(A ∩ B)"
+       ],
+       "label": "Number of elements"
+      },
+      {
+       "example": "A class survey",
+       "blocks": [
+        {
+         "text": "In a class of 40, 25 like football, 18 like volleyball and 8 like both. How many like neither?"
+        },
+        {
+         "steps": [
+          "At least one: 25 + 18 − 8 = 35",
+          "Neither: 40 − 35 = 5"
+         ]
+        }
+       ],
+       "answer": "5 students"
+      },
+      {
+       "text": "In a **Venn diagram**, fill in the middle (both) first, then the parts outside it."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "A set with n elements has 2^{n} subsets.",
+        "{∅} has one element.",
+        "A \\ B: in A but not in B.",
+        "A Δ B = (A ∪ B) \\ (A ∩ B).",
+        "n(A ∪ B) = n(A) + n(B) − n(A ∩ B)."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "How many proper subsets has a set with 4 elements?",
+         "2^{4} − 1 = 15."
+        ],
+        [
+         "A = {a, {b}}. Is b an element of A?",
+         "No. {b} is."
+        ],
+        [
+         "n(A) = 12, n(B) = 9 and n(A ∪ B) = 16. Find n(A ∩ B).",
+         "5."
+        ],
+        [
+         "A ∩ B = ∅. What are such sets called?",
+         "Disjoint sets."
+        ],
+        [
+         "A = {1, 3, 5} and B = {1, 2, 3}. Find B \\ A.",
+         "{2}."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "The Number System"
+  },
+  {
+   "unit": 3,
+   "title": "Solving Equations"
+  },
+  {
+   "unit": 4,
+   "title": "Solving Inequalities"
+  },
+  {
+   "unit": 5,
+   "title": "Introduction to Trigonometry"
+  },
+  {
+   "unit": 6,
+   "title": "Regular Polygons"
+  },
+  {
+   "unit": 7,
+   "title": "Congruency and Similarity"
+  },
+  {
+   "unit": 8,
+   "title": "Vectors in Two Dimensions"
+  },
+  {
+   "unit": 9,
+   "title": "Statistics and Probability"
+  }
+ ]
+}

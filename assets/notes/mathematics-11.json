@@ -1,0 +1,418 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Relations and Functions",
+   "intro": [
+    {
+     "exam": "18 questions came from this unit in the 2014 to 2018 papers. The inverse of a function and the domain or range gave most of them. After that come one-to-one and onto functions, and the special functions: power, absolute value, signum and greatest integer."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Relations and their inverses",
+     "blocks": [
+      {
+       "text": "A **relation** is a set of ordered pairs (x, y). The **domain** is the set of all first numbers. The **range** is the set of all second numbers."
+      },
+      {
+       "text": "The **inverse** R^{−1} swaps x and y in every pair."
+      },
+      {
+       "bullets": [
+        "Domain of R^{−1} = range of R.",
+        "Range of R^{−1} = domain of R.",
+        "The graph of R^{−1} is the mirror image of the graph of R in the line **y = x**."
+       ]
+      },
+      {
+       "example": "Inverse of a region",
+       "blocks": [
+        {
+         "text": "R = {(x, y): y ≤ 2x + 3 and y ≥ −1}. Write R^{−1}."
+        },
+        {
+         "steps": [
+          "Swap x and y in each condition."
+         ]
+        }
+       ],
+       "answer": "R^{−1} = {(x, y): x ≤ 2y + 3 and x ≥ −1}"
+      }
+     ]
+    },
+    {
+     "title": "Functions, domain and range",
+     "blocks": [
+      {
+       "text": "A relation is a **function** if each x has **exactly one** y. On a graph, use the **vertical line test**: no vertical line may cut the graph twice."
+      },
+      {
+       "text": "**Finding the domain.** Ask what could go wrong:"
+      },
+      {
+       "table": [
+        [
+         "Formula has",
+         "Condition"
+        ],
+        [
+         "a fraction",
+         "bottom ≠ 0"
+        ],
+        [
+         "an even root (√)",
+         "inside ≥ 0"
+        ],
+        [
+         "an odd root (∛)",
+         "no condition"
+        ],
+        [
+         "log",
+         "inside > 0"
+        ]
+       ]
+      },
+      {
+       "example": "Domain of a root",
+       "blocks": [
+        {
+         "text": "Find the domain of f(x) = √(16 − x^{2})."
+        },
+        {
+         "steps": [
+          "16 − x^{2} ≥ 0",
+          "x^{2} ≤ 16"
+         ]
+        }
+       ],
+       "answer": "[−4, 4]"
+      },
+      {
+       "example": "Range with an absolute value",
+       "blocks": [
+        {
+         "text": "Find the range of f(x) = 3|x + 2| − 4."
+        },
+        {
+         "steps": [
+          "|x + 2| is 0 or more, so 3|x + 2| is 0 or more.",
+          "Subtract 4."
+         ]
+        }
+       ],
+       "answer": "[−4, ∞). The domain is ℝ."
+      }
+     ]
+    },
+    {
+     "title": "Special functions",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Power function",
+         "f(x) = ax^{r}. The **variable is the base** and the exponent is a fixed number. x^{3}, 5x^{2/3} and x^{−1} are power functions. 2^{x} is **not**; it is exponential."
+        ],
+        [
+         "Absolute value (modulus)",
+         "|x| = x if x ≥ 0 and −x if x < 0. Domain ℝ, range [0, ∞). Note that √(x^{2}) = |x|."
+        ],
+        [
+         "Signum",
+         "sgn x is 1 for x > 0, 0 for x = 0 and −1 for x < 0. Domain ℝ, range {−1, 0, 1}."
+        ],
+        [
+         "Greatest integer (floor)",
+         "⌊x⌋ is the greatest integer that is less than or equal to x. Domain ℝ, range ℤ."
+        ]
+       ]
+      },
+      {
+       "text": "**Shapes of power functions x^{n}**"
+      },
+      {
+       "table": [
+        [
+         "Exponent",
+         "Shape"
+        ],
+        [
+         "even: 2, 4, …",
+         "cup, same on both sides, range [0, ∞)"
+        ],
+        [
+         "odd: 3, 5, …",
+         "goes from bottom left to top right, range ℝ"
+        ],
+        [
+         "negative odd: −1, −3",
+         "two branches, x ≠ 0"
+        ],
+        [
+         "½",
+         "half a sideways cup, x ≥ 0"
+        ]
+       ]
+      },
+      {
+       "text": "A power with an odd root, such as x^{2/3}, is defined for **all** real x."
+      },
+      {
+       "example": "Floor of a negative number",
+       "blocks": [
+        {
+         "text": "Find ⌊2.9⌋ and ⌊−2.1⌋."
+        },
+        {
+         "steps": [
+          "The greatest integer not above 2.9 is 2.",
+          "The integers not above −2.1 are −3, −4, …; the greatest is −3."
+         ]
+        }
+       ],
+       "answer": "2 and −3"
+      },
+      {
+       "careful": "Floor means \"go **down**\", not \"cut off the decimals\". ⌊−2.1⌋ is −3, not −2."
+      },
+      {
+       "example": "Range with signum",
+       "blocks": [
+        {
+         "text": "Find the range of f(x) = 4 − 3 sgn x."
+        },
+        {
+         "steps": [
+          "sgn x can be only −1, 0 or 1.",
+          "4 + 3 = 7, 4 − 0 = 4, 4 − 3 = 1"
+         ]
+        }
+       ],
+       "answer": "{1, 4, 7}"
+      }
+     ]
+    },
+    {
+     "title": "One-to-one and onto",
+     "blocks": [
+      {
+       "points": [
+        [
+         "One-to-one",
+         "Different x always give different y. **Horizontal line test:** no horizontal line cuts the graph twice."
+        ],
+        [
+         "Onto (surjective)",
+         "Every number in the target set B is reached: range = B."
+        ],
+        [
+         "One-to-one correspondence",
+         "Both one-to-one and onto. Only these have an inverse function from B to A."
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Function",
+         "From ℝ to ℝ"
+        ],
+        [
+         "2x + 7",
+         "one-to-one and onto"
+        ],
+        [
+         "x^{3}",
+         "one-to-one and onto"
+        ],
+        [
+         "x^{2}",
+         "neither"
+        ],
+        [
+         "|x|",
+         "neither"
+        ],
+        [
+         "e^{x}",
+         "one-to-one, not onto"
+        ]
+       ]
+      },
+      {
+       "careful": "The answer depends on the **sets**. x^{2} from ℝ to ℝ is not onto, but from ℝ to [0, ∞) it is. And from [0, ∞) it is also one-to-one."
+      },
+      {
+       "text": "To prove one-to-one: suppose f(a) = f(b) and show that a = b."
+      }
+     ]
+    },
+    {
+     "title": "Composition",
+     "blocks": [
+      {
+       "text": "(f∘g)(x) = f(g(x)): do g first, then f."
+      },
+      {
+       "example": "Composing",
+       "blocks": [
+        {
+         "text": "f(x) = x^{2} + 1 and g(x) = 2x − 3. Find f∘g and g∘f."
+        },
+        {
+         "steps": [
+          "f(g(x)) = (2x − 3)^{2} + 1 = 4x^{2} − 12x + 10",
+          "g(f(x)) = 2(x^{2} + 1) − 3 = 2x^{2} − 1"
+         ]
+        }
+       ],
+       "answer": "They are different. Order matters."
+      },
+      {
+       "text": "The domain of f∘g contains those x in the domain of g for which g(x) is in the domain of f."
+      },
+      {
+       "example": "Range of a composition",
+       "blocks": [
+        {
+         "text": "h(x) = 3^{x} and m(x) = x^{2} + 2. Find the range of h∘m."
+        },
+        {
+         "steps": [
+          "m(x) is 2 or more.",
+          "3^{x} grows, so 3^{m(x)} is 3^{2} or more."
+         ]
+        }
+       ],
+       "answer": "[9, ∞)"
+      }
+     ]
+    },
+    {
+     "title": "Inverse functions",
+     "blocks": [
+      {
+       "text": "**Steps**"
+      },
+      {
+       "steps": [
+        "Write y = f(x).",
+        "Swap x and y.",
+        "Solve for y.",
+        "Write any condition on x (it is the range of f)."
+       ]
+      },
+      {
+       "example": "Inverse of a fraction",
+       "blocks": [
+        {
+         "text": "Find the inverse of f(x) = (2x + 5)/(x − 3)."
+        },
+        {
+         "steps": [
+          "x = (2y + 5)/(y − 3)",
+          "xy − 3x = 2y + 5",
+          "y(x − 2) = 3x + 5"
+         ]
+        }
+       ],
+       "answer": "f^{−1}(x) = (3x + 5)/(x − 2), x ≠ 2"
+      },
+      {
+       "text": "**Shortcut:** the inverse of (ax + b)/(cx + d) is (dx − b)/(−cx + a). Swap a and d, and change the signs of b and c."
+      },
+      {
+       "example": "Inverse of a root",
+       "blocks": [
+        {
+         "text": "Find the inverse of f(x) = √(x + 2)."
+        },
+        {
+         "steps": [
+          "x = √(y + 2), and x cannot be negative.",
+          "x^{2} = y + 2"
+         ]
+        }
+       ],
+       "answer": "f^{−1}(x) = x^{2} − 2, for x ≥ 0"
+      },
+      {
+       "careful": "Without \"x ≥ 0\" the last answer is wrong. The inverse takes as its domain the **range** of the first function."
+      },
+      {
+       "text": "To check that f and g are inverses, show that f(g(x)) = x **and** g(f(x)) = x. A quick test: pick a number, put it through f and then through g. You must get it back."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Inverse: swap x and y; mirror line y = x.",
+        "Even root: inside ≥ 0. Log: inside > 0. Fraction: bottom ≠ 0.",
+        "In a power function the variable is the base.",
+        "sgn x has range {−1, 0, 1}; ⌊x⌋ has range ℤ.",
+        "One-to-one: horizontal line test. Onto: range = target set."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Find ⌊−5⌋ and ⌊−0.4⌋.",
+         "−5 and −1."
+        ],
+        [
+         "What is the domain of 1/√(x − 6)?",
+         "x > 6. Zero is not allowed in the bottom."
+        ],
+        [
+         "Find the inverse of f(x) = 4x − 7.",
+         "(x + 7)/4."
+        ],
+        [
+         "f(x) = x + 2 and g(x) = x^{3}. Find (g∘f)(1).",
+         "f(1) = 3 and g(3) = 27."
+        ],
+        [
+         "Is f(x) = x^{2} on (−∞, 0] one-to-one?",
+         "Yes. It only goes down there."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Rational Expressions and Rational Functions"
+  },
+  {
+   "unit": 3,
+   "title": "Matrices"
+  },
+  {
+   "unit": 4,
+   "title": "Determinants and Their Properties"
+  },
+  {
+   "unit": 5,
+   "title": "Vectors"
+  },
+  {
+   "unit": 6,
+   "title": "Transformations of the Plane"
+  },
+  {
+   "unit": 7,
+   "title": "Statistics"
+  },
+  {
+   "unit": 8,
+   "title": "Probability"
+  }
+ ]
+}
