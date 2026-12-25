@@ -1,0 +1,28 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Atomic Structure and Periodic Properties of the Elements"
+  },
+  {
+   "unit": 2,
+   "title": "Chemical Bonding"
+  },
+  {
+   "unit": 3,
+   "title": "Physical States of Matter"
+  },
+  {
+   "unit": 4,
+   "title": "Chemical Kinetics"
+  },
+  {
+   "unit": 5,
+   "title": "Chemical Equilibrium"
+  },
+  {
+   "unit": 6,
+   "title": "Some Important Oxygen-Containing Organic Compounds"
+  }
+ ]
+}
