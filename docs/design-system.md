@@ -13,7 +13,7 @@ small sheet of dots, and results are the sheet marked: green for right, a
 hollow red ring for wrong, grey for blank. A missed answer can be told from a
 right one by its shape as well as its color.
 
-That is the only decorative idea. Everything around it is quiet: a light blue page,
+That is the only decorative idea. Everything around it is quiet: a snow white page,
 white cards with a hairline border, no shadows and no gradients.
 
 ## Color (`AppColors`)
@@ -24,15 +24,18 @@ white cards with a hairline border, no shadows and no gradients.
 | `colorSecondary` | #1C4E9C blue | Selection, links, progress |
 | `colorTint` | #CFDFF9 | Behind a selected option or an icon |
 | `colorAccent` | #E5A33B gold | Flagged and saved questions, the next question |
-| `colorBackground` | #DFE9FA | Every page |
+| `colorBackground` | #F8FAFC | Every page |
 | `colorSurface` | #FFFFFF | Cards |
-| `colorBorder` | #C6D5EC | Card edges, dividers |
+| `colorBorder` | #D0D8E5 | Card edges, dividers |
 | `colorSuccess` / `colorError` | #1B7046 / #B3352B | A right / a wrong answer, and nothing else |
 | `colorTextPrimary` / `colorTextSecondary` | #18233A / #596275 | Text |
 | `colorOutline` | #8C94A3 | Empty bubbles, chevrons |
 
-Each subject has an accent and a rounded Material icon (`SubjectPalette`),
-used only on its icon tile and progress bars, never on text.
+Each subject has an accent (`SubjectPalette`), used only on its icon tile and
+progress bars, never on text. The tile is solid, with a drawing in white made
+for this app (`SubjectArt`): something students of that subject would know,
+not a stock symbol. White carries the subject; a fainter white carries the
+supporting lines.
 
 ## Type (`AppTypography`)
 

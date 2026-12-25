@@ -34,7 +34,7 @@ class StatusMessage extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: const BoxDecoration(
-                color: AppColors.colorSurface,
+                color: AppColors.colorTint,
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 32, color: AppColors.colorSecondary),

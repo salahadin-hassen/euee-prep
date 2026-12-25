@@ -36,12 +36,10 @@ void main() {
     }
   });
 
-  test('cards and selected items stand out', () {
-    expect(contrast(AppColors.colorSurface, AppColors.colorBackground),
-        greaterThan(1.2));
-    expect(contrast(AppColors.colorTint, AppColors.colorSurface),
-        greaterThan(1.3));
-    expect(contrast(AppColors.colorTint, AppColors.colorBackground),
-        greaterThan(1.08));
+  test('outlines and selected items show on the page and cards', () {
+    for (final surface in [AppColors.colorBackground, AppColors.colorSurface]) {
+      expect(contrast(AppColors.colorBorder, surface), greaterThan(1.3));
+      expect(contrast(AppColors.colorTint, surface), greaterThan(1.25));
+    }
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../subject_art.dart';
 import '../subject_palette.dart';
 import '../tokens.dart';
 
@@ -24,14 +25,15 @@ class SubjectIconTile extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: locked ? AppColors.colorBorder : SubjectPalette.tintOf(slug),
+        color: locked ? AppColors.colorBorder : SubjectPalette.tileOf(slug),
         borderRadius: BorderRadius.circular(AppRadius.radiusMd),
       ),
-      alignment: Alignment.center,
-      child: Icon(
-        SubjectPalette.iconOf(slug),
-        size: size * 0.52,
-        color: locked ? AppColors.colorOutline : SubjectPalette.accentOf(slug),
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: SubjectArt(
+          slug: slug,
+          ink: locked ? AppColors.colorTextSecondary : Colors.white,
+        ),
       ),
     );
   }

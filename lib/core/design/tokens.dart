@@ -14,16 +14,16 @@ class AppColors {
   /// A card raised on a navy band.
   static const Color colorPrimaryRaised = Color(0xFF213F6E);
 
-  /// Blue behind a selected item or an icon: a step deeper than the page.
+  /// Blue behind a selected item or an icon.
   static const Color colorTint = Color(0xFFCFDFF9);
 
   /// Gold: a flag, a saved question, the question to do next.
   static const Color colorAccent = Color(0xFFE5A33B);
   static const Color colorAccentTint = Color(0xFFFBF0DC);
 
-  /// A clear light blue from the navy family, deep enough that white cards
-  /// lift off it without shadows.
-  static const Color colorBackground = Color(0xFFDFE9FA);
+  /// Snow white, barely darker than a card: every card needs its
+  /// [colorBorder] outline to be seen.
+  static const Color colorBackground = Color(0xFFF8FAFC);
   static const Color colorSurface = Color(0xFFFFFFFF);
 
   /// A surface that can't be used yet.
@@ -39,7 +39,7 @@ class AppColors {
 
   static const Color colorTextPrimary = Color(0xFF18233A);
   static const Color colorTextSecondary = Color(0xFF596275);
-  static const Color colorBorder = Color(0xFFC6D5EC);
+  static const Color colorBorder = Color(0xFFD0D8E5);
 
   /// The outline of an empty answer bubble, which must stay visible.
   static const Color colorOutline = Color(0xFF8C94A3);

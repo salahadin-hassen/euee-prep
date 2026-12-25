@@ -104,7 +104,10 @@ class QuestionCard extends StatelessWidget {
 
     return Material(
       color: AppColors.colorSurface,
-      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+        side: const BorderSide(color: AppColors.colorBorder),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.only(
