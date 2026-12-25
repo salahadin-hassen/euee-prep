@@ -1,0 +1,24 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Chemistry and Its Importance"
+  },
+  {
+   "unit": 2,
+   "title": "Measurements and Scientific Methods"
+  },
+  {
+   "unit": 3,
+   "title": "Structure of the Atom"
+  },
+  {
+   "unit": 4,
+   "title": "Periodic Classification of Elements"
+  },
+  {
+   "unit": 5,
+   "title": "Chemical Bonding"
+  }
+ ]
+}

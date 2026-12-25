@@ -1,0 +1,28 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Chemical Reactions and Stoichiometry"
+  },
+  {
+   "unit": 2,
+   "title": "Solutions"
+  },
+  {
+   "unit": 3,
+   "title": "Important Inorganic Compounds"
+  },
+  {
+   "unit": 4,
+   "title": "Energy Changes and Electrochemistry"
+  },
+  {
+   "unit": 5,
+   "title": "Metals and Nonmetals"
+  },
+  {
+   "unit": 6,
+   "title": "Hydrocarbons and Their Natural Sources"
+  }
+ ]
+}
