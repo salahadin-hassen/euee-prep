@@ -7,6 +7,7 @@ import '../../../core/design/widgets/app_header.dart';
 import '../../../core/providers.dart';
 import '../../practice/presentation/practice_launcher.dart';
 import '../../progress/presentation/saved_questions_screen.dart';
+import '../../subjects/presentation/notes_screen.dart';
 
 /// The More tab: ways to study beyond working through a paper.
 ///
@@ -76,6 +77,20 @@ class MoreScreen extends ConsumerWidget {
                             ? null
                             : () => openMistakes(context, ref, overview),
                       ),
+                      _Tool(
+                        isComing: false,
+                        icon: Icons.sticky_note_2_outlined,
+                        title: 'Notes',
+                        detail: 'Short notes for each unit',
+                        onTap: overview == null
+                            ? null
+                            : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        NotesScreen(overview: overview),
+                                  ),
+                                ),
+                      ),
                       const _Tool(
                         icon: Icons.style_outlined,
                         title: 'Flashcards',
@@ -85,11 +100,6 @@ class MoreScreen extends ConsumerWidget {
                         icon: Icons.account_tree_outlined,
                         title: 'Mind maps',
                         detail: 'Explore visual summaries',
-                      ),
-                      const _Tool(
-                        icon: Icons.sticky_note_2_outlined,
-                        title: 'Notes',
-                        detail: 'Keep your own study notes',
                       ),
                       const _Tool(
                         icon: Icons.menu_book_outlined,
