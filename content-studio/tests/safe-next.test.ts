@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { safeNextPath } from "../lib/safe-next.ts";
 
 describe("safeNextPath (SEC-1)", () => {
-  for (const ok of ["/projects", "/admin/content-source?view=approved", "/projects/abc#source"]) {
+  for (const ok of ["/papers", "/papers/add?x=1", "/papers/abc#q7"]) {
     it(`keeps ${ok}`, () => assert.equal(safeNextPath(ok), ok));
   }
   for (const bad of [
@@ -13,13 +13,13 @@ describe("safeNextPath (SEC-1)", () => {
   ]) {
     it(`refuses ${JSON.stringify(bad)?.slice(0, 40)}`, () => {
       const out = safeNextPath(bad as string);
-      assert.ok(out === "/projects" || (out.startsWith("/") && !out.startsWith("//")), out);
+      assert.ok(out === "/papers" || (out.startsWith("/") && !out.startsWith("//")), out);
       assert.ok(!/evil|javascript/i.test(out) || out === "/%0d%0aSet-Cookie:x", out);
     });
   }
   it("the login page uses it", () => {
-    const page = readFileSync(new URL("../app/login/page.tsx", import.meta.url), "utf8");
-    assert.match(page, /safeNextPath\(searchParams\.get\("next"\)\)/);
-    assert.doesNotMatch(page, /router\.push\(searchParams\.get/);
+    const page = readFileSync(new URL("../app/login/login-form.tsx", import.meta.url), "utf8");
+    assert.match(page, /safeNextPath\(next\)/);
+    assert.doesNotMatch(page, /router\.push\(next/);
   });
 });

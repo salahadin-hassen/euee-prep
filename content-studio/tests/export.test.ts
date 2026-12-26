@@ -236,31 +236,3 @@ describe("export fixture parity", () => {
     assert.equal(computeChecksum(fixture), fixture.checksum);
   });
 });
-
-describe("export button placement", () => {
-  const pageSource = readFileSync(
-    resolve(process.cwd(), "app/(studio)/projects/[id]/page.tsx"),
-    "utf8",
-  );
-
-  it("only shows export button for approved papers", () => {
-    assert.ok(
-      pageSource.includes('status === "approved"') && pageSource.includes("ExportButton"),
-      "export button must only render when status is approved",
-    );
-  });
-
-  it("only shows export button for admins", () => {
-    assert.ok(
-      pageSource.includes("isAdmin") && pageSource.includes("ExportButton"),
-      "export button must be gated behind isAdmin",
-    );
-  });
-
-  it("imports ExportButton component", () => {
-    assert.ok(
-      pageSource.includes('import { ExportButton }'),
-      "page must import ExportButton",
-    );
-  });
-});

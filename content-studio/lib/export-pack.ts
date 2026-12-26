@@ -2,8 +2,8 @@
  * Pure content-pack export transformation for Content Studio.
  *
  * Everything in this module is side-effect free so tests can execute the real
- * export path. `_actions/export.ts` only wraps this module with authentication,
- * database access, and download transport.
+ * path. lib/paper-files.ts feeds it a finished paper, lib/publish-pack.ts
+ * stores the result.
  *
  * The pack produced here is the shared v3 content-pack contract implemented by:
  * - the Flutter importer (`lib/features/content/domain/services/content_pack_validator.dart`)
@@ -95,22 +95,6 @@ export function packIdFor(project: Pick<ExportProject, "subject" | "exam_year" |
     throw new Error(`Invalid exam round: ${round}.`);
   }
   return round === 1 ? base : `${base}-r${round}`;
-}
-
-/**
- * Other papers that would publish under the same pack id. Publishing one of
- * them would replace the other on students' phones, so publish refuses.
- */
-export function packIdCollisions<T extends ExportProject>(project: ExportProject, others: readonly T[]): T[] {
-  const id = packIdFor(project);
-  return others.filter((other) => {
-    if (other.id === project.id) return false;
-    try {
-      return packIdFor(other) === id;
-    } catch {
-      return false;
-    }
-  });
 }
 
 /**

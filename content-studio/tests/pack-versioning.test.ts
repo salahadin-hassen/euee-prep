@@ -70,7 +70,7 @@ test("the catalog keeps only the newest version of each pack", () => {
   assert.deepEqual(latestPerPack(rows), [rows[1], rows[2]]);
 });
 
-import { packIdCollisions, packIdFor, type ExportProject } from "../lib/export-pack.ts";
+import { packIdFor, type ExportProject } from "../lib/export-pack.ts";
 
 const project = (over: Partial<ExportProject> = {}): ExportProject => ({
   id: "p1",
@@ -89,13 +89,3 @@ test("the main sitting keeps the legacy pack id; re-sits get a suffix", () => {
   assert.throws(() => packIdFor(project({ exam_round: 0 })), /Invalid exam round/);
 });
 
-test("two papers with the same identity are caught before publishing", () => {
-  const others = [
-    project(),
-    project({ id: "p2", title: "Biology 2017 copy" }),
-    project({ id: "p3", exam_round: 2 }),
-    project({ id: "p4", stream: "social_science" }),
-    project({ id: "p5", subject: "Chemistry" }),
-  ];
-  assert.deepEqual(packIdCollisions(project(), others).map((p) => p.id), ["p2"]);
-});

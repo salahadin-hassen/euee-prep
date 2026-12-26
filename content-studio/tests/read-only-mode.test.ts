@@ -54,9 +54,9 @@ describe("write mode", () => {
 
 describe("proxy gate", () => {
   const writePaths = [
-    "/projects/abc", // server actions post to the page they are on
-    "/projects/abc/review",
-    "/projects/new",
+    "/papers", // server actions post to the page they are on
+    "/papers/abc",
+    "/papers/add",
     "/api/worker/complete",
     "/api/worker/page-result",
     "/api/worker/claim-next",
@@ -169,13 +169,13 @@ function exportedFunctions(source: string): { name: string; body: string }[] {
 }
 
 /** Read-only server actions, checked to contain no write call. */
-const READ_ONLY_ACTIONS = new Set(["listNotifications", "getUnreadCount", "exportContentPack"]);
+const READ_ONLY_ACTIONS = new Set(["checkFiles"]);
 
 describe("every write path is guarded", () => {
   const serverActionFiles = SOURCE.filter((f) => /^["']use server["'];/m.test(read(f)));
 
   it("finds the server actions", () => {
-    assert.ok(serverActionFiles.length >= 11, `found ${serverActionFiles.length}`);
+    assert.ok(serverActionFiles.length >= 1, `found ${serverActionFiles.length}`);
   });
 
   for (const file of serverActionFiles) {
@@ -218,7 +218,7 @@ describe("every write path is guarded", () => {
   }
 
   it("publishing checks the mode itself", () => {
-    assert.match(read("lib/publish-pack.ts"), /const blocked = writeBlockedMessage\(env\);\s*if \(blocked\) return failed\(blocked\);/);
+    assert.match(read("lib/publish-pack.ts"), /const blocked = writeBlockedMessage\(env\);\s*if \(blocked\) throw new PaperFileError\(blocked\);/);
   });
 
   it("client components never write", () => {

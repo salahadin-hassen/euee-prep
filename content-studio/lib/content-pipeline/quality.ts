@@ -3,11 +3,10 @@
  * candidate (docs/content-pipeline.md).
  *
  * Errors block. Warnings need a person to look. Neither can establish that a
- * question, answer or explanation is correct: that is the reviewer's job in
- * the studio, and it stays mandatory.
+ * question, answer or explanation is correct: a person has to read it.
  */
 import { packIdFor } from "../export-pack.ts";
-import type { SourcePaper } from "../content-source/paper.ts";
+import type { SourcePaper, SourceQuestion } from "../content-source/paper.ts";
 
 export type IssueSeverity = "error" | "warning";
 
@@ -80,6 +79,84 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return common / (a.size + b.size - common);
 }
 
+/** Everything that can be said about the questions alone, wherever the file came from. */
+export function checkQuestions(questions: readonly SourceQuestion[], withheld: readonly number[] = []): { errors: QualityIssue[]; warnings: QualityIssue[]; numbers: number[] } {
+  const errors: QualityIssue[] = [];
+  const warnings: QualityIssue[] = [];
+  const err = (code: string, message: string, sourceKey?: string) => errors.push({ severity: "error", code, message, sourceKey });
+  const warn = (code: string, message: string, sourceKey?: string) => warnings.push({ severity: "warning", code, message, sourceKey });
+  const seen = new Map<number, string>();
+  let previous = 0;
+  const numbers: number[] = [];
+  const exact = new Map<string, string>();
+  for (const q of questions) {
+    const at = q.sourceKey;
+    if (q.extraKeys.length) err("unknown_field", `Unknown field(s) ${q.extraKeys.join(", ")}; the question format must not change.`, at);
+    if (q.number < 1) {
+      err("bad_number", `Question at position ${q.position + 1} has no valid number.`);
+      continue;
+    }
+    if (seen.has(q.number)) err("duplicate_id", `Question number ${q.number} appears twice.`, at);
+    seen.set(q.number, at);
+    if (q.number <= previous) err("numbering_order", `Question ${q.number} comes after ${previous}.`, at);
+    previous = Math.max(previous, q.number);
+    numbers.push(q.number);
+    if (!q.prompt.trim()) err("empty_prompt", "Empty question text.", at);
+    if (q.choices.length !== 4 || q.choices.some((c) => !c.trim())) err("bad_choices", "A question needs four non-empty choices.", at);
+    else if (new Set(q.choices).size !== 4) err("bad_choices", "Two choices are identical.", at);
+    else if (new Set(q.choices.map(caseless)).size !== 4) warn("similar_choices", "Two choices differ only in case or spacing.", at);
+    if (q.correctChoiceIndex === null) err("missing_answer", "No answer is given.", at);
+    else if (q.correctChoiceIndex < 0 || q.correctChoiceIndex > 3) err("bad_answer", "The answer index is not 0-3.", at);
+    if (!q.explanation.trim()) err("missing_explanation", "No explanation is given.", at);
+    if (q.sourcePage === null || q.sourcePage < 1) warn("missing_source_page", "No source page is recorded.", at);
+
+    q.choices.forEach((choice, i) => {
+      const m = LETTER_REFERENCE.exec(choice);
+      if (m) {
+        const letters = [m[1], m[2], m[3]].filter(Boolean).map((l) => "ABCD".indexOf(l!));
+        if (letters.some((l) => l >= i)) {
+          warn("option_reference", `Choice ${"ABCD"[i]} ("${choice.slice(0, 40)}") refers to an option that is not before it.`, at);
+        }
+      }
+      if (ABOVE.test(choice) && i !== 3) warn("option_reference", `Choice ${"ABCD"[i]} says "of the above" but is not the last choice.`, at);
+    });
+
+    const fingerprint = normalize(q.prompt) + "|" + q.choices.map(normalize).sort().join("|");
+    const twin = exact.get(fingerprint);
+    if (twin) warn("duplicate_question", `Same question and choices as ${twin}.`, at);
+    else exact.set(fingerprint, at);
+
+    if (q.figure) {
+      const head = q.figure.bytes.slice(0, 8);
+      if (!PNG_SIGNATURE.every((b, i) => head[i] === b)) err("bad_figure", `${q.figure.path} is not a PNG file.`, at);
+      if (q.figure.bytes.byteLength > MAX_FIGURE_BYTES) err("bad_figure", `${q.figure.path} is too large for a drawn figure.`, at);
+      if (q.figure.nonStandardName) {
+        warn("figure_name", `${q.figure.path} is not named q${String(q.number).padStart(2, "0")}.png; the import attaches it by number, but the source build tools would skip it.`, at);
+      }
+    } else if (withheld.includes(q.number)) {
+      warn("figure_withheld", "This question's figure is withheld from the repository (derived from an exam scan). It needs a redrawn figure before release.", at);
+    } else if (FIGURE_WORDS.test(questionPart(q.prompt))) {
+      warn("possible_missing_figure", "The question mentions a figure, diagram, graph, map or table, but has no figure.", at);
+    }
+  }
+
+  // Similar (not identical) questions, within this paper: the question and
+  // its choices together, so a shared instruction ("Choose the word closest
+  // in meaning ...") with different words is not reported.
+  const parts = questions.map((q) => ({
+    key: q.sourceKey,
+    set: shingles(`${questionPart(q.prompt)} ${[...q.choices].sort().join(" ")}`),
+  }));
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].set.size < 6) continue;
+    for (let j = i + 1; j < parts.length; j++) {
+      const score = jaccard(parts[i].set, parts[j].set);
+      if (score >= 0.8 && score < 1) warn("similar_questions", `Very similar to ${parts[j].key} (${Math.round(score * 100)}% of phrases shared).`, parts[i].key);
+    }
+  }
+  return { errors, warnings, numbers };
+}
+
 export function checkSourcePaper(paper: SourcePaper): QualityReport {
   const errors: QualityIssue[] = [];
   const warnings: QualityIssue[] = [];
@@ -124,76 +201,10 @@ export function checkSourcePaper(paper: SourcePaper): QualityReport {
     if (!prov.origin_verified) warn("origin_unverified", "The origin of the source scan is not verified.");
   }
 
-  // Questions.
-  const seen = new Map<number, string>();
-  let previous = 0;
-  const numbers: number[] = [];
-  const exact = new Map<string, string>();
-  for (const q of paper.questions) {
-    const at = q.sourceKey;
-    if (q.extraKeys.length) err("unknown_field", `Unknown field(s) ${q.extraKeys.join(", ")}; the question format must not change.`, at);
-    if (q.number < 1) {
-      err("bad_number", `Question at position ${q.position + 1} has no valid number.`);
-      continue;
-    }
-    if (seen.has(q.number)) err("duplicate_id", `Question number ${q.number} appears twice.`, at);
-    seen.set(q.number, at);
-    if (q.number <= previous) err("numbering_order", `Question ${q.number} comes after ${previous}.`, at);
-    previous = Math.max(previous, q.number);
-    numbers.push(q.number);
-    if (!q.prompt.trim()) err("empty_prompt", "Empty question text.", at);
-    if (q.choices.length !== 4 || q.choices.some((c) => !c.trim())) err("bad_choices", "A question needs four non-empty choices.", at);
-    else if (new Set(q.choices).size !== 4) err("bad_choices", "Two choices are identical.", at);
-    else if (new Set(q.choices.map(caseless)).size !== 4) warn("similar_choices", "Two choices differ only in case or spacing.", at);
-    if (q.correctChoiceIndex === null) err("missing_answer", "No answer is given.", at);
-    else if (q.correctChoiceIndex < 0 || q.correctChoiceIndex > 3) err("bad_answer", "The answer index is not 0-3.", at);
-    if (!q.explanation.trim()) err("missing_explanation", "No explanation is given.", at);
-    if (q.sourcePage === null || q.sourcePage < 1) warn("missing_source_page", "No source page is recorded.", at);
-
-    q.choices.forEach((choice, i) => {
-      const m = LETTER_REFERENCE.exec(choice);
-      if (m) {
-        const letters = [m[1], m[2], m[3]].filter(Boolean).map((l) => "ABCD".indexOf(l!));
-        if (letters.some((l) => l >= i)) {
-          warn("option_reference", `Choice ${"ABCD"[i]} ("${choice.slice(0, 40)}") refers to an option that is not before it.`, at);
-        }
-      }
-      if (ABOVE.test(choice) && i !== 3) warn("option_reference", `Choice ${"ABCD"[i]} says "of the above" but is not the last choice.`, at);
-    });
-
-    const fingerprint = normalize(q.prompt) + "|" + q.choices.map(normalize).sort().join("|");
-    const twin = exact.get(fingerprint);
-    if (twin) warn("duplicate_question", `Same question and choices as ${twin}.`, at);
-    else exact.set(fingerprint, at);
-
-    if (q.figure) {
-      const head = q.figure.bytes.slice(0, 8);
-      if (!PNG_SIGNATURE.every((b, i) => head[i] === b)) err("bad_figure", `${q.figure.path} is not a PNG file.`, at);
-      if (q.figure.bytes.byteLength > MAX_FIGURE_BYTES) err("bad_figure", `${q.figure.path} is too large for a drawn figure.`, at);
-      if (q.figure.nonStandardName) {
-        warn("figure_name", `${q.figure.path} is not named q${String(q.number).padStart(2, "0")}.png; the import attaches it by number, but the source build tools would skip it.`, at);
-      }
-    } else if (catalog.figures_withheld?.includes(q.number)) {
-      warn("figure_withheld", "This question's figure is withheld from the repository (derived from an exam scan). It needs a redrawn figure before release.", at);
-    } else if (FIGURE_WORDS.test(questionPart(q.prompt))) {
-      warn("possible_missing_figure", "The question mentions a figure, diagram, graph, map or table, but has no figure.", at);
-    }
-  }
-
-  // Similar (not identical) questions, within this paper: the question and
-  // its choices together, so a shared instruction ("Choose the word closest
-  // in meaning ...") with different words is not reported.
-  const parts = paper.questions.map((q) => ({
-    key: q.sourceKey,
-    set: shingles(`${questionPart(q.prompt)} ${[...q.choices].sort().join(" ")}`),
-  }));
-  for (let i = 0; i < parts.length; i++) {
-    if (parts[i].set.size < 6) continue;
-    for (let j = i + 1; j < parts.length; j++) {
-      const score = jaccard(parts[i].set, parts[j].set);
-      if (score >= 0.8 && score < 1) warn("similar_questions", `Very similar to ${parts[j].key} (${Math.round(score * 100)}% of phrases shared).`, parts[i].key);
-    }
-  }
+  const checked = checkQuestions(paper.questions, catalog.figures_withheld ?? []);
+  errors.push(...checked.errors);
+  warnings.push(...checked.warnings);
+  const numbers = checked.numbers;
 
   for (const f of paper.orphanFigures) err("orphan_figure", `${f.path} has no question ${f.number}.`);
   const figureNumbers = paper.questions.filter((q) => q.figure).map((q) => q.number).sort((a, b) => a - b);

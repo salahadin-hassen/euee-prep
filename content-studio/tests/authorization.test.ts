@@ -1,60 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { canAccessAdminSurface, canAccessReviewerSurface, dashboardPath, isAdminRole, isStaffRole, APP_ROLES } from "../lib/auth/roles.ts";
+import { APP_ROLES, isAdminRole } from "../lib/auth/roles.ts";
 import { requireAdmin } from "../lib/auth/staff.ts";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 describe("role boundaries", () => {
-  it("limits the admin surface to owner and admin", () => {
-    assert.equal(isAdminRole("owner"), true);
-    assert.equal(isAdminRole("admin"), true);
-    assert.equal(canAccessAdminSurface("reviewer"), false);
-    assert.equal(canAccessAdminSurface("uploader"), false);
+  it("only owners and admins count as admins", () => {
+    assert.deepEqual(APP_ROLES.filter(isAdminRole), ["owner", "admin"]);
   });
 
-  it("routes all roles to /projects", () => {
-    for (const role of APP_ROLES) {
-      assert.equal(dashboardPath(role), "/projects");
-    }
-    assert.equal(canAccessReviewerSurface("reviewer"), true);
-  });
-
-  it("allows reviewer and uploader to access reviewer surface", () => {
-    assert.equal(canAccessReviewerSurface("reviewer"), true);
-    assert.equal(canAccessReviewerSurface("uploader"), true);
-    assert.equal(canAccessReviewerSurface("admin"), true);
-    assert.equal(canAccessReviewerSurface("owner"), true);
-  });
-
-  it("denies reviewer and uploader from admin surface", () => {
-    assert.equal(canAccessAdminSurface("reviewer"), false);
-    assert.equal(canAccessAdminSurface("uploader"), false);
-  });
-
-  it("a new sign-up (pending) or a student (no profile) is not staff and gets no surface", () => {
-    assert.equal(isStaffRole("pending"), false);
-    assert.equal(isStaffRole(null), false);
-    assert.equal(isStaffRole("student"), false);
-    assert.equal(canAccessReviewerSurface("pending"), false);
-    assert.equal(canAccessAdminSurface("pending"), false);
-    for (const r of ["owner", "admin", "reviewer", "uploader"]) assert.equal(isStaffRole(r), true);
-  });
-
-  it("the studio layout refuses anyone without a staff role", () => {
+  it("every studio page sits behind the admin check, and shows nothing without it", () => {
     const layout = readFileSync(resolve(process.cwd(), "app/(studio)/layout.tsx"), "utf8");
-    assert.match(layout, /if \(!profile \|\| !isStaffRole\(profile\.role\)\)/);
-  });
-
-  it("has four staff roles plus pending", () => {
-    assert.deepEqual(APP_ROLES, ["owner", "admin", "reviewer", "uploader", "pending"]);
-  });
-
-  it("dashboardPath returns /projects for all roles", () => {
-    for (const role of APP_ROLES) {
-      const path = dashboardPath(role);
-      assert.equal(path, "/projects", `Unexpected dashboard path for ${role}: ${path}`);
-    }
+    assert.match(layout, /if \(!user\) redirect\("\/login"\);/);
+    assert.match(layout, /const \{ error \} = await requireAdmin\(supabase, /);
+    assert.match(layout, /\{error \? <section>[\s\S]*<\/section> : children\}/);
   });
 });
 

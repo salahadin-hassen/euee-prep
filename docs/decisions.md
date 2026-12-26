@@ -1263,3 +1263,20 @@ The studio's review and publishing rules moved into the database, and the PDF ex
 Tradeoff: old papers whose explanations were never marked as checked must be reopened and read before they can be published again. Papers already on phones are not affected.
 
 Status: migration `20261229000000_studio_fixes.sql` applied to production on 26 December 2026.
+
+---
+
+# Decision 058 (NEW)
+
+The studio is for the finished paper only. Papers are written and checked in the private content repository, so the studio no longer imports drafts, assigns reviewers or approves questions.
+
+- It opens on the papers students have, by subject and year. Each can be read in full with its answers.
+- Adding and correcting are one step: give it the paper's files, see what would change, publish.
+- Taking out or moving a published question is refused: saved answers on phones follow the position.
+- Only owners and admins can open it. Reviewer accounts have nothing to do there.
+- The importer that read the private repository from the server was never switched on. It is deleted, with its GitHub access code. Release candidates (`scripts/release-candidate.ts`) stay.
+- Both sites share the app's look, and work on a phone.
+
+Tradeoff: nobody but the person publishing looks at a question in the studio, so the checking has to have happened before. As with the manual upload it replaces, publishing here does not consult the recorded rights basis; that gate covered only server imports. Release candidates still apply it.
+
+Status: no database change.

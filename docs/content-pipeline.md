@@ -4,6 +4,8 @@ How past papers move from the private content repository into the studio, throug
 
 Status on 22 Dec 2026: implemented and tested locally on branch `feature/content-pipeline`. **Nothing here has been applied to production.** The migration is not applied, no credential exists, the source is disabled by default, and nothing was published.
 
+> **Changed by Decision 058.** The studio's importer described here (its pages, import service, GitHub access and configuration) was never switched on and is deleted. A finished paper is now added in the studio directly ([README](../content-studio/README.md)). Still in use: the quality gate, the snapshot reader and release candidates. The database side stays, unused. The rest of this document is kept as the record of that design.
+
 ## The short version
 
 ```

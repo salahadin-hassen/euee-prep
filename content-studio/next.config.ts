@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Next.js stops at 1 MB otherwise, before our own size messages.
   experimental: { serverActions: { bodySizeLimit: SERVER_ACTION_BODY_LIMIT } },
+  // Pages the studio had until Decision 058: bookmarks and old invitation emails.
+  async redirects() {
+    return ["/projects", "/admin", "/reviewer"].flatMap((old) => [old, `${old}/:path*`]).map((source) => ({ source, destination: "/papers", permanent: false }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

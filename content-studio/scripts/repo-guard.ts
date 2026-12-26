@@ -19,7 +19,7 @@ const MAX_TEXT_BYTES = 5_000_000;
 const ALLOWED_BINARY = [
   /^android\/gradle\/wrapper\/gradle-wrapper\.jar$/,
   /^assets\/fonts\/[A-Za-z0-9]+\.ttf$/,
-  /^admin\/app\/hanken-grotesk\.ttf$/,
+  /^(admin|content-studio)\/app\/hanken-grotesk\.ttf$/,
   /^windows\/runner\/resources\/app_icon\.ico$/,
 ];
 

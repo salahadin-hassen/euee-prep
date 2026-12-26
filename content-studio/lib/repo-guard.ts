@@ -18,6 +18,8 @@ const IMAGE_FOLDERS = [
   /^assets\/subjects\/[a-z]+\.webp$/, // the subject icons
   /^assets\/brand\/ibex(-gold)?\.webp$/, // the logo
   /^admin\/app\/icon\.svg$/, // the admin site's tab icon
+  /^content-studio\/app\/icon\.svg$/, // the studio's
+  /^content-studio\/public\/(ibex|subjects\/[a-z]+)\.webp$/, // the logo and subject icons again
   /^android\/app\/src\/main\/res\//,
   /^ios\/Runner\/Assets\.xcassets\//,
   /^macos\/Runner\/Assets\.xcassets\//,

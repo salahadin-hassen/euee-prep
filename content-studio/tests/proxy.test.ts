@@ -33,7 +33,7 @@ describe("proxy", () => {
   after(() => { globalThis.fetch = realFetch; });
 
   it("sends signed-out visitors to sign in and back to the same page, query included", async () => {
-    for (const path of ["/projects", "/projects/abc/review?q=4&assignment=x", "/admin/content-source", "/reviewer"]) {
+    for (const path of ["/papers", "/papers/biology-2016-natural_science?from=x", "/papers/add"]) {
       const r = await visit(path);
       assert.equal(r.status, 307, path);
       const to = new URL(r.headers.get("location")!);
@@ -42,11 +42,11 @@ describe("proxy", () => {
     }
   });
   it("leaves the sign-in page and the app's endpoints alone", async () => {
-    for (const path of ["/login", "/api/published-papers"]) assert.equal((await visit(path)).headers.get("location"), null, path);
+    for (const path of ["/login", "/privacy", "/api/published-papers", "/api/papers/x/1.0.0/download"]) assert.equal((await visit(path)).headers.get("location"), null, path);
   });
   it("keeps a session refreshed on the way through a redirect", async () => {
     const r = await visit("/login", expired());
-    assert.equal(new URL(r.headers.get("location")!).pathname, "/projects");
+    assert.equal(new URL(r.headers.get("location")!).pathname, "/papers");
     assert.match(r.headers.get("set-cookie") ?? "", /sb-proxytest-auth-token/);
   });
 });

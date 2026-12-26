@@ -4,8 +4,8 @@
  * Covers the catalog row built at publish time, the read-model served by
  * `app/api/published-papers/route.ts`, and the query validation that route
  * performs. Everything here is side-effect free so tests can execute the real
- * publish/catalog path; `_actions/publish.ts` only wraps it with
- * authentication, database access, and Storage transport.
+ * publish/catalog path; lib/publish-pack.ts adds database access
+ * and Storage transport.
  *
  * One row = one published pack version. The ZIP lives in the private
  * `published-papers` Storage bucket; the catalog only references it by

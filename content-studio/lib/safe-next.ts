@@ -4,7 +4,7 @@
  * "//host", "/\host", "javascript:", control characters) goes to the default,
  * so a crafted sign-in link cannot send staff to a look-alike site.
  */
-export function safeNextPath(raw: string | null | undefined, fallback = "/projects"): string {
+export function safeNextPath(raw: string | null | undefined, fallback = "/papers"): string {
   if (!raw || raw.length > 2048) return fallback;
   if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
   if (/[\u0000-\u001f\u007f\\]/.test(raw)) return fallback;
