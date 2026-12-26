@@ -25,7 +25,7 @@ Decision 052. Cards travel inside the notes as well: a unit may hold `cards` and
 - `cardMarksProvider` keeps `[due day, gap]` in the settings table as `flashcards_<subject>`, by grade, unit and question. Rewording a question makes it a new card.
 - The older `flashcards_screen.dart` is a mock-up with invented data that nothing opens.
 
-So far Biology, Chemistry and Physics have flashcards.
+So far Biology, Chemistry, Physics and Mathematics have flashcards.
 
 ## Where things are
 

@@ -3,47 +3,56 @@
   {
    "unit": 1,
    "title": "Further on Sets",
-   "asked": 12
+   "asked": 12,
+   "card_count": 15
   },
   {
    "unit": 2,
    "title": "The Number System",
-   "asked": 24
+   "asked": 24,
+   "card_count": 23
   },
   {
    "unit": 3,
    "title": "Solving Equations",
-   "asked": 15
+   "asked": 15,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Solving Inequalities",
-   "asked": 7
+   "asked": 7,
+   "card_count": 14
   },
   {
    "unit": 5,
    "title": "Introduction to Trigonometry",
-   "asked": 8
+   "asked": 8,
+   "card_count": 14
   },
   {
    "unit": 6,
    "title": "Regular Polygons",
-   "asked": 10
+   "asked": 10,
+   "card_count": 12
   },
   {
    "unit": 7,
    "title": "Congruency and Similarity",
-   "asked": 11
+   "asked": 11,
+   "card_count": 17
   },
   {
    "unit": 8,
    "title": "Vectors in Two Dimensions",
-   "asked": 6
+   "asked": 6,
+   "card_count": 10
   },
   {
    "unit": 9,
    "title": "Statistics and Probability",
-   "asked": 5
+   "asked": 5,
+   "card_count": 12
   }
  ]
 }

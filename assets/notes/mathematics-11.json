@@ -3,42 +3,50 @@
   {
    "unit": 1,
    "title": "Relations and Functions",
-   "asked": 18
+   "asked": 18,
+   "card_count": 23
   },
   {
    "unit": 2,
    "title": "Rational Expressions and Rational Functions",
-   "asked": 17
+   "asked": 17,
+   "card_count": 22
   },
   {
    "unit": 3,
    "title": "Matrices",
-   "asked": 16
+   "asked": 16,
+   "card_count": 21
   },
   {
    "unit": 4,
    "title": "Determinants and Their Properties",
-   "asked": 16
+   "asked": 16,
+   "card_count": 20
   },
   {
    "unit": 5,
    "title": "Vectors",
-   "asked": 17
+   "asked": 17,
+   "card_count": 20
   },
   {
    "unit": 6,
    "title": "Transformations of the Plane",
-   "asked": 3
+   "asked": 3,
+   "card_count": 8
   },
   {
    "unit": 7,
    "title": "Statistics",
-   "asked": 25
+   "asked": 25,
+   "card_count": 21
   },
   {
    "unit": 8,
    "title": "Probability",
-   "asked": 17
+   "asked": 17,
+   "card_count": 20
   }
  ]
 }
