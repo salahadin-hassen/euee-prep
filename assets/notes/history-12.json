@@ -578,47 +578,178 @@
      ],
      "text": "Who will inherit from the sick man?"
     }
+   ],
+   "card_count": 18,
+   "cards": [
+    {
+     "topic": "Capitalism",
+     "question": "What is the aim of production under capitalism?",
+     "answer": "Profit for the private owner",
+     "text": "Land, factories and money are in private hands."
+    },
+    {
+     "topic": "Capitalism",
+     "question": "What was new in the second industrial revolution?",
+     "answer": "Electricity, oil and steel, and new kinds of machines",
+     "text": "Germany and the USA led it. The first had used coal and steam and made cloth.",
+     "mixups": [
+      [
+       "First",
+       "Coal, steam, cloth; Britain leads"
+      ],
+      [
+       "Second",
+       "Electricity, oil, steel; Germany and the USA lead"
+      ]
+     ]
+    },
+    {
+     "topic": "Capitalism",
+     "question": "What did machines replace in industrial capitalism?",
+     "answer": "Human and animal muscle",
+     "text": "First water and steam did the work, later oil and electricity."
+    },
+    {
+     "topic": "Capitalism",
+     "question": "What are the bourgeoisie and the proletariat?",
+     "answer": "The owners and the wage workers",
+     "text": "The workers answered with unions and socialism."
+    },
+    {
+     "topic": "Nationalism and 1848",
+     "question": "What did the revolts of 1848 have in common all over Europe?",
+     "answer": "They wanted constitutions and liberal government",
+     "text": "The old kings had come back in 1815, and people were tired of them.",
+     "careful": "National unity was not a common aim. France was already one state."
+    },
+    {
+     "topic": "Nationalism and 1848",
+     "question": "What did Metternich stand for?",
+     "answer": "Old kings back, new ideas kept out",
+     "text": "He led Austria at the Congress of Vienna. In 1848 he had to flee."
+    },
+    {
+     "topic": "Italy",
+     "question": "What did Cavour give to Italian unity that Garibaldi did not?",
+     "answer": "Talks and foreign allies",
+     "text": "Garibaldi gave volunteers and battle. Mazzini gave the idea."
+    },
+    {
+     "topic": "Italy",
+     "question": "Why did Italian unity succeed?",
+     "answer": "National feeling, together with both talks and arms",
+     "text": "An answer that names only one of them is too narrow."
+    },
+    {
+     "topic": "Italy",
+     "question": "Which great power stood most in the way of a united Italy?",
+     "answer": "Austria",
+     "text": "It held Lombardy and Venetia in the north."
+    },
+    {
+     "topic": "Germany",
+     "question": "What was the German Confederation of 1815?",
+     "answer": "A loose league of 39 states, led by Austria",
+     "text": "It was a first step, not yet a united country."
+    },
+    {
+     "topic": "Germany",
+     "question": "What was the greatest obstacle inside Germany to unity?",
+     "answer": "The princes wanted to keep their own rule",
+     "text": "Austria and France were the obstacles from outside."
+    },
+    {
+     "topic": "Germany",
+     "question": "Were Italy and Germany united only by war?",
+     "answer": "No, some states joined in peace, others by war",
+     "text": "Talks, votes and customs unions worked beside the armies.",
+     "careful": "\"Only by war\" and \"only by talks\" are both wrong."
+    },
+    {
+     "topic": "Germany",
+     "question": "When and where was the German Empire declared?",
+     "answer": "18 January 1871, at Versailles",
+     "text": "Right after the victory over France, in the French king's palace."
+    },
+    {
+     "topic": "American Civil War",
+     "question": "What did the Civil War do for the economy of the USA?",
+     "answer": "It cleared the way for fast industrial growth",
+     "text": "The planters of the South no longer blocked the North's plans."
+    },
+    {
+     "topic": "American Civil War",
+     "question": "What did the 13th Amendment of 1865 do?",
+     "answer": "It ended slavery",
+     "text": "Equal treatment did not follow for another hundred years."
+    },
+    {
+     "topic": "Eastern Question",
+     "question": "Where does the name \"Eastern Question\" come from?",
+     "answer": "The weakness of the Ottoman Empire in the east of Europe",
+     "text": "The question was who would inherit its lands."
+    },
+    {
+     "topic": "Eastern Question",
+     "question": "How did nationalism make the Eastern Question worse?",
+     "answer": "Slavs and Greeks wanted states of their own",
+     "text": "Russia supported the Slavs and pushed south."
+    },
+    {
+     "topic": "Eastern Question",
+     "question": "Which power was held back by the Crimean War and again at Berlin in 1878?",
+     "answer": "Russia",
+     "text": "Serbia, Romania and Montenegro became free in 1878."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Africa and the Colonial Experience, 1880s to 1960s",
-   "asked": 12
+   "asked": 12,
+   "card_count": 17
   },
   {
    "unit": 3,
    "title": "Social, Economic and Political Developments in Ethiopia, Mid-19th Century to 1941",
-   "asked": 65
+   "asked": 65,
+   "card_count": 54
   },
   {
    "unit": 4,
    "title": "Society and Politics in the Age of World Wars, 1914 to 1945",
-   "asked": 21
+   "asked": 21,
+   "card_count": 18
   },
   {
    "unit": 5,
    "title": "Global and Regional Developments Since 1945",
-   "asked": 22
+   "asked": 22,
+   "card_count": 21
   },
   {
    "unit": 6,
    "title": "Ethiopia: Internal Developments and External Influences, 1941 to 1991",
-   "asked": 23
+   "asked": 23,
+   "card_count": 25
   },
   {
    "unit": 7,
    "title": "Africa Since the 1960s",
-   "asked": 18
+   "asked": 18,
+   "card_count": 19
   },
   {
    "unit": 8,
    "title": "Post-1991 Developments in Ethiopia",
-   "asked": 4
+   "asked": 4,
+   "card_count": 13
   },
   {
    "unit": 9,
    "title": "Indigenous Knowledge Systems and Heritages of Ethiopia",
-   "asked": 3
+   "asked": 3,
+   "card_count": 11
   }
  ]
 }

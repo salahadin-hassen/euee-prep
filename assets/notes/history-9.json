@@ -455,47 +455,204 @@
      ],
      "text": "Deep reason or spark?"
     }
+   ],
+   "card_count": 22,
+   "cards": [
+    {
+     "topic": "The past and history",
+     "question": "Everything that ever happened: is that history or the past?",
+     "answer": "The past",
+     "text": "History is only the part we can study and explain from evidence."
+    },
+    {
+     "topic": "The past and history",
+     "question": "Which four questions do you ask about any event in history?",
+     "answer": "What, when, why, and what followed",
+     "text": "They work for every topic, also for a long answer."
+    },
+    {
+     "topic": "The past and history",
+     "question": "Who is called the father of history?",
+     "answer": "Herodotus",
+     "text": "A Greek of the 5th century BC. His word *istoria* means inquiry."
+    },
+    {
+     "topic": "Sources",
+     "question": "A coin of King Ezana and a textbook about King Ezana: which one is the primary source?",
+     "answer": "The coin",
+     "text": "It was made in Ezana's own time. The textbook was written later."
+    },
+    {
+     "topic": "Sources",
+     "question": "A people had no writing. Which source tells you most about its past?",
+     "answer": "Spoken memory, and things left behind",
+     "text": "Elders, songs, tools and buildings are sources too."
+    },
+    {
+     "topic": "Sources",
+     "question": "What do you ask before you trust a source?",
+     "answer": "Who made it, when, why, and do others agree?",
+     "text": "An old source can be wrong as well."
+    },
+    {
+     "topic": "Sources",
+     "question": "What is historiography?",
+     "answer": "The study of how history has been written",
+     "text": "In Ethiopia it went from royal chronicles to university work."
+    },
+    {
+     "topic": "Counting time",
+     "question": "Which came first: 700 BC or 200 BC?",
+     "answer": "700 BC",
+     "text": "Before Christ the numbers count down.",
+     "careful": "BC: larger number, earlier time."
+    },
+    {
+     "topic": "Counting time",
+     "question": "In which century is the year 1636?",
+     "answer": "The 17th",
+     "text": "Full hundreds plus one: 16 + 1."
+    },
+    {
+     "topic": "Counting time",
+     "question": "How many decades are in a century, and how many centuries in a millennium?",
+     "answer": "Ten and ten",
+     "text": "A decade is 10 years, a century 100, a millennium 1,000."
+    },
+    {
+     "topic": "Prehistory and early humans",
+     "question": "Were there people in prehistoric times?",
+     "answer": "Yes, but they had no writing",
+     "text": "Archaeologists study them from bones and tools."
+    },
+    {
+     "topic": "Prehistory and early humans",
+     "question": "Put in order: Homo sapiens, Australopithecus, Homo erectus, Homo habilis.",
+     "answer": "Australopithecus, habilis, erectus, sapiens",
+     "text": "Remember: upright, first tools, fire, us.",
+     "chain": [
+      "Australopithecus",
+      "Homo habilis",
+      "Homo erectus",
+      "Homo sapiens"
+     ]
+    },
+    {
+     "topic": "Prehistory and early humans",
+     "question": "Which early human first left Africa?",
+     "answer": "Homo erectus",
+     "text": "This human also used fire."
+    },
+    {
+     "topic": "Prehistory and early humans",
+     "question": "Where was Lucy found, and how old is she?",
+     "answer": "Hadar in Afar, about 3.2 million years",
+     "text": "She was found in 1974 and is also called Dinknesh. Ardi is older: 4.4 million."
+    },
+    {
+     "topic": "The Stone Age",
+     "question": "People sow grain, keep goats and make pots. Which part of the Stone Age is it?",
+     "answer": "The New: Neolithic",
+     "text": "In the Old Stone Age people hunted, gathered and moved about."
+    },
+    {
+     "topic": "The Stone Age",
+     "question": "Why is the start of farming called a revolution?",
+     "answer": "It changed the whole way of life",
+     "text": "People could store food, settle in villages and take up crafts.",
+     "chain": [
+      "Farming",
+      "Stored food",
+      "Villages",
+      "Crafts"
+     ]
+    },
+    {
+     "topic": "The Stone Age",
+     "question": "Where do the Old, Middle and New Stone Age get their names from?",
+     "answer": "From the way tools were made",
+     "text": "Rough stones first, then tiny sharp ones, then polished ones."
+    },
+    {
+     "topic": "How states began",
+     "question": "Which four things does every state need?",
+     "answer": "People, land, government and sovereignty",
+     "text": "Sovereignty is the right to rule itself."
+    },
+    {
+     "topic": "How states began",
+     "question": "Why could there be no kings and soldiers before there was extra food?",
+     "answer": "Somebody must feed those who do not farm",
+     "text": "Surplus food makes other jobs possible."
+    },
+    {
+     "topic": "How states began",
+     "question": "Name four explanations of how the first states began.",
+     "answer": "Religion, war, trade and irrigation",
+     "text": "Think of a priest, a war leader, a market and a canal."
+    },
+    {
+     "topic": "Answering why",
+     "question": "Two villages had too little water for years. One day an ox was chased away and a fight began. Which is the basic cause?",
+     "answer": "Too little water",
+     "text": "The ox was only the spark: the **immediate** cause.",
+     "careful": "Read which of the two is asked."
+    },
+    {
+     "topic": "Answering why",
+     "question": "What is the difference between a short-term and a long-term result?",
+     "answer": "One comes at once, the other stays for years",
+     "text": "A burned house is short-term. A border that moved is long-term."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Ancient World Civilizations up to c. 500 AD",
-   "asked": 0
+   "asked": 0,
+   "card_count": 25
   },
   {
    "unit": 3,
    "title": "Peoples and States in Ethiopia and the Horn to the End of the 13th Century",
-   "asked": 0
+   "asked": 0,
+   "card_count": 21
   },
   {
    "unit": 4,
    "title": "The Middle Ages and Early Modern World, c. 500 to 1750s",
-   "asked": 0
+   "asked": 0,
+   "card_count": 25
   },
   {
    "unit": 5,
    "title": "Peoples and States of Africa to 1500",
-   "asked": 0
+   "asked": 0,
+   "card_count": 18
   },
   {
    "unit": 6,
    "title": "Africa and the Outside World, 1500 to 1880s",
-   "asked": 0
+   "asked": 0,
+   "card_count": 14
   },
   {
    "unit": 7,
    "title": "States, Principalities, Population Movements and Interactions in Ethiopia, 13th to Mid-16th Century",
-   "asked": 0
+   "asked": 0,
+   "card_count": 17
   },
   {
    "unit": 8,
    "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century",
-   "asked": 0
+   "asked": 0,
+   "card_count": 16
   },
   {
    "unit": 9,
    "title": "The Age of Revolutions, 1750s to 1815",
-   "asked": 0
+   "asked": 0,
+   "card_count": 16
   }
  ]
 }

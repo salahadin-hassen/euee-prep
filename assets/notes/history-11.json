@@ -633,47 +633,220 @@
      ],
      "text": "Surplus first. Then four theories, each with one key word."
     }
+   ],
+   "card_count": 26,
+   "cards": [
+    {
+     "topic": "What history is for",
+     "question": "A farmer asks why land in the region is owned the way it is today. Which use of history is this?",
+     "answer": "To see the roots of today's problems",
+     "text": "The other use is simply to know what people did before us."
+    },
+    {
+     "topic": "What history is for",
+     "question": "What does the Greek word istoria mean?",
+     "answer": "Inquiry",
+     "text": "Herodotus used it, so he is called the father of history."
+    },
+    {
+     "topic": "What history is for",
+     "question": "Why is the time before writing not \"without history of people\"?",
+     "answer": "People lived then; we know them from bones and tools",
+     "text": "Prehistory only means that there is no writing."
+    },
+    {
+     "topic": "Sources",
+     "question": "A letter by Tewodros, a biography of Tewodros, a film about Tewodros: which one is primary?",
+     "answer": "The letter",
+     "text": "It comes from his own time. The others were made later from sources."
+    },
+    {
+     "topic": "Sources",
+     "question": "What is criticism of a source?",
+     "answer": "Testing who made it, when, why, and if others agree",
+     "text": "It is a test, not an attack. An old source can lie too."
+    },
+    {
+     "topic": "Sources",
+     "question": "A historian writes against the evidence because of love for one side. Which rule is broken?",
+     "answer": "Objectivity",
+     "text": "Evidence must decide, not feelings. The opposite is subjectivity."
+    },
+    {
+     "topic": "Writing Ethiopia's history",
+     "question": "What was missing in the older books on Ethiopian history?",
+     "answer": "Daily life, economy and the peoples of the south",
+     "text": "They were about kings, wars and politics."
+    },
+    {
+     "topic": "Writing Ethiopia's history",
+     "question": "What made it possible to write about peoples without old records?",
+     "answer": "Spoken sources, collected and tested",
+     "text": "This began on a large scale in the 1960s."
+    },
+    {
+     "topic": "Writing Ethiopia's history",
+     "question": "Who began Ethiopian studies in Europe?",
+     "answer": "Hiob Ludolf",
+     "text": "It was in the 17th century."
+    },
+    {
+     "topic": "Dividing time",
+     "question": "Why do historians divide the past into periods?",
+     "answer": "To show what changed and what stayed",
+     "text": "Ancient, medieval and modern are the usual ones."
+    },
+    {
+     "topic": "Dividing time",
+     "question": "How many years lie between 27 BC and 476 AD?",
+     "answer": "502",
+     "text": "27 + 476 − 1.",
+     "careful": "There was no year 0, so take away 1."
+    },
+    {
+     "topic": "Dividing time",
+     "question": "With which event does the Hijra calendar start?",
+     "answer": "The move to Medina in 622",
+     "text": "The Ethiopian calendar is 7 to 8 years behind the Gregorian."
+    },
+    {
+     "topic": "Early humans",
+     "question": "A skull has a small brain, but the hip shows upright walking. Which kind is it?",
+     "answer": "Australopithecus",
+     "text": "Lucy belongs here: species **afarensis**."
+    },
+    {
+     "topic": "Early humans",
+     "question": "Match the tools: Oldowan, Acheulean.",
+     "answer": "Homo habilis; Homo erectus",
+     "text": "First simple stones, then well-made hand axes."
+    },
+    {
+     "topic": "Early humans",
+     "question": "What was new with Homo erectus?",
+     "answer": "Fire, hand axes and the first way out of Africa",
+     "text": "Three \"firsts\" for one kind."
+    },
+    {
+     "topic": "Early humans",
+     "question": "\"Darwin said that we come from today's monkeys.\" What is right?",
+     "answer": "Both come from older common ancestors",
+     "text": "His idea was slow change, in which the best fitted survive."
+    },
+    {
+     "topic": "Early humans",
+     "question": "Which finds in Ethiopia belong to Homo sapiens?",
+     "answer": "Omo Kibish and Herto",
+     "text": "They are among the oldest modern humans."
+    },
+    {
+     "topic": "Early humans",
+     "question": "Which two valleys of Ethiopia are richest in early human remains?",
+     "answer": "Awash and Omo",
+     "text": "Hadar lies in the Awash valley."
+    },
+    {
+     "topic": "Early humans",
+     "question": "How do we know that humans began in Africa?",
+     "answer": "The oldest remains are found here",
+     "text": "From here they went to the other continents."
+    },
+    {
+     "topic": "The Stone Age",
+     "question": "Tiny sharp stones and fishing gear: which part of the Stone Age?",
+     "answer": "The Middle: Mesolithic",
+     "text": "Before it came rough tools, after it farming."
+    },
+    {
+     "topic": "The Stone Age",
+     "question": "What is the main change from the Old to the New Stone Age?",
+     "answer": "People make their food instead of finding it",
+     "text": "Farming and tame animals are the sign of the Neolithic.",
+     "chain": [
+      "Finding food",
+      "Making food",
+      "Settled life"
+     ]
+    },
+    {
+     "topic": "The Stone Age",
+     "question": "Where in Ethiopia are traces of the Stone Age? Name two places.",
+     "answer": "Gobedra near Aksum, Lake Beseka near Metehara",
+     "text": "Laga Oda and Lalibela Cave are others."
+    },
+    {
+     "topic": "First states",
+     "question": "A priest says that the gods speak through him, and people obey. Which theory of the state is this?",
+     "answer": "The religious one",
+     "text": "Such a state is called **theocratic**."
+    },
+    {
+     "topic": "First states",
+     "question": "Large canals need one strong authority. Whose theory is it, and what is its name?",
+     "answer": "Wittfogel; Oriental Despotism",
+     "text": "Water is the key word."
+    },
+    {
+     "topic": "First states",
+     "question": "Match with a theory: caravans pay for protection; a victorious leader keeps power.",
+     "answer": "Trade; war",
+     "text": "Each theory has one key word."
+    },
+    {
+     "topic": "First states",
+     "question": "Were people equal in the first states?",
+     "answer": "No",
+     "text": "There were kings, nobles, commoners and slaves."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Major Spots of Ancient World Civilizations up to c. 500 AD",
-   "asked": 15
+   "asked": 15,
+   "card_count": 25
   },
   {
    "unit": 3,
    "title": "Peoples, States and Historical Processes in Ethiopia and the Horn to the End of the 13th Century",
-   "asked": 29
+   "asked": 29,
+   "card_count": 22
   },
   {
    "unit": 4,
    "title": "The Middle Ages and Early Modern World, c. 500 to 1789",
-   "asked": 32
+   "asked": 32,
+   "card_count": 34
   },
   {
    "unit": 5,
    "title": "Peoples and States of Africa to 1500",
-   "asked": 10
+   "asked": 10,
+   "card_count": 16
   },
   {
    "unit": 6,
    "title": "Africa and the Outside World, 1500 to 1880s",
-   "asked": 13
+   "asked": 13,
+   "card_count": 20
   },
   {
    "unit": 7,
    "title": "States, Principalities, Population Movements and Interactions in Ethiopia",
-   "asked": 35
+   "asked": 35,
+   "card_count": 26
   },
   {
    "unit": 8,
    "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century",
-   "asked": 18
+   "asked": 18,
+   "card_count": 19
   },
   {
    "unit": 9,
    "title": "The Age of Revolutions, 1789 to 1815",
-   "asked": 14
+   "asked": 14,
+   "card_count": 18
   }
  ]
 }

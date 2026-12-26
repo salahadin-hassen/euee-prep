@@ -441,47 +441,176 @@
      ],
      "text": "Who takes the Ottoman lands?"
     }
+   ],
+   "card_count": 17,
+   "cards": [
+    {
+     "topic": "Capitalism",
+     "question": "What are the main features of capitalism?",
+     "answer": "Private owners, a free market, competition and paid work",
+     "text": "Profit for the owner is what drives it."
+    },
+    {
+     "topic": "Capitalism",
+     "question": "Put the stages of capitalism in order: factories, trade, giant firms and banks.",
+     "answer": "Trade, factories, giant firms and banks",
+     "text": "From about 1500, from 1750 and from 1870.",
+     "chain": [
+      "Trade",
+      "Factories",
+      "Giant firms and banks"
+     ]
+    },
+    {
+     "topic": "Capitalism",
+     "question": "Which new goods and powers mark the time after 1870?",
+     "answer": "Steel, electricity, chemicals and oil",
+     "text": "Germany and the USA caught up with Britain in this period."
+    },
+    {
+     "topic": "What it did to people",
+     "question": "What did early industry give to people, and what did it cost them?",
+     "answer": "Cheaper goods and railways, but long hours, child labour and poor housing",
+     "text": "A good written answer names both sides."
+    },
+    {
+     "topic": "What it did to people",
+     "question": "How did workers answer their bad conditions?",
+     "answer": "With trade unions, strikes and socialism",
+     "text": "Karl Marx wanted the workers to own the factories."
+    },
+    {
+     "topic": "What it did to people",
+     "question": "What is the difference between capitalism and industrialization?",
+     "answer": "One is a way of owning, the other a way of producing",
+     "text": "They grew together, but the Soviet Union had industry without capitalism."
+    },
+    {
+     "topic": "Nationalism",
+     "question": "What makes a group of people feel like one nation?",
+     "answer": "Shared language, history, land or a common enemy",
+     "text": "Not all of them are needed at once."
+    },
+    {
+     "topic": "Nationalism",
+     "question": "Why did the same nationalism build Italy but break the Ottoman Empire?",
+     "answer": "It joins one divided people, and splits a state of many peoples",
+     "text": "Italy and Germany on one side, the Ottomans and Austria on the other."
+    },
+    {
+     "topic": "Italy",
+     "question": "Mazzini, Cavour, Garibaldi: thinker, planner, fighter. Match them.",
+     "answer": "Mazzini the thinker, Cavour the planner, Garibaldi the fighter",
+     "text": "Young Italy, talks with France, and the Red Shirts."
+    },
+    {
+     "topic": "Italy",
+     "question": "What was added to Italy in 1866 and in 1870?",
+     "answer": "Venice; Rome",
+     "text": "The kingdom itself was declared in 1861.",
+     "chain": [
+      "1861 kingdom",
+      "1866 Venice",
+      "1870 Rome"
+     ]
+    },
+    {
+     "topic": "Germany",
+     "question": "What did Bismarck mean by \"blood and iron\"?",
+     "answer": "War and industry, not speeches, would unite Germany",
+     "text": "He became chief minister of Prussia in 1862."
+    },
+    {
+     "topic": "Germany",
+     "question": "Put Bismarck's three wars in order: France, Denmark, Austria.",
+     "answer": "Denmark 1864, Austria 1866, France 1870",
+     "text": "After the last one the empire was declared at Versailles.",
+     "chain": [
+      "1864 Denmark",
+      "1866 Austria",
+      "1870 France",
+      "1871 Empire"
+     ]
+    },
+    {
+     "topic": "Germany",
+     "question": "How did the Zollverein help German unity?",
+     "answer": "It joined the states in one customs area",
+     "text": "Trade joined them from 1834, long before the wars did."
+    },
+    {
+     "topic": "American Civil War",
+     "question": "What was the deepest quarrel between North and South in the USA?",
+     "answer": "Slavery, and whether it could spread west",
+     "text": "The North had factories, the South cotton and four million enslaved people."
+    },
+    {
+     "topic": "American Civil War",
+     "question": "What did the American Civil War decide?",
+     "answer": "The Union stayed one, and slavery ended",
+     "text": "Industry then grew fast. Equal rights had to wait a hundred years."
+    },
+    {
+     "topic": "The Eastern Question",
+     "question": "What was the Eastern Question about?",
+     "answer": "Who would take the lands of the weak Ottoman Empire",
+     "text": "Russia wanted a way to the Mediterranean. Britain and France said no."
+    },
+    {
+     "topic": "The Eastern Question",
+     "question": "Who fought whom in the Crimean War?",
+     "answer": "Russia against the Ottomans, Britain and France",
+     "text": "1853 to 1856. Two Christian powers helped a Muslim one: interest came before faith."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Africa and the Colonial Experience, 1880s to 1960s",
-   "asked": 0
+   "asked": 0,
+   "card_count": 16
   },
   {
    "unit": 3,
    "title": "Social, Economic and Political Developments in Ethiopia, Mid-19th Century to 1941",
-   "asked": 0
+   "asked": 0,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Society and Politics in the Age of World Wars, 1914 to 1945",
-   "asked": 0
+   "asked": 0,
+   "card_count": 16
   },
   {
    "unit": 5,
    "title": "Global and Regional Developments Since 1945",
-   "asked": 0
+   "asked": 0,
+   "card_count": 14
   },
   {
    "unit": 6,
    "title": "Ethiopia: Internal Developments and External Influences, 1941 to 1991",
-   "asked": 0
+   "asked": 0,
+   "card_count": 14
   },
   {
    "unit": 7,
    "title": "Africa Since 1960",
-   "asked": 0
+   "asked": 0,
+   "card_count": 15
   },
   {
    "unit": 8,
    "title": "Post-1991 Developments in Ethiopia",
-   "asked": 0
+   "asked": 0,
+   "card_count": 11
   },
   {
    "unit": 9,
    "title": "Indigenous Knowledge and Heritages of Ethiopia",
-   "asked": 0
+   "asked": 0,
+   "card_count": 14
   }
  ]
 }
