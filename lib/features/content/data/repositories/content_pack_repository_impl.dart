@@ -39,7 +39,8 @@ class ContentPackRepositoryImpl implements ContentPackRepository {
     ContentPackPersistenceModel? latest;
     for (final model in await _localDataSource.getAll()) {
       if (!model.id.startsWith(prefix)) continue;
-      if (latest == null || compareSemVer(model.packVersion, latest.packVersion) > 0) {
+      if (latest == null ||
+          compareSemVer(model.packVersion, latest.packVersion) > 0) {
         latest = model;
       }
     }

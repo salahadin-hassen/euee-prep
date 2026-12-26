@@ -2,128 +2,214 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
 
-/// Post-submit feedback block: correct/incorrect banner, explicit
-/// answer labels, explanation, and optional textbook reference.
-///
-/// No card/box around the explanation itself — a soft top border is
-/// enough separation from the answer options above, avoiding
-/// boxes-within-boxes (per the design review).
-class ExplanationBlock extends StatelessWidget {
+enum AnswerOutcome { correct, wrong, notAnswered }
+
+/// What the student sees after checking: right or wrong. Why stays closed until
+/// they ask for it.
+class ExplanationBlock extends StatefulWidget {
   const ExplanationBlock({
     super.key,
-    required this.isCorrect,
+    required this.outcome,
+    required this.correctLabel,
     required this.explanation,
+    this.chosenLabel,
     this.textbookReference,
-    required this.yourAnswerLabel,
-    required this.correctAnswerLabel,
   });
 
-  final bool isCorrect;
+  final AnswerOutcome outcome;
+
+  /// Letter of the right option.
+  final String correctLabel;
+
+  /// Letter the student picked, if any.
+  final String? chosenLabel;
   final String explanation;
   final String? textbookReference;
 
-  /// e.g. "B" or "B. Mitochondria"
-  final String yourAnswerLabel;
+  @override
+  State<ExplanationBlock> createState() => _ExplanationBlockState();
+}
 
-  /// e.g. "C" or "C. Chloroplast"
-  final String correctAnswerLabel;
+class _ExplanationBlockState extends State<ExplanationBlock>
+    with AutomaticKeepAliveClientMixin {
+  bool _isOpen = false;
+
+  /// An open explanation is still open when the student scrolls back to it.
+  @override
+  bool get wantKeepAlive => _isOpen;
+
+  void _toggle() {
+    setState(() => _isOpen = !_isOpen);
+    updateKeepAlive();
+  }
+
+  /// Brings an explanation that opened below the screen into sight.
+  void _reveal() {
+    if (!_isOpen || !mounted) return;
+    Scrollable.ensureVisible(
+      context,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppDuration.durationMedium,
+      curve: Curves.easeOutCubic,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.spaceMd),
-      padding: const EdgeInsets.only(top: AppSpacing.spaceMd),
-      decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(
-              color: AppColors.colorBorder, width: AppStroke.strokeThin),
+    super.build(context);
+    final ExplanationBlock(
+      :outcome,
+      :correctLabel,
+      :chosenLabel,
+      :explanation,
+      :textbookReference,
+    ) = widget;
+    final hasMore = explanation.isNotEmpty || textbookReference != null;
+    final (title, detail, icon, Color color, Color tint) = switch (outcome) {
+      AnswerOutcome.correct => (
+          'Correct',
+          null,
+          Icons.check_rounded,
+          AppColors.colorSuccess,
+          AppColors.colorSuccessTint,
         ),
+      AnswerOutcome.wrong => (
+          'The answer is $correctLabel',
+          chosenLabel == null ? null : 'You chose $chosenLabel.',
+          Icons.close_rounded,
+          AppColors.colorError,
+          AppColors.colorErrorTint,
+        ),
+      AnswerOutcome.notAnswered => (
+          'Not answered',
+          'The answer is $correctLabel.',
+          Icons.remove_rounded,
+          AppColors.colorTextSecondary,
+          AppColors.colorSurfaceMuted,
+        ),
+    };
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.spaceXs),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.spaceMd,
+        AppSpacing.spaceMs,
+        AppSpacing.spaceMd,
+        hasMore && !_isOpen ? AppSpacing.spaceXs : AppSpacing.spaceMd,
+      ),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                isCorrect ? Icons.check_circle : Icons.cancel,
-                size: AppIconSize.iconSizeMd,
-                color:
-                    isCorrect ? AppColors.colorSuccess : AppColors.colorError,
-              ),
-              const SizedBox(width: AppSpacing.spaceSm),
-              Text(
-                isCorrect ? 'Correct' : 'Incorrect',
-                style: AppTypography.typeHeading3.copyWith(
-                  color:
-                      isCorrect ? AppColors.colorSuccess : AppColors.colorError,
-                ),
-              ),
-            ],
-          ),
-          if (!isCorrect) ...[
-            const SizedBox(height: AppSpacing.spaceSm),
-            _AnswerLine(
-              label: 'Your answer',
-              value: yourAnswerLabel,
-              color: AppColors.colorError,
-            ),
-            const SizedBox(height: AppSpacing.spaceXs),
-            _AnswerLine(
-              label: 'Correct answer',
-              value: correctAnswerLabel,
-              color: AppColors.colorSuccess,
-            ),
-          ],
-          const SizedBox(height: AppSpacing.spaceSm),
-          Text(explanation, style: AppTypography.typeBody),
-          if (textbookReference != null) ...[
-            const SizedBox(height: AppSpacing.spaceSm),
-            Row(
+          Semantics(
+            liveRegion: true,
+            child: Row(
               children: [
-                const Icon(
-                  Icons.menu_book_outlined,
-                  size: AppIconSize.iconSizeSm,
-                  color: AppColors.colorTextSecondary,
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration:
+                      BoxDecoration(color: color, shape: BoxShape.circle),
+                  child: Icon(icon, size: 17, color: Colors.white),
                 ),
-                const SizedBox(width: AppSpacing.spaceXs),
-                Text(textbookReference!, style: AppTypography.typeCaption),
+                const SizedBox(width: AppSpacing.spaceSm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style:
+                            AppTypography.typeHeading3.copyWith(color: color),
+                      ),
+                      if (detail != null)
+                        Text(
+                          detail,
+                          style: AppTypography.typeCaption
+                              .copyWith(color: AppColors.colorTextPrimary),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ],
+          ),
+          if (hasMore) _toggleRow(color),
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppDuration.durationMedium,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            onEnd: _reveal,
+            child: !_isOpen
+                ? const SizedBox(width: double.infinity)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (explanation.isNotEmpty)
+                        Text(explanation, style: AppTypography.typeOption),
+                      if (textbookReference != null) ...[
+                        const SizedBox(height: AppSpacing.spaceMs),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.menu_book_outlined,
+                              size: AppIconSize.iconSizeSm,
+                              color: AppColors.colorTextSecondary,
+                            ),
+                            const SizedBox(width: AppSpacing.spaceSm),
+                            Expanded(
+                              child: Text(
+                                textbookReference,
+                                style: AppTypography.typeCaption,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
         ],
       ),
     );
   }
-}
 
-class _AnswerLine extends StatelessWidget {
-  const _AnswerLine({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          '$label: ',
-          style: AppTypography.typeBody
-              .copyWith(color: AppColors.colorTextSecondary),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: AppTypography.typeBody
-                .copyWith(fontWeight: FontWeight.w600, color: color),
+  Widget _toggleRow(Color color) {
+    return Semantics(
+      button: true,
+      expanded: _isOpen,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _toggle,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _isOpen ? 'Hide explanation' : 'Show explanation',
+                  style: AppTypography.typeBody.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.colorPrimary,
+                  ),
+                ),
+              ),
+              AnimatedRotation(
+                turns: _isOpen ? 0.5 : 0,
+                duration: AppDuration.durationMedium,
+                child: Icon(Icons.expand_more_rounded, color: color),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

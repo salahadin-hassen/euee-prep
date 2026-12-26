@@ -29,6 +29,10 @@ part 'app_database.g.dart';
     Entitlements,
     PaymentRequests,
     Settings,
+    PackAccessTiers,
+    AccountSessions,
+    AccountEntitlements,
+    DeviceKeys,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -40,16 +44,28 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.connection);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
-        onCreate: (Migrator m) async {
-          await m.createAll();
-        },
+        // All or nothing, version included: an app killed during its first
+        // launch starts over instead of finding half a database. IF NOT EXISTS
+        // also repairs one left half made by an older version.
+        onCreate: (Migrator m) => transaction(() async {
+          for (final entity in allSchemaEntities) {
+            if (entity is Index) {
+              await customStatement(entity
+                  .createStatementsByDialect[SqlDialect.sqlite]!
+                  .replaceFirst(' INDEX ', ' INDEX IF NOT EXISTS '));
+            } else {
+              await m.create(entity);
+            }
+          }
+          await customStatement('PRAGMA user_version = $schemaVersion');
+        }),
         onUpgrade: (Migrator m, int from, int to) async {
           if (from < 2) {
             await m.createTable(grades);
@@ -92,8 +108,36 @@ class AppDatabase extends _$AppDatabase {
           if (from < 12) {
             await m.createTable(settings);
           }
+          if (from < 13 && await _hasTable('subjects')) {
+            // Earlier builds listed this subject under a slug no published
+            // paper uses, so its papers never appeared.
+            await customStatement(
+              "DELETE FROM subjects WHERE slug = 'sat-aptitude' AND EXISTS "
+              "(SELECT 1 FROM subjects AS s WHERE s.slug = 'sat' "
+              "AND s.stream_id = subjects.stream_id)",
+            );
+            await customStatement(
+              "UPDATE subjects SET slug = 'sat', title = 'SAT' "
+              "WHERE slug = 'sat-aptitude'",
+            );
+          }
+          if (from < 14) {
+            // Decision 046: lifetime unlock and paid-content protection.
+            await m.createTable(packAccessTiers);
+            await m.createTable(accountSessions);
+            await m.createTable(accountEntitlements);
+            await m.createTable(deviceKeys);
+          }
         },
       );
+}
+
+extension on AppDatabase {
+  Future<bool> _hasTable(String name) async => (await customSelect(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        variables: [Variable.withString(name)],
+      ).get())
+          .isNotEmpty;
 }
 
 class Grades extends Table {
@@ -418,6 +462,72 @@ class Settings extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {key};
+}
+
+/// The tier each downloaded paper had when it was downloaded (Decision 046).
+/// No row means it came before tiers existed, and stays open.
+class PackAccessTiers extends Table {
+  TextColumn get packId => text()();
+
+  /// `open`, `trial` or `paid`.
+  TextColumn get tier => text()();
+
+  TextColumn get recordedAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {packId};
+}
+
+/// The signed-in student account; at most one row (id = 1). The access token
+/// is never stored, only the refresh token, sealed with the device key when
+/// the platform offers one.
+class AccountSessions extends Table {
+  IntColumn get id => integer()();
+
+  TextColumn get userId => text()();
+
+  TextColumn get email => text().nullable()();
+
+  TextColumn get refreshToken => text()();
+
+  TextColumn get signedInAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Server-confirmed entitlements of the signed-in account, cached so paid
+/// papers open offline. Replaced on every successful sync; never written from
+/// anything but the server's answer.
+class AccountEntitlements extends Table {
+  TextColumn get userId => text()();
+
+  TextColumn get productId => text()();
+
+  /// `active` or `revoked`.
+  TextColumn get status => text()();
+
+  TextColumn get grantedAt => text()();
+
+  TextColumn get revokedAt => text().nullable()();
+
+  TextColumn get syncedAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {userId, productId};
+}
+
+/// Content keys wrapped by the Android Keystore; useless without this phone's
+/// Keystore.
+class DeviceKeys extends Table {
+  TextColumn get name => text()();
+
+  TextColumn get wrapped => text()();
+
+  TextColumn get createdAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {name};
 }
 
 LazyDatabase _openConnection() {

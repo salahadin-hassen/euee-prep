@@ -28,6 +28,80 @@ void main() {
   Uri uri(String path) =>
       Uri.parse('http://${server.address.address}:${server.port}$path');
 
+  group('send', () {
+    test('returns status and body for any status, with headers and JSON', () async {
+      server.listen((request) async {
+        final body = await utf8.decoder.bind(request).join();
+        request.response.statusCode = 403;
+        request.response.write(jsonEncode({
+          'method': request.method,
+          'auth': request.headers.value('authorization'),
+          'got': jsonDecode(body),
+        }));
+        await request.response.close();
+      });
+      final result = await client.send('POST', uri('/api/purchases'),
+          headers: const {'Authorization': 'Bearer t'}, jsonBody: {'k': 1});
+      expect(result.statusCode, 403);
+      expect(result.isSuccess, isFalse);
+      expect(result.json, {'method': 'POST', 'auth': 'Bearer t', 'got': {'k': 1}});
+    });
+  });
+
+  group('a connection that fails half way', () {
+    setUp(() => client = IoNetworkClient(
+          connectionTimeout: const Duration(seconds: 5),
+          stallTimeout: const Duration(milliseconds: 200),
+        ));
+
+    test('a server that never answers ends in a network error', () async {
+      server.listen((_) {});
+      await expectLater(client.getString(uri('/x')),
+          throwsA(isA<NetworkRequestException>()));
+      await expectLater(client.send('GET', uri('/x')),
+          throwsA(isA<NetworkRequestException>()));
+    });
+
+    test('a download that stops moving ends; a slow one that moves does not',
+        () async {
+      server.listen((request) async {
+        final response = request.response..bufferOutput = false;
+        final isStalled = request.uri.path == '/stalled';
+        response.contentLength = 4;
+        for (var i = 0; i < 4; i++) {
+          if (isStalled && i == 2) return;
+          response.add([i]);
+          await response.flush();
+          await Future<void>.delayed(const Duration(milliseconds: 80));
+        }
+        await response.close();
+      });
+      final file = File('${tempDir.path}/a.zip');
+      await expectLater(
+          client.downloadToFile(uri('/stalled'), destination: file),
+          throwsA(isA<NetworkRequestException>()));
+      await client.downloadToFile(uri('/slow'), destination: file);
+      expect(await file.readAsBytes(), [0, 1, 2, 3]);
+    });
+
+    test('a failed TLS handshake is a network error', () async {
+      final plain = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(plain.close);
+      plain.listen((socket) => socket
+        ..write('this is not TLS')
+        ..destroy());
+      final https = Uri.parse('https://127.0.0.1:${plain.port}/x');
+      await expectLater(client.getString(https),
+          throwsA(isA<NetworkRequestException>()));
+      await expectLater(client.send('GET', https),
+          throwsA(isA<NetworkRequestException>()));
+      await expectLater(
+          client.downloadToFile(https,
+              destination: File('${tempDir.path}/b.zip')),
+          throwsA(isA<NetworkRequestException>()));
+    });
+  });
+
   group('getString', () {
     test('returns the response body', () async {
       server.listen((request) async {
@@ -93,6 +167,91 @@ void main() {
       expect(received.first, greaterThan(0));
       expect(progress.last.$1, payload.length);
       expect(progress.last.$2, payload.length);
+    });
+
+    // The controlled download endpoint answers 302 to a short signed URL.
+    // Installed apps must follow it with no update.
+    test('follows a redirect to the file and sends the given headers', () async {
+      final payload = List<int>.generate(64, (i) => i);
+      final seen = <String, String?>{};
+      server.listen((request) async {
+        if (request.uri.path == '/api/papers/p/1.0.0/download') {
+          seen['install'] = request.headers.value('x-install-id');
+          request.response.statusCode = HttpStatus.found;
+          request.response.headers.set(HttpHeaders.locationHeader, uri('/storage/p.zip?token=t').toString());
+        } else {
+          seen['storagePath'] = request.uri.path;
+          request.response.headers.contentLength = payload.length;
+          request.response.add(payload);
+        }
+        await request.response.close();
+      });
+
+      final destination = File('${tempDir.path}${Platform.pathSeparator}redirected.zip');
+      await client.downloadToFile(
+        uri('/api/papers/p/1.0.0/download'),
+        destination: destination,
+        headers: const {'X-Install-Id': 'install-1234'},
+      );
+
+      expect(await destination.readAsBytes(), payload);
+      expect(seen['install'], 'install-1234');
+      expect(seen['storagePath'], '/storage/p.zip');
+    });
+
+    test('never forwards the sign-in token to the storage host it is redirected to', () async {
+      final storage = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      String? storageAuth = 'not called';
+      storage.listen((request) async {
+        storageAuth = request.headers.value(HttpHeaders.authorizationHeader);
+        request.response.add([1, 2, 3]);
+        await request.response.close();
+      });
+      String? endpointAuth;
+      server.listen((request) async {
+        endpointAuth = request.headers.value(HttpHeaders.authorizationHeader);
+        request.response.statusCode = HttpStatus.found;
+        request.response.headers.set(HttpHeaders.locationHeader,
+            'http://localhost:${storage.port}/object/p.zip?token=t');
+        await request.response.close();
+      });
+
+      final destination = File('${tempDir.path}${Platform.pathSeparator}paid.zip');
+      await client.downloadToFile(uri('/api/papers/p/1.0.0/download'),
+          destination: destination,
+          headers: const {'Authorization': 'Bearer secret-session-token'});
+      await storage.close(force: true);
+
+      expect(endpointAuth, 'Bearer secret-session-token');
+      expect(storageAuth, isNull);
+      expect(await destination.readAsBytes(), [1, 2, 3]);
+    });
+
+    test('stops after too many redirects', () async {
+      server.listen((request) async {
+        request.response.statusCode = HttpStatus.found;
+        request.response.headers.set(HttpHeaders.locationHeader, '/again');
+        await request.response.close();
+      });
+      await expectLater(
+        client.downloadToFile(uri('/loop'),
+            destination: File('${tempDir.path}${Platform.pathSeparator}loop.zip')),
+        throwsA(isA<HttpStatusException>()),
+      );
+    });
+
+    test('surfaces 429 from the download endpoint as HttpStatusException', () async {
+      server.listen((request) async {
+        request.response.statusCode = HttpStatus.tooManyRequests;
+        request.response.headers.set('Retry-After', '600');
+        await request.response.close();
+      });
+
+      await expectLater(
+        client.downloadToFile(uri('/api/papers/p/1.0.0/download'),
+            destination: File('${tempDir.path}${Platform.pathSeparator}x.zip')),
+        throwsA(isA<HttpStatusException>().having((e) => e.statusCode, 'statusCode', 429)),
+      );
     });
 
     test('throws HttpStatusException on non-200 responses', () async {

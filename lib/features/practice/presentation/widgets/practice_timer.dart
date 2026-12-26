@@ -2,76 +2,95 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
 
-/// Purely presentational countdown display. Owns no ticking logic —
-/// PracticeScreen owns the Timer.periodic and passes remainingSeconds
-/// down, so this widget stays cheap to rebuild every second (per the
-/// spec's performance note: timer ticking should update only the timer
-/// display, not trigger a full-screen rebuild).
+/// "1:05:09", or "05:09" under an hour.
+String formatClock(int seconds) {
+  final hours = seconds ~/ 3600;
+  final minutes = (seconds % 3600 ~/ 60).toString().padLeft(2, '0');
+  final secs = (seconds % 60).toString().padLeft(2, '0');
+  return hours > 0 ? '$hours:$minutes:$secs' : '$minutes:$secs';
+}
+
+/// The clock: time left in an exam, time spent in practice. The screen owns
+/// the ticking.
+///
+/// Counting down, it turns gold in the last tenth of the time and red in the
+/// last five minutes.
 class PracticeTimer extends StatelessWidget {
   const PracticeTimer({
     super.key,
-    required this.remainingSeconds,
-    required this.totalSeconds,
-    required this.isCollapsed,
-    required this.onToggleCollapsed,
+    required this.seconds,
+    this.totalSeconds,
+    this.onNavy = false,
   });
 
-  final int remainingSeconds;
-  final int totalSeconds;
+  final int seconds;
 
-  /// Exam Mode: collapsed = small clock icon only, still running.
-  /// Practice Mode: this widget is only built at all when the student
-  /// has toggled the timer on — see PracticeAppBar for that distinction.
-  final bool isCollapsed;
-  final VoidCallback onToggleCollapsed;
+  /// Set when counting down.
+  final int? totalSeconds;
 
-  double get _fractionRemaining =>
-      totalSeconds == 0 ? 0 : (remainingSeconds / totalSeconds).clamp(0, 1);
-
-  Color get _color {
-    final fraction = _fractionRemaining;
-    if (fraction < 0.10) return AppColors.colorError;
-    if (fraction < 0.25) return AppColors.colorWarning;
-    return AppColors.colorSuccess;
-  }
-
-  String get _formatted {
-    final minutes = (remainingSeconds ~/ 60).toString().padLeft(2, '0');
-    final seconds = (remainingSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
+  /// Plain small figures for the navy paper header: easy to find, easy to
+  /// ignore while reading.
+  final bool onNavy;
 
   @override
   Widget build(BuildContext context) {
-    final color = _color;
-
+    final total = totalSeconds;
+    final isLast = total != null && seconds <= 5 * 60;
+    final isLow = total != null && seconds < total / 10;
+    final text = formatClock(seconds);
+    if (onNavy) {
+      return Semantics(
+        label: total == null ? 'Time spent $text' : 'Time left $text',
+        excludeSemantics: true,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: AppTypography.typeCaption.copyWith(
+            fontWeight: FontWeight.w600,
+            fontFeatures: AppTypography.tabularFigures,
+            color: isLast
+                ? const Color(0xFFFF8F84)
+                : isLow
+                    ? AppColors.colorAccent
+                    : Colors.white,
+          ),
+        ),
+      );
+    }
+    final (Color background, Color foreground) = isLast
+        ? (AppColors.colorError, Colors.white)
+        : isLow
+            ? (AppColors.colorAccent, AppColors.colorPrimary)
+            : (AppColors.colorTint, AppColors.colorPrimary);
     return Semantics(
-      label: 'Time remaining $_formatted',
-      button: true,
+      label: total == null ? 'Time spent $text' : 'Time left $text',
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onToggleCollapsed,
-        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.spaceXs),
-          child: isCollapsed
-              ? Icon(Icons.timer_outlined,
-                  color: color, size: AppIconSize.iconSizeMd)
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.timer_outlined,
-                        color: color, size: AppIconSize.iconSizeSm),
-                    const SizedBox(width: AppSpacing.spaceXs),
-                    Text(
-                      _formatted,
-                      style: AppTypography.typeCaption.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+      child: AnimatedContainer(
+        duration: AppDuration.durationMedium,
+        padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              total == null ? Icons.timer_outlined : Icons.schedule_rounded,
+              size: AppIconSize.iconSizeSm,
+              color: foreground,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              text,
+              style: AppTypography.typeBody.copyWith(
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+                fontFeatures: AppTypography.tabularFigures,
+                color: foreground,
+              ),
+            ),
+          ],
         ),
       ),
     );

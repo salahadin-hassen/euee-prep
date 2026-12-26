@@ -1,3 +1,6 @@
+# Flutter app: verification on every pull request and push; nothing here
+# publishes anything. The signed Play bundle is built only by hand, in the
+# protected "play-release" environment (docs/ci-cd.md).
 name: App
 
 on:
@@ -9,71 +12,90 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: Flutter analyze and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: "3.47.6"
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
 
-  # Debug-signed APK for trying the app on a phone, so nobody has to run
-  # Gradle on a small laptop. Not for distribution.
-  test-apk:
-    if: github.event_name == 'push'
+  # Release compilation (R8, resource shrinking, release-only code paths) on
+  # every change. Debug-signed, so it proves the build, never a Play upload.
+  # The APK is kept only for pushes, for trying on a phone.
+  android-release:
+    name: Android release build
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: "3.47.6"
           cache: true
       - run: >-
           flutter build apk --release --target-platform android-arm64
+          -Pallow-debug-signing=true
           --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://euee-prep-ajd8.vercel.app' }}
-      - uses: actions/upload-artifact@v4
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: euee-prep-test-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 7
 
-  # Manual only: builds the signed Play Store bundle.
+  # Manual only: the signed Play Store bundle. The "play-release" environment
+  # should require the founder's approval and hold the signing secrets, so a
+  # run on any other branch or by anyone else waits and gets no key.
   bundle:
+    name: Signed Play bundle
     if: github.event_name == 'workflow_dispatch'
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
+    environment: play-release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: "3.47.6"
-          cache: true
+          cache: false
       - name: Write signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
         run: |
           test -n "$KEYSTORE_BASE64" && test -n "$KEY_PROPERTIES"
+          umask 077
           echo "$KEYSTORE_BASE64" | base64 -d > android/upload.jks
           printf '%s\n' "$KEY_PROPERTIES" > android/key.properties
       - name: Build bundle
@@ -85,7 +107,10 @@ jobs:
           flutter build appbundle --release \
             --build-number="$BUILD_NUMBER" \
             --dart-define=API_BASE_URL="$API_BASE_URL"
-      - uses: actions/upload-artifact@v4
+      - name: Remove signing key
+        if: always()
+        run: rm -f android/upload.jks android/key.properties
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: euee-prep-aab
           path: build/app/outputs/bundle/release/app-release.aab

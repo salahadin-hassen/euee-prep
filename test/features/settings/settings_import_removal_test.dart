@@ -35,7 +35,7 @@ void main() {
 
     // The screen still offers its real actions.
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Reset Preferred Stream'), findsOneWidget);
+    expect(find.text('Your stream'), findsOneWidget);
   });
 
   testWidgets('the privacy policy opens from Settings', (tester) async {

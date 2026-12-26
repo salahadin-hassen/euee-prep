@@ -198,6 +198,40 @@ void main() {
       expect(await contentPackRepo.getAll(), isEmpty);
     });
 
+    test('a connection dropped mid-download installs nothing and leaves no temp file',
+        () async {
+      final paper = paperFromPackJson(fixtureJson());
+      network.downloadBytes = packZip(fixtureJson());
+      network.dropAfterBytes = 64;
+
+      final result = await service.download(paper);
+
+      expect(result.failure, PaperDownloadFailure.network);
+      expect(await contentPackRepo.getAll(), isEmpty);
+      expect(tempRoot.listSync(), isEmpty);
+
+      // Retrying after the connection comes back installs it.
+      network.dropAfterBytes = null;
+      expect((await service.download(paper)).failure, isNull);
+      expect(await contentPackRepo.getAll(), hasLength(1));
+    });
+
+    test('temp folders from a killed download are cleaned up', () async {
+      final stale = Directory('${tempRoot.path}/paper_download_old')
+        ..createSync();
+      File('${stale.path}/paper.zip').writeAsBytesSync([1, 2, 3]);
+      // Directories have no setLastModified in dart:io.
+      await Process.run('touch', ['-d', '2 days ago', stale.path]);
+      final recent = Directory('${tempRoot.path}/paper_download_running')
+        ..createSync();
+      network.downloadBytes = packZip(fixtureJson());
+
+      await service.download(paperFromPackJson(fixtureJson()));
+
+      expect(stale.existsSync(), isFalse);
+      expect(recent.existsSync(), isTrue, reason: 'may belong to a running download');
+    });
+
     test('surfaces HTTP failures', () async {
       network.downloadError = HttpStatusException(
         Uri.parse('https://storage.test/pack.zip'),
@@ -209,6 +243,61 @@ void main() {
 
       expect(result.failure, PaperDownloadFailure.http);
       expect(result.message, contains('503'));
+    });
+
+    test('a 429 is reported as rate limited, not as a broken server', () async {
+      network.downloadError = HttpStatusException(
+        Uri.parse('https://studio.test/api/papers/p/1.0.0/download'),
+        429,
+      );
+      final result = await service.download(paperFromPackJson(fixtureJson()));
+
+      expect(result.failure, PaperDownloadFailure.rateLimited);
+    });
+
+    PaperDownloadService serviceWithId() => PaperDownloadService(
+          repository: repository,
+          contentPackRepository: contentPackRepo,
+          importService: importService,
+          network: network,
+          temporaryDirectory: () async => tempRoot,
+          installId: () async => 'install-uuid-1234',
+        );
+
+    test('the install id goes to the controlled download endpoint', () async {
+      network.downloadBytes = packZip(fixtureJson());
+      final result = await serviceWithId().download(paperFromPackJson(fixtureJson(),
+          downloadUrl: 'https://studio.test/api/papers/p/1.0.0/download'));
+
+      expect(result.isSuccess, isTrue);
+      expect(network.downloadHeaders.single, {'X-Install-Id': 'install-uuid-1234'});
+    });
+
+    test('the install id is never sent to Storage links', () async {
+      network.downloadBytes = packZip(fixtureJson());
+      final result = await serviceWithId().download(paperFromPackJson(fixtureJson(),
+          downloadUrl: 'https://storage.test/object/sign/p.zip?token=t'));
+
+      expect(result.isSuccess, isTrue);
+      expect(network.downloadHeaders.single, isEmpty);
+    });
+
+    test('a failing install id never blocks a download', () async {
+      final broken = PaperDownloadService(
+        repository: repository,
+        contentPackRepository: contentPackRepo,
+        importService: importService,
+        network: network,
+        temporaryDirectory: () async => tempRoot,
+        installId: () async => throw StateError('db closed'),
+      );
+      network.downloadBytes = packZip(fixtureJson());
+
+      final result = await broken.download(paperFromPackJson(fixtureJson(),
+          downloadUrl: 'https://studio.test/api/papers/p/1.0.0/download'));
+
+      expect(result.isSuccess, isTrue);
+      expect(network.downloadHeaders.last, isEmpty);
     });
 
     test('surfaces insufficient storage', () async {

@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
 import 'package:euee_prep/core/network/network_client.dart';
+import 'package:euee_prep/core/security/key_wrapper.dart';
 import 'package:euee_prep/features/content/domain/models/content_pack_file.dart';
 import 'package:euee_prep/features/content/domain/services/content_import_checksum.dart';
 import 'package:euee_prep/features/exams/domain/models/published_paper.dart';
@@ -56,6 +58,7 @@ PublishedPaper paperFromPackJson(
   String? packVersion,
   String? minimumAppVersion,
   int? sizeBytes,
+  PaperAccess access = PaperAccess.open,
 }) {
   final map = jsonDecode(packJson) as Map<String, dynamic>;
   final subject = map['subject'] as Map<String, dynamic>;
@@ -77,7 +80,41 @@ PublishedPaper paperFromPackJson(
     minimumAppVersion: minimumAppVersion ?? map['minimum_app_version'] as String,
     updatedAt: '2026-10-01T00:00:00.000Z',
     downloadUrl: downloadUrl ?? 'https://storage.test/$packId/$version.zip',
+    access: access,
   );
+}
+
+/// A Keystore stand-in: "wraps" by tagging the key, and can be told to lose
+/// it, as a phone does when its database is restored onto another phone.
+class FakeKeyWrapper implements KeyWrapper {
+  FakeKeyWrapper({this.available = true});
+
+  bool available;
+  bool lost = false;
+
+  /// This many unwraps fail as if the Keystore were busy, then it answers.
+  int busyUnwraps = 0;
+  int wraps = 0;
+
+  @override
+  Future<Uint8List> wrap(Uint8List key) async {
+    if (!available) throw const KeystoreUnavailableException();
+    wraps++;
+    return Uint8List.fromList([0x57, ...key.reversed]);
+  }
+
+  @override
+  Future<Uint8List> unwrap(Uint8List wrapped) async {
+    if (!available) throw const KeystoreUnavailableException();
+    if (busyUnwraps > 0) {
+      busyUnwraps--;
+      throw const KeystoreUnavailableException();
+    }
+    if (lost || wrapped.isEmpty || wrapped.first != 0x57) {
+      throw const KeyUnwrapException();
+    }
+    return Uint8List.fromList(wrapped.sublist(1).reversed.toList());
+  }
 }
 
 String catalogBody(List<PublishedPaper> papers) => jsonEncode({
@@ -92,7 +129,11 @@ class FakeNetworkClient implements NetworkClient {
     this.downloadBytes,
     this.downloadError,
     this.chunkSize = 8,
+    this.dropAfterBytes,
   });
+
+  /// When set, the connection drops after this many bytes have been written.
+  int? dropAfterBytes;
 
   /// Response for [getString] (the catalog), or `null` to fail with
   /// [NetworkRequestException].
@@ -109,6 +150,7 @@ class FakeNetworkClient implements NetworkClient {
 
   final List<Uri> stringRequests = [];
   final List<Uri> downloadRequests = [];
+  final List<Map<String, String>> downloadHeaders = [];
 
   bool get wasDownloadRequested => downloadRequests.isNotEmpty;
 
@@ -122,13 +164,36 @@ class FakeNetworkClient implements NetworkClient {
     return body;
   }
 
+  /// Scripted responses for [send], by "METHOD path"; unmatched → 404.
+  final Map<String, HttpResult Function(Map<String, String> headers, Object? body)> routes = {};
+  final List<String> sent = [];
+
+  /// The next request to this "METHOD path" is answered once this completes.
+  final Map<String, Future<void>> gates = {};
+
+  @override
+  Future<HttpResult> send(
+    String method,
+    Uri uri, {
+    Map<String, String> headers = const {},
+    Object? jsonBody,
+  }) async {
+    sent.add('$method ${uri.path}');
+    await gates.remove('$method ${uri.path}');
+    final route = routes['$method ${uri.path}'];
+    if (route == null) return const HttpResult(404, '{}');
+    return route(headers, jsonBody);
+  }
+
   @override
   Future<void> downloadToFile(
     Uri uri, {
     required File destination,
     void Function(int receivedBytes, int? totalBytes)? onProgress,
+    Map<String, String> headers = const {},
   }) async {
     downloadRequests.add(uri);
+    downloadHeaders.add(headers);
     final error = downloadError;
     if (error != null) throw error;
 
@@ -144,6 +209,10 @@ class FakeNetworkClient implements NetworkClient {
         final end = math.min(offset + chunkSize, bytes.length);
         await handle.writeFrom(bytes, offset, end);
         onProgress?.call(end, bytes.length);
+        final drop = dropAfterBytes;
+        if (drop != null && end >= drop) {
+          throw NetworkRequestException(uri, 'connection dropped');
+        }
       }
       await handle.flush();
     } finally {

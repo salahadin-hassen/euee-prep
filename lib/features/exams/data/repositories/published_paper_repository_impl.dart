@@ -19,8 +19,13 @@ class PublishedPaperRepositoryImpl implements PublishedPaperRepository {
     String? stream,
     String? subjectSlug,
     int? year,
-  }) {
-    return _remote.fetch(stream: stream, subjectSlug: subjectSlug, year: year);
+  }) async {
+    final papers = await _remote.fetch(
+      stream: stream,
+      subjectSlug: subjectSlug,
+      year: year,
+    );
+    return newestPerPack(papers);
   }
 
   @override
@@ -76,4 +81,22 @@ class PublishedPaperRepositoryImpl implements PublishedPaperRepository {
     if (separator <= 0) return null;
     return contentPackId.substring(0, separator);
   }
+}
+
+/// Keeps only the newest version of each paper, in catalog order. The studio
+/// API already does this; doing it here too means an older studio build (or a
+/// rollback) that lists every version can't show the same paper twice.
+List<PublishedPaper> newestPerPack(List<PublishedPaper> papers) {
+  final newest = <String, PublishedPaper>{};
+  for (final paper in papers) {
+    final current = newest[paper.packId];
+    if (current == null ||
+        compareSemVer(paper.packVersion, current.packVersion) > 0) {
+      newest[paper.packId] = paper;
+    }
+  }
+  return [
+    for (final paper in papers)
+      if (identical(newest[paper.packId], paper)) paper,
+  ];
 }

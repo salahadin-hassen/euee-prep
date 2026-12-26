@@ -2,12 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:euee_prep/features/subjects/presentation/subject_detail_screen.dart';
+import 'package:euee_prep/features/practice/presentation/models/question_mapper.dart';
 
 void main() {
   group('decodeChoicesJson', () {
-    test('reconstructs four choices exactly, including an embedded comma',
-        () {
+    test('reconstructs four choices exactly, including an embedded comma', () {
       final stored = jsonEncode([
         'Option A, with a comma',
         'Option B',

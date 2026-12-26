@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design/subject_palette.dart';
 import '../../../../core/design/tokens.dart';
+import '../../../../core/design/widgets/app_card.dart';
+import '../../../../core/design/widgets/progress_bar.dart';
 import '../../../../core/design/widgets/subject_icon_tile.dart';
 import '../models/subject_ui_model.dart';
 
-/// One subject row on the Subject List screen.
-///
-/// Shows the subject's tinted icon tile, name and real paper/question
-/// counts. Locked subjects are drawn on the muted palette with a lock
-/// affordance instead of a chevron. No fake stats or marketing copy.
+/// One subject on the Subjects tab.
 class SubjectCard extends StatelessWidget {
   const SubjectCard({
     super.key,
@@ -33,78 +32,52 @@ class SubjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final paperLabel = subject.paperCount == 1 ? 'paper' : 'papers';
-    final questionLabel =
-        subject.questionCount == 1 ? 'question' : 'questions';
-    final foreground = subject.isOpen
-        ? AppColors.colorTextPrimary
-        : AppBrand.lockedForeground;
+    final isOpen = subject.isOpen;
+    final progress = subject.progress ?? 0;
 
     return Semantics(
       label: _semanticLabel,
       button: true,
       excludeSemantics: true,
-      child: InkWell(
+      onTap: onTap,
+      child: AppCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-        child: Container(
-          decoration: BoxDecoration(
-            color: subject.isOpen
-                ? AppColors.colorSurface
-                : AppBrand.lockedSurface,
-            borderRadius: BorderRadius.circular(AppRadius.radiusCard),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.spaceMd,
-            vertical: AppSpacing.spaceMd,
-          ),
-          child: Row(
-            children: [
-              SubjectIconTile(
-                slug: subject.subjectId,
-                locked: !subject.isOpen,
-              ),
-              const SizedBox(width: AppSpacing.spaceMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      subject.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: foreground,
-                      ),
+        color: isOpen ? AppColors.colorSurface : AppColors.colorSurfaceMuted,
+        child: Row(
+          children: [
+            SubjectIconTile(
+              slug: subject.subjectId,
+              size: 56,
+              locked: !isOpen,
+            ),
+            const SizedBox(width: AppSpacing.spaceMd),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    subject.name,
+                    style: AppTypography.typeHeading3.copyWith(
+                      color: isOpen ? null : AppColors.colorTextSecondary,
                     ),
-                    const SizedBox(height: AppSpacing.spaceXs),
-                    Text(
-                      '${subject.paperCount} $paperLabel'
-                      ' \u00B7 ${subject.questionCount} $questionLabel',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: subject.isOpen
-                            ? AppColors.colorTextSecondary
-                            : AppBrand.lockedForeground,
-                      ),
+                  ),
+                  Text(subject.detail, style: AppTypography.typeCaption),
+                  if (isOpen && progress > 0) ...[
+                    const SizedBox(height: AppSpacing.spaceSm),
+                    ProgressBar(
+                      progress: progress,
+                      fillColor: SubjectPalette.accentOf(subject.subjectId),
                     ),
                   ],
-                ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.spaceSm),
-              subject.isOpen
-                  ? const Icon(
-                      Icons.chevron_right,
-                      size: AppIconSize.iconSizeMd,
-                      color: AppBrand.lockedForeground,
-                    )
-                  : const Icon(
-                      Icons.lock_outline,
-                      size: AppIconSize.iconSizeMd,
-                      color: AppBrand.lockedForeground,
-                    ),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppSpacing.spaceSm),
+            Icon(
+              isOpen ? Icons.chevron_right_rounded : Icons.lock_outline,
+              color: AppColors.colorOutline,
+            ),
+          ],
         ),
       ),
     );

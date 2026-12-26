@@ -1006,3 +1006,293 @@ Decision:
 Reason:
 
 Each pack holds one exam paper. With a key of stream + subject only, two years of the same subject at version 1.0.0 broke `UNIQUE(pack_key, pack_version)`, so a student could install just one year of each subject. Rows imported with the old key stay valid, and no migration is needed.
+
+---
+
+# Decision 041 (NEW)
+
+## One design language, built on the answer sheet
+
+Status: Accepted
+
+Decision:
+
+The whole app uses the navy, blue and cream palette first drawn for Home and Subjects, replacing the green placeholder of Decision 018. Its one signature is the EUEE answer sheet: lettered bubbles for options, a numbered bubble sheet for moving around a paper and for results. Questions are set in STIX Two Text, the interface in Hanken Grotesk, both bundled. A paper is one continuous page in practice and in exams. Details are in `docs/design-system.md`.
+
+Reason:
+
+Two design systems had grown side by side, and the screens without a theme fell back to Flutter's default purple. Students already know the answer sheet from the exam hall, so it explains itself, and it shows a whole paper at a glance. Students asked to scroll a paper like an online exam instead of seeing one question per screen.
+
+---
+
+# Decision 042 (NEW)
+
+## Study facts kept in the settings table
+
+Status: Accepted
+
+Decision:
+
+Saved questions, the time each paper was last started over, and the draft of an unfinished timed exam are kept as JSON in the `settings` table (`StudyStore`), not in new tables. Starting a paper again records a time; only answers after it count towards that paper, while subject statistics use every question's latest answer. All progress numbers are derived on read (`StudyOverview`), and screens refresh through `studyRevisionProvider`.
+
+Reason:
+
+Attempts are append-only (Decision 016), so "start again" can't delete answers. These facts are small, local only (Decision 017), and need no queries beyond reading them whole, so they don't justify a schema migration.
+
+---
+
+# Decision 043 (NEW)
+
+## The SAT subject's slug is `sat`
+
+Status: Accepted
+
+Decision:
+
+The SAT (aptitude) subject is `sat` with the title "SAT" in the app catalog and in Content Studio. Schema version 13 renames an existing `sat-aptitude` row, or removes it when a `sat` row already exists in its stream.
+
+Reason:
+
+The published packs use `sat`, so the app, which asked the catalog for `sat-aptitude`, never listed a SAT paper.
+
+---
+
+# Decision 044 (NEW)
+
+## The paper screen: question cards under a clock header
+
+Status: Accepted
+
+Decision:
+
+While answering, each question is a white card on the page: its number over a coloured rule, the question, and the options as full-width radio rows tinted when chosen. A navy header carries the clock in large figures, the position and answered count, and the actions (clock on or off, hand in or finish, question list). There is no bar at the bottom. The question list filters to blank, flagged or wrong questions, and the screen before handing in counts answered, blank and flagged questions, each a way back to the first of them.
+
+Reason:
+
+The student asked for the plain layout of familiar online exam apps: on one long page the questions must be easy to tell apart and the options quick to tap, and the whole height of the screen goes to the paper.
+
+---
+
+# Decision 045 (NEW)
+
+## Navy headers, a side menu and a More tab
+
+Status: Accepted
+
+Decision:
+
+Every tab and the subject screen open with the same navy header. Its three bars open a side menu with Settings, Privacy and Licences, which replace the Settings tab. The fourth tab is More: saved questions and mistakes, and the study tools still to come (flashcards, mind maps, notes, study resources, online pilot exams), shown as coming and not openable. A subject's papers are cards with year tabs, a ring of the share done or right, the time allowed and one action.
+
+Reason:
+
+The student's design shows these screens; settings are visited rarely and do not need a tab. Tools that do not exist yet are labelled rather than faked.
+
+
+---
+
+# Decision 046 (NEW)
+
+## Free papers, and one payment that unlocks every paper for good
+
+Status: Proposed (built on `feature/lifetime-unlock`; not deployed)
+
+Decision:
+
+A small set of complete papers is free and needs no account. Every other paper is paid. One purchase of `all_papers_lifetime` opens all of them, including later papers, for as long as the product is offered. There are no subscriptions and no per-paper purchases. The purchase belongs to an email account, so it can be restored on any phone. The server decides access: the catalog marks each paper `trial` or `paid`, and the download endpoint refuses paid papers without a valid sign-in that holds the entitlement. Entitlements are granted only from verified payment-provider events. On the phone, every paper, free or paid, is sealed with a per-install key held by the Android Keystore; paid papers open offline for as long as the cached entitlement is active.
+
+Supersedes, for content access: Decisions 012, 013 and 032 (per-stream unlock tied to the install id, manual proof of payment). That code is off by default and must not be turned on; removing it is a follow-up.
+
+Reason:
+
+Students get to try real papers with no friction. One simple, honest price is easier to explain than subscriptions. Tying the purchase to an account allows restore without making accounts necessary for free use. A server-side check is the only one that cannot be bypassed by changing the app.
+
+Tradeoff:
+
+Paid users need an email address and must be online once per phone to restore. Encryption on the phone stops casual copying of the app's files, not a determined user with a rooted phone, and nothing stops screenshots (docs/content-protection-offline.md). Provider, price, currency, refund policy and the final trial list are still open (docs/access-control.md).
+
+---
+
+# Decision 047 (NEW)
+
+## Manual Telebirr and CBE transfer, approved by an administrator; least-privilege studio sign-up
+
+Status: Proposed (built on `feature/production-readiness`; not deployed, migrations not applied)
+
+Decision:
+
+The lifetime unlock (Decision 046) is bought by manual transfer, not through a payment provider. The app shows the server's price, an order reference and the founder's Telebirr or CBE account. The student sends the money and reports the transfer: method, transaction reference, amount, time and, optionally, the sender's name. A report never grants access. An owner or administrator checks the real account statement and approves or rejects the order in the studio. The database checks their role, refuses an administrator's own order and records who decided, when and why. Price, currency and account details live in the database, are edited in the studio and are audited. Buying stays closed until they are set. The provider and webhook design of Decision 046 is removed.
+
+Student sign-in asks for a phone number before the email. The number is required, validated as an Ethiopian mobile number, and stored for the record only: no SMS is sent.
+
+New non-student sign-ups get the `pending` role, not `reviewer`. The studio admits only staff roles. Only an owner may grant or remove the owner and admin roles, nobody may change their own role, and the service key cannot change administrator roles.
+
+Reason:
+
+No affordable gateway is available yet, and students already pay this way. Approval by a person, checked in the database, is the honest trust boundary for a transfer nobody can verify automatically. Every new sign-up used to get a studio role, and public sign-up is on in production, which exposed the studio to anyone.
+
+Tradeoff:
+
+Approval is slow, from hours up to a day, and takes the founder's time every day. Fraud depends on careful checking: a forged screenshot means nothing, but approving without finding the transfer in the statement does. Payer names and phone numbers are personal data, so they are kept minimal and shown only to administrators. No receipt upload is built.
+
+---
+
+# Decision 048 (NEW)
+
+## Questions are sorted by textbook unit in the app, not in the packs
+
+Each question of the seven textbook subjects belongs to one unit of the 2023 Grade 9 to 12 textbooks, or to none when the new books dropped its topic. The placements ship with the app in `assets/chapters/chapters.json`, matched by pack id and question position, so published packs and the database are unchanged. They hold unit titles and numbers only, never question text.
+
+`tool/chapters/*.map` are the source. `tool/chapters/build.py` writes the asset and stops unless every question of every paper is placed exactly once. A pack whose length differs from the index shows no units rather than wrong ones, so a reordered or changed paper needs its map updated and the app released.
+
+English and SAT follow no textbook units and show none. The History books of Grades 9 and 11 share their units, as do 10 and 12: their questions are placed in the later book and shown under both.
+
+The placements were made from the books' contents pages and the questions, with AI help, and have not been checked by a teacher.
+
+---
+
+# Decision 049 (NEW)
+
+## Study notes ship with the app, one file per textbook unit
+
+Status: Replaced by Decision 050
+
+A note is `assets/notes/<subject>-<grade>-<unit>.json`: an intro and titled sections of text, formulas, lists, tables, terms and worked examples, with small marks for bold, subscript and superscript. More, Notes lists them by subject and grade, and a unit whose file exists shows "Read note"; the note ends in that unit's questions. No markdown or maths package is needed.
+
+Notes are original writing. The textbooks are under copyright and nothing is copied from them. They are written with AI help and need a teacher's check before release.
+
+Shipped this way, a note is readable by everyone and visible in this repository. If notes become part of the paid unlock, they must move to protected downloads like the papers.
+
+---
+
+# Decision 050 (NEW)
+
+## Notes are paid, one download per subject, with free units in the app
+
+Status: Implemented and tested locally. Migration not applied, server not deployed.
+
+Each subject has one note per grade, with the textbook units as chapters. The lifetime unlock that opens the papers opens the notes too. At least one unit per subject is free and ships in the app as `assets/notes/<subject>-<grade>.json`; that file holds only the titles of the paid units.
+
+The paid text lives in the private content repository and never in this one. An administrator uploads it as one ZIP per subject. The server checks the entitlement before every download, whatever `PAPER_ACCESS_MODE` says, and the phone stores the notes sealed with the same key as the papers. See `docs/study-notes.md`.
+
+Notes are original writing, made with AI help. The studio asks the administrator to confirm that a subject teacher has checked a file before it is published.
+
+---
+
+# Decision 051 (NEW)
+
+Mind maps are one tree per subject and grade, and travel inside the subject's notes (Decision 050).
+
+Reason: a map and a note cover the same units, so one download, one unlock and one version serve both, and the server does not change. The founder chose a tree that opens to the right, branch by branch.
+
+Status: Biology implemented and tested locally. Not published.
+
+---
+
+# Decision 052 (NEW)
+
+Flashcards only turn over to show their answer. They travel inside the subject's notes (Decision 050) and use the topics of its mind map (Decision 051).
+
+Reason: the founder found rating every card tiring and did not want choices. Weak topics are known from past papers instead. The question side has the subject's color with the ibex of the app behind the question.
+
+Status: Biology implemented and tested locally. Not published.
+
+---
+
+# Decision 053 (NEW)
+
+Every past paper is always listed, whether or not it is on the phone, paid for, or the phone is online. The student sees what the unlock holds.
+
+- A paper that needs the unlock is a faded card with a lock. Any tap on it opens the unlock screen. One card above the list offers the unlock, in place of a button on every paper.
+- The server's list is used whenever it can be read. Without it the app shows its own, `assets/papers/papers.json`: ids, question counts and sizes, no questions. Those rows can't be downloaded until the phone is online.
+- `tool/papers/build_list.py` writes that list from finished packs, and takes the free papers from the trial seed. Run it again after adding a paper.
+- A re-sit (`…-r3`) shows its round beside its year.
+
+Status: implemented and tested locally. Three listed papers are not published yet (English 2013 social, Economics 2018, English 2018 round 3): publish them, or leave them out of the list, before release.
+
+---
+
+# Decision 054 (NEW)
+
+The app opens with an intro of its own (`AppIntro`): the bubbles of an answer sheet fill in from the middle and become the ibex, and the app comes in from the right over it. It takes 2.8 seconds until a stream is chosen, and 1 at every start after that. A slow frame holds it instead of skipping a part, and in the long one the app is built only once the logo stands. It comes in when its first screen has its content, or after 2 seconds. The app loads under it, a tap skips it, and reduced motion leaves it out. The Android launch screen is plain navy, so nothing flashes before it.
+
+Status: implemented and tested locally.
+
+---
+
+# Decision 055 (NEW)
+
+A program may approve a transfer after reading the bank's own public receipt (`docs/payment-checker.md`). This replaces two statements of Decision 047: that only an administrator approves, and that a leaked service key cannot lead to an approval.
+
+- The database decides, in one transaction, and only approves when every rule passes. It never rejects a student.
+- One transfer pays once, whoever approved it. `settled_transfers` holds the bank's number of every transfer that unlocked an order, refunded ones included.
+- Off until the founder switches it on, with a trial mode, a daily limit, and the order number required in the transfer's note.
+- Our own small checker, not a service. The open-source services we looked at accept failed or pending receipts, or skip certificate checks, or are down.
+
+Tradeoff: it depends on public pages the banks can change, and on a computer in Ethiopia. When either fails, payments wait for the founder as before.
+
+Status: implemented and tested locally with made-up receipts. No real receipt has been read. Not applied, not deployed.
+
+---
+
+# Decision 056 (NEW)
+
+A separate admin site (`admin/`, `docs/admin-site.md`) for running the product. The studio keeps importing, reviewing and publishing papers, and remains the app's server.
+
+- Each button calls a database function as the signed-in administrator. The site holds no secret key.
+- Money, students, prices and access need a second sign-in step, checked in the database.
+- The app reports where it broke, without any text (`docs/admin-site.md`, "Error reports"). This is the app's only telemetry.
+- A paper can be hidden without being deleted.
+
+Tradeoff: two sites to deploy instead of one. The app's server and the money pages no longer share a deployment, so a fault in one leaves the other working.
+
+Status: implemented and tested locally with made-up data. Not applied, not deployed.
+
+---
+
+# Decision 057 (NEW)
+
+The studio's review and publishing rules moved into the database, and the PDF extraction tool was removed.
+
+- One explanation per question. What a reviewer saves is what students read; a draft nobody checked stops publishing.
+- A question can be reopened at any time, even after approval. An approved paper cannot change without that.
+- What the app refuses (blank or repeated choices) is refused at review, approval and publishing, not on a student's phone.
+- A published version's file is never replaced. A publish that failed half way is followed by the next version.
+- A reviewer loses access the moment an assignment or role is taken away.
+- Extraction: code, workflow and API routes deleted, and its database functions closed. Its tables and files stay as a record.
+
+Tradeoff: old papers whose explanations were never marked as checked must be reopened and read before they can be published again. Papers already on phones are not affected.
+
+Status: migration `20261229000000_studio_fixes.sql` applied to production on 26 December 2026.
+
+---
+
+# Decision 058 (NEW)
+
+The studio is for the finished paper only. Papers are written and checked in the private content repository, so the studio no longer imports drafts, assigns reviewers or approves questions.
+
+- It opens on the papers students have, by subject and year. Each can be read in full with its answers.
+- Adding and correcting are one step: give it the paper's files, see what would change, publish.
+- Taking out or moving a published question is refused: saved answers on phones follow the position.
+- Only owners and admins can open it. Reviewer accounts have nothing to do there.
+- The importer that read the private repository from the server was never switched on. It is deleted, with its GitHub access code. Release candidates (`scripts/release-candidate.ts`) stay.
+- Both sites share the app's look, and work on a phone.
+
+Tradeoff: nobody but the person publishing looks at a question in the studio, so the checking has to have happened before. As with the manual upload it replaces, publishing here does not consult the recorded rights basis; that gate covered only server imports. Release candidates still apply it.
+
+Status: no database change.
+
+---
+
+# Decision 059 (NEW)
+
+Before the first release, the app must never lose a student's work or access to a passing fault.
+
+- A phone's content key is replaced only when Android says it is gone for good (`lost`). A busy Keystore is asked again. A paper that really cannot be opened offers "Download again".
+- An exam is timed by the phone's running time, not its date and time. The date only counts while the app is closed.
+- Handing in stores everything in one transaction or nothing. The draft stays until it succeeds, follows its paper into an update, and is never replaced without asking.
+- A paper's current run begins after an answer id. Runs begun by older versions are still read by time.
+- "Sign in again" is said only when the server refused the session. A late answer from the server is dropped if the student has signed out or in since.
+- Orders and their keys are kept per account.
+- Every request gives up after 30 seconds of silence.
+
+Status: app only, no change to the database schema on the phone or the server. The privacy policy now says that downloads send the installation ID; its web page needs a Studio deploy.

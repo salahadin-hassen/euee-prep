@@ -16,6 +16,7 @@ dependencies:
   flutter_riverpod: ^2.6.1
   archive: ^3.6.1
   clock: ^1.1.1
+  pointycastle: ^4.0.0
 
 dev_dependencies:
   flutter_test:
@@ -26,3 +27,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/HankenGrotesk-OFL.txt
+    - assets/fonts/STIXTwoText-OFL.txt
+    - assets/brand/
+    - assets/subjects/
+    - assets/chapters/
+    - assets/notes/
+    - assets/papers/
+  fonts:
+    - family: HankenGrotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk.ttf
+    - family: STIXTwoText
+      fonts:
+        - asset: assets/fonts/STIXTwoText.ttf

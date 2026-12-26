@@ -1,59 +1,19 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Nav } from "@/components/nav";
+import { requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
-import { SignOutButton } from "@/components/sign-out-button";
-import { NotificationBell } from "@/components/notification-bell";
-import { listNotifications, getUnreadCount } from "./_actions/notification";
 
-export default async function StudioLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default async function StudioLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("display_name, role")
-    .eq("id", user.id)
-    .single();
-
-  const displayName = profile?.display_name || user.email || "You";
-
-  const [notifications, unread] = await Promise.all([
-    listNotifications(),
-    getUnreadCount(),
-  ]);
-
+  // Signing in is not enough. RLS guards every table as well; this keeps the
+  // pages from rendering at all for students, reviewers and new sign-ups.
+  const { error } = await requireAdmin(supabase, "open the Studio");
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <Link className="brand" href="/projects">
-          <span className="brand-mark">E</span>
-          <span>Studio</span>
-        </Link>
-        <nav className="nav" aria-label="Navigation">
-          <Link href="/projects">Papers</Link>
-        </nav>
-        <div className="sidebar-bottom">
-          <SignOutButton />
-        </div>
-      </aside>
-      <div className="main">
-        <header className="topbar">
-          <div />
-          <NotificationBell initialNotifications={notifications} initialUnread={unread} />
-          <div className="user-chip">
-            <span>{displayName}</span>
-            <span className="avatar">
-              {displayName.slice(0, 1).toUpperCase()}
-            </span>
-          </div>
-        </header>
-        {children}
-      </div>
+    <div className="frame">
+      <Nav />
+      <main>{error ? <section><h1>This account cannot open the Studio</h1><p>{error} Sign out and use the owner&apos;s account.</p></section> : children}</main>
     </div>
   );
 }

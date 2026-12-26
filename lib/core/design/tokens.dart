@@ -1,155 +1,211 @@
-// TODO(design-system): This file is a MINIMAL PLACEHOLDER, not the real
-// Milestone 4 implementation of core/design/. It exists only so that
-// features/entitlements/presentation can compile and be reviewed in
-// isolation, per 06_DESIGN_SYSTEM.md's token contract (Decision 018).
-//
-// Do not treat these hex values / font sizes as final brand decisions —
-// 06_DESIGN_SYSTEM.md explicitly marks colors and typography as
-// placeholders. When Milestone 4 lands, this file should be replaced by
-// the real core/design/colors.dart, typography.dart, spacing.dart,
-// radius.dart, animations.dart — call sites in this feature should not
-// need to change, only the values imported here.
-
 import 'package:flutter/material.dart';
 
-/// Color tokens — names fixed by 06_DESIGN_SYSTEM.md.
+/// Color tokens (docs/design-system.md).
+///
+/// Navy carries actions and headings, blue carries selection and progress,
+/// gold marks things the student set aside. Green and red are kept for one
+/// meaning only: a right and a wrong answer.
 class AppColors {
   AppColors._();
 
-  static const Color colorPrimary = Color(0xFF2F6F4F);
-  static const Color colorSecondary = Color(0xFF3C7A89);
-  static const Color colorBackground = Color(0xFFF7F7F5);
+  static const Color colorPrimary = Color(0xFF142A4E);
+  static const Color colorSecondary = Color(0xFF1C4E9C);
+
+  /// A card raised on a navy band.
+  static const Color colorPrimaryRaised = Color(0xFF213F6E);
+
+  /// Blue behind a selected item or an icon.
+  static const Color colorTint = Color(0xFFCFDFF9);
+
+  /// Earlier weeks in a chart, beside [colorSecondary] for the latest.
+  static const Color colorTrend = Color(0xFF8FAEDD);
+
+  /// Gold: a flag, a saved question, the question to do next.
+  static const Color colorAccent = Color(0xFFE5A33B);
+  static const Color colorAccentTint = Color(0xFFFBF0DC);
+
+  /// Snow white, barely darker than a card: every card needs its
+  /// [colorBorder] outline to be seen.
+  static const Color colorBackground = Color(0xFFF8FAFC);
   static const Color colorSurface = Color(0xFFFFFFFF);
-  static const Color colorError = Color(0xFFB3261E);
-  static const Color colorSuccess = Color(0xFF2E7D32);
-  static const Color colorWarning = Color(0xFFB8860B);
-  static const Color colorTextPrimary = Color(0xFF1B1B1B);
-  static const Color colorTextSecondary = Color(0xFF6B6B6B);
-  static const Color colorBorder = Color(0xFFE0E0E0);
-  static const Color colorDisabled = Color(0xFFBDBDBD);
+
+  /// A surface that can't be used yet.
+  static const Color colorSurfaceMuted = Color(0xFFEBF0F8);
+
+  static const Color colorError = Color(0xFFB3352B);
+  static const Color colorErrorTint = Color(0xFFFAEBE9);
+  static const Color colorSuccess = Color(0xFF1B7046);
+  static const Color colorSuccessTint = Color(0xFFE7F3EC);
+
+  /// Dark enough to read as text on the page background.
+  static const Color colorWarning = Color(0xFF8F5D0E);
+
+  static const Color colorTextPrimary = Color(0xFF18233A);
+  static const Color colorTextSecondary = Color(0xFF596275);
+  static const Color colorBorder = Color(0xFFD0D8E5);
+
+  /// The outline of an empty answer bubble, which must stay visible.
+  static const Color colorOutline = Color(0xFF8C94A3);
+  static const Color colorDisabled = Color(0xFFBFC8D6);
 }
 
-/// Typography tokens — names fixed by 06_DESIGN_SYSTEM.md.
-/// Font family left as system default per the contract (no brand font yet).
+/// Typography tokens.
+///
+/// Hanken Grotesk is the interface. STIX Two Text, a face made for science
+/// journals, is what exam questions and explanations are set in: it carries
+/// the superscripts, Greek letters and symbols the papers use.
 class AppTypography {
   AppTypography._();
 
+  static const String fontUi = 'HankenGrotesk';
+  static const String fontReading = 'STIXTwoText';
+
+  /// Digits of equal width, for timers and counts that change in place.
+  static const List<FontFeature> tabularFigures = [
+    FontFeature.tabularFigures(),
+  ];
+
   static const TextStyle typeDisplay = TextStyle(
-    fontSize: 32,
+    fontFamily: fontUi,
+    fontSize: 30,
+    height: 1.15,
+    letterSpacing: -0.6,
     fontWeight: FontWeight.w700,
-    color: AppColors.colorTextPrimary,
+    color: AppColors.colorPrimary,
   );
 
   static const TextStyle typeHeading1 = TextStyle(
+    fontFamily: fontUi,
     fontSize: 24,
+    height: 1.2,
+    letterSpacing: -0.4,
     fontWeight: FontWeight.w700,
-    color: AppColors.colorTextPrimary,
+    color: AppColors.colorPrimary,
   );
 
   static const TextStyle typeHeading2 = TextStyle(
+    fontFamily: fontUi,
     fontSize: 20,
-    fontWeight: FontWeight.w600,
-    color: AppColors.colorTextPrimary,
+    height: 1.25,
+    letterSpacing: -0.2,
+    fontWeight: FontWeight.w700,
+    color: AppColors.colorPrimary,
   );
 
   static const TextStyle typeHeading3 = TextStyle(
+    fontFamily: fontUi,
     fontSize: 17,
+    height: 1.3,
     fontWeight: FontWeight.w600,
-    color: AppColors.colorTextPrimary,
+    color: AppColors.colorPrimary,
   );
 
   static const TextStyle typeBody = TextStyle(
+    fontFamily: fontUi,
     fontSize: 15,
+    height: 1.45,
     fontWeight: FontWeight.w400,
     color: AppColors.colorTextPrimary,
   );
 
   static const TextStyle typeCaption = TextStyle(
+    fontFamily: fontUi,
     fontSize: 13,
+    height: 1.35,
     fontWeight: FontWeight.w400,
     color: AppColors.colorTextSecondary,
   );
 
   static const TextStyle typeButtonLabel = TextStyle(
+    fontFamily: fontUi,
     fontSize: 15,
+    height: 1.2,
     fontWeight: FontWeight.w600,
+  );
+
+  /// Reading passages.
+  static const TextStyle typeReading = TextStyle(
+    fontFamily: fontReading,
+    fontSize: 17,
+    height: 1.5,
+    fontWeight: FontWeight.w400,
+    color: AppColors.colorTextPrimary,
+  );
+
+  /// Study notes. Not [typeReading]: its font file has no bold of its own,
+  /// and notes lean on bold.
+  static const TextStyle typeNote = TextStyle(
+    fontFamily: fontUi,
+    fontSize: 17,
+    height: 1.6,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w400,
+    color: AppColors.colorTextPrimary,
+  );
+
+  /// The question itself.
+  static const TextStyle typeQuestion = TextStyle(
+    fontFamily: fontUi,
+    fontSize: 17,
+    height: 1.35,
+    fontWeight: FontWeight.w500,
+    color: AppColors.colorTextPrimary,
+  );
+
+  /// An answer option's text.
+  static const TextStyle typeOption = TextStyle(
+    fontFamily: fontUi,
+    fontSize: 16,
+    height: 1.35,
+    color: AppColors.colorTextPrimary,
   );
 }
 
-/// Spacing tokens (px/dp) — values fixed by 06_DESIGN_SYSTEM.md.
+/// Spacing tokens (dp).
 class AppSpacing {
   AppSpacing._();
 
   static const double spaceXs = 4;
   static const double spaceSm = 8;
+
+  /// Between related things inside a card.
+  static const double spaceMs = 12;
   static const double spaceMd = 16;
   static const double spaceLg = 24;
   static const double spaceXl = 32;
   static const double spaceXxl = 48;
+
+  /// Left and right margin of every screen.
+  static const double screen = 20;
 }
 
-/// Radius tokens — values fixed by 06_DESIGN_SYSTEM.md.
+/// Radius tokens. The bigger the surface, the rounder it is.
 class AppRadius {
   AppRadius._();
 
-  static const double radiusSm = 4;
-  static const double radiusMd = 8;
-  static const double radiusLg = 16;
+  static const double radiusSm = 6;
+
+  /// Buttons, fields and icon tiles.
+  static const double radiusMd = 12;
+
+  /// Cards and answer options.
+  static const double radiusCard = 16;
+
+  /// The one navy card on a screen, and sheets.
+  static const double radiusLg = 20;
   static const double radiusFull = 999;
-
-  /// Surface radius for the Home / Subjects card surfaces as drawn in the
-  /// approved reference screens (between radiusMd and radiusLg).
-  /// Proposed addition from the Home design review — awaiting product
-  /// sign-off to fold into 06_DESIGN_SYSTEM.md formally.
-  static const double radiusCard = 12;
 }
 
-/// Brand palette sampled from the approved Home and Subjects reference
-/// screens (Decision 018 addendum).
-///
-/// Additive only: [AppColors] keeps its existing placeholder values so
-/// screens outside the Home/Subjects redesign do not shift. These are the
-/// values the two reference screens are drawn with.
-class AppBrand {
-  AppBrand._();
-
-  /// Deep navy — Continue Studying card, unlock bars, primary buttons.
-  static const Color navy = Color(0xFF142A4E);
-
-  /// Brand blue — Subjects app bar, links, section labels, active tab.
-  static const Color blue = Color(0xFF1C4E9C);
-
-  /// Pale blue tint — icon tiles, info rows, unlock card.
-  static const Color blueTint = Color(0xFFE8EEF9);
-
-  /// Warm cream page background behind the Home cards.
-  static const Color cream = Color(0xFFF6F3EC);
-
-  /// Locked/muted surface on the Subjects list.
-  static const Color lockedSurface = Color(0xFFF1F2F4);
-
-  /// Disabled/locked foreground.
-  static const Color lockedForeground = Color(0xFF8A8D93);
-
-  /// Positive confirmations (offline-ready row).
-  static const Color positive = Color(0xFF2FA85A);
-
-  /// Neutral inactive tab / secondary text on light surfaces.
-  static const Color inactive = Color(0xFF9AA0A6);
-}
-
-/// Stroke/border-width tokens — proposed addition (flagged during the
-/// Payment History design review) so the card left-accent border has a
-/// named token instead of a hardcoded magic number at the call site.
-/// Awaiting product sign-off to fold into 06_DESIGN_SYSTEM.md formally.
+/// Stroke widths.
 class AppStroke {
   AppStroke._();
 
   static const double strokeThin = 1;
+  static const double strokeSelected = 1.5;
   static const double strokeAccent = 4;
 }
 
-/// Animation duration tokens — values fixed by 06_DESIGN_SYSTEM.md.
+/// Animation duration tokens.
 class AppDuration {
   AppDuration._();
 
@@ -158,14 +214,12 @@ class AppDuration {
   static const Duration durationSlow = Duration(milliseconds: 400);
 }
 
-/// Icon size scale — proposed addition (flagged during Payment
-/// Submission design review) for consistent "large calm icon" sizing
-/// across confirmation/empty states. Awaiting product sign-off.
+/// Icon sizes.
 class AppIconSize {
   AppIconSize._();
 
   static const double iconSizeSm = 16;
-  static const double iconSizeMd = 24;
+  static const double iconSizeMd = 22;
   static const double iconSizeLg = 32;
   static const double iconSizeXl = 64;
 }

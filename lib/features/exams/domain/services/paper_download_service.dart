@@ -43,6 +43,16 @@ enum PaperDownloadFailure {
   /// The device ran out of storage while writing the ZIP.
   insufficientStorage,
 
+  /// The server limited downloads for now (HTTP 429). Retrying at once
+  /// would not help.
+  rateLimited,
+
+  /// A paid paper and no signed-in account (HTTP 401).
+  signInRequired,
+
+  /// A paid paper and the account has no lifetime unlock (HTTP 403).
+  notEntitled,
+
   /// Anything else (misconfiguration, unexpected I/O, …).
   unknown,
 }
@@ -70,7 +80,8 @@ class PaperDownloadResult {
       );
 
   /// The download/import failed; [failure] classifies it.
-  factory PaperDownloadResult.failed(PaperDownloadFailure failure, String message) =>
+  factory PaperDownloadResult.failed(
+          PaperDownloadFailure failure, String message) =>
       PaperDownloadResult._(
         success: false,
         alreadyInstalled: false,
@@ -125,7 +136,13 @@ class PaperDownloadService {
     required ContentImportService importService,
     required NetworkClient network,
     required Future<Directory> Function() temporaryDirectory,
-  })  : _repository = repository,
+    Future<String?> Function()? installId,
+    Future<String?> Function()? accessToken,
+    Future<void> Function(String packId, PaperAccess access)? recordAccess,
+  })  : _installId = installId,
+        _accessToken = accessToken,
+        _recordAccess = recordAccess,
+        _repository = repository,
         _contentPackRepository = contentPackRepository,
         _importService = importService,
         _network = network,
@@ -139,6 +156,9 @@ class PaperDownloadService {
   final ContentImportService _importService;
   final NetworkClient _network;
   final Future<Directory> Function() _temporaryDirectory;
+  final Future<String?> Function()? _installId;
+  final Future<String?> Function()? _accessToken;
+  final Future<void> Function(String packId, PaperAccess access)? _recordAccess;
 
   /// Downloads and imports [paper]; never throws for expected failures.
   Future<PaperDownloadResult> download(
@@ -159,15 +179,19 @@ class PaperDownloadService {
       final installedPack = await _contentPackRepository.getLatestForPackId(
         paper.packId,
       );
-      if (installedPack != null) {
-        return PaperDownloadResult.installed(installedPack, alreadyInstalled: true);
+      if (installedPack != null &&
+          await _importService.isPackReadable(installedPack.id)) {
+        return PaperDownloadResult.installed(installedPack,
+            alreadyInstalled: true);
       }
       // Status and local rows disagreed — fall through and download again;
       // the idempotent import makes this safe.
     }
 
     // 2. Fail fast on an incompatible app version — don't burn bandwidth.
-    if (compareSemVer(paper.minimumAppVersion, _importService.currentAppVersion) > 0) {
+    if (compareSemVer(
+            paper.minimumAppVersion, _importService.currentAppVersion) >
+        0) {
       return PaperDownloadResult.failed(
         PaperDownloadFailure.incompatibleAppVersion,
         'This paper requires app version ${paper.minimumAppVersion} or newer '
@@ -179,6 +203,7 @@ class PaperDownloadService {
     try {
       // 3. Stream the ZIP into a private temp directory.
       final base = await _temporaryDirectory();
+      await _sweepAbandonedDownloads(base);
       tempDir = await base.createTemp('paper_download_');
       final zipFile = File(p.join(tempDir.path, _zipFileName));
 
@@ -186,6 +211,7 @@ class PaperDownloadService {
       await _network.downloadToFile(
         uri,
         destination: zipFile,
+        headers: await _downloadHeaders(uri, paper),
         onProgress: (received, totalBytes) {
           onProgress?.call(PaperDownloadProgress(
             receivedBytes: received,
@@ -212,7 +238,11 @@ class PaperDownloadService {
         );
       }
 
-      // 5. Hand off to the existing v3 validation/checksum/import pipeline.
+      // 5. Remember the paper's tier before import: paid papers are stored
+      //    protected (Decision 046).
+      await _recordAccess?.call(paper.packId, paper.access);
+
+      // 6. Hand off to the existing v3 validation/checksum/import pipeline.
       final result = await _importService.import(packJson);
       if (result.isSuccess || result.alreadyImported) {
         return PaperDownloadResult.installed(
@@ -227,6 +257,25 @@ class PaperDownloadService {
         'Could not reach the download server: $e',
       );
     } on HttpStatusException catch (e) {
+      if (e.statusCode == HttpStatus.unauthorized) {
+        return PaperDownloadResult.failed(
+          PaperDownloadFailure.signInRequired,
+          'Sign in to download this paper (HTTP 401).',
+        );
+      }
+      if (e.statusCode == HttpStatus.forbidden &&
+          paper.access == PaperAccess.paid) {
+        return PaperDownloadResult.failed(
+          PaperDownloadFailure.notEntitled,
+          'This paper needs the lifetime unlock (HTTP 403).',
+        );
+      }
+      if (e.statusCode == HttpStatus.tooManyRequests) {
+        return PaperDownloadResult.failed(
+          PaperDownloadFailure.rateLimited,
+          'Download limited by the server (HTTP 429).',
+        );
+      }
       return PaperDownloadResult.failed(
         PaperDownloadFailure.http,
         'Download failed with HTTP ${e.statusCode}.',
@@ -263,6 +312,36 @@ class PaperDownloadService {
         }
       }
     }
+  }
+
+  /// The anonymous install id goes only to the studio's own download
+  /// endpoint (`/api/papers/...`), where it is hashed for rate limiting.
+  /// Storage links get no extra headers.
+  Future<Map<String, String>> _downloadHeaders(
+    Uri uri,
+    PublishedPaper paper,
+  ) async {
+    if (!uri.path.startsWith('/api/papers/')) return const {};
+    final headers = <String, String>{};
+    try {
+      final id = await _installId?.call();
+      if (id != null && id.isNotEmpty) headers['X-Install-Id'] = id;
+    } catch (_) {
+      // never block a download on the id
+    }
+    // The sign-in token goes only with paid papers, only to the download
+    // endpoint; the network client never forwards it across a redirect.
+    if (paper.access == PaperAccess.paid) {
+      try {
+        final token = await _accessToken?.call();
+        if (token != null && token.isNotEmpty) {
+          headers['Authorization'] = 'Bearer $token';
+        }
+      } catch (_) {
+        // the server answers 401 and the app asks the student to sign in
+      }
+    }
+    return headers;
   }
 
   Uri _downloadUri(PublishedPaper paper) {
@@ -304,11 +383,11 @@ class PaperDownloadService {
     final message = issues.isEmpty
         ? 'Import failed.'
         : issues.map((issue) => issue.message).join('\n');
-    final failure = switch (issues.isEmpty
-        ? null
-        : issues.first.code) {
-      ContentImportIssueCode.malformedJson => PaperDownloadFailure.malformedJson,
-      ContentImportIssueCode.checksumMismatch => PaperDownloadFailure.checksumMismatch,
+    final failure = switch (issues.isEmpty ? null : issues.first.code) {
+      ContentImportIssueCode.malformedJson =>
+        PaperDownloadFailure.malformedJson,
+      ContentImportIssueCode.checksumMismatch =>
+        PaperDownloadFailure.checksumMismatch,
       ContentImportIssueCode.incompatibleAppVersion =>
         PaperDownloadFailure.incompatibleAppVersion,
       ContentImportIssueCode.validation ||
@@ -317,6 +396,26 @@ class PaperDownloadService {
       null => PaperDownloadFailure.unknown,
     };
     return PaperDownloadResult.failed(failure, message);
+  }
+
+  /// Remove temp folders left by a download the app was killed during. Only
+  /// old ones, so a download running in parallel is never touched.
+  Future<void> _sweepAbandonedDownloads(Directory base) async {
+    final cutoff = DateTime.now().subtract(const Duration(hours: 6));
+    try {
+      await for (final entry in base.list(followLinks: false)) {
+        if (entry is! Directory) continue;
+        if (!p.basename(entry.path).startsWith('paper_download_')) continue;
+        if ((await entry.stat()).modified.isAfter(cutoff)) continue;
+        try {
+          await entry.delete(recursive: true);
+        } catch (_) {
+          // Best effort; the OS clears the cache folder eventually.
+        }
+      }
+    } catch (_) {
+      // Listing can fail on some file systems; never block a download on it.
+    }
   }
 }
 

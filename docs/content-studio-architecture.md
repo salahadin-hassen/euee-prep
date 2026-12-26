@@ -1,41 +1,22 @@
-# EUEE Content Studio M0/M1 Architecture
+# Content Studio architecture
 
-The Content Studio is a separate Next.js application under `content-studio/`.
-It shares the repository with the Flutter application but does not import or
-modify Flutter code. The Python content pipeline remains an external worker
-boundary; Gemini credentials will never be present in browser code.
+A Next.js app under `content-studio/`. It shares the repository with the Flutter app and imports none of its code. What it does for a person is in its [README](../content-studio/README.md).
 
-## M0 decisions
+| Piece | Where |
+|---|---|
+| Which paper the files are, and what is wrong with them | `lib/paper-files.ts`, `lib/content-pipeline/quality.ts` |
+| What a correction changes, and what it may not | `lib/paper-changes.ts` |
+| Reading the live paper, checking, publishing | `lib/publish-pack.ts` |
+| The pack format students' phones read | `lib/export-pack.ts` |
+| Pages and the two server actions | `app/(studio)/papers/` |
+| The app's server | `app/api/` |
 
-- Next.js App Router and TypeScript are the web boundary.
-- Supabase SSR clients are split between browser, server component, and request
-  proxy contexts.
-- `proxy.ts` refreshes the Supabase session and provides the first redirect for
-  unauthenticated protected routes. Server layouts/pages repeat authorization
-  checks so frontend navigation is not a security boundary.
-- The publishable Supabase key is the only browser configuration value. A
-  service-role key is intentionally absent.
+## Who may do what
 
-## M1 authorization model
+- `proxy.ts` refreshes the session and sends signed-out visitors to sign in. The layout and each server action check for an owner or admin again. Row-level security on `published_papers` and its storage bucket is the real boundary.
+- The browser gets only the publishable key.
+- Every publish is written to `content_audit_log` by a trigger, with who did it. The admin site's History shows it.
 
-`profiles.role` is the source of truth for `owner`, `admin`, `reviewer`, and
-`uploader`. New Auth users receive the least-privileged `uploader` role through
-the database trigger. Promotion is an administrative database operation.
+## Tables without a page
 
-Projects are visible through `is_project_member(project_id)`, which allows
-owners/admins, project creators, and explicit project members. Reviewers can
-read only their own membership rows. Audit events and the complete profile list
-are admin/owner-only. These policies are in
-`supabase/migrations/20260908000000_initial_content_studio.sql` and are the
-actual authorization boundary for direct Supabase calls.
-
-The UI intentionally does not load reviewer analytics, other reviewers'
-decisions, private notes, or audit events on reviewer routes. Later slices will
-add question-level policy functions rather than broadening a reviewer role.
-
-## Later integration boundary
-
-Processing jobs will invoke `tools/content_pipeline/` through a separately
-executable worker. Its page artifacts and resumable state will be ingested into
-authoring tables without changing the Flutter content-pack schema. An adapter
-will isolate Gemini SDK/API changes from the web application.
+Projects, questions, reviewers, assignments and source imports were the older way of making a paper inside the studio (Decision 058). Their tables, functions and tests stay, so nothing in the database had to change; no page uses them.

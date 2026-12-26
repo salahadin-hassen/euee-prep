@@ -1,13 +1,19 @@
-// TODO(design-system): MINIMAL PLACEHOLDER for Milestone 4's real
-// core/design/buttons.dart. Implements the four variants named in
-// 06_DESIGN_SYSTEM.md (primary, secondary, text, destructive) with no
-// styling beyond the token contract, so features can compose against a
-// real AppButton API now instead of ElevatedButton/TextButton directly.
-
 import 'package:flutter/material.dart';
+
 import 'tokens.dart';
 
-enum AppButtonVariant { primary, secondary, text, destructive }
+enum AppButtonVariant {
+  primary,
+  secondary,
+  text,
+  destructive,
+
+  /// Pale blue, for an action repeated down a list.
+  tonal,
+
+  /// White, for use on the navy card.
+  onDark,
+}
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -17,6 +23,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.icon,
     this.isFullWidth = false,
+    this.isCompact = false,
   });
 
   final String label;
@@ -25,79 +32,78 @@ class AppButton extends StatelessWidget {
   final IconData? icon;
   final bool isFullWidth;
 
+  /// For a button inside a list row.
+  final bool isCompact;
+
   @override
   Widget build(BuildContext context) {
+    final text = Text(
+      label,
+      style: AppTypography.typeButtonLabel
+          .copyWith(fontSize: isCompact ? 14 : null),
+      textAlign: TextAlign.center,
+    );
     final child = icon == null
-        ? Text(label, style: AppTypography.typeButtonLabel)
+        ? text
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: AppIconSize.iconSizeMd),
+              Icon(icon, size: 20),
               const SizedBox(width: AppSpacing.spaceSm),
-              Text(label, style: AppTypography.typeButtonLabel),
+              Flexible(child: text),
             ],
           );
 
-    final Widget button = switch (variant) {
-      AppButtonVariant.primary => ElevatedButton(
-          onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.colorPrimary,
-            foregroundColor: Colors.white,
-            disabledBackgroundColor: AppColors.colorDisabled,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spaceLg,
-              vertical: AppSpacing.spaceMd,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-            ),
-          ),
-          child: child,
+    final (Color background, Color foreground, Color? side) = switch (variant) {
+      AppButtonVariant.primary => (AppColors.colorPrimary, Colors.white, null),
+      AppButtonVariant.secondary => (
+          AppColors.colorSurface,
+          AppColors.colorPrimary,
+          AppColors.colorDisabled,
         ),
-      AppButtonVariant.secondary => OutlinedButton(
-          onPressed: onPressed,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.colorPrimary,
-            side: const BorderSide(color: AppColors.colorPrimary),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spaceLg,
-              vertical: AppSpacing.spaceMd,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-            ),
-          ),
-          child: child,
+      AppButtonVariant.tonal => (
+          AppColors.colorTint,
+          AppColors.colorPrimary,
+          null,
         ),
-      AppButtonVariant.text => TextButton(
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.colorPrimary,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spaceMd,
-              vertical: AppSpacing.spaceSm,
-            ),
-          ),
-          child: child,
+      AppButtonVariant.text => (
+          Colors.transparent,
+          AppColors.colorSecondary,
+          null,
         ),
-      AppButtonVariant.destructive => ElevatedButton(
-          onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.colorError,
-            foregroundColor: Colors.white,
-            disabledBackgroundColor: AppColors.colorDisabled,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spaceLg,
-              vertical: AppSpacing.spaceMd,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-            ),
-          ),
-          child: child,
+      AppButtonVariant.destructive => (
+          AppColors.colorError,
+          Colors.white,
+          null,
         ),
+      AppButtonVariant.onDark => (Colors.white, AppColors.colorPrimary, null),
     };
+    final isFilled = variant != AppButtonVariant.text &&
+        variant != AppButtonVariant.secondary;
+
+    final button = TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: foreground,
+        disabledBackgroundColor:
+            isFilled ? AppColors.colorSurfaceMuted : background,
+        disabledForegroundColor: AppColors.colorOutline,
+        side: side == null ? null : BorderSide(color: side),
+        minimumSize: Size(isCompact ? 0 : 64, isCompact ? 40 : 52),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? AppSpacing.spaceMs : AppSpacing.screen,
+          vertical: AppSpacing.spaceSm,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            isCompact ? 10 : AppRadius.radiusMd,
+          ),
+        ),
+      ),
+      child: child,
+    );
 
     return isFullWidth
         ? SizedBox(width: double.infinity, child: button)

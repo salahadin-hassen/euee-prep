@@ -110,7 +110,7 @@ void main() {
 
       await oldDatabase.customSelect('SELECT 1').get();
 
-      expect(oldDatabase.schemaVersion, 12);
+      expect(oldDatabase.schemaVersion, 14);
       expect(
         oldDatabase.allTables.map((table) => table.actualTableName),
         contains('attempts'),
@@ -294,7 +294,7 @@ void main() {
       expect(result, isEmpty);
     });
 
-    test('returns ordered by attempted_at ascending', () async {
+    test('returns them in the order given, even if the clock went back', () async {
       await repository.insert(
         _attempt(
           attemptedAt: '2026-01-01T12:00:00Z',
@@ -321,9 +321,9 @@ void main() {
 
       final all = await repository.getAll();
       expect(all, hasLength(3));
-      expect(all[0].attemptedAt, '2026-01-01T10:00:00Z');
-      expect(all[1].attemptedAt, '2026-01-01T11:00:00Z');
-      expect(all[2].attemptedAt, '2026-01-01T12:00:00Z');
+      expect(all[0].attemptedAt, '2026-01-01T12:00:00Z');
+      expect(all[1].attemptedAt, '2026-01-01T10:00:00Z');
+      expect(all[2].attemptedAt, '2026-01-01T11:00:00Z');
     });
 
     test('stores duration_seconds when provided', () async {

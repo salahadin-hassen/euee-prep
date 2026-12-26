@@ -14,8 +14,7 @@ class ContentPackValidator {
   static const supportedSchemaVersion = '3';
   static const _validStreams = {'natural_science', 'social_science'};
 
-  static final _imageUri =
-      RegExp(r'^data:image/(png|jpeg|webp|gif);base64,');
+  static final _imageUri = RegExp(r'^data:image/(png|jpeg|webp|gif);base64,');
 
   static bool _isValidImage(String value) {
     final header = _imageUri.firstMatch(value);
@@ -66,6 +65,13 @@ class ContentPackValidator {
     }
     if (pack.packVersion.isEmpty) {
       issues.add(const ContentImportIssue('pack_version must be non-empty'));
+    } else if (!_semVer.hasMatch(pack.packVersion)) {
+      // Update checks compare versions number by number.
+      issues.add(
+        ContentImportIssue(
+          'pack_version "${pack.packVersion}" must be MAJOR.MINOR.PATCH',
+        ),
+      );
     }
     if (pack.generatedAt.isEmpty ||
         DateTime.tryParse(pack.generatedAt) == null) {
@@ -107,6 +113,7 @@ class ContentPackValidator {
   void _validateQuestions(
       ContentPackFile pack, List<ContentImportIssue> issues) {
     final seenIds = <String>{};
+    final seenNumbers = <int>{};
 
     for (final question in pack.questions) {
       if (question.id.isEmpty) {
@@ -115,6 +122,11 @@ class ContentPackValidator {
       if (!seenIds.add(question.id)) {
         issues.add(
           ContentImportIssue('duplicate question id "${question.id}"'),
+        );
+      }
+      if (question.number > 0 && !seenNumbers.add(question.number)) {
+        issues.add(
+          ContentImportIssue('duplicate question number ${question.number}'),
         );
       }
       if (question.number <= 0) {
@@ -166,4 +178,5 @@ class ContentPackValidator {
       }
     }
   }
+  static final _semVer = RegExp(r'^\d+\.\d+\.\d+$');
 }

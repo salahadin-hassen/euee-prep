@@ -1,146 +1,145 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/design/tokens.dart';
-import '../../../../core/design/widgets/progress_bar.dart';
-import '../models/practice_models.dart';
+import 'practice_timer.dart';
 
-/// Combined AppBar + thin progress row for PracticeScreen.
-///
-/// Trailing icon set is mode-dependent per the UX spec:
-/// - Learn: bookmark only, no timer, no navigator.
-/// - Practice: bookmark + optional timer (shown only when toggled on
-///   by the caller — this widget doesn't own that toggle state).
-/// - Exam: mark-for-review + navigator + always-on timer (collapsible).
-///
-/// The progress row shows answered count in Practice/Exam (meaningful
-/// once answers can be revisited/jumped-to) and flagged count in Exam
-/// only — omitted in Learn Mode per the spec's "redundant with
-/// position" reasoning.
-class PracticeAppBar extends StatelessWidget implements PreferredSizeWidget {
+/// The navy band over a paper: its name, then one small line with the clock
+/// and where the student is, and the actions. The question is what should be
+/// read, so the clock stays small and only changes colour when time is short.
+class PracticeAppBar extends StatelessWidget {
   const PracticeAppBar({
     super.key,
-    required this.mode,
+    required this.title,
     required this.currentIndex,
     required this.totalQuestions,
     required this.answeredCount,
-    required this.flaggedCount,
-    required this.onBack,
-    this.timerWidget,
-    this.isBookmarked = false,
-    this.onToggleBookmark,
-    this.isCurrentFlagged = false,
-    this.onToggleFlag,
-    this.onOpenNavigator,
-    this.onOpenReview,
+    required this.onClose,
+    required this.onOpenNavigator,
+    this.seconds,
+    this.totalSeconds,
+    this.onToggleTimer,
+    this.isTimerShown = false,
+    this.onFinish,
+    this.finishTooltip = 'Finish',
   });
 
-  final PracticeMode mode;
+  /// e.g. "Biology 2017".
+  final String title;
   final int currentIndex; // 0-based
   final int totalQuestions;
   final int answeredCount;
-  final int flaggedCount;
-  final VoidCallback onBack;
+  final VoidCallback onClose;
+  final VoidCallback onOpenNavigator;
 
-  /// Built by the parent (PracticeTimer instance) — null when the
-  /// timer should not appear at all (Learn, or Practice with the
-  /// toggle off).
-  final Widget? timerWidget;
+  /// What the clock reads: time left with [totalSeconds], else time spent.
+  final int? seconds;
+  final int? totalSeconds;
 
-  final bool isBookmarked;
-  final VoidCallback? onToggleBookmark;
+  /// Shows or hides the clock. Null leaves out the button.
+  final VoidCallback? onToggleTimer;
+  final bool isTimerShown;
 
-  final bool isCurrentFlagged;
-  final VoidCallback? onToggleFlag;
-
-  final VoidCallback? onOpenNavigator;
-  final VoidCallback? onOpenReview;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 32);
+  /// Hand in or finish. Null leaves out the button.
+  final VoidCallback? onFinish;
+  final String finishTooltip;
 
   @override
   Widget build(BuildContext context) {
-    final positionLabel = '${currentIndex + 1}/$totalQuestions';
-
-    return PreferredSize(
-      preferredSize: preferredSize,
-      child: Column(
-        children: [
-          AppBar(
-            backgroundColor: AppColors.colorBackground,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              tooltip: 'Back',
-              onPressed: onBack,
+    final showClock = isTimerShown && seconds != null;
+    final faded = Colors.white.withValues(alpha: 0.72);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Material(
+        color: AppColors.colorPrimary,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.spaceXs,
+              AppSpacing.spaceXs,
+              AppSpacing.spaceXs,
+              AppSpacing.spaceSm,
             ),
-            title: Text(positionLabel, style: AppTypography.typeHeading3),
-            actions: [
-              // Hidden until bookmarks are actually stored.
-              if (onToggleBookmark != null)
+            child: Row(
+              children: [
                 IconButton(
-                  icon: Icon(
-                      isBookmarked ? Icons.bookmark : Icons.bookmark_outline),
-                  tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark',
-                  onPressed: onToggleBookmark,
+                  icon: const Icon(Icons.close_rounded),
+                  color: Colors.white,
+                  tooltip: 'Close',
+                  onPressed: onClose,
                 ),
-              if (mode == PracticeMode.exam) ...[
-                IconButton(
-                  icon:
-                      Icon(isCurrentFlagged ? Icons.flag : Icons.outlined_flag),
-                  tooltip: isCurrentFlagged
-                      ? 'Remove review flag'
-                      : 'Mark for review',
-                  onPressed: onToggleFlag,
+                const SizedBox(width: AppSpacing.spaceXs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.typeHeading3.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      // Wraps instead of clipping when the text is large.
+                      Wrap(
+                        spacing: AppSpacing.spaceMs,
+                        children: [
+                          if (showClock)
+                            PracticeTimer(
+                              seconds: seconds!,
+                              totalSeconds: totalSeconds,
+                              onNavy: true,
+                            ),
+                          Text(
+                            // The count of answers gives way to the clock;
+                            // the question navigator always has it.
+                            showClock
+                                ? '${currentIndex + 1} of $totalQuestions'
+                                : '${currentIndex + 1} of $totalQuestions, '
+                                    '$answeredCount answered',
+                            semanticsLabel: 'Question ${currentIndex + 1} of '
+                                '$totalQuestions, $answeredCount answered',
+                            style: AppTypography.typeCaption.copyWith(
+                              color: faded,
+                              fontFeatures: AppTypography.tabularFigures,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
+                if (onToggleTimer != null)
+                  IconButton(
+                    icon: Icon(
+                      isTimerShown
+                          ? Icons.timer_off_outlined
+                          : Icons.timer_outlined,
+                    ),
+                    color: Colors.white,
+                    tooltip: isTimerShown ? 'Hide timer' : 'Show timer',
+                    onPressed: onToggleTimer,
+                  ),
+                if (onFinish != null)
+                  IconButton(
+                    icon: const Icon(Icons.check_rounded, size: 28),
+                    color: Colors.white,
+                    tooltip: finishTooltip,
+                    onPressed: onFinish,
+                  ),
                 IconButton(
-                  icon: const Icon(Icons.grid_view_outlined),
+                  icon: const Icon(Icons.grid_view_rounded),
+                  color: Colors.white,
                   tooltip: 'Question navigator',
                   onPressed: onOpenNavigator,
                 ),
-                IconButton(
-                  icon: const Icon(Icons.playlist_add_check),
-                  tooltip: 'Review',
-                  onPressed: onOpenReview,
-                ),
-              ],
-              if (timerWidget != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.spaceSm),
-                  child: timerWidget!,
-                ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ProgressBar(
-                    progress: (currentIndex + 1) / totalQuestions,
-                  ),
-                ),
-                if (mode != PracticeMode.learn) ...[
-                  const SizedBox(width: AppSpacing.spaceSm),
-                  const Icon(Icons.check_circle_outline,
-                      size: AppIconSize.iconSizeSm,
-                      color: AppColors.colorTextSecondary),
-                  const SizedBox(width: 2),
-                  Text('$answeredCount', style: AppTypography.typeCaption),
-                ],
-                if (mode == PracticeMode.exam) ...[
-                  const SizedBox(width: AppSpacing.spaceSm),
-                  const Icon(Icons.flag_outlined,
-                      size: AppIconSize.iconSizeSm,
-                      color: AppColors.colorTextSecondary),
-                  const SizedBox(width: 2),
-                  Text('$flaggedCount', style: AppTypography.typeCaption),
-                ],
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.spaceXs),
-        ],
+        ),
       ),
     );
   }

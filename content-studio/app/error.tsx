@@ -1,5 +1,11 @@
 "use client";
 
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <main className="auth-page"><section className="auth-card"><p className="eyebrow">Workspace error</p><h1>Could not load this view.</h1><p className="lede">The request failed before any content was changed.</p><button className="button" onClick={reset}>Try again</button></section></main>;
+  return (
+    <main className="door">
+      <h1>This page could not be loaded</h1>
+      <p>Nothing was changed. Check your connection and try again.</p>
+      <button className="button fit" onClick={reset}>Try again</button>
+    </main>
+  );
 }

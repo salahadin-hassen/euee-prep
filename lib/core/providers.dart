@@ -1,8 +1,13 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../features/account/data/account_api.dart';
+import '../features/account/data/account_local_store.dart';
+import '../features/account/domain/account_repository.dart';
+import '../features/account/domain/purchase_service.dart';
 import '../features/content/data/local_data_sources/content_pack_local_data_source.dart';
 import '../features/content/data/local_data_sources/drift_import_transaction.dart';
 import '../features/content/data/local_data_sources/exam_local_data_source.dart';
@@ -23,6 +28,7 @@ import '../features/entitlements/domain/models/entitlement.dart'
     as entitlement_domain;
 import '../features/entitlements/domain/repositories/entitlement_repository.dart';
 import '../features/entitlements/domain/repositories/install_identity_repository.dart';
+import '../features/exams/data/paper_list_provider.dart';
 import '../features/exams/data/remote_data_sources/published_paper_remote_data_source.dart';
 import '../features/exams/data/repositories/published_paper_repository_impl.dart';
 import '../features/exams/domain/models/published_paper.dart';
@@ -31,6 +37,8 @@ import '../features/exams/domain/services/paper_download_service.dart';
 import '../features/exams/presentation/paper_download_controller.dart';
 import '../features/progress/data/local_data_sources/attempt_local_data_source.dart';
 import '../features/progress/data/repositories/attempt_repository_impl.dart';
+import '../features/progress/data/study_store.dart';
+import '../features/progress/domain/models/study_overview.dart';
 import '../features/progress/domain/repositories/attempt_repository.dart';
 import '../features/streams/data/local_data_sources/stream_local_data_source.dart';
 import '../features/streams/data/repositories/stream_repository_impl.dart';
@@ -43,6 +51,8 @@ import '../features/subjects/domain/repositories/subject_repository.dart';
 import 'config/app_config.dart';
 import 'database/app_database.dart';
 import 'network/network_client.dart';
+import 'security/content_protection.dart';
+import 'security/key_wrapper.dart';
 
 /// Singleton AppDatabase — one instance for the app's lifetime.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -75,64 +85,61 @@ final subjectsByStreamProvider =
   },
 );
 
-/// Real paper/question/progress counts for every subject in a stream.
-///
-/// Derived from the Exam and Attempt tables in a single pass — no
-/// per-subject query fan-out. Attempt history is append-only
-/// (Decision 016) and is recalculated on read, never cached.
-final subjectStatsForStreamProvider =
-    FutureProvider.autoDispose.family<Map<int, SubjectStats>, int>(
+// ---------------------------------------------------------------------------
+// Study progress
+// ---------------------------------------------------------------------------
+
+/// Bumped when answers are recorded, a paper is installed or a question is
+/// saved. Everything derived from those rows watches it, so the tabs, which
+/// stay mounted, never show old numbers.
+final studyRevisionProvider = StateProvider<int>((ref) => 0);
+
+final studyStoreProvider =
+    Provider<StudyStore>((ref) => StudyStore(ref.watch(databaseProvider)));
+
+/// Progress of one stream, derived from the Exam and Attempt tables on each
+/// read (Decision 016).
+final studyOverviewProvider =
+    FutureProvider.autoDispose.family<StudyOverview, int>(
   (ref, streamId) async {
-    final subjects =
-        await ref.watch(subjectRepositoryProvider).getByStreamId(streamId);
+    ref.watch(studyRevisionProvider);
     final exams = await ref.watch(examRepositoryProvider).getAll();
-    final attempts = await ref.watch(attemptRepositoryProvider).getAll();
-
-    final examsBySubject = <int, List<exam_model.Exam>>{};
-    for (final exam in exams) {
-      examsBySubject.putIfAbsent(exam.subjectId, () => []).add(exam);
-    }
-    final attemptedQuestionIds = attempts.map((a) => a.questionId).toSet();
-
-    final result = <int, SubjectStats>{};
-    for (final subject in subjects) {
-      final questionIds = <int>{};
-      final subjectExams = examsBySubject[subject.id] ?? const [];
-      for (final exam in subjectExams) {
-        questionIds.addAll(exam.questionIds);
-      }
-      result[subject.id] = SubjectStats(
-        paperCount: subjectExams.length,
-        questionCount: questionIds.length,
-        answeredCount: questionIds.intersection(attemptedQuestionIds).length,
-      );
-    }
-    return result;
+    return StudyOverview.compute(
+      subjects: await ref.watch(subjectsByStreamProvider(streamId).future),
+      exams: exams,
+      attempts: await ref.watch(attemptRepositoryProvider).getAll(),
+      runStarts: await ref.watch(studyStoreProvider).runStarts(),
+      aliases: await ref.watch(versionAliasesProvider.future),
+    );
   },
 );
 
-/// Paper / question / answered counts for one subject, derived from real
-/// Exam and Attempt rows.
-class SubjectStats {
-  const SubjectStats({
-    required this.paperCount,
-    required this.questionCount,
-    required this.answeredCount,
-  });
+/// The timed exam still to be handed in, if there is one.
+final examDraftProvider = FutureProvider<ExamDraft?>((ref) async {
+  ref.watch(studyRevisionProvider);
+  final draft = await ref.watch(studyStoreProvider).examDraft();
+  if (draft == null) return null;
+  return draft
+      .inNewestVersion(await ref.watch(versionAliasesProvider.future));
+});
 
-  /// Number of imported exam papers ("papers") for the subject.
-  final int paperCount;
+/// Ids of saved questions, newest first.
+/// How older installed versions of papers map onto the newest ones.
+final versionAliasesProvider = FutureProvider<VersionAliases>((ref) async {
+  ref.watch(studyRevisionProvider);
+  return VersionAliases.from(
+    await ref.watch(examRepositoryProvider).getAll(),
+    await ref.watch(questionRepositoryProvider).getPackLocalIds(),
+  );
+});
 
-  /// Distinct questions across the subject's papers.
-  final int questionCount;
-
-  /// Distinct questions from those papers that have been answered.
-  final int answeredCount;
-
-  /// 0.0–1.0, or `null` when the subject has no questions imported yet.
-  double? get progress =>
-      questionCount == 0 ? null : answeredCount / questionCount;
-}
+/// Saved questions, pointing at the newest installed version of each.
+final savedQuestionIdsProvider = FutureProvider<List<int>>((ref) async {
+  ref.watch(studyRevisionProvider);
+  final aliases = await ref.watch(versionAliasesProvider.future);
+  final saved = await ref.watch(studyStoreProvider).savedQuestionIds();
+  return {for (final id in saved) aliases.question(id)}.toList();
+});
 
 // ---------------------------------------------------------------------------
 // Streams
@@ -259,21 +266,35 @@ final examRepositoryProvider = Provider<ExamRepository>(
   (ref) => ExamRepositoryImpl(ref.watch(examLocalDataSourceProvider)),
 );
 
+/// The device content key, wrapped by the Android Keystore (Decision 046).
+final keyWrapperProvider =
+    Provider<KeyWrapper>((ref) => const AndroidKeystoreWrapper());
+
+final contentProtectionProvider = Provider<ContentProtection>(
+  (ref) => ContentProtection(
+    ref.watch(databaseProvider),
+    ref.watch(keyWrapperProvider),
+  ),
+);
+
 final questionLocalDataSourceProvider = Provider<QuestionLocalDataSource>(
-  (ref) => QuestionLocalDataSource(ref.watch(databaseProvider)),
+  (ref) => QuestionLocalDataSource(
+    ref.watch(databaseProvider),
+    protection: ref.watch(contentProtectionProvider),
+  ),
 );
 
 final questionRepositoryProvider = Provider<QuestionRepository>(
-  (ref) =>
-      QuestionRepositoryImpl(ref.watch(questionLocalDataSourceProvider)),
+  (ref) => QuestionRepositoryImpl(ref.watch(questionLocalDataSourceProvider)),
 );
 
 /// Exams for a given subject, ordered by year.
 final examsBySubjectProvider =
     FutureProvider.autoDispose.family<List<exam_model.Exam>, int>(
   (ref, subjectId) async {
+    ref.watch(studyRevisionProvider);
     final repo = ref.watch(examRepositoryProvider);
-    return repo.getBySubjectId(subjectId);
+    return latestVersions(await repo.getBySubjectId(subjectId));
   },
 );
 
@@ -334,28 +355,192 @@ final paperDownloadServiceProvider = Provider<PaperDownloadService>(
     importService: ref.watch(contentImportServiceProvider),
     network: ref.watch(networkClientProvider),
     temporaryDirectory: ref.watch(temporaryDirectoryProvider),
+    installId: () => ref.read(installIdProvider.future),
+    accessToken: () => ref.read(accountRepositoryProvider).accessToken(),
+    recordAccess: (packId, access) => recordPackAccess(
+      ref.read(databaseProvider),
+      packId,
+      access,
+    ),
   ),
+);
+
+/// Remembers the tier a paper had when it was downloaded; sealing and the
+/// open check both read it.
+Future<void> recordPackAccess(
+  AppDatabase db,
+  String packId,
+  PaperAccess access,
+) =>
+    db.into(db.packAccessTiers).insertOnConflictUpdate(
+          PackAccessTiersCompanion.insert(
+            packId: packId,
+            tier: access.wire,
+            recordedAt: DateTime.now().toUtc().toIso8601String(),
+          ),
+        );
+
+/// When the server no longer calls a downloaded paper paid (it was made free,
+/// or tiers were switched off), its record follows. Records are only ever
+/// relaxed here, never tightened: a paper that opened keeps opening.
+Future<bool> relaxPackTiers(AppDatabase db, List<PublishedPaper> papers) async {
+  var changed = 0;
+  for (final paper in papers) {
+    if (paper.access == PaperAccess.paid) continue;
+    changed += await (db.update(db.packAccessTiers)
+          ..where((t) => t.packId.equals(paper.packId) & t.tier.equals('paid')))
+        .write(PackAccessTiersCompanion(
+      tier: Value(paper.access.wire),
+      recordedAt: Value(DateTime.now().toUtc().toIso8601String()),
+    ));
+  }
+  return changed > 0;
+}
+
+/// Tier of every downloaded paper, by pack id (`subject-year-stream`). Papers
+/// downloaded before tiers existed have no entry and stay open.
+final installedPaperAccessProvider =
+    FutureProvider<Map<String, PaperAccess>>((ref) {
+  ref.watch(studyRevisionProvider);
+  return readInstalledPaperAccess(ref.watch(databaseProvider));
+});
+
+/// The same map, read from the database now: what the open-paper gate uses,
+/// so it never acts on a stale value.
+Future<Map<String, PaperAccess>> readInstalledPaperAccess(AppDatabase db) async {
+  final rows = await db.select(db.packAccessTiers).get();
+  return {for (final r in rows) r.packId: PaperAccess.fromWire(r.tier)};
+}
+
+/// Installed packs (`subject-year-stream#version`) whose questions this phone
+/// cannot open: its key is gone, usually because the app's data was restored
+/// onto another phone. They have to be downloaded again.
+final unreadablePacksProvider = FutureProvider<Set<String>>((ref) async {
+  ref.watch(studyRevisionProvider);
+  // Without a key at all nothing can be said about any paper.
+  if (await ref.watch(contentProtectionProvider).cipher() == null) return {};
+  final questions = ref.watch(questionRepositoryProvider);
+  final exams = latestVersions(await ref.watch(examRepositoryProvider).getAll());
+  return {
+    for (final exam in exams)
+      if (!await questions.isPackReadable(exam.sourcePackId)) exam.sourcePackId,
+  };
+});
+
+/// Published papers for a query, as the server lists them.
+final publishedPapersProvider = FutureProvider.autoDispose
+    .family<List<PublishedPaper>, PublishedPaperQuery>(
+  (ref, query) => ref.watch(publishedPaperRepositoryProvider).fetchPapers(
+        stream: query.stream,
+        subjectSlug: query.subjectSlug,
+        year: query.year,
+      ),
 );
 
 /// Catalog entries for a query, each joined with its install status — the
 /// list the Past Papers UI renders (Available / Installed / Update available).
+/// The status is read again after an install; the server is not asked twice.
 final papersWithStatusProvider = FutureProvider.autoDispose
     .family<List<PaperAvailability>, PublishedPaperQuery>(
   (ref, query) async {
-    final repository = ref.watch(publishedPaperRepositoryProvider);
-    final papers = await repository.fetchPapers(
-      stream: query.stream,
-      subjectSlug: query.subjectSlug,
-      year: query.year,
-    );
-    return repository.withInstallStatus(papers);
+    ref.watch(studyRevisionProvider);
+    final papers = await ref.watch(publishedPapersProvider(query).future);
+    await relaxPackTiers(ref.read(databaseProvider), papers);
+    return ref
+        .watch(publishedPaperRepositoryProvider)
+        .withInstallStatus(papers);
   },
 );
+
+/// Papers on offer in a stream, by subject slug: every published one, or the
+/// app's own list while the server can't be reached. Null while loading.
+final publishedPaperCountsProvider =
+    Provider.autoDispose.family<Map<String, int>?, int>((ref, streamId) {
+  final slug = ref
+      .watch(allStreamsProvider)
+      .valueOrNull
+      ?.where((s) => s.id == streamId)
+      .firstOrNull
+      ?.slug;
+  if (slug == null) return null;
+  final published =
+      ref.watch(publishedPapersProvider(PublishedPaperQuery(stream: slug)));
+  final papers = published.valueOrNull ??
+      (published.hasError
+          ? ref
+              .watch(paperListProvider)
+              .valueOrNull
+              ?.where((paper) => paper.stream == slug)
+          : null);
+  if (papers == null) return null;
+  final counts = <String, int>{};
+  for (final paper in papers) {
+    counts[paper.subjectSlug] = (counts[paper.subjectSlug] ?? 0) + 1;
+  }
+  return counts;
+});
 
 /// Download lifecycle state (Downloading with progress / Installed / Failed).
 final paperDownloadControllerProvider =
     NotifierProvider<PaperDownloadController, PaperDownloadState>(
   PaperDownloadController.new,
+);
+
+// ---------------------------------------------------------------------------
+// Student account and the lifetime unlock (Decision 046)
+// ---------------------------------------------------------------------------
+
+final accountApiProvider = Provider<AccountApi>(
+  (ref) => AccountApi(
+    network: ref.watch(networkClientProvider),
+    baseUrl: AppConfig.apiBaseUrl,
+  ),
+);
+
+final accountRepositoryProvider = Provider<AccountRepository>(
+  (ref) {
+    var isDisposed = false;
+    ref.onDispose(() => isDisposed = true);
+    return AccountRepository(
+      api: ref.watch(accountApiProvider),
+      store: AccountLocalStore(
+        ref.watch(databaseProvider),
+        protection: ref.watch(contentProtectionProvider),
+      ),
+      onChanged: () {
+        if (!isDisposed) ref.read(accountRevisionProvider.notifier).state++;
+      },
+    );
+  },
+);
+
+final purchaseServiceProvider = Provider<PurchaseService>(
+  (ref) => PurchaseService(
+    api: ref.watch(accountApiProvider),
+    account: ref.watch(accountRepositoryProvider),
+    db: ref.watch(databaseProvider),
+  ),
+);
+
+/// Bumped by [AccountRepository] after every change to the stored account or
+/// its access; screens never have to.
+final accountRevisionProvider = StateProvider<int>((ref) => 0);
+
+final accountSummaryProvider = FutureProvider<AccountSummary?>((ref) {
+  ref.watch(accountRevisionProvider);
+  return ref.watch(accountRepositoryProvider).current();
+});
+
+/// Whether the signed-in account has the lifetime unlock, from the cache of
+/// the server's last answer: works offline. False when signed out.
+final lifetimeAccessProvider = FutureProvider<bool>((ref) {
+  ref.watch(accountRevisionProvider);
+  return ref.watch(accountRepositoryProvider).hasLifetimeAccess();
+});
+
+/// The lifetime unlock as the server offers it (price may not be set yet).
+final productOfferProvider = FutureProvider.autoDispose<ProductOffer>(
+  (ref) => ref.watch(purchaseServiceProvider).offer(),
 );
 
 // ---------------------------------------------------------------------------
@@ -367,6 +552,5 @@ final attemptLocalDataSourceProvider = Provider<AttemptLocalDataSource>(
 );
 
 final attemptRepositoryProvider = Provider<AttemptRepository>(
-  (ref) =>
-      AttemptRepositoryImpl(ref.watch(attemptLocalDataSourceProvider)),
+  (ref) => AttemptRepositoryImpl(ref.watch(attemptLocalDataSourceProvider)),
 );

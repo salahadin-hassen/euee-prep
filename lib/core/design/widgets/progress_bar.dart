@@ -17,7 +17,7 @@ class ProgressBar extends StatelessWidget {
     required this.progress,
     this.height = 6,
     this.trackColor = AppColors.colorBorder,
-    this.fillColor = AppColors.colorPrimary,
+    this.fillColor = AppColors.colorSecondary,
   });
 
   /// 0.0 to 1.0. Values outside that range are clamped.

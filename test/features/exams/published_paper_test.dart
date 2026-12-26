@@ -25,6 +25,26 @@ void main() {
       expect(paper.packVersionId, 'physics-2015-natural-science#1.0.0');
     });
 
+    test('reads the tier the server sends (Decision 046)', () {
+      expect(PublishedPaper.fromJson(_entry()).access, PaperAccess.open,
+          reason: 'no field: the server does not tier papers');
+      expect(PublishedPaper.fromJson(_entry()..['access'] = 'trial').access,
+          PaperAccess.trial);
+      expect(PublishedPaper.fromJson(_entry()..['access'] = 'paid').access,
+          PaperAccess.paid);
+      expect(PublishedPaper.fromJson(_entry()..['access'] = 'gold').access,
+          PaperAccess.paid,
+          reason: 'unknown tiers fail closed');
+    });
+
+    test('keeps the tier through toJson, and leaves it out when open', () {
+      final paid = PublishedPaper.fromJson(_entry()..['access'] = 'paid');
+      expect(paid.toJson()['access'], 'paid');
+      expect(PublishedPaper.fromJson(paid.toJson()).access, PaperAccess.paid);
+      expect(PublishedPaper.fromJson(_entry()).toJson().containsKey('access'),
+          isFalse);
+    });
+
     test('round-trips through toJson', () {
       final paper = PublishedPaper.fromJson(_entry());
       expect(PublishedPaper.fromJson(paper.toJson()), paper);

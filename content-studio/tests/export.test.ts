@@ -19,178 +19,47 @@ import {
   sampleQuestions,
 } from "./fixtures/export-sample.ts";
 
-const actionSource = readFileSync(
-  resolve(process.cwd(), "app/(studio)/projects/[id]/_actions/export.ts"),
-  "utf8",
-);
-const packSource = readFileSync(resolve(process.cwd(), "lib/export-pack.ts"), "utf8");
-/** Guards may live in the action or in the pure export module. */
-const combinedSource = `${actionSource}\n${packSource}`;
+describe("what the app would refuse is refused here", () => {
+  const build = (change: Partial<ExportQuestion>, round?: number) =>
+    buildContentPack({ ...sampleProject, exam_round: round }, sampleQuestions.map((q, i) => (i === 1 ? { ...q, ...change } : q)));
+  const choices = sampleQuestions[1].choices;
 
-describe("export content pack — v3 flat schema", () => {
-  it("checks project status is approved before export", () => {
-    assert.ok(
-      combinedSource.includes(`typed.status !== "approved"`) || combinedSource.includes(`status !== "approved"`),
-      "export action must reject unapproved papers",
-    );
+  for (const [what, change, message] of [
+    ["a blank choice", { choices: [...choices.slice(0, 3), " "] }, /Question 2 has an empty choice/],
+    ["a repeated choice", { choices: [...choices.slice(0, 3), ` ${choices[0]}`] }, /Question 2 has two choices that are the same/],
+    ["a single choice", { choices: [choices[0]] }, /Question 2 needs at least two choices/],
+    ["a blank question", { question_text: "  " }, /Question 2 has no question text/],
+    ["an explanation nobody reviewed", { explanation: "", explanation_draft: "A guess." }, /Question 2 has an explanation nobody has reviewed/],
+  ] as const) {
+    it(`refuses ${what}`, () => assert.throws(() => build(change as Partial<ExportQuestion>), message));
+  }
+
+  it("allows a question with no explanation at all, and never exports a draft", () => {
+    const pack = build({ explanation: "", explanation_draft: null });
+    assert.equal((pack.questions as { explanation: string }[])[1].explanation, "");
+    const third = sampleQuestions[2];
+    assert.ok(third.explanation_draft);
+    assert.ok(!JSON.stringify(buildContentPack(sampleProject, sampleQuestions)).includes(third.explanation_draft!));
   });
 
-  it("checks admin role before export", () => {
-    assert.ok(
-      actionSource.includes('"owner"') && actionSource.includes('"admin"'),
-      "export action must verify admin or owner role",
-    );
-  });
-
-  it("validates all questions are verified", () => {
-    assert.ok(
-      combinedSource.includes(`q.status !== "verified"`) || combinedSource.includes(`status !== "verified"`),
-      "export must reject unverified questions",
-    );
-  });
-
-  it("validates correct_answer exists", () => {
-    assert.ok(
-      combinedSource.includes("correct_answer"),
-      "export must validate correct_answer is present",
-    );
-  });
-
-  it("checks for duplicate question IDs", () => {
-    assert.ok(
-      combinedSource.includes("seenIds") || combinedSource.includes("duplicate") || combinedSource.includes("Duplicate"),
-      "export must check for duplicate question IDs",
-    );
-  });
-
-  it("orders questions by order_index", () => {
-    assert.ok(
-      actionSource.includes("order_index") && actionSource.includes("ascending: true"),
-      "export must order questions by order_index ascending",
-    );
-  });
-
-  it("uses verified correct_answer, not AI prediction", () => {
-    assert.ok(
-      combinedSource.includes("correct_answer") && combinedSource.includes("indexOf"),
-      "export must derive correct_choice_index from verified correct_answer",
-    );
-  });
-
-  it("exports final explanation", () => {
-    assert.ok(
-      combinedSource.includes("q.explanation"),
-      "export must include final explanation",
-    );
-  });
-
-  it("generates deterministic pack IDs from paper metadata", () => {
-    assert.ok(
-      combinedSource.includes("packId"),
-      "export must generate a deterministic pack_id",
-    );
-    assert.ok(
-      combinedSource.includes("slugify"),
-      "export must sanitize pack_id with slugify",
-    );
-  });
-
-  it("produces single content-pack.json in ZIP", () => {
-    assert.ok(
-      combinedSource.includes('"content-pack.json"'),
-      "ZIP must contain content-pack.json",
-    );
-    assert.ok(
-      !combinedSource.includes('"manifest.json"'),
-      "ZIP must NOT contain manifest.json",
-    );
-    assert.ok(
-      !combinedSource.includes('"questions.json"'),
-      "ZIP must NOT contain questions.json",
-    );
-  });
-
-  it("uses schema_version 3", () => {
-    assert.ok(
-      combinedSource.includes('schema_version: "3"'),
-      "export must set schema_version to \"3\"",
-    );
+  it("a re-sit keeps its own id and file name", () => {
+    assert.equal(build({}, 2).pack_id, "biology-2018-natural_science-r2");
+    assert.equal(packZipFilename({ ...sampleProject, exam_round: 2 }), "biology_2018_natural_science_r2.zip");
+    assert.equal(packZipFilename(sampleProject), "biology_2018_natural_science.zip");
   });
 
   it("includes pack_version", () => {
-    assert.ok(
-      combinedSource.includes('pack_version: "1.0.0"'),
-      "export must include pack_version",
+    assert.equal(buildContentPack(sampleProject, sampleQuestions).pack_version, "1.0.0");
+    assert.equal(
+      buildContentPack(sampleProject, sampleQuestions, undefined, undefined, "1.0.4").pack_version,
+      "1.0.4",
+    );
+    assert.throws(
+      () => buildContentPack(sampleProject, sampleQuestions, undefined, undefined, "v2"),
+      /Invalid pack version/,
     );
   });
 
-  it("includes minimum_app_version", () => {
-    assert.ok(
-      combinedSource.includes('minimum_app_version: "1.0.0"'),
-      "export must include minimum_app_version",
-    );
-  });
-
-  it("computes and includes checksum", () => {
-    assert.ok(
-      combinedSource.includes("computeChecksum"),
-      "export must compute checksum",
-    );
-    assert.ok(
-      combinedSource.includes("checksum") && combinedSource.includes("pack.checksum"),
-      "export must assign checksum to pack",
-    );
-  });
-
-  it("normalizes stream to snake_case", () => {
-    assert.ok(
-      combinedSource.includes("normalizeStream"),
-      "export must normalize stream via normalizeStream",
-    );
-    assert.ok(
-      combinedSource.includes("natural_science") && combinedSource.includes("social_science"),
-      "export must map natural_science and social_science through the stream map",
-    );
-  });
-
-  it("rejects unknown stream values", () => {
-    assert.ok(
-      combinedSource.includes("Unknown stream"),
-      "export must reject unknown stream values",
-    );
-  });
-
-  it("exports subject as object with slug and title", () => {
-    assert.ok(
-      combinedSource.includes("subject:") && combinedSource.includes("slug:") && combinedSource.includes("title:"),
-      "export must include subject.slug and subject.title",
-    );
-  });
-
-  it("exports paper metadata with year, title, question_count", () => {
-    assert.ok(
-      combinedSource.includes("paper:") && combinedSource.includes("year:") && combinedSource.includes("question_count:"),
-      "export must include paper.year, paper.title, paper.question_count",
-    );
-  });
-
-  it("preserves source_page when available", () => {
-    assert.ok(
-      combinedSource.includes("source_page") && combinedSource.includes("source_pdf_page"),
-      "export must preserve source_pdf_page as source_page",
-    );
-  });
-
-  it("does not export AI confidence or reasoning", () => {
-    assert.ok(
-      !combinedSource.includes("ai_confidence") || combinedSource.includes("// ai_confidence"),
-      "export must not include ai_confidence in output",
-    );
-    assert.ok(
-      !combinedSource.includes("ai_reasoning") || combinedSource.includes("// ai_reasoning"),
-      "export must not include ai_reasoning in output",
-    );
-  });
 });
 
 describe("export content pack — behavioral", () => {
@@ -261,7 +130,6 @@ describe("export content pack — behavioral", () => {
     const exported = questions.map((q) => "source_page" in q);
     assert.deepEqual(exported, [true, true, false, true]);
 
-    // explanation falls back to the reviewer draft when the final is empty.
     assert.equal(
       (questions[2] as Record<string, unknown>).explanation,
       "A typical animal cell is ≈ 10–20 µm across.",
@@ -366,33 +234,5 @@ describe("export fixture parity", () => {
 
   it("fixture carries a checksum that verifies in TypeScript", () => {
     assert.equal(computeChecksum(fixture), fixture.checksum);
-  });
-});
-
-describe("export button placement", () => {
-  const pageSource = readFileSync(
-    resolve(process.cwd(), "app/(studio)/projects/[id]/page.tsx"),
-    "utf8",
-  );
-
-  it("only shows export button for approved papers", () => {
-    assert.ok(
-      pageSource.includes('status === "approved"') && pageSource.includes("ExportButton"),
-      "export button must only render when status is approved",
-    );
-  });
-
-  it("only shows export button for admins", () => {
-    assert.ok(
-      pageSource.includes("isAdmin") && pageSource.includes("ExportButton"),
-      "export button must be gated behind isAdmin",
-    );
-  });
-
-  it("imports ExportButton component", () => {
-    assert.ok(
-      pageSource.includes('import { ExportButton }'),
-      "page must import ExportButton",
-    );
   });
 });

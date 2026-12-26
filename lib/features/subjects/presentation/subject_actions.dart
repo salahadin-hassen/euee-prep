@@ -2,21 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
-import '../../content/domain/models/exam.dart';
 import '../../entitlements/presentation/payment_submission_flow.dart';
-import '../../practice/presentation/models/practice_models.dart';
-import '../../practice/presentation/practice_screen.dart';
-import '../../subjects/domain/models/subject.dart';
+import '../../progress/domain/models/study_overview.dart';
+import '../../streams/presentation/onboarding_screen.dart';
+import '../domain/models/subject.dart';
 import 'subject_detail_screen.dart';
 
-/// Opens a subject row's destination: the Subject screen when the row is
-/// reachable, the payment submission flow when it is not (Decision
-/// 012/013).
+/// "5 papers, 2 downloaded": what a subject holds. [published] is null while
+/// the list of papers on offer isn't known.
+String paperCountText(SubjectStats stats, int? published) {
+  final downloaded = stats.paperCount;
+  if (published == null) {
+    return downloaded == 0
+        ? 'No papers downloaded'
+        : '$downloaded ${downloaded == 1 ? 'paper' : 'papers'} downloaded';
+  }
+  final total = published > downloaded ? published : downloaded;
+  if (total == 0) return 'No papers yet';
+  final papers = '$total ${total == 1 ? 'paper' : 'papers'}';
+  if (downloaded == 0) return papers;
+  return downloaded == total
+      ? '$papers, downloaded'
+      : '$papers, $downloaded downloaded';
+}
+
+void openOnboarding(BuildContext context) => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const OnboardingScreen()),
+    );
+
+/// Opens a subject, or the payment flow when it is locked (Decision 012/013).
 ///
-/// Shared by the Subjects list and the Home subject preview so both
-/// screens resolve access identically. [hasAccess] is the row's own
-/// answer — entitled stream, or a free-sample row while it is locked
-/// (see [AccessPolicy]) — not the stream-level entitlement flag.
+/// [hasAccess] is the row's own answer — entitled stream, or a free-sample
+/// row while it is locked (see [AccessPolicy]) — not the stream-level
+/// entitlement flag.
 Future<void> openSubject(
   BuildContext context,
   WidgetRef ref, {
@@ -24,81 +42,38 @@ Future<void> openSubject(
   required bool hasAccess,
   required int streamId,
 }) async {
-  if (hasAccess) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => SubjectDetailScreen(
-          subjectId: subject.id,
-          subjectName: subject.title,
-          subjectSlug: subject.slug,
-          streamId: streamId,
-        ),
-      ),
-    );
-    return;
-  }
-
-  final streams = await ref.read(streamRepositoryProvider).getAll();
-  final stream = streams.where((s) => s.id == streamId).toList();
-  final streamSlug = stream.isNotEmpty ? stream.first.slug : '';
-  if (!context.mounted) return;
-
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (context) => PaymentSubmissionFlow(
-        streamName: streamDisplayName(streamSlug),
-        onFlowComplete: () {
-          if (context.mounted) {
-            Navigator.of(context).pop();
-            ref.invalidate(activeEntitlementForStreamProvider(streamId));
-          }
-        },
+  if (!hasAccess) return openUnlock(context, ref, streamId);
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => SubjectDetailScreen(
+        subjectId: subject.id,
+        subjectName: subject.title,
+        subjectSlug: subject.slug,
+        streamId: streamId,
       ),
     ),
   );
 }
 
-/// Starts a practice session over [exam], restricted to [onlyQuestionIds]
-/// when the caller is resuming a partially-answered paper.
-///
-/// Questions are presented in paper order. Answers are recorded as normal
-/// append-only Attempts (Decision 016) — nothing is mutated.
-Future<void> openPaperPractice(
+/// Opens the payment flow for a stream.
+Future<void> openUnlock(
   BuildContext context,
-  WidgetRef ref, {
-  required Exam exam,
-  required String subjectName,
-  List<int>? onlyQuestionIds,
-}) async {
-  final orderedIds = onlyQuestionIds ?? exam.questionIds;
-  if (orderedIds.isEmpty) return;
-
-  final questions =
-      await ref.read(questionRepositoryProvider).getByIds(orderedIds);
+  WidgetRef ref,
+  int streamId,
+) async {
+  final streams = await ref.read(streamRepositoryProvider).getAll();
+  final slug = streams.where((s) => s.id == streamId).firstOrNull?.slug ?? '';
   if (!context.mounted) return;
 
-  final indexById = <int, int>{
-    for (var i = 0; i < orderedIds.length; i++) orderedIds[i]: i,
-  };
-  final sorted = List.of(questions)
-    ..sort((a, b) => (indexById[a.id] ?? 0).compareTo(indexById[b.id] ?? 0));
-
-  final uiModels = sorted
-      .map(questionUiModelFrom)
-      .toList(growable: false);
-
-  if (uiModels.isEmpty) return;
-  if (!context.mounted) return;
-
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (context) => PracticeScreen(
-        mode: PracticeMode.practice,
-        questions: uiModels,
-        chapterId: exam.packLocalId,
-        chapterTitle: '$subjectName ${exam.examYearEc}',
-        examId: exam.id,
-        subjectId: exam.subjectId,
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => PaymentSubmissionFlow(
+        streamName: streamDisplayName(slug),
+        onFlowComplete: () {
+          if (!context.mounted) return;
+          Navigator.of(context).pop();
+          ref.invalidate(activeEntitlementForStreamProvider(streamId));
+        },
       ),
     ),
   );

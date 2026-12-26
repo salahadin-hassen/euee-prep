@@ -5631,6 +5631,1121 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
+class $PackAccessTiersTable extends PackAccessTiers
+    with TableInfo<$PackAccessTiersTable, PackAccessTier> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PackAccessTiersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _packIdMeta = const VerificationMeta('packId');
+  @override
+  late final GeneratedColumn<String> packId = GeneratedColumn<String>(
+      'pack_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tierMeta = const VerificationMeta('tier');
+  @override
+  late final GeneratedColumn<String> tier = GeneratedColumn<String>(
+      'tier', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _recordedAtMeta =
+      const VerificationMeta('recordedAt');
+  @override
+  late final GeneratedColumn<String> recordedAt = GeneratedColumn<String>(
+      'recorded_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [packId, tier, recordedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pack_access_tiers';
+  @override
+  VerificationContext validateIntegrity(Insertable<PackAccessTier> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('pack_id')) {
+      context.handle(_packIdMeta,
+          packId.isAcceptableOrUnknown(data['pack_id']!, _packIdMeta));
+    } else if (isInserting) {
+      context.missing(_packIdMeta);
+    }
+    if (data.containsKey('tier')) {
+      context.handle(
+          _tierMeta, tier.isAcceptableOrUnknown(data['tier']!, _tierMeta));
+    } else if (isInserting) {
+      context.missing(_tierMeta);
+    }
+    if (data.containsKey('recorded_at')) {
+      context.handle(
+          _recordedAtMeta,
+          recordedAt.isAcceptableOrUnknown(
+              data['recorded_at']!, _recordedAtMeta));
+    } else if (isInserting) {
+      context.missing(_recordedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {packId};
+  @override
+  PackAccessTier map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PackAccessTier(
+      packId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}pack_id'])!,
+      tier: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tier'])!,
+      recordedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}recorded_at'])!,
+    );
+  }
+
+  @override
+  $PackAccessTiersTable createAlias(String alias) {
+    return $PackAccessTiersTable(attachedDatabase, alias);
+  }
+}
+
+class PackAccessTier extends DataClass implements Insertable<PackAccessTier> {
+  final String packId;
+
+  /// `open`, `trial` or `paid`.
+  final String tier;
+  final String recordedAt;
+  const PackAccessTier(
+      {required this.packId, required this.tier, required this.recordedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['pack_id'] = Variable<String>(packId);
+    map['tier'] = Variable<String>(tier);
+    map['recorded_at'] = Variable<String>(recordedAt);
+    return map;
+  }
+
+  PackAccessTiersCompanion toCompanion(bool nullToAbsent) {
+    return PackAccessTiersCompanion(
+      packId: Value(packId),
+      tier: Value(tier),
+      recordedAt: Value(recordedAt),
+    );
+  }
+
+  factory PackAccessTier.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PackAccessTier(
+      packId: serializer.fromJson<String>(json['packId']),
+      tier: serializer.fromJson<String>(json['tier']),
+      recordedAt: serializer.fromJson<String>(json['recordedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'packId': serializer.toJson<String>(packId),
+      'tier': serializer.toJson<String>(tier),
+      'recordedAt': serializer.toJson<String>(recordedAt),
+    };
+  }
+
+  PackAccessTier copyWith({String? packId, String? tier, String? recordedAt}) =>
+      PackAccessTier(
+        packId: packId ?? this.packId,
+        tier: tier ?? this.tier,
+        recordedAt: recordedAt ?? this.recordedAt,
+      );
+  PackAccessTier copyWithCompanion(PackAccessTiersCompanion data) {
+    return PackAccessTier(
+      packId: data.packId.present ? data.packId.value : this.packId,
+      tier: data.tier.present ? data.tier.value : this.tier,
+      recordedAt:
+          data.recordedAt.present ? data.recordedAt.value : this.recordedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PackAccessTier(')
+          ..write('packId: $packId, ')
+          ..write('tier: $tier, ')
+          ..write('recordedAt: $recordedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(packId, tier, recordedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PackAccessTier &&
+          other.packId == this.packId &&
+          other.tier == this.tier &&
+          other.recordedAt == this.recordedAt);
+}
+
+class PackAccessTiersCompanion extends UpdateCompanion<PackAccessTier> {
+  final Value<String> packId;
+  final Value<String> tier;
+  final Value<String> recordedAt;
+  final Value<int> rowid;
+  const PackAccessTiersCompanion({
+    this.packId = const Value.absent(),
+    this.tier = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PackAccessTiersCompanion.insert({
+    required String packId,
+    required String tier,
+    required String recordedAt,
+    this.rowid = const Value.absent(),
+  })  : packId = Value(packId),
+        tier = Value(tier),
+        recordedAt = Value(recordedAt);
+  static Insertable<PackAccessTier> custom({
+    Expression<String>? packId,
+    Expression<String>? tier,
+    Expression<String>? recordedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (packId != null) 'pack_id': packId,
+      if (tier != null) 'tier': tier,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PackAccessTiersCompanion copyWith(
+      {Value<String>? packId,
+      Value<String>? tier,
+      Value<String>? recordedAt,
+      Value<int>? rowid}) {
+    return PackAccessTiersCompanion(
+      packId: packId ?? this.packId,
+      tier: tier ?? this.tier,
+      recordedAt: recordedAt ?? this.recordedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (packId.present) {
+      map['pack_id'] = Variable<String>(packId.value);
+    }
+    if (tier.present) {
+      map['tier'] = Variable<String>(tier.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<String>(recordedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PackAccessTiersCompanion(')
+          ..write('packId: $packId, ')
+          ..write('tier: $tier, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AccountSessionsTable extends AccountSessions
+    with TableInfo<$AccountSessionsTable, AccountSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AccountSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+      'email', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _refreshTokenMeta =
+      const VerificationMeta('refreshToken');
+  @override
+  late final GeneratedColumn<String> refreshToken = GeneratedColumn<String>(
+      'refresh_token', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _signedInAtMeta =
+      const VerificationMeta('signedInAt');
+  @override
+  late final GeneratedColumn<String> signedInAt = GeneratedColumn<String>(
+      'signed_in_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, userId, email, refreshToken, signedInAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'account_sessions';
+  @override
+  VerificationContext validateIntegrity(Insertable<AccountSession> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+          _emailMeta, email.isAcceptableOrUnknown(data['email']!, _emailMeta));
+    }
+    if (data.containsKey('refresh_token')) {
+      context.handle(
+          _refreshTokenMeta,
+          refreshToken.isAcceptableOrUnknown(
+              data['refresh_token']!, _refreshTokenMeta));
+    } else if (isInserting) {
+      context.missing(_refreshTokenMeta);
+    }
+    if (data.containsKey('signed_in_at')) {
+      context.handle(
+          _signedInAtMeta,
+          signedInAt.isAcceptableOrUnknown(
+              data['signed_in_at']!, _signedInAtMeta));
+    } else if (isInserting) {
+      context.missing(_signedInAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AccountSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccountSession(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      email: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}email']),
+      refreshToken: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}refresh_token'])!,
+      signedInAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}signed_in_at'])!,
+    );
+  }
+
+  @override
+  $AccountSessionsTable createAlias(String alias) {
+    return $AccountSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class AccountSession extends DataClass implements Insertable<AccountSession> {
+  final int id;
+  final String userId;
+  final String? email;
+  final String refreshToken;
+  final String signedInAt;
+  const AccountSession(
+      {required this.id,
+      required this.userId,
+      this.email,
+      required this.refreshToken,
+      required this.signedInAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['user_id'] = Variable<String>(userId);
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    map['refresh_token'] = Variable<String>(refreshToken);
+    map['signed_in_at'] = Variable<String>(signedInAt);
+    return map;
+  }
+
+  AccountSessionsCompanion toCompanion(bool nullToAbsent) {
+    return AccountSessionsCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      email:
+          email == null && nullToAbsent ? const Value.absent() : Value(email),
+      refreshToken: Value(refreshToken),
+      signedInAt: Value(signedInAt),
+    );
+  }
+
+  factory AccountSession.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccountSession(
+      id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      email: serializer.fromJson<String?>(json['email']),
+      refreshToken: serializer.fromJson<String>(json['refreshToken']),
+      signedInAt: serializer.fromJson<String>(json['signedInAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<String>(userId),
+      'email': serializer.toJson<String?>(email),
+      'refreshToken': serializer.toJson<String>(refreshToken),
+      'signedInAt': serializer.toJson<String>(signedInAt),
+    };
+  }
+
+  AccountSession copyWith(
+          {int? id,
+          String? userId,
+          Value<String?> email = const Value.absent(),
+          String? refreshToken,
+          String? signedInAt}) =>
+      AccountSession(
+        id: id ?? this.id,
+        userId: userId ?? this.userId,
+        email: email.present ? email.value : this.email,
+        refreshToken: refreshToken ?? this.refreshToken,
+        signedInAt: signedInAt ?? this.signedInAt,
+      );
+  AccountSession copyWithCompanion(AccountSessionsCompanion data) {
+    return AccountSession(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      email: data.email.present ? data.email.value : this.email,
+      refreshToken: data.refreshToken.present
+          ? data.refreshToken.value
+          : this.refreshToken,
+      signedInAt:
+          data.signedInAt.present ? data.signedInAt.value : this.signedInAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountSession(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('email: $email, ')
+          ..write('refreshToken: $refreshToken, ')
+          ..write('signedInAt: $signedInAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, userId, email, refreshToken, signedInAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccountSession &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.email == this.email &&
+          other.refreshToken == this.refreshToken &&
+          other.signedInAt == this.signedInAt);
+}
+
+class AccountSessionsCompanion extends UpdateCompanion<AccountSession> {
+  final Value<int> id;
+  final Value<String> userId;
+  final Value<String?> email;
+  final Value<String> refreshToken;
+  final Value<String> signedInAt;
+  const AccountSessionsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.email = const Value.absent(),
+    this.refreshToken = const Value.absent(),
+    this.signedInAt = const Value.absent(),
+  });
+  AccountSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String userId,
+    this.email = const Value.absent(),
+    required String refreshToken,
+    required String signedInAt,
+  })  : userId = Value(userId),
+        refreshToken = Value(refreshToken),
+        signedInAt = Value(signedInAt);
+  static Insertable<AccountSession> custom({
+    Expression<int>? id,
+    Expression<String>? userId,
+    Expression<String>? email,
+    Expression<String>? refreshToken,
+    Expression<String>? signedInAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (email != null) 'email': email,
+      if (refreshToken != null) 'refresh_token': refreshToken,
+      if (signedInAt != null) 'signed_in_at': signedInAt,
+    });
+  }
+
+  AccountSessionsCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? userId,
+      Value<String?>? email,
+      Value<String>? refreshToken,
+      Value<String>? signedInAt}) {
+    return AccountSessionsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      email: email ?? this.email,
+      refreshToken: refreshToken ?? this.refreshToken,
+      signedInAt: signedInAt ?? this.signedInAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (refreshToken.present) {
+      map['refresh_token'] = Variable<String>(refreshToken.value);
+    }
+    if (signedInAt.present) {
+      map['signed_in_at'] = Variable<String>(signedInAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('email: $email, ')
+          ..write('refreshToken: $refreshToken, ')
+          ..write('signedInAt: $signedInAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AccountEntitlementsTable extends AccountEntitlements
+    with TableInfo<$AccountEntitlementsTable, AccountEntitlement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AccountEntitlementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productIdMeta =
+      const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+      'product_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _grantedAtMeta =
+      const VerificationMeta('grantedAt');
+  @override
+  late final GeneratedColumn<String> grantedAt = GeneratedColumn<String>(
+      'granted_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _revokedAtMeta =
+      const VerificationMeta('revokedAt');
+  @override
+  late final GeneratedColumn<String> revokedAt = GeneratedColumn<String>(
+      'revoked_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _syncedAtMeta =
+      const VerificationMeta('syncedAt');
+  @override
+  late final GeneratedColumn<String> syncedAt = GeneratedColumn<String>(
+      'synced_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [userId, productId, status, grantedAt, revokedAt, syncedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'account_entitlements';
+  @override
+  VerificationContext validateIntegrity(Insertable<AccountEntitlement> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(_productIdMeta,
+          productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('granted_at')) {
+      context.handle(_grantedAtMeta,
+          grantedAt.isAcceptableOrUnknown(data['granted_at']!, _grantedAtMeta));
+    } else if (isInserting) {
+      context.missing(_grantedAtMeta);
+    }
+    if (data.containsKey('revoked_at')) {
+      context.handle(_revokedAtMeta,
+          revokedAt.isAcceptableOrUnknown(data['revoked_at']!, _revokedAtMeta));
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(_syncedAtMeta,
+          syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta));
+    } else if (isInserting) {
+      context.missing(_syncedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId, productId};
+  @override
+  AccountEntitlement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccountEntitlement(
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      productId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_id'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      grantedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}granted_at'])!,
+      revokedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}revoked_at']),
+      syncedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}synced_at'])!,
+    );
+  }
+
+  @override
+  $AccountEntitlementsTable createAlias(String alias) {
+    return $AccountEntitlementsTable(attachedDatabase, alias);
+  }
+}
+
+class AccountEntitlement extends DataClass
+    implements Insertable<AccountEntitlement> {
+  final String userId;
+  final String productId;
+
+  /// `active` or `revoked`.
+  final String status;
+  final String grantedAt;
+  final String? revokedAt;
+  final String syncedAt;
+  const AccountEntitlement(
+      {required this.userId,
+      required this.productId,
+      required this.status,
+      required this.grantedAt,
+      this.revokedAt,
+      required this.syncedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['product_id'] = Variable<String>(productId);
+    map['status'] = Variable<String>(status);
+    map['granted_at'] = Variable<String>(grantedAt);
+    if (!nullToAbsent || revokedAt != null) {
+      map['revoked_at'] = Variable<String>(revokedAt);
+    }
+    map['synced_at'] = Variable<String>(syncedAt);
+    return map;
+  }
+
+  AccountEntitlementsCompanion toCompanion(bool nullToAbsent) {
+    return AccountEntitlementsCompanion(
+      userId: Value(userId),
+      productId: Value(productId),
+      status: Value(status),
+      grantedAt: Value(grantedAt),
+      revokedAt: revokedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revokedAt),
+      syncedAt: Value(syncedAt),
+    );
+  }
+
+  factory AccountEntitlement.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccountEntitlement(
+      userId: serializer.fromJson<String>(json['userId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      status: serializer.fromJson<String>(json['status']),
+      grantedAt: serializer.fromJson<String>(json['grantedAt']),
+      revokedAt: serializer.fromJson<String?>(json['revokedAt']),
+      syncedAt: serializer.fromJson<String>(json['syncedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'productId': serializer.toJson<String>(productId),
+      'status': serializer.toJson<String>(status),
+      'grantedAt': serializer.toJson<String>(grantedAt),
+      'revokedAt': serializer.toJson<String?>(revokedAt),
+      'syncedAt': serializer.toJson<String>(syncedAt),
+    };
+  }
+
+  AccountEntitlement copyWith(
+          {String? userId,
+          String? productId,
+          String? status,
+          String? grantedAt,
+          Value<String?> revokedAt = const Value.absent(),
+          String? syncedAt}) =>
+      AccountEntitlement(
+        userId: userId ?? this.userId,
+        productId: productId ?? this.productId,
+        status: status ?? this.status,
+        grantedAt: grantedAt ?? this.grantedAt,
+        revokedAt: revokedAt.present ? revokedAt.value : this.revokedAt,
+        syncedAt: syncedAt ?? this.syncedAt,
+      );
+  AccountEntitlement copyWithCompanion(AccountEntitlementsCompanion data) {
+    return AccountEntitlement(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      status: data.status.present ? data.status.value : this.status,
+      grantedAt: data.grantedAt.present ? data.grantedAt.value : this.grantedAt,
+      revokedAt: data.revokedAt.present ? data.revokedAt.value : this.revokedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountEntitlement(')
+          ..write('userId: $userId, ')
+          ..write('productId: $productId, ')
+          ..write('status: $status, ')
+          ..write('grantedAt: $grantedAt, ')
+          ..write('revokedAt: $revokedAt, ')
+          ..write('syncedAt: $syncedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(userId, productId, status, grantedAt, revokedAt, syncedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccountEntitlement &&
+          other.userId == this.userId &&
+          other.productId == this.productId &&
+          other.status == this.status &&
+          other.grantedAt == this.grantedAt &&
+          other.revokedAt == this.revokedAt &&
+          other.syncedAt == this.syncedAt);
+}
+
+class AccountEntitlementsCompanion extends UpdateCompanion<AccountEntitlement> {
+  final Value<String> userId;
+  final Value<String> productId;
+  final Value<String> status;
+  final Value<String> grantedAt;
+  final Value<String?> revokedAt;
+  final Value<String> syncedAt;
+  final Value<int> rowid;
+  const AccountEntitlementsCompanion({
+    this.userId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.grantedAt = const Value.absent(),
+    this.revokedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AccountEntitlementsCompanion.insert({
+    required String userId,
+    required String productId,
+    required String status,
+    required String grantedAt,
+    this.revokedAt = const Value.absent(),
+    required String syncedAt,
+    this.rowid = const Value.absent(),
+  })  : userId = Value(userId),
+        productId = Value(productId),
+        status = Value(status),
+        grantedAt = Value(grantedAt),
+        syncedAt = Value(syncedAt);
+  static Insertable<AccountEntitlement> custom({
+    Expression<String>? userId,
+    Expression<String>? productId,
+    Expression<String>? status,
+    Expression<String>? grantedAt,
+    Expression<String>? revokedAt,
+    Expression<String>? syncedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (productId != null) 'product_id': productId,
+      if (status != null) 'status': status,
+      if (grantedAt != null) 'granted_at': grantedAt,
+      if (revokedAt != null) 'revoked_at': revokedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AccountEntitlementsCompanion copyWith(
+      {Value<String>? userId,
+      Value<String>? productId,
+      Value<String>? status,
+      Value<String>? grantedAt,
+      Value<String?>? revokedAt,
+      Value<String>? syncedAt,
+      Value<int>? rowid}) {
+    return AccountEntitlementsCompanion(
+      userId: userId ?? this.userId,
+      productId: productId ?? this.productId,
+      status: status ?? this.status,
+      grantedAt: grantedAt ?? this.grantedAt,
+      revokedAt: revokedAt ?? this.revokedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (grantedAt.present) {
+      map['granted_at'] = Variable<String>(grantedAt.value);
+    }
+    if (revokedAt.present) {
+      map['revoked_at'] = Variable<String>(revokedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<String>(syncedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountEntitlementsCompanion(')
+          ..write('userId: $userId, ')
+          ..write('productId: $productId, ')
+          ..write('status: $status, ')
+          ..write('grantedAt: $grantedAt, ')
+          ..write('revokedAt: $revokedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DeviceKeysTable extends DeviceKeys
+    with TableInfo<$DeviceKeysTable, DeviceKey> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceKeysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _wrappedMeta =
+      const VerificationMeta('wrapped');
+  @override
+  late final GeneratedColumn<String> wrapped = GeneratedColumn<String>(
+      'wrapped', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [name, wrapped, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_keys';
+  @override
+  VerificationContext validateIntegrity(Insertable<DeviceKey> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('wrapped')) {
+      context.handle(_wrappedMeta,
+          wrapped.isAcceptableOrUnknown(data['wrapped']!, _wrappedMeta));
+    } else if (isInserting) {
+      context.missing(_wrappedMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {name};
+  @override
+  DeviceKey map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceKey(
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      wrapped: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}wrapped'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $DeviceKeysTable createAlias(String alias) {
+    return $DeviceKeysTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceKey extends DataClass implements Insertable<DeviceKey> {
+  final String name;
+  final String wrapped;
+  final String createdAt;
+  const DeviceKey(
+      {required this.name, required this.wrapped, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name'] = Variable<String>(name);
+    map['wrapped'] = Variable<String>(wrapped);
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  DeviceKeysCompanion toCompanion(bool nullToAbsent) {
+    return DeviceKeysCompanion(
+      name: Value(name),
+      wrapped: Value(wrapped),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory DeviceKey.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceKey(
+      name: serializer.fromJson<String>(json['name']),
+      wrapped: serializer.fromJson<String>(json['wrapped']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'name': serializer.toJson<String>(name),
+      'wrapped': serializer.toJson<String>(wrapped),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  DeviceKey copyWith({String? name, String? wrapped, String? createdAt}) =>
+      DeviceKey(
+        name: name ?? this.name,
+        wrapped: wrapped ?? this.wrapped,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  DeviceKey copyWithCompanion(DeviceKeysCompanion data) {
+    return DeviceKey(
+      name: data.name.present ? data.name.value : this.name,
+      wrapped: data.wrapped.present ? data.wrapped.value : this.wrapped,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceKey(')
+          ..write('name: $name, ')
+          ..write('wrapped: $wrapped, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(name, wrapped, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceKey &&
+          other.name == this.name &&
+          other.wrapped == this.wrapped &&
+          other.createdAt == this.createdAt);
+}
+
+class DeviceKeysCompanion extends UpdateCompanion<DeviceKey> {
+  final Value<String> name;
+  final Value<String> wrapped;
+  final Value<String> createdAt;
+  final Value<int> rowid;
+  const DeviceKeysCompanion({
+    this.name = const Value.absent(),
+    this.wrapped = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeviceKeysCompanion.insert({
+    required String name,
+    required String wrapped,
+    required String createdAt,
+    this.rowid = const Value.absent(),
+  })  : name = Value(name),
+        wrapped = Value(wrapped),
+        createdAt = Value(createdAt);
+  static Insertable<DeviceKey> custom({
+    Expression<String>? name,
+    Expression<String>? wrapped,
+    Expression<String>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (name != null) 'name': name,
+      if (wrapped != null) 'wrapped': wrapped,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeviceKeysCompanion copyWith(
+      {Value<String>? name,
+      Value<String>? wrapped,
+      Value<String>? createdAt,
+      Value<int>? rowid}) {
+    return DeviceKeysCompanion(
+      name: name ?? this.name,
+      wrapped: wrapped ?? this.wrapped,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (wrapped.present) {
+      map['wrapped'] = Variable<String>(wrapped.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceKeysCompanion(')
+          ..write('name: $name, ')
+          ..write('wrapped: $wrapped, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5652,6 +6767,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PaymentRequestsTable(this);
   late final $EntitlementsTable entitlements = $EntitlementsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $PackAccessTiersTable packAccessTiers =
+      $PackAccessTiersTable(this);
+  late final $AccountSessionsTable accountSessions =
+      $AccountSessionsTable(this);
+  late final $AccountEntitlementsTable accountEntitlements =
+      $AccountEntitlementsTable(this);
+  late final $DeviceKeysTable deviceKeys = $DeviceKeysTable(this);
   late final Index idxChaptersSubjectGrade = Index('idx_chapters_subject_grade',
       'CREATE INDEX idx_chapters_subject_grade ON chapters (subject_id, grade_id)');
   late final Index idxTopicsChapterId = Index('idx_topics_chapter_id',
@@ -5703,6 +6825,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         paymentRequests,
         entitlements,
         settings,
+        packAccessTiers,
+        accountSessions,
+        accountEntitlements,
+        deviceKeys,
         idxChaptersSubjectGrade,
         idxTopicsChapterId,
         idxQuestionsSourcePack,
@@ -12723,6 +13849,647 @@ typedef $$SettingsTableProcessedTableManager = ProcessedTableManager<
     (Setting, BaseReferences<_$AppDatabase, $SettingsTable, Setting>),
     Setting,
     PrefetchHooks Function()>;
+typedef $$PackAccessTiersTableCreateCompanionBuilder = PackAccessTiersCompanion
+    Function({
+  required String packId,
+  required String tier,
+  required String recordedAt,
+  Value<int> rowid,
+});
+typedef $$PackAccessTiersTableUpdateCompanionBuilder = PackAccessTiersCompanion
+    Function({
+  Value<String> packId,
+  Value<String> tier,
+  Value<String> recordedAt,
+  Value<int> rowid,
+});
+
+class $$PackAccessTiersTableFilterComposer
+    extends Composer<_$AppDatabase, $PackAccessTiersTable> {
+  $$PackAccessTiersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get packId => $composableBuilder(
+      column: $table.packId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tier => $composableBuilder(
+      column: $table.tier, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recordedAt => $composableBuilder(
+      column: $table.recordedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$PackAccessTiersTableOrderingComposer
+    extends Composer<_$AppDatabase, $PackAccessTiersTable> {
+  $$PackAccessTiersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get packId => $composableBuilder(
+      column: $table.packId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tier => $composableBuilder(
+      column: $table.tier, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recordedAt => $composableBuilder(
+      column: $table.recordedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PackAccessTiersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PackAccessTiersTable> {
+  $$PackAccessTiersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get packId =>
+      $composableBuilder(column: $table.packId, builder: (column) => column);
+
+  GeneratedColumn<String> get tier =>
+      $composableBuilder(column: $table.tier, builder: (column) => column);
+
+  GeneratedColumn<String> get recordedAt => $composableBuilder(
+      column: $table.recordedAt, builder: (column) => column);
+}
+
+class $$PackAccessTiersTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PackAccessTiersTable,
+    PackAccessTier,
+    $$PackAccessTiersTableFilterComposer,
+    $$PackAccessTiersTableOrderingComposer,
+    $$PackAccessTiersTableAnnotationComposer,
+    $$PackAccessTiersTableCreateCompanionBuilder,
+    $$PackAccessTiersTableUpdateCompanionBuilder,
+    (
+      PackAccessTier,
+      BaseReferences<_$AppDatabase, $PackAccessTiersTable, PackAccessTier>
+    ),
+    PackAccessTier,
+    PrefetchHooks Function()> {
+  $$PackAccessTiersTableTableManager(
+      _$AppDatabase db, $PackAccessTiersTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PackAccessTiersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PackAccessTiersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PackAccessTiersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> packId = const Value.absent(),
+            Value<String> tier = const Value.absent(),
+            Value<String> recordedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PackAccessTiersCompanion(
+            packId: packId,
+            tier: tier,
+            recordedAt: recordedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String packId,
+            required String tier,
+            required String recordedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PackAccessTiersCompanion.insert(
+            packId: packId,
+            tier: tier,
+            recordedAt: recordedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$PackAccessTiersTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $PackAccessTiersTable,
+    PackAccessTier,
+    $$PackAccessTiersTableFilterComposer,
+    $$PackAccessTiersTableOrderingComposer,
+    $$PackAccessTiersTableAnnotationComposer,
+    $$PackAccessTiersTableCreateCompanionBuilder,
+    $$PackAccessTiersTableUpdateCompanionBuilder,
+    (
+      PackAccessTier,
+      BaseReferences<_$AppDatabase, $PackAccessTiersTable, PackAccessTier>
+    ),
+    PackAccessTier,
+    PrefetchHooks Function()>;
+typedef $$AccountSessionsTableCreateCompanionBuilder = AccountSessionsCompanion
+    Function({
+  Value<int> id,
+  required String userId,
+  Value<String?> email,
+  required String refreshToken,
+  required String signedInAt,
+});
+typedef $$AccountSessionsTableUpdateCompanionBuilder = AccountSessionsCompanion
+    Function({
+  Value<int> id,
+  Value<String> userId,
+  Value<String?> email,
+  Value<String> refreshToken,
+  Value<String> signedInAt,
+});
+
+class $$AccountSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $AccountSessionsTable> {
+  $$AccountSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get email => $composableBuilder(
+      column: $table.email, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get refreshToken => $composableBuilder(
+      column: $table.refreshToken, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get signedInAt => $composableBuilder(
+      column: $table.signedInAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$AccountSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AccountSessionsTable> {
+  $$AccountSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get email => $composableBuilder(
+      column: $table.email, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get refreshToken => $composableBuilder(
+      column: $table.refreshToken,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get signedInAt => $composableBuilder(
+      column: $table.signedInAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AccountSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AccountSessionsTable> {
+  $$AccountSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get refreshToken => $composableBuilder(
+      column: $table.refreshToken, builder: (column) => column);
+
+  GeneratedColumn<String> get signedInAt => $composableBuilder(
+      column: $table.signedInAt, builder: (column) => column);
+}
+
+class $$AccountSessionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AccountSessionsTable,
+    AccountSession,
+    $$AccountSessionsTableFilterComposer,
+    $$AccountSessionsTableOrderingComposer,
+    $$AccountSessionsTableAnnotationComposer,
+    $$AccountSessionsTableCreateCompanionBuilder,
+    $$AccountSessionsTableUpdateCompanionBuilder,
+    (
+      AccountSession,
+      BaseReferences<_$AppDatabase, $AccountSessionsTable, AccountSession>
+    ),
+    AccountSession,
+    PrefetchHooks Function()> {
+  $$AccountSessionsTableTableManager(
+      _$AppDatabase db, $AccountSessionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AccountSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AccountSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AccountSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> userId = const Value.absent(),
+            Value<String?> email = const Value.absent(),
+            Value<String> refreshToken = const Value.absent(),
+            Value<String> signedInAt = const Value.absent(),
+          }) =>
+              AccountSessionsCompanion(
+            id: id,
+            userId: userId,
+            email: email,
+            refreshToken: refreshToken,
+            signedInAt: signedInAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String userId,
+            Value<String?> email = const Value.absent(),
+            required String refreshToken,
+            required String signedInAt,
+          }) =>
+              AccountSessionsCompanion.insert(
+            id: id,
+            userId: userId,
+            email: email,
+            refreshToken: refreshToken,
+            signedInAt: signedInAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AccountSessionsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $AccountSessionsTable,
+    AccountSession,
+    $$AccountSessionsTableFilterComposer,
+    $$AccountSessionsTableOrderingComposer,
+    $$AccountSessionsTableAnnotationComposer,
+    $$AccountSessionsTableCreateCompanionBuilder,
+    $$AccountSessionsTableUpdateCompanionBuilder,
+    (
+      AccountSession,
+      BaseReferences<_$AppDatabase, $AccountSessionsTable, AccountSession>
+    ),
+    AccountSession,
+    PrefetchHooks Function()>;
+typedef $$AccountEntitlementsTableCreateCompanionBuilder
+    = AccountEntitlementsCompanion Function({
+  required String userId,
+  required String productId,
+  required String status,
+  required String grantedAt,
+  Value<String?> revokedAt,
+  required String syncedAt,
+  Value<int> rowid,
+});
+typedef $$AccountEntitlementsTableUpdateCompanionBuilder
+    = AccountEntitlementsCompanion Function({
+  Value<String> userId,
+  Value<String> productId,
+  Value<String> status,
+  Value<String> grantedAt,
+  Value<String?> revokedAt,
+  Value<String> syncedAt,
+  Value<int> rowid,
+});
+
+class $$AccountEntitlementsTableFilterComposer
+    extends Composer<_$AppDatabase, $AccountEntitlementsTable> {
+  $$AccountEntitlementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get grantedAt => $composableBuilder(
+      column: $table.grantedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get revokedAt => $composableBuilder(
+      column: $table.revokedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncedAt => $composableBuilder(
+      column: $table.syncedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$AccountEntitlementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AccountEntitlementsTable> {
+  $$AccountEntitlementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+      column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get grantedAt => $composableBuilder(
+      column: $table.grantedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get revokedAt => $composableBuilder(
+      column: $table.revokedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncedAt => $composableBuilder(
+      column: $table.syncedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AccountEntitlementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AccountEntitlementsTable> {
+  $$AccountEntitlementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get grantedAt =>
+      $composableBuilder(column: $table.grantedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get revokedAt =>
+      $composableBuilder(column: $table.revokedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+}
+
+class $$AccountEntitlementsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AccountEntitlementsTable,
+    AccountEntitlement,
+    $$AccountEntitlementsTableFilterComposer,
+    $$AccountEntitlementsTableOrderingComposer,
+    $$AccountEntitlementsTableAnnotationComposer,
+    $$AccountEntitlementsTableCreateCompanionBuilder,
+    $$AccountEntitlementsTableUpdateCompanionBuilder,
+    (
+      AccountEntitlement,
+      BaseReferences<_$AppDatabase, $AccountEntitlementsTable,
+          AccountEntitlement>
+    ),
+    AccountEntitlement,
+    PrefetchHooks Function()> {
+  $$AccountEntitlementsTableTableManager(
+      _$AppDatabase db, $AccountEntitlementsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AccountEntitlementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AccountEntitlementsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AccountEntitlementsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> userId = const Value.absent(),
+            Value<String> productId = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String> grantedAt = const Value.absent(),
+            Value<String?> revokedAt = const Value.absent(),
+            Value<String> syncedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AccountEntitlementsCompanion(
+            userId: userId,
+            productId: productId,
+            status: status,
+            grantedAt: grantedAt,
+            revokedAt: revokedAt,
+            syncedAt: syncedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String userId,
+            required String productId,
+            required String status,
+            required String grantedAt,
+            Value<String?> revokedAt = const Value.absent(),
+            required String syncedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AccountEntitlementsCompanion.insert(
+            userId: userId,
+            productId: productId,
+            status: status,
+            grantedAt: grantedAt,
+            revokedAt: revokedAt,
+            syncedAt: syncedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AccountEntitlementsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $AccountEntitlementsTable,
+    AccountEntitlement,
+    $$AccountEntitlementsTableFilterComposer,
+    $$AccountEntitlementsTableOrderingComposer,
+    $$AccountEntitlementsTableAnnotationComposer,
+    $$AccountEntitlementsTableCreateCompanionBuilder,
+    $$AccountEntitlementsTableUpdateCompanionBuilder,
+    (
+      AccountEntitlement,
+      BaseReferences<_$AppDatabase, $AccountEntitlementsTable,
+          AccountEntitlement>
+    ),
+    AccountEntitlement,
+    PrefetchHooks Function()>;
+typedef $$DeviceKeysTableCreateCompanionBuilder = DeviceKeysCompanion Function({
+  required String name,
+  required String wrapped,
+  required String createdAt,
+  Value<int> rowid,
+});
+typedef $$DeviceKeysTableUpdateCompanionBuilder = DeviceKeysCompanion Function({
+  Value<String> name,
+  Value<String> wrapped,
+  Value<String> createdAt,
+  Value<int> rowid,
+});
+
+class $$DeviceKeysTableFilterComposer
+    extends Composer<_$AppDatabase, $DeviceKeysTable> {
+  $$DeviceKeysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get wrapped => $composableBuilder(
+      column: $table.wrapped, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$DeviceKeysTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeviceKeysTable> {
+  $$DeviceKeysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get wrapped => $composableBuilder(
+      column: $table.wrapped, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$DeviceKeysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeviceKeysTable> {
+  $$DeviceKeysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get wrapped =>
+      $composableBuilder(column: $table.wrapped, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$DeviceKeysTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $DeviceKeysTable,
+    DeviceKey,
+    $$DeviceKeysTableFilterComposer,
+    $$DeviceKeysTableOrderingComposer,
+    $$DeviceKeysTableAnnotationComposer,
+    $$DeviceKeysTableCreateCompanionBuilder,
+    $$DeviceKeysTableUpdateCompanionBuilder,
+    (DeviceKey, BaseReferences<_$AppDatabase, $DeviceKeysTable, DeviceKey>),
+    DeviceKey,
+    PrefetchHooks Function()> {
+  $$DeviceKeysTableTableManager(_$AppDatabase db, $DeviceKeysTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceKeysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceKeysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceKeysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> name = const Value.absent(),
+            Value<String> wrapped = const Value.absent(),
+            Value<String> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DeviceKeysCompanion(
+            name: name,
+            wrapped: wrapped,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String name,
+            required String wrapped,
+            required String createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DeviceKeysCompanion.insert(
+            name: name,
+            wrapped: wrapped,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$DeviceKeysTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $DeviceKeysTable,
+    DeviceKey,
+    $$DeviceKeysTableFilterComposer,
+    $$DeviceKeysTableOrderingComposer,
+    $$DeviceKeysTableAnnotationComposer,
+    $$DeviceKeysTableCreateCompanionBuilder,
+    $$DeviceKeysTableUpdateCompanionBuilder,
+    (DeviceKey, BaseReferences<_$AppDatabase, $DeviceKeysTable, DeviceKey>),
+    DeviceKey,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12759,4 +14526,12 @@ class $AppDatabaseManager {
       $$EntitlementsTableTableManager(_db, _db.entitlements);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$PackAccessTiersTableTableManager get packAccessTiers =>
+      $$PackAccessTiersTableTableManager(_db, _db.packAccessTiers);
+  $$AccountSessionsTableTableManager get accountSessions =>
+      $$AccountSessionsTableTableManager(_db, _db.accountSessions);
+  $$AccountEntitlementsTableTableManager get accountEntitlements =>
+      $$AccountEntitlementsTableTableManager(_db, _db.accountEntitlements);
+  $$DeviceKeysTableTableManager get deviceKeys =>
+      $$DeviceKeysTableTableManager(_db, _db.deviceKeys);
 }

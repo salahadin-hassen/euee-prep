@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "EUEE Prep: Privacy Policy",
+  title: { absolute: "EUEE Prep: Privacy Policy" },
   description: "What the EUEE Prep app does and does not do with your information.",
   robots: { index: true, follow: true },
 };
@@ -9,44 +9,70 @@ export const metadata: Metadata = {
 /** Public page: Google Play needs a privacy policy link that opens without signing in. */
 export default function PrivacyPolicy() {
   return (
-    <main className="content" style={{ maxWidth: 720, margin: "0 auto", lineHeight: 1.65 }}>
-      <p className="eyebrow">EUEE Prep</p>
-      <h1>Privacy Policy</h1>
-      <p className="lede">Last updated: 20 December 2026</p>
+    <main className="policy">
+      <h1>EUEE Prep privacy policy</h1>
+      <p className="soft">Last updated: 26 December 2026</p>
 
       <p>
-        EUEE Prep is an Android app for practising past Ethiopian university entrance exams. You do not need an
-        account, and the app does not ask for your name, phone number, email address or location.
+        EUEE Prep is an Android app for practising past Ethiopian university entrance exams. Free papers need no
+        account, and the app does not ask for your name, phone number or location. An email address and a phone number
+        are asked for only if you choose to unlock every paper or restore an unlock on a new phone.
       </p>
 
-      <h2 style={{ marginTop: 32 }}>What stays on your phone</h2>
+      <h2>What stays on your phone</h2>
       <p>
-        The stream you choose, the papers you download, your answers and scores, and a random ID made for this
-        installation are saved on your phone. The app does not send them to us. If backup is turned on in your
-        Android settings, Google may include them in your own phone backup.
+        The stream you choose, the papers and notes you download, and your answers and scores are saved on your
+        phone. The app does not send them to us. If backup is turned on in your Android settings, Google may include
+        them in your own phone backup.
       </p>
 
-      <h2 style={{ marginTop: 32 }}>What happens when you go online</h2>
+      <h2>What happens when you go online</h2>
       <p>
-        The app connects to the internet only to show the list of papers and to download them. Like every website,
-        the companies that host them for us (Vercel and Supabase) receive your internet address (IP address) and the
-        time of the request. They may keep this in technical logs to run and protect the service. We do not use it to
-        identify you.
+        The app connects to the internet to show the list of papers and notes, to download them, to report an error,
+        and, if you choose to, to sign in and to unlock every paper. Like every website, the companies that host them
+        for us (Vercel and Supabase) receive your internet address (IP address) and the time of the request, and may
+        keep this in technical logs to run and protect the service.
+      </p>
+      <p>
+        With a download the app also sends a random ID made for this installation. To stop misuse we may keep which
+        paper or notes were downloaded and when, with a scrambled form of that ID and of the internet address. We do
+        not use any of this to identify you.
       </p>
 
-      <h2 style={{ marginTop: 32 }}>What we do not do</h2>
+      <h2>When something breaks</h2>
+      <p>
+        If the app runs into an error, it tells us the kind of error, where in the app&apos;s code it happened and the
+        app version, so we can fix it. It sends no question, answer, name or phone model.
+      </p>
+
+      <h2>If you unlock every paper</h2>
+      <p>
+        Unlocking needs an account so the unlock can come back on a new phone. We keep your email address, your phone
+        number, a record of each order (its reference, status and amount) and whether your account has the unlock.
+        You pay by Telebirr or CBE transfer to our account. When you report the transfer we keep the method, the
+        transaction reference, the amount, the time and, if you give it, the sender&apos;s name, so a person can match it
+        to our account statement. We use this only to give you access, restore it and answer questions about a payment.
+        Sign-in codes are sent by email through Supabase. We send no SMS. We never ask for your PIN, password or a code
+        sent to your phone, and we do not store card or mobile-money credentials.
+      </p>
+
+      <h2>What we do not do</h2>
       <p>The app has no advertising and no tracking or analytics tools. We do not sell or share personal information.</p>
 
-      <h2 style={{ marginTop: 32 }}>Deleting your information</h2>
+      <h2>Deleting your information</h2>
       <p>
         Uninstall the app, or clear its storage in your Android settings. This removes your answers and downloaded
-        papers from the phone.
+        papers from the phone. To delete an account, contact us; purchase records may have to be kept for as long as
+        the law requires.
       </p>
 
-      <h2 style={{ marginTop: 32 }}>Students under 18</h2>
-      <p>The app is made for secondary school students. It does not knowingly collect personal information from anyone.</p>
+      <h2>Students under 18</h2>
+      <p>
+        The app is made for secondary school students. Free papers need no personal information. An account holds
+        only an email address, a phone number and purchase records.
+      </p>
 
-      <h2 style={{ marginTop: 32 }}>Changes and contact</h2>
+      <h2>Changes and contact</h2>
       <p>
         If this policy changes, the new version will be on this page with a new date. For questions, use the developer
         contact shown on the app&apos;s Google Play page.

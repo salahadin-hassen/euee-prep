@@ -52,3 +52,36 @@ tools/content_pipeline/output/
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Exam source material and built content must never enter this repository
+# (docs/content-security-audit.md, C-1). Papers live in
+# ~/projects/euee-papers-<year>/, outside the repo.
+# content-studio/tests/repo-hygiene.test.ts enforces this for tracked files.
+*.pdf
+*.zip
+*.sqlite
+*.sqlite3
+*.db
+content-pack.json
+**/euee-papers-*/
+**/review.html
+content-pack.sig
+*.7z
+*.rar
+*.tar
+*.tgz
+*.djvu
+*.tif
+*.tiff
+*.heic
+*.doc
+*.docx
+*.odt
+*.rtf
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+*.csv
+*.tsv
+*.epub

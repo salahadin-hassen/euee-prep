@@ -6,7 +6,6 @@ import 'package:euee_prep/core/database/app_database.dart' as db;
 import 'package:euee_prep/features/entitlements/data/local_data_sources/entitlement_local_data_source.dart';
 import 'package:euee_prep/features/entitlements/data/repositories/entitlement_repository_impl.dart';
 import 'package:euee_prep/features/entitlements/domain/models/entitlement.dart';
-import 'package:euee_prep/features/entitlements/domain/repositories/entitlement_repository.dart';
 import 'package:euee_prep/features/entitlements/data/local_data_sources/install_identity_local_data_source.dart';
 import 'package:euee_prep/features/entitlements/data/repositories/install_identity_repository_impl.dart';
 

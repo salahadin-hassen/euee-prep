@@ -99,6 +99,11 @@ class ContentImportService {
   /// The running app version, compared against `minimum_app_version`.
   final String currentAppVersion;
 
+  /// False when an installed pack's protected questions can't be opened on
+  /// this phone; downloading the same version again repairs it.
+  Future<bool> isPackReadable(String packVersionId) =>
+      _questionRepository.isPackReadable(packVersionId);
+
   Future<ContentImportResult> import(String rawJson,
       {String? importedAt}) async {
     final ContentPackFile pack;
@@ -106,7 +111,8 @@ class ContentImportService {
       pack = ContentPackFile.parse(rawJson);
     } on ContentPackFormatException catch (e) {
       return ContentImportResult.failure([
-        ContentImportIssue(e.message, code: ContentImportIssueCode.malformedJson),
+        ContentImportIssue(e.message,
+            code: ContentImportIssueCode.malformedJson),
       ]);
     }
 
@@ -136,6 +142,20 @@ class ContentImportService {
 
     final existing = await _contentPackRepository.getById(pack.id);
     if (existing != null) {
+      // The same version is already here. If its protected questions cannot
+      // be opened on this phone (database restored from another phone), this
+      // verified copy re-protects them with this phone's key.
+      if (!await _questionRepository.isPackReadable(existing.id)) {
+        await _questionRepository.resealPack(existing.id, {
+          for (final q in pack.questions)
+            q.id: (
+              prompt: q.prompt,
+              choicesJson: jsonEncode(q.choices),
+              explanation: q.explanation,
+              imageReference: q.image,
+            ),
+        });
+      }
       return ContentImportResult.alreadyImported(existing);
     }
 
@@ -160,7 +180,7 @@ class ContentImportService {
       (await _subjectRepository.getAll()).map((s) => s.id),
     );
     var nextQuestionId = _maxPlusOne(
-      (await _questionRepository.getAll()).map((q) => q.id),
+      (await _questionRepository.getPackLocalIds()).keys,
     );
     var nextExamId = _maxPlusOne(
       (await _examRepository.getAll()).map((e) => e.id),
@@ -245,9 +265,8 @@ class ContentImportService {
 
     // Exam — one paper per pack.
     final examId = nextExamId++;
-    final examQuestionIds = pack.questions
-        .map((q) => questionIdByPackLocal[q.id]!)
-        .toList();
+    final examQuestionIds =
+        pack.questions.map((q) => questionIdByPackLocal[q.id]!).toList();
     await _examRepository.insert(
       Exam(
         id: examId,

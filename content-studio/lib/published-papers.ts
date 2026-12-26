@@ -4,8 +4,8 @@
  * Covers the catalog row built at publish time, the read-model served by
  * `app/api/published-papers/route.ts`, and the query validation that route
  * performs. Everything here is side-effect free so tests can execute the real
- * publish/catalog path; `_actions/publish.ts` only wraps it with
- * authentication, database access, and Storage transport.
+ * publish/catalog path; lib/publish-pack.ts adds database access
+ * and Storage transport.
  *
  * One row = one published pack version. The ZIP lives in the private
  * `published-papers` Storage bucket; the catalog only references it by
@@ -13,6 +13,10 @@
  */
 
 import { CONTENT_PACK_STREAMS, normalizeStream, type ContentPackStream } from "./export-pack.ts";
+
+/** Exam years are Ethiopian calendar years; anything outside this is a typing mistake. */
+export const MIN_EXAM_YEAR = 1990;
+export const MAX_EXAM_YEAR = 2050;
 
 /** Private Storage bucket holding published pack ZIPs. */
 export const PUBLISHED_PAPERS_BUCKET = "published-papers";
@@ -131,7 +135,7 @@ export function parsePublishedPaperQuery(params: URLSearchParams): PublishedPape
 
   let year: number | null = null;
   if (yearRaw != null) {
-    if (!/^\d{4}$/.test(yearRaw)) {
+    if (!/^\d{4}$/.test(yearRaw) || Number(yearRaw) < MIN_EXAM_YEAR || Number(yearRaw) > MAX_EXAM_YEAR) {
       return { stream: null, subjectSlug: null, year: null, error: `Invalid year: "${yearRaw}".` };
     }
     year = Number(yearRaw);

@@ -7,7 +7,7 @@ import 'package:euee_prep/features/content/domain/models/content_pack_file.dart'
 import 'package:euee_prep/features/content/domain/services/content_import_checksum.dart';
 import 'package:euee_prep/features/practice/presentation/models/practice_models.dart';
 import 'package:euee_prep/features/practice/presentation/widgets/question_card.dart';
-import 'package:euee_prep/features/subjects/presentation/subject_detail_screen.dart';
+import 'package:euee_prep/features/practice/presentation/models/question_mapper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

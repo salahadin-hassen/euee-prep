@@ -4,7 +4,8 @@
 /// pipeline) can map failures onto their own error states without parsing
 /// human-readable messages.
 class ContentImportIssue {
-  const ContentImportIssue(this.message, {this.code = ContentImportIssueCode.validation});
+  const ContentImportIssue(this.message,
+      {this.code = ContentImportIssueCode.validation});
 
   final String message;
 

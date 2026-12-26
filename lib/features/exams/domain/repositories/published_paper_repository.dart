@@ -20,5 +20,6 @@ abstract interface class PublishedPaperRepository {
 
   /// Joins [papers] with their install status using a single local read —
   /// the batch shape the Past Papers list consumes.
-  Future<List<PaperAvailability>> withInstallStatus(List<PublishedPaper> papers);
+  Future<List<PaperAvailability>> withInstallStatus(
+      List<PublishedPaper> papers);
 }

@@ -308,7 +308,7 @@ void main() {
 
       // Preferred stream is null → shows _NoStreamSelected
       expect(find.text('Welcome to EUEE Prep'), findsOneWidget);
-      expect(find.text('Select Stream'), findsOneWidget);
+      expect(find.text('Choose stream'), findsOneWidget);
     });
 
     testWidgets('shows subjects when preferred stream and subjects exist',
@@ -342,7 +342,7 @@ void main() {
       expect(find.text('Physics'), findsOneWidget);
       expect(find.text('Mathematics'), findsOneWidget);
       // Preferred Stream name is shown as the blue app bar title.
-      expect(find.text('Natural Science'), findsOneWidget);
+      expect(find.textContaining('Natural Science'), findsWidgets);
     });
 
     testWidgets('renders without layout overflow on a small phone screen',
@@ -374,7 +374,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Natural Science'), findsOneWidget);
+      expect(find.textContaining('Natural Science'), findsWidgets);
       expect(find.text('Unlock all subjects'), findsOneWidget);
     });
 
@@ -559,7 +559,7 @@ void main() {
       await tester.tap(find.text('Biology'));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
       expect(find.textContaining('Unlock'), findsNothing);
     });
 
@@ -607,7 +607,7 @@ void main() {
 
       // Should navigate to SubjectDetailScreen — verify the back button
       // exists (unique to detail screen, not in list)
-      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
     });
   });
 }
