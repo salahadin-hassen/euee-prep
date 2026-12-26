@@ -2,35 +2,43 @@
  "units": [
   {
    "unit": 1,
-   "title": "Theory of Consumer Behaviour"
+   "title": "Theory of Consumer Behaviour",
+   "asked": 2
   },
   {
    "unit": 2,
-   "title": "Theories of Demand and Supply"
+   "title": "Theories of Demand and Supply",
+   "asked": 2
   },
   {
    "unit": 3,
-   "title": "Theories of Production and Cost"
+   "title": "Theories of Production and Cost",
+   "asked": 3
   },
   {
    "unit": 4,
-   "title": "Market Structure"
+   "title": "Market Structure",
+   "asked": 2
   },
   {
    "unit": 5,
-   "title": "Banking and Finance"
+   "title": "Banking and Finance",
+   "asked": 2
   },
   {
    "unit": 6,
-   "title": "Economic Growth"
+   "title": "Economic Growth",
+   "asked": 3
   },
   {
    "unit": 7,
-   "title": "The Ethiopian Economy"
+   "title": "The Ethiopian Economy",
+   "asked": 2
   },
   {
    "unit": 8,
-   "title": "Business Startups and Innovation"
+   "title": "Business Startups and Innovation",
+   "asked": 1
   }
  ]
 }

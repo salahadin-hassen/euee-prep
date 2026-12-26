@@ -2,31 +2,38 @@
  "units": [
   {
    "unit": 1,
-   "title": "Theory of Consumer Behavior and Demand"
+   "title": "Theory of Consumer Behavior and Demand",
+   "asked": 5
   },
   {
    "unit": 2,
-   "title": "Market Structure and the Decision of Firms"
+   "title": "Market Structure and the Decision of Firms",
+   "asked": 5
   },
   {
    "unit": 3,
-   "title": "National Income Accounting"
+   "title": "National Income Accounting",
+   "asked": 6
   },
   {
    "unit": 4,
-   "title": "Consumption, Saving and Investment"
+   "title": "Consumption, Saving and Investment",
+   "asked": 3
   },
   {
    "unit": 5,
-   "title": "Trade and Finance"
+   "title": "Trade and Finance",
+   "asked": 3
   },
   {
    "unit": 6,
-   "title": "Economic Development"
+   "title": "Economic Development",
+   "asked": 5
   },
   {
    "unit": 7,
-   "title": "Main Sectors, Sectorial Policies and Strategies of Ethiopia"
+   "title": "Main Sectors, Sectorial Policies and Strategies of Ethiopia",
+   "asked": 2
   }
  ]
 }

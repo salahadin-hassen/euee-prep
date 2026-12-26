@@ -2,35 +2,43 @@
  "units": [
   {
    "unit": 1,
-   "title": "Introducing Economics"
+   "title": "Introducing Economics",
+   "asked": 0
   },
   {
    "unit": 2,
-   "title": "The Basic Economic Problems and Economic Systems"
+   "title": "The Basic Economic Problems and Economic Systems",
+   "asked": 0
   },
   {
    "unit": 3,
-   "title": "Economic Resources and Markets"
+   "title": "Economic Resources and Markets",
+   "asked": 0
   },
   {
    "unit": 4,
-   "title": "Introduction to Demand and Supply"
+   "title": "Introduction to Demand and Supply",
+   "asked": 0
   },
   {
    "unit": 5,
-   "title": "Introduction to Production and Cost"
+   "title": "Introduction to Production and Cost",
+   "asked": 0
   },
   {
    "unit": 6,
-   "title": "Introduction to Money"
+   "title": "Introduction to Money",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "Introduction to Macroeconomics"
+   "title": "Introduction to Macroeconomics",
+   "asked": 0
   },
   {
    "unit": 8,
-   "title": "Basic Entrepreneurship"
+   "title": "Basic Entrepreneurship",
+   "asked": 0
   }
  ]
 }

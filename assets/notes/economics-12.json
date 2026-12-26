@@ -2,35 +2,43 @@
  "units": [
   {
    "unit": 1,
-   "title": "The Fundamental Concepts of Macroeconomics"
+   "title": "The Fundamental Concepts of Macroeconomics",
+   "asked": 26
   },
   {
    "unit": 2,
-   "title": "Aggregate Demand and Aggregate Supply Analysis"
+   "title": "Aggregate Demand and Aggregate Supply Analysis",
+   "asked": 24
   },
   {
    "unit": 3,
-   "title": "Market Failure and Consumer Protection"
+   "title": "Market Failure and Consumer Protection",
+   "asked": 20
   },
   {
    "unit": 4,
-   "title": "Macroeconomic Policy Instruments"
+   "title": "Macroeconomic Policy Instruments",
+   "asked": 27
   },
   {
    "unit": 5,
-   "title": "Tax Theory and Practice"
+   "title": "Tax Theory and Practice",
+   "asked": 26
   },
   {
    "unit": 6,
-   "title": "Poverty and Inequality"
+   "title": "Poverty and Inequality",
+   "asked": 26
   },
   {
    "unit": 7,
-   "title": "Macroeconomic Reforms in Ethiopia"
+   "title": "Macroeconomic Reforms in Ethiopia",
+   "asked": 23
   },
   {
    "unit": 8,
-   "title": "Economy, Environment and Climate Change"
+   "title": "Economy, Environment and Climate Change",
+   "asked": 24
   }
  ]
 }
