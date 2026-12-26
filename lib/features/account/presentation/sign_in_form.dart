@@ -77,9 +77,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
         await ref
             .read(accountRepositoryProvider)
             .signIn(_email.text, phone, _code.text);
-        ref.read(accountRevisionProvider.notifier).state++;
-        ref.read(studyRevisionProvider.notifier).state++;
-        widget.onSignedIn?.call();
+        if (mounted) widget.onSignedIn?.call();
       });
 
   @override

@@ -79,6 +79,7 @@ class _UnitRow extends StatelessWidget {
             : '$answered of $questions';
     final row = Semantics(
       button: onTap != null,
+      onTap: onTap,
       label: '${unitName(book)}, ${book?.title ?? 'older topics'}, $count',
       excludeSemantics: true,
       child: InkWell(

@@ -115,9 +115,12 @@ final studyOverviewProvider =
 );
 
 /// The timed exam still to be handed in, if there is one.
-final examDraftProvider = FutureProvider<ExamDraft?>((ref) {
+final examDraftProvider = FutureProvider<ExamDraft?>((ref) async {
   ref.watch(studyRevisionProvider);
-  return ref.watch(studyStoreProvider).examDraft();
+  final draft = await ref.watch(studyStoreProvider).examDraft();
+  if (draft == null) return null;
+  return draft
+      .inNewestVersion(await ref.watch(versionAliasesProvider.future));
 });
 
 /// Ids of saved questions, newest first.
@@ -409,6 +412,21 @@ Future<Map<String, PaperAccess>> readInstalledPaperAccess(AppDatabase db) async 
   return {for (final r in rows) r.packId: PaperAccess.fromWire(r.tier)};
 }
 
+/// Installed packs (`subject-year-stream#version`) whose questions this phone
+/// cannot open: its key is gone, usually because the app's data was restored
+/// onto another phone. They have to be downloaded again.
+final unreadablePacksProvider = FutureProvider<Set<String>>((ref) async {
+  ref.watch(studyRevisionProvider);
+  // Without a key at all nothing can be said about any paper.
+  if (await ref.watch(contentProtectionProvider).cipher() == null) return {};
+  final questions = ref.watch(questionRepositoryProvider);
+  final exams = latestVersions(await ref.watch(examRepositoryProvider).getAll());
+  return {
+    for (final exam in exams)
+      if (!await questions.isPackReadable(exam.sourcePackId)) exam.sourcePackId,
+  };
+});
+
 /// Published papers for a query, as the server lists them.
 final publishedPapersProvider = FutureProvider.autoDispose
     .family<List<PublishedPaper>, PublishedPaperQuery>(
@@ -480,13 +498,20 @@ final accountApiProvider = Provider<AccountApi>(
 );
 
 final accountRepositoryProvider = Provider<AccountRepository>(
-  (ref) => AccountRepository(
-    api: ref.watch(accountApiProvider),
-    store: AccountLocalStore(
-      ref.watch(databaseProvider),
-      protection: ref.watch(contentProtectionProvider),
-    ),
-  ),
+  (ref) {
+    var isDisposed = false;
+    ref.onDispose(() => isDisposed = true);
+    return AccountRepository(
+      api: ref.watch(accountApiProvider),
+      store: AccountLocalStore(
+        ref.watch(databaseProvider),
+        protection: ref.watch(contentProtectionProvider),
+      ),
+      onChanged: () {
+        if (!isDisposed) ref.read(accountRevisionProvider.notifier).state++;
+      },
+    );
+  },
 );
 
 final purchaseServiceProvider = Provider<PurchaseService>(
@@ -497,7 +522,8 @@ final purchaseServiceProvider = Provider<PurchaseService>(
   ),
 );
 
-/// Bumped after sign-in, sign-out and every entitlement sync.
+/// Bumped by [AccountRepository] after every change to the stored account or
+/// its access; screens never have to.
 final accountRevisionProvider = StateProvider<int>((ref) => 0);
 
 final accountSummaryProvider = FutureProvider<AccountSummary?>((ref) {

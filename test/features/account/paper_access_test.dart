@@ -17,6 +17,14 @@ void main() {
     });
   });
 
+  test('every tier reads back from the phone as it was written', () {
+    for (final access in PaperAccess.values) {
+      expect(PaperAccess.fromWire(access.wire), access);
+    }
+    expect(PaperAccess.fromWire(null), PaperAccess.open);
+    expect(PaperAccess.fromWire('premium'), PaperAccess.paid);
+  });
+
   group('PaperAccessPolicy', () {
     test('free and open papers download and open without an account', () {
       for (final a in [PaperAccess.open, PaperAccess.trial]) {

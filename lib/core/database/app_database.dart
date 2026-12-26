@@ -51,9 +51,21 @@ class AppDatabase extends _$AppDatabase {
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
-        onCreate: (Migrator m) async {
-          await m.createAll();
-        },
+        // All or nothing, version included: an app killed during its first
+        // launch starts over instead of finding half a database. IF NOT EXISTS
+        // also repairs one left half made by an older version.
+        onCreate: (Migrator m) => transaction(() async {
+          for (final entity in allSchemaEntities) {
+            if (entity is Index) {
+              await customStatement(entity
+                  .createStatementsByDialect[SqlDialect.sqlite]!
+                  .replaceFirst(' INDEX ', ' INDEX IF NOT EXISTS '));
+            } else {
+              await m.create(entity);
+            }
+          }
+          await customStatement('PRAGMA user_version = $schemaVersion');
+        }),
         onUpgrade: (Migrator m, int from, int to) async {
           if (from < 2) {
             await m.createTable(grades);

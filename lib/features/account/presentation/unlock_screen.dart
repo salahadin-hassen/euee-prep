@@ -52,6 +52,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   PurchaseService get _purchases => ref.read(purchaseServiceProvider);
 
   Future<void> _resume() async {
+    _error = null;
     try {
       final id = await _purchases.pendingOrderId();
       if (id != null) await _refresh(id);
@@ -74,6 +75,8 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
       } else if (mounted) {
         setState(() => _error = accountErrorText(e));
       }
+    } catch (e) {
+      if (mounted) setState(() => _error = accountErrorText(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -84,7 +87,6 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
       final order = await _purchases.refresh(id);
       if (!mounted) return;
       setState(() => _order = order);
-      if (order.stage == PurchaseStage.approved) _bumpAccess();
     } on AccountApiException catch (e) {
       // Offline: keep the order; the student can check again later.
       if (mounted) setState(() => _error = accountErrorText(e));
@@ -143,12 +145,6 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     } on AccountApiException catch (e) {
       if (mounted) setState(() => _error = accountErrorText(e));
     }
-    _bumpAccess();
-  }
-
-  void _bumpAccess() {
-    ref.read(accountRevisionProvider.notifier).state++;
-    ref.read(studyRevisionProvider.notifier).state++;
   }
 
   @override

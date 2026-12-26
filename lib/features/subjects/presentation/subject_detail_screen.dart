@@ -269,9 +269,16 @@ class _PaperListState extends ConsumerState<_PaperList> {
             row.availability!.paper.access,
             hasLifetimeAccess: hasAccess,
           );
+    final unreadable =
+        ref.watch(unreadablePacksProvider).valueOrNull ?? const {};
+    bool mustRepair(_PaperRow row) =>
+        row.local != null && unreadable.contains(row.local!.exam.sourcePackId);
     final waiting = [
       for (final row in rows)
-        if (widget.canDownload && row.local == null && !locked(row))
+        if (widget.canDownload &&
+            row.availability != null &&
+            (row.local == null || mustRepair(row)) &&
+            !locked(row))
           row.availability!.paper,
     ];
     final lockedCount = shown.where(locked).length;
@@ -372,7 +379,8 @@ class _PaperListState extends ConsumerState<_PaperList> {
                         ),
                     onUnlock: () => openLifetimeUnlock(context),
                     download: download,
-                    onDownload: widget.canDownload
+                    isUnreadable: mustRepair(row),
+                    onDownload: widget.canDownload && row.availability != null
                         ? () => controller.download(row.availability!.paper)
                         : null,
                     onOpen: () => _showStartSheet(context, ref, row.local!),
@@ -385,7 +393,7 @@ class _PaperListState extends ConsumerState<_PaperList> {
                       onOpenMissing: locked(row)
                           ? () => openLifetimeUnlock(context)
                           : row.local == null
-                              ? !widget.canDownload
+                              ? !widget.canDownload || download.isDownloading
                                   ? () {}
                                   : () =>
                                   controller.download(row.availability!.paper)
@@ -671,6 +679,7 @@ class _PaperCard extends StatelessWidget {
     required this.subjectSlug,
     required this.isLocked,
     required this.updateLocked,
+    required this.isUnreadable,
     required this.onUnlock,
     required this.download,
     required this.onDownload,
@@ -685,6 +694,9 @@ class _PaperCard extends StatelessWidget {
 
   /// The newer version on offer is paid and not unlocked.
   final bool updateLocked;
+
+  /// On the phone, but it cannot be opened here: only a new download helps.
+  final bool isUnreadable;
   final VoidCallback onUnlock;
   final PaperDownloadState download;
 
@@ -720,7 +732,13 @@ class _PaperCard extends StatelessWidget {
                     AppColors.colorTextSecondary,
                     AppColors.colorSurfaceMuted
                   )
-                : local == null
+                : isUnreadable
+                    ? (
+                        'Needs a new download',
+                        AppColors.colorWarning,
+                        AppColors.colorSurfaceMuted,
+                      )
+                    : local == null
                     ? (
                         isFree ? 'Free' : 'Not downloaded',
                         AppColors.colorTextSecondary,
@@ -753,9 +771,13 @@ class _PaperCard extends StatelessWidget {
         isFullWidth: true,
         onPressed: start,
       );
-    } else if (local == null) {
+    } else if (local == null || isUnreadable) {
       action = AppButton(
-        label: isDownloading ? 'Downloading' : 'Download paper',
+        label: isDownloading
+            ? 'Downloading'
+            : isUnreadable
+                ? 'Download again'
+                : 'Download paper',
         icon: Icons.download_rounded,
         variant: AppButtonVariant.tonal,
         isFullWidth: true,
@@ -782,7 +804,7 @@ class _PaperCard extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      onTap: local == null ? null : onOpen,
+      onTap: local == null || isUnreadable ? null : onOpen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

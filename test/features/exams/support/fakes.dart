@@ -91,6 +91,9 @@ class FakeKeyWrapper implements KeyWrapper {
 
   bool available;
   bool lost = false;
+
+  /// This many unwraps fail as if the Keystore were busy, then it answers.
+  int busyUnwraps = 0;
   int wraps = 0;
 
   @override
@@ -103,6 +106,10 @@ class FakeKeyWrapper implements KeyWrapper {
   @override
   Future<Uint8List> unwrap(Uint8List wrapped) async {
     if (!available) throw const KeystoreUnavailableException();
+    if (busyUnwraps > 0) {
+      busyUnwraps--;
+      throw const KeystoreUnavailableException();
+    }
     if (lost || wrapped.isEmpty || wrapped.first != 0x57) {
       throw const KeyUnwrapException();
     }
@@ -161,6 +168,9 @@ class FakeNetworkClient implements NetworkClient {
   final Map<String, HttpResult Function(Map<String, String> headers, Object? body)> routes = {};
   final List<String> sent = [];
 
+  /// The next request to this "METHOD path" is answered once this completes.
+  final Map<String, Future<void>> gates = {};
+
   @override
   Future<HttpResult> send(
     String method,
@@ -169,6 +179,7 @@ class FakeNetworkClient implements NetworkClient {
     Object? jsonBody,
   }) async {
     sent.add('$method ${uri.path}');
+    await gates.remove('$method ${uri.path}');
     final route = routes['$method ${uri.path}'];
     if (route == null) return const HttpResult(404, '{}');
     return route(headers, jsonBody);

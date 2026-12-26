@@ -55,6 +55,7 @@ class _CopyableFieldState extends State<CopyableField> {
 
     return Semantics(
       button: true,
+      onTap: _copy,
       label: widget.semanticLabel ?? defaultSemantics,
       excludeSemantics: true,
       child: InkWell(

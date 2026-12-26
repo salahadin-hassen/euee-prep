@@ -9,6 +9,7 @@ import '../../../core/design/widgets/status_message.dart';
 import '../../../core/design/widgets/subject_icon_tile.dart';
 import '../../../core/providers.dart';
 import '../../account/presentation/unlock_screen.dart';
+import '../../practice/presentation/practice_launcher.dart';
 import '../../progress/domain/models/study_overview.dart';
 import '../data/card_marks_provider.dart';
 import '../data/chapter_index_provider.dart';
@@ -182,6 +183,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     final weak = _weakTopics(
       ref.watch(chapterIndexProvider).valueOrNull,
       deck,
+      overview,
     );
     final plan = planRound(deck, marks, dayOf(DateTime.now()), weak: weak);
     final weakCards = deck.where((c) => weak.contains(c.topicId)).toList();
@@ -302,7 +304,11 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
   }
 
   /// The topics whose past questions the student last answered wrongly.
-  Set<String> _weakTopics(ChapterIndex? index, List<DeckCard> deck) {
+  Set<String> _weakTopics(
+    ChapterIndex? index,
+    List<DeckCard> deck,
+    StudyOverview overview,
+  ) {
     final wrong = {...?overview.mistakesBySubject[subject.id]};
     if (index == null || wrong.isEmpty) return const {};
     final papers = overview.papers.where((p) => p.subject.id == subject.id);
@@ -322,6 +328,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     final weak = _weakTopics(
       await ref.read(chapterIndexProvider.future),
       cards,
+      await currentOverview(ref, overview),
     );
     var isWanted = true;
     while (isWanted) {

@@ -276,7 +276,8 @@ class _FinishedState extends ConsumerState<_Finished> {
   late final Future<List<int>> _questions = _load();
 
   Future<List<int>> _load() async {
-    final papers = widget.overview.papers
+    final papers = (await currentOverview(ref, widget.overview))
+        .papers
         .where((p) => p.subject.id == widget.subject.id)
         .toList();
     final index = await ref.read(chapterIndexProvider.future);

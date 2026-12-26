@@ -13,6 +13,12 @@ enum AccountErrorKind {
   /// The server refused the step (order closed, reference already used);
   /// its message says why.
   conflict,
+
+  /// No such order for this account.
+  notFound,
+
+  /// The idempotency key made an order that is already finished.
+  keyAlreadyUsed,
   server,
 }
 
@@ -219,7 +225,10 @@ class AccountApi {
         401 => on401,
         409 when r.json['reason'] == 'already_owned' =>
           AccountErrorKind.alreadyOwned,
-        409 || 404 => AccountErrorKind.conflict,
+        409 when r.json['reason'] == 'idempotency_conflict' =>
+          AccountErrorKind.keyAlreadyUsed,
+        404 => AccountErrorKind.notFound,
+        409 => AccountErrorKind.conflict,
         429 => AccountErrorKind.tooManyAttempts,
         503 => AccountErrorKind.unavailable,
         _ => AccountErrorKind.server,

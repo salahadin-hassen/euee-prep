@@ -123,21 +123,50 @@ class PaperDownloadState {
 class PaperDownloadController extends Notifier<PaperDownloadState> {
   Set<String> _queued = const {};
 
+  /// The download under way. A second tap on the same paper gets this one.
+  Future<PaperDownloadResult>? _running;
+  String? _runningId;
+
+  /// True for the whole of a "Download all", also between two papers.
+  bool _isBatch = false;
+
   @override
   PaperDownloadState build() => const PaperDownloadState.idle();
 
   /// Downloads [papers] one after another and stops at the first failure.
+  /// Does nothing while another download is under way.
   Future<void> downloadAll(List<PublishedPaper> papers) async {
-    for (var i = 0; i < papers.length; i++) {
-      _queued = {for (final p in papers.skip(i + 1)) p.packVersionId};
-      final result = await download(papers[i]);
-      if (!result.isSuccess) break;
+    if (_isBatch || _running != null) return;
+    _isBatch = true;
+    try {
+      for (var i = 0; i < papers.length; i++) {
+        _queued = {for (final p in papers.skip(i + 1)) p.packVersionId};
+        final result = await _start(papers[i]);
+        if (!result.isSuccess) break;
+      }
+    } finally {
+      _isBatch = false;
+      _queued = const {};
+      state = state.withQueue(const {});
     }
-    _queued = const {};
-    state = state.withQueue(const {});
   }
 
-  Future<PaperDownloadResult> download(PublishedPaper paper) async {
+  /// Null when another paper is being downloaded: this one is not started.
+  Future<PaperDownloadResult?> download(PublishedPaper paper) async {
+    if (_runningId == paper.packVersionId) return _running;
+    if (_isBatch || _running != null) return null;
+    return _start(paper);
+  }
+
+  Future<PaperDownloadResult> _start(PublishedPaper paper) {
+    _runningId = paper.packVersionId;
+    return _running = _download(paper).whenComplete(() {
+      _running = null;
+      _runningId = null;
+    });
+  }
+
+  Future<PaperDownloadResult> _download(PublishedPaper paper) async {
     _show(PaperDownloadState.downloading(paper));
 
     var result = await _attempt(paper);
@@ -211,5 +240,4 @@ Future<void> resyncAccess(Ref ref) async {
   } catch (_) {
     // Offline or signed out: the cache stays as it was.
   }
-  ref.read(accountRevisionProvider.notifier).state++;
 }

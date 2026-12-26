@@ -55,23 +55,30 @@ class AccountLocalStore {
     );
   }
 
+  /// Writes nothing when [isCurrent] says the student has signed out, or in
+  /// again, since the tokens were asked for. It is asked inside the
+  /// transaction, so a sign-out that comes later also clears this row.
   Future<void> saveSession({
     required String userId,
     required String? email,
     required String refreshToken,
+    bool Function()? isCurrent,
   }) async {
     final cipher = await _protection?.cipher();
     final stored =
         cipher == null ? refreshToken : cipher.seal(refreshToken, _context(userId));
-    await _db.into(_db.accountSessions).insertOnConflictUpdate(
-          AccountSessionsCompanion.insert(
-            id: const Value(_row),
-            userId: userId,
-            email: Value(email),
-            refreshToken: stored,
-            signedInAt: DateTime.now().toUtc().toIso8601String(),
-          ),
-        );
+    await _db.transaction(() async {
+      if (!(isCurrent?.call() ?? true)) return;
+      await _db.into(_db.accountSessions).insertOnConflictUpdate(
+            AccountSessionsCompanion.insert(
+              id: const Value(_row),
+              userId: userId,
+              email: Value(email),
+              refreshToken: stored,
+              signedInAt: DateTime.now().toUtc().toIso8601String(),
+            ),
+          );
+    });
   }
 
   /// Forgets the account and every cached entitlement.
@@ -85,10 +92,12 @@ class AccountLocalStore {
   Future<void> replaceEntitlements(
     String userId,
     List<({String productId, String status, String grantedAt, String? revokedAt})>
-        rows,
-  ) {
+        rows, {
+    bool Function()? isCurrent,
+  }) {
     final now = DateTime.now().toUtc().toIso8601String();
     return _db.transaction(() async {
+      if (!(isCurrent?.call() ?? true)) return;
       await _db.delete(_db.accountEntitlements).go();
       for (final r in rows) {
         await _db.into(_db.accountEntitlements).insert(

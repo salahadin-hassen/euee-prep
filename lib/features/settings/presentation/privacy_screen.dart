@@ -13,19 +13,23 @@ class PrivacyScreen extends StatelessWidget {
   static const _sections = [
     (
       'What stays on your phone',
-      'The stream you choose, the papers you download, your answers and '
-          'scores, and a random ID made for this installation are saved on '
-          'your phone. The app does not send them to us. If backup is turned '
-          'on in your Android settings, Google may include them in your own '
-          'phone backup.',
+      'The stream you choose, the papers and notes you download, and your '
+          'answers and scores are saved on your phone. The app does not send '
+          'them to us. If backup is turned on in your Android settings, '
+          'Google may include them in your own phone backup.',
     ),
     (
       'What happens when you go online',
-      'The app connects to the internet only to show the list of papers and '
-          'to download them. Like every website, the companies that host them '
-          'for us (Vercel and Supabase) receive your internet address (IP '
-          'address) and the time of the request. They may keep this in '
-          'technical logs. We do not use it to identify you.',
+      'The app connects to the internet to show the list of papers and '
+          'notes, to download them, to report an error, and, if you choose '
+          'to, to sign in and to unlock every paper. Like every website, the '
+          'companies that host them for us (Vercel and Supabase) receive your '
+          'internet address (IP address) and the time of the request, and may '
+          'keep this in technical logs.\n\n'
+          'With a download the app also sends a random ID made for this '
+          'installation. To stop misuse we may keep which paper or notes were '
+          'downloaded and when, with a scrambled form of that ID and of the '
+          'internet address. We do not use any of this to identify you.',
     ),
     (
       'When something breaks',

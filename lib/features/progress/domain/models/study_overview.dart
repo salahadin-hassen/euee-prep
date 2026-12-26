@@ -87,6 +87,32 @@ class StudyWeek {
   double? get accuracy => answered < minAnswers ? null : correct / answered;
 }
 
+/// Where the current run of a paper begins among its stored answers.
+///
+/// Normally the id of the last answer before it: ids only grow, whatever the
+/// phone's clock does. Runs started by older versions of the app noted the
+/// time instead, and are still compared by it.
+class RunStart {
+  const RunStart.after(int attemptId)
+      : _attemptId = attemptId,
+        _time = null;
+  const RunStart.at(String time)
+      : _attemptId = null,
+        _time = time;
+
+  factory RunStart.fromJson(Object value) =>
+      value is int ? RunStart.after(value) : RunStart.at(value as String);
+
+  final int? _attemptId;
+  final String? _time;
+
+  bool includes(Attempt attempt) => _attemptId == null
+      ? attempt.attemptedAt.compareTo(_time!) >= 0
+      : attempt.id > _attemptId;
+
+  Object toJson() => _attemptId ?? _time!;
+}
+
 /// Everything Home, Subjects and Progress say about one stream, worked out
 /// from the exam and attempt rows each time and never stored.
 class StudyOverview {
@@ -107,7 +133,7 @@ class StudyOverview {
     required List<Subject> subjects,
     required List<Exam> exams,
     required List<Attempt> attempts,
-    Map<int, String> runStarts = const {},
+    Map<int, RunStart> runStarts = const {},
     VersionAliases aliases = VersionAliases.none,
   }) {
     final subjectById = {for (final s in subjects) s.id: s};
@@ -127,7 +153,7 @@ class StudyOverview {
       if (givenExamId == null) continue;
       final examId = aliases.exam(givenExamId);
       final start = runStarts[examId] ?? runStarts[givenExamId];
-      if (start != null && attempt.attemptedAt.compareTo(start) < 0) continue;
+      if (start != null && !start.includes(attempt)) continue;
       currentByExam.putIfAbsent(examId, () => {})[questionId] = attempt;
     }
 

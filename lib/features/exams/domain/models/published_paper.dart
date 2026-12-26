@@ -29,8 +29,11 @@ enum PaperAccess {
   /// The stored form, as written to the local tier table.
   String get wire => name;
 
-  static PaperAccess fromWire(String? value) =>
-      value == null ? PaperAccess.open : fromCatalog(value);
+  /// Reads back what [wire] wrote. Not the same as [fromCatalog]: 'open' is
+  /// never sent by the server but is stored here, and must stay open.
+  static PaperAccess fromWire(String? value) => value == null
+      ? PaperAccess.open
+      : values.asNameMap()[value] ?? PaperAccess.paid;
 }
 
 class PublishedPaper {

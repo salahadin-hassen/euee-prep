@@ -124,6 +124,25 @@ void main() {
     expect(find.text('Ask 33'), findsOneWidget);
   });
 
+  testWidgets('a jump after scrolling lands on, and saves, the question picked',
+      (tester) async {
+    await pump(tester, mode: PracticeMode.exam);
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
+      await tester.pumpAndSettle();
+    }
+    expect(find.bySemanticsLabel(RegExp('Question 1 of 40,')), findsNothing);
+
+    await tester.tap(find.byTooltip('Question navigator'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('33'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ask 33'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Question 33 of 40,')), findsOneWidget);
+    final draft = await container.read(studyStoreProvider).examDraft();
+    expect(draft!.currentIndex, 32);
+  });
+
   testWidgets('practice shows the explanation in place and stores the answer',
       (tester) async {
     await pump(tester);

@@ -35,19 +35,29 @@ class AccountRepository {
     required AccountApi api,
     required AccountLocalStore store,
     DateTime Function()? now,
+    void Function()? onChanged,
   })  : _api = api,
         _store = store,
+        _onChanged = onChanged,
         _now = now ?? DateTime.now;
 
   final AccountApi _api;
   final AccountLocalStore _store;
   final DateTime Function() _now;
 
+  /// Called after the stored account or its access was written, so screens
+  /// update even when the one that asked has been closed.
+  final void Function()? _onChanged;
+
   String? _accessToken;
   String? _accessUserId;
   DateTime? _accessExpiry;
   bool _refreshRejected = false;
-  Future<String?>? _refreshing;
+  Future<String>? _refreshing;
+
+  /// Goes up at every sign-in and sign-out. An answer that was asked for under
+  /// an older number belongs to a session that has ended and is dropped.
+  int _generation = 0;
 
   Future<AccountSummary?> current() async {
     final session = await _store.session();
@@ -76,58 +86,101 @@ class AccountRepository {
   /// Signing in as someone else replaces the previous account and its access.
   Future<AccountSummary> signIn(String email, String phone, String code) async {
     final tokens = await _api.verifyCode(email.trim(), phone, code.trim());
+    final generation = _startGeneration();
     final previous = await _store.session();
     if (previous != null && previous.userId != tokens.userId) {
       await _store.clear();
     }
-    await _adopt(tokens);
+    await _adopt(tokens, generation);
+    _onChanged?.call();
     try {
       await syncEntitlements();
     } on AccountApiException {
       // Signed in, but access could not be read yet: the account screen
       // offers "Check again".
     }
-    return (await current())!;
+    return await current() ??
+        (throw const AccountApiException(AccountErrorKind.sessionExpired));
   }
 
   Future<void> signOut() async {
+    _startGeneration();
+    await _store.clear();
+    _onChanged?.call();
+  }
+
+  int _startGeneration() {
     _forgetToken();
     _refreshRejected = false;
-    await _store.clear();
+    _refreshing = null;
+    return ++_generation;
   }
 
   /// A valid access token, refreshing it when needed; null when signed out,
-  /// offline, or the session can no longer be refreshed.
+  /// offline, or the session can no longer be refreshed. For requests that
+  /// also work without one; see [requireToken].
   Future<String?> accessToken() async {
-    final session = await _store.session();
-    if (session == null) return null;
-    final expiry = _accessExpiry;
-    if (_accessToken != null &&
-        _accessUserId == session.userId &&
-        expiry != null &&
-        _now().isBefore(expiry)) {
-      return _accessToken;
-    }
-    final token = session.refreshToken;
-    if (token == null || _refreshRejected) return null;
-    return _refreshing ??= _refresh(token).whenComplete(() => _refreshing = null);
-  }
-
-  Future<String?> _refresh(String refreshToken) async {
     try {
-      final tokens = await _api.refresh(refreshToken);
-      await _adopt(tokens);
-      return tokens.accessToken;
-    } on AccountApiException catch (e) {
-      if (e.kind == AccountErrorKind.sessionExpired ||
-          e.kind == AccountErrorKind.invalidInput) {
-        _refreshRejected = true;
-      }
+      return await requireToken();
+    } on AccountApiException {
       return null;
     }
   }
 
-  Future<void> _adopt(SessionTokens tokens) async {
+  /// A valid access token. Throws [AccountApiException]: sessionExpired only
+  /// when the student really has to sign in, and the actual reason (offline,
+  /// too many attempts, server trouble) when trying again later is enough.
+  Future<String> requireToken() async {
+    final session = await _store.session();
+    final expiry = _accessExpiry;
+    final cached = _accessToken;
+    if (session != null &&
+        cached != null &&
+        _accessUserId == session.userId &&
+        expiry != null &&
+        _now().isBefore(expiry)) {
+      return cached;
+    }
+    final token = session?.refreshToken;
+    if (token == null || _refreshRejected) {
+      throw const AccountApiException(AccountErrorKind.sessionExpired);
+    }
+    final running = _refreshing;
+    if (running != null) return running;
+    late final Future<String> started;
+    started = _refresh(token, _generation).whenComplete(() {
+      if (identical(_refreshing, started)) _refreshing = null;
+    });
+    return _refreshing = started;
+  }
+
+  Future<String> _refresh(String refreshToken, int generation) async {
+    final SessionTokens tokens;
+    try {
+      tokens = await _api.refresh(refreshToken);
+    } on AccountApiException catch (e) {
+      final isRejected = e.kind == AccountErrorKind.sessionExpired ||
+          e.kind == AccountErrorKind.invalidInput;
+      if (e.kind == AccountErrorKind.unavailable) {
+        // "Unavailable" is worded for buying; here the server is just down.
+        throw const AccountApiException(AccountErrorKind.server);
+      }
+      if (!isRejected) rethrow;
+      if (generation == _generation) {
+        _refreshRejected = true;
+        _onChanged?.call();
+      }
+      throw const AccountApiException(AccountErrorKind.sessionExpired);
+    }
+    if (generation == _generation) await _adopt(tokens, generation);
+    // Signed out, or in as someone else, while waiting.
+    if (generation != _generation) {
+      throw const AccountApiException(AccountErrorKind.sessionExpired);
+    }
+    return tokens.accessToken;
+  }
+
+  Future<void> _adopt(SessionTokens tokens, int generation) async {
     _refreshRejected = false;
     _accessToken = tokens.accessToken;
     _accessUserId = tokens.userId;
@@ -138,6 +191,7 @@ class AccountRepository {
       userId: tokens.userId,
       email: tokens.email,
       refreshToken: tokens.refreshToken,
+      isCurrent: () => generation == _generation,
     );
   }
 
@@ -151,28 +205,34 @@ class AccountRepository {
   /// whether it has the lifetime unlock. Throws [AccountApiException] when the
   /// server cannot be asked (the cache is then left as it was).
   Future<bool> syncEntitlements() async {
+    final generation = _generation;
     final session = await _store.session();
     if (session == null) return false;
-    final token = await accessToken();
-    if (token == null) {
-      throw const AccountApiException(AccountErrorKind.sessionExpired);
-    }
+    final token = await requireToken();
     final List<RemoteEntitlement> remote;
     try {
       remote = await _api.entitlements(token);
     } on AccountApiException catch (e) {
-      if (e.kind == AccountErrorKind.sessionExpired) _forgetToken();
+      if (e.kind == AccountErrorKind.sessionExpired &&
+          generation == _generation) {
+        _forgetToken();
+      }
       rethrow;
     }
-    await _store.replaceEntitlements(session.userId, [
-      for (final e in remote)
-        (
-          productId: e.productId,
-          status: e.status,
-          grantedAt: e.grantedAt,
-          revokedAt: e.revokedAt,
-        ),
-    ]);
-    return _store.hasActive(session.userId, lifetimeProductId);
+    await _store.replaceEntitlements(
+      session.userId,
+      [
+        for (final e in remote)
+          (
+            productId: e.productId,
+            status: e.status,
+            grantedAt: e.grantedAt,
+            revokedAt: e.revokedAt,
+          ),
+      ],
+      isCurrent: () => generation == _generation,
+    );
+    if (generation == _generation) _onChanged?.call();
+    return hasLifetimeAccess();
   }
 }

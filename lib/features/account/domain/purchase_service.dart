@@ -64,70 +64,95 @@ class PurchaseService {
   final AppDatabase _db;
   final Random _random;
 
-  static const String _keySetting = 'purchase_idempotency_key';
-  static const String _orderSetting = 'purchase_order_id';
+  // One pair per account: an order, and the key that made it, mean nothing to
+  // another student signing in on the same phone.
+  static String _keySetting(String userId) => 'purchase_idempotency_key:$userId';
+  static String _orderSetting(String userId) => 'purchase_order_id:$userId';
 
   Future<ProductOffer> offer() => _api.product();
 
-  /// The order this phone started and has not seen closed, if any.
-  Future<String?> pendingOrderId() => _db.getSetting(_orderSetting);
-
-  Future<String> _token() async {
-    final token = await _account.accessToken();
-    if (token == null) {
-      throw const AccountApiException(AccountErrorKind.sessionExpired);
-    }
-    return token;
+  /// The order this account started on this phone and has not seen closed.
+  Future<String?> pendingOrderId() async {
+    final userId = await _userId();
+    return userId == null ? null : _db.getSetting(_orderSetting(userId));
   }
+
+  Future<String?> _userId() async => (await _account.current())?.userId;
+
+  Future<String> _requireUserId() async =>
+      await _userId() ??
+      (throw const AccountApiException(AccountErrorKind.sessionExpired));
 
   /// Creates the order, or returns the one already open: tapping "Buy" twice,
   /// or retrying after a dropped connection, never makes two orders.
   Future<PurchaseOrder> start() async {
-    final token = await _token();
-    var key = await _db.getSetting(_keySetting);
-    if (key == null) {
-      key = _newKey();
-      await _db.setSetting(_keySetting, key);
+    final userId = await _requireUserId();
+    final token = await _account.requireToken();
+    PurchaseOrder order;
+    try {
+      order = await _api.createPurchase(token, await _savedKey(userId));
+    } on AccountApiException catch (e) {
+      if (e.kind != AccountErrorKind.keyAlreadyUsed) rethrow;
+      // The order this key made was finished elsewhere, on another phone or
+      // by an administrator. A fresh key starts the next one.
+      await _forgetOrder(userId);
+      order = await _api.createPurchase(token, await _savedKey(userId));
     }
-    final order = await _api.createPurchase(token, key);
-    await _db.setSetting(_orderSetting, order.orderId);
+    await _db.setSetting(_orderSetting(userId), order.orderId);
     return order;
+  }
+
+  Future<String> _savedKey(String userId) async {
+    final saved = await _db.getSetting(_keySetting(userId));
+    if (saved != null) return saved;
+    final key = _newKey();
+    await _db.setSetting(_keySetting(userId), key);
+    return key;
   }
 
   /// Reads the order from the server. Once it is closed this phone forgets
   /// it; an approved order refreshes access from the server.
   Future<PurchaseOrder> refresh(String orderId) async {
-    final order = await _api.order(await _token(), orderId);
-    await _settle(order);
+    final userId = await _requireUserId();
+    final PurchaseOrder order;
+    try {
+      order = await _api.order(await _account.requireToken(), orderId);
+    } on AccountApiException catch (e) {
+      if (e.kind == AccountErrorKind.notFound) await _forgetOrder(userId);
+      rethrow;
+    }
+    await _settle(userId, order);
     return order;
   }
 
   /// Reports the transfer. The order becomes "submitted"; nothing unlocks.
   Future<PurchaseOrder> submit(String orderId, PaymentReport report) async {
-    final order = await _api.submitPayment(await _token(), orderId, report);
-    await _settle(order);
+    final userId = await _requireUserId();
+    final order = await _api.submitPayment(
+        await _account.requireToken(), orderId, report);
+    await _settle(userId, order);
     return order;
   }
 
   /// Cancels an order that has not been paid.
   Future<void> cancel(String orderId) async {
-    await _api.cancel(await _token(), orderId);
-    await _forgetOrder();
+    final userId = await _requireUserId();
+    await _api.cancel(await _account.requireToken(), orderId);
+    await _forgetOrder(userId);
   }
 
-  Future<void> _settle(PurchaseOrder order) async {
+  Future<void> _settle(String userId, PurchaseOrder order) async {
     if (!order.isClosed) return;
-    await _forgetOrder();
+    await _forgetOrder(userId);
     if (order.stage == PurchaseStage.approved) {
       await _account.syncEntitlements();
     }
   }
 
-  Future<void> _forgetOrder() => _db.transaction(() async {
-        await (_db.delete(_db.settings)
-              ..where((s) => s.key.isIn([_keySetting, _orderSetting])))
-            .go();
-      });
+  Future<void> _forgetOrder(String userId) => (_db.delete(_db.settings)
+        ..where(
+            (s) => s.key.isIn([_keySetting(userId), _orderSetting(userId)])))
+      .go();
 
   String _newKey() {
     const hex = '0123456789abcdef';
