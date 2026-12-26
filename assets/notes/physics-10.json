@@ -3,32 +3,38 @@
   {
    "unit": 1,
    "title": "Vector Quantities",
-   "asked": 7
+   "asked": 7,
+   "card_count": 10
   },
   {
    "unit": 2,
    "title": "Uniformly Accelerated Motion",
-   "asked": 11
+   "asked": 11,
+   "card_count": 13
   },
   {
    "unit": 3,
    "title": "Elasticity and Static Equilibrium of Rigid Body",
-   "asked": 7
+   "asked": 7,
+   "card_count": 15
   },
   {
    "unit": 4,
    "title": "Static and Current Electricity",
-   "asked": 13
+   "asked": 13,
+   "card_count": 24
   },
   {
    "unit": 5,
    "title": "Magnetism",
-   "asked": 5
+   "asked": 5,
+   "card_count": 14
   },
   {
    "unit": 6,
    "title": "Electromagnetic Waves and Geometrical Optics",
-   "asked": 12
+   "asked": 12,
+   "card_count": 20
   }
  ]
 }
