@@ -450,35 +450,442 @@
       }
      ]
     }
+   ],
+   "asked": 34,
+   "map": [
+    {
+     "title": "Inside the earth",
+     "section": 1,
+     "asked": {
+      "geography-2014-social_science": [
+       44
+      ],
+      "geography-2015-social_science": [
+       38
+      ],
+      "geography-2016-social_science": [
+       1
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Crust",
+       "fact": "thinnest, solid",
+       "text": "Under continents: granite, thick and light. Under oceans: basalt, thin and heavy.",
+       "careful": "Thick goes with granite, never thin."
+      },
+      {
+       "cue": "Mantle",
+       "fact": "largest volume, flows slowly",
+       "text": "Its currents carry the plates."
+      },
+      {
+       "cue": "Outer core",
+       "fact": "liquid iron and nickel",
+       "text": "Makes the magnetic field."
+      },
+      {
+       "cue": "Inner core",
+       "fact": "hottest, yet solid",
+       "text": "Enormous pressure keeps it from melting. It is about as hot as the sun's surface."
+      },
+      {
+       "cue": "Lithosphere",
+       "fact": "crust and the solid top of the mantle",
+       "text": "Broken into plates. Mines take their ores from it."
+      },
+      {
+       "cue": "Asthenosphere",
+       "fact": "soft, hot layer just below",
+       "text": "The plates move over it."
+      }
+     ],
+     "text": "Four layers. Ask for each: solid or liquid?"
+    },
+    {
+     "title": "Drift and plates",
+     "section": 2,
+     "asked": {
+      "geography-2015-social_science": [
+       39
+      ],
+      "geography-2016-social_science": [
+       59,
+       60
+      ],
+      "geography-2017-social_science": [
+       33,
+       34
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Pangaea's two halves",
+       "fact": "Laurasia north, Gondwanaland south",
+       "text": "L comes from the lands of the north: North America, Europe, most of Asia."
+      },
+      {
+       "cue": "Why Wegener was refused",
+       "fact": "no direct proof, no known force",
+       "text": "! His evidence was good, but it was only indirect. Sea-floor spreading brought the answer."
+      },
+      {
+       "cue": "Divergent",
+       "fact": "apart: ridges, rift valleys, new crust",
+       "text": "East African Rift."
+      },
+      {
+       "cue": "Convergent",
+       "fact": "together: trenches, mountains, volcanoes",
+       "text": "Crust is destroyed or crumpled."
+      },
+      {
+       "cue": "Transform",
+       "fact": "sideways: earthquakes, no new crust",
+       "text": "Nothing is made and nothing destroyed."
+      },
+      {
+       "cue": "Ocean meets continent",
+       "fact": "the ocean plate sinks: the Andes",
+       "text": "Heavy basalt goes under light granite: **subduction**."
+      },
+      {
+       "cue": "Ocean meets ocean",
+       "fact": "trench and a curve of volcanic islands",
+       "text": "Look for island names."
+      },
+      {
+       "cue": "Continent meets continent",
+       "fact": "both light, so they crumple: Himalayas",
+       "text": "! India lies on its own plate, not on the Eurasian one."
+      }
+     ],
+     "text": "Apart, together, or past each other: that decides everything."
+    },
+    {
+     "title": "Folding and faulting",
+     "section": 3,
+     "asked": {
+      "geography-2014-social_science": [
+       56
+      ],
+      "geography-2015-social_science": [
+       58
+      ],
+      "geography-2016-social_science": [
+       3
+      ],
+      "geography-2017-social_science": [
+       19,
+       89
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Folding",
+       "fact": "rock bends when pushed from both sides",
+       "text": "Up: **anticline**. Down: **syncline**."
+      },
+      {
+       "cue": "Fold mountains",
+       "fact": "Himalayas, Alps, Andes, Atlas",
+       "text": "Africa's own example is in the north-west."
+      },
+      {
+       "cue": "Pulling apart",
+       "fact": "normal fault, block slides down",
+       "text": "! Tension and normal belong together. This pair is asked again and again."
+      },
+      {
+       "cue": "Pushing together",
+       "fact": "reverse fault, block goes up",
+       "text": "The same push also makes folds."
+      },
+      {
+       "cue": "Sliding sideways",
+       "fact": "strike-slip fault",
+       "text": "Shearing force."
+      },
+      {
+       "cue": "Horst, graben",
+       "fact": "block left high, block dropped",
+       "text": "The Ethiopian Rift is a graben."
+      }
+     ],
+     "text": "Bend or break? Push or pull?"
+    },
+    {
+     "title": "Volcanoes",
+     "section": 4,
+     "asked": {
+      "geography-2014-social_science": [
+       57
+      ],
+      "geography-2016-social_science": [
+       2
+      ],
+      "geography-2017-social_science": [
+       18
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Magma or lava?",
+       "fact": "below the ground; at the surface",
+       "text": "The same melted rock."
+      },
+      {
+       "cue": "Batholith",
+       "fact": "very large mass, deep down",
+       "text": "Cooled before it reached the surface."
+      },
+      {
+       "cue": "Dike or sill?",
+       "fact": "upright across layers; flat between them",
+       "text": "! A sill lies like a window sill."
+      },
+      {
+       "cue": "Laccolith",
+       "fact": "dome that lifts the layers above",
+       "text": "Also cooled below."
+      },
+      {
+       "cue": "Caldera",
+       "fact": "wide hollow where the top fell in",
+       "text": "Much larger than a crater. Both are on the surface."
+      },
+      {
+       "cue": "Lava plateau",
+       "fact": "Ethiopian Highlands",
+       "text": "Many flows, one above the other."
+      }
+     ],
+     "text": "Did it cool below the ground or on top?"
+    },
+    {
+     "title": "Earthquakes",
+     "section": 4,
+     "asked": {
+      "geography-2016-social_science": [
+       62
+      ],
+      "geography-2017-social_science": [
+       20,
+       90
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Focus and epicentre",
+       "fact": "where it breaks; the point above",
+       "text": "The epicentre is on the surface."
+      },
+      {
+       "cue": "One step up on the Richter scale",
+       "fact": "waves ten times larger",
+       "text": "Two steps: a hundred times."
+      },
+      {
+       "cue": "Magnitude below 3.5",
+       "fact": "recorded, seldom felt",
+       "text": "Real damage begins at about 5.5."
+      },
+      {
+       "cue": "Ring of Fire",
+       "fact": "belt around the Pacific Ocean",
+       "text": "Ask: does the country have a Pacific coast? Chile, Mexico, the Philippines."
+      },
+      {
+       "cue": "Ethiopia's volcanoes",
+       "fact": "East African Rift",
+       "text": "! No African country belongs to the Ring of Fire."
+      }
+     ],
+     "text": "Where it breaks, where we feel it, how strong it is."
+    },
+    {
+     "title": "Rocks",
+     "section": 5,
+     "asked": {
+      "geography-2014-social_science": [
+       73
+      ],
+      "geography-2015-social_science": [
+       9
+      ],
+      "geography-2016-social_science": [
+       21
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Igneous",
+       "fact": "melted rock cooled",
+       "text": "Granite, basalt."
+      },
+      {
+       "cue": "Large or tiny crystals?",
+       "fact": "cooled slowly below; fast at the surface",
+       "text": "Time lets crystals grow: granite against basalt."
+      },
+      {
+       "cue": "Sedimentary",
+       "fact": "pieces pressed and glued",
+       "text": "Sandstone, limestone, shale. Fossils, coal and oil are found here."
+      },
+      {
+       "cue": "Metamorphic",
+       "fact": "changed by heat and pressure",
+       "text": "! It can come from any rock, igneous too. It does not melt."
+      },
+      {
+       "cue": "Marble; slate; quartzite",
+       "fact": "from limestone; shale; sandstone",
+       "text": "Learn the three pairs."
+      }
+     ],
+     "text": "Three birthplaces: fire, layers, change."
+    },
+    {
+     "title": "Weathering and mass wasting",
+     "section": 6,
+     "asked": {
+      "geography-2014-social_science": [
+       58
+      ],
+      "geography-2016-social_science": [
+       61
+      ],
+      "geography-2017-social_science": [
+       21,
+       35,
+       88
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Physical weathering",
+       "fact": "smaller pieces, same rock",
+       "text": "Heat and cold, frost, roots."
+      },
+      {
+       "cue": "Chemical weathering",
+       "fact": "the minerals become something else",
+       "text": "Limestone dissolves, iron rusts."
+      },
+      {
+       "cue": "Fastest where hot and wet",
+       "fact": "chemical weathering",
+       "text": "Water does the work."
+      },
+      {
+       "cue": "Plants work in both ways",
+       "fact": "roots split, acids dissolve",
+       "text": "If a question says \"both\", think of living things."
+      },
+      {
+       "cue": "Mass wasting",
+       "fact": "rock and soil move down by their own weight",
+       "text": "! Rain only helps. The force is gravity."
+      },
+      {
+       "cue": "Slow or fast?",
+       "fact": "creep; landslide, mudflow, rock fall",
+       "text": "Cutting trees or slopes makes it more likely."
+      }
+     ],
+     "text": "Weathering stays in place. Mass wasting slides."
+    },
+    {
+     "title": "Erosion and deposition",
+     "section": 7,
+     "asked": {
+      "geography-2014-social_science": [
+       59
+      ],
+      "geography-2015-social_science": [
+       56,
+       59,
+       60
+      ],
+      "geography-2016-social_science": [
+       4
+      ],
+      "geography-2017-social_science": [
+       71,
+       87
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Sheet, rill, gully",
+       "fact": "thin wide layer, small cuts, deep cuts",
+       "text": "The order in which a bad slope gets worse."
+      },
+      {
+       "cue": "Wind",
+       "fact": "barchan, seif, loess; mushroom rock",
+       "text": "A **barchan** is shaped like a new moon. Its horns point where the wind goes."
+      },
+      {
+       "cue": "Waves",
+       "fact": "cliff, arch, stack; beach, spit, lagoon",
+       "text": "The first three are cut, the last three are built."
+      },
+      {
+       "cue": "Lagoon",
+       "fact": "salt water behind a bank of sand",
+       "text": "! A delta is made by a river, a lagoon by waves."
+      },
+      {
+       "cue": "River",
+       "fact": "V valley, gorge; flood plain, delta",
+       "text": "Ice cuts a U valley."
+      },
+      {
+       "cue": "River capture",
+       "fact": "the stronger one takes the water of the other",
+       "text": "The sharp bend left behind is the **elbow**."
+      }
+     ],
+     "text": "The most asked topic: match agent and landform."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Climate Change"
+   "title": "Climate Change",
+   "asked": 16
   },
   {
    "unit": 3,
-   "title": "Management of Conflict Over Resources"
+   "title": "Management of Conflict Over Resources",
+   "asked": 15
   },
   {
    "unit": 4,
-   "title": "Population Policies, Programs and the Environment"
+   "title": "Population Policies, Programs and the Environment",
+   "asked": 16
   },
   {
    "unit": 5,
-   "title": "Challenges of Economic Development"
+   "title": "Challenges of Economic Development",
+   "asked": 21
   },
   {
    "unit": 6,
-   "title": "Solutions to Environmental and Sustainability Problems"
+   "title": "Solutions to Environmental and Sustainability Problems",
+   "asked": 8
   },
   {
    "unit": 7,
-   "title": "Contemporary Global Geographic Issues and Public Concerns"
+   "title": "Contemporary Global Geographic Issues and Public Concerns",
+   "asked": 5
   },
   {
    "unit": 8,
-   "title": "Geographical Enquiry and Map Making"
+   "title": "Geographical Enquiry and Map Making",
+   "asked": 15
   }
  ]
 }

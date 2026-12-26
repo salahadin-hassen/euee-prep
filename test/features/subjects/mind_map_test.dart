@@ -317,6 +317,6 @@ void main() {
         }
       }
     }
-    expect(maps, greaterThanOrEqualTo(100));
+    expect(maps, greaterThanOrEqualTo(132));
   });
 }

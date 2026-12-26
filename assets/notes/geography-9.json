@@ -378,35 +378,311 @@
       }
      ]
     }
+   ],
+   "asked": 16,
+   "map": [
+    {
+     "title": "Geography and its branches",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "The word geography",
+       "fact": "writing about the earth",
+       "text": "From Greek. **Eratosthenes** used it first."
+      },
+      {
+       "cue": "Physical geography",
+       "fact": "nature: climate, landforms, soils",
+       "text": "Geomorphology is the study of landforms, climatology of climate."
+      },
+      {
+       "cue": "Human geography",
+       "fact": "people: population, towns, economy",
+       "text": "Rivers are physical, but a dam on a river is a human matter."
+      }
+     ],
+     "text": "Where things are, why they are there, and how people and nature act on each other."
+    },
+    {
+     "title": "Where Ethiopia lies",
+     "section": 2,
+     "asked": {
+      "geography-2014-social_science": [
+       27,
+       29,
+       102
+      ],
+      "geography-2015-social_science": [
+       84
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Absolute location",
+       "fact": "latitude 3° to 15° N, longitude 33° to 48° E",
+       "text": "Numbers only. So it lies in the northern **and** the eastern hemisphere."
+      },
+      {
+       "cue": "Vicinal location",
+       "fact": "named by the neighbour countries",
+       "text": "\"East of Sudan\". Think of **vicinity**, the area near you."
+      },
+      {
+       "cue": "Strategic location",
+       "fact": "named by larger lands and seas",
+       "text": "\"South of Europe, near the Red Sea.\"",
+       "careful": "If a neighbour country is named, it is vicinal, not strategic."
+      },
+      {
+       "cue": "Horn of Africa",
+       "fact": "Ethiopia, Eritrea, Djibouti, Somalia",
+       "text": "Red Sea and Gulf of Aden in the northeast, Indian Ocean in the east, Sudan in the west, Kenya in the south."
+      },
+      {
+       "cue": "Good side of the position",
+       "fact": "close to the Middle East, Europe and Asia",
+       "text": "This helps trade and air travel, although there is no coast."
+      },
+      {
+       "cue": "Longest and shortest border",
+       "fact": "Somalia; Djibouti",
+       "text": "Six neighbours: Eritrea, Djibouti, Somalia, Kenya, South Sudan, Sudan."
+      },
+      {
+       "cue": "Time from longitude",
+       "fact": "15° is one hour",
+       "text": "45° E gives 3 hours ahead of Greenwich."
+      }
+     ],
+     "text": "One position, three ways to say it. The exam asks which way a sentence uses."
+    },
+    {
+     "title": "Size and shape",
+     "section": 3,
+     "asked": {
+      "geography-2014-social_science": [
+       30
+      ],
+      "geography-2015-social_science": [
+       85
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Area of Ethiopia",
+       "fact": "about 1.1 million km²",
+       "text": "Tenth in Africa, first in the Horn."
+      },
+      {
+       "cue": "Large country: good",
+       "fact": "many climates, crops and minerals",
+       "text": "Also much farmland and many peoples."
+      },
+      {
+       "cue": "Large country: hard",
+       "fact": "long borders, costly roads and services",
+       "text": "Far places are hard to reach and to govern."
+      },
+      {
+       "cue": "Shape of Ethiopia",
+       "fact": "compact: nearly round",
+       "text": "A short border for its area makes defence, government and trade inside the country easier."
+      },
+      {
+       "cue": "Elongated",
+       "fact": "long and narrow: Malawi, Chile",
+       "text": "Fragmented: in pieces, like Indonesia."
+      },
+      {
+       "cue": "Perforated",
+       "fact": "another country inside it: South Africa",
+       "text": "The hole is Lesotho. Protruded: a long arm, like Namibia."
+      }
+     ],
+     "text": "Size and shape decide how easily a country is governed and defended."
+    },
+    {
+     "title": "Geological eras",
+     "section": 4,
+     "asked": {
+      "geography-2014-social_science": [
+       31
+      ],
+      "geography-2015-social_science": [
+       23,
+       86
+      ],
+      "geography-2016-social_science": [
+       19
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Precambrian",
+       "fact": "oldest rocks; mountains worn down",
+       "text": "Basement rock lies under all the others and holds gold. The longest era."
+      },
+      {
+       "cue": "Palaeozoic",
+       "fact": "long erosion to a plain; first sea animals",
+       "text": "The animals had no backbone. Almost no new rock formed in Ethiopia."
+      },
+      {
+       "cue": "Mesozoic",
+       "fact": "the sea came in and went out",
+       "text": "It left sedimentary rocks. Reptiles ruled the land."
+      },
+      {
+       "cue": "Cenozoic",
+       "fact": "uplift, lava, Rift Valley",
+       "text": "The highlands and the landscape of today.",
+       "careful": "Everything you can see now, plateaus, volcanoes and rift, is Cenozoic."
+      },
+      {
+       "cue": "Mesozoic rocks, from the bottom",
+       "fact": "Adigrat sandstone, Hintalo limestone, Upper sandstone",
+       "text": "Limestone is in the middle, when the sea was deepest."
+      },
+      {
+       "cue": "Peneplanation",
+       "fact": "wearing the land down nearly to a plain",
+       "text": "Denudation is the wearing down itself."
+      },
+      {
+       "cue": "Trappean lavas",
+       "fact": "lava floods that built the highlands",
+       "text": "Tertiary. The younger volcanoes, such as Erta Ale, are Quaternary."
+      }
+     ],
+     "text": "Four eras, one main event each. Learn them in order: old rock, plain, sea, uplift."
+    },
+    {
+     "title": "Highlands",
+     "section": 5,
+     "asked": {
+      "geography-2014-social_science": [
+       32,
+       33
+      ],
+      "geography-2017-social_science": [
+       27
+      ]
+     },
+     "facts": [
+      {
+       "cue": "What divides the highlands?",
+       "fact": "the Rift Valley",
+       "text": "Western highlands on one side, southeastern on the other."
+      },
+      {
+       "cue": "Shewa Plateau",
+       "fact": "parts the waters of Abbay, Awash and Omo",
+       "text": "It stands in the centre, so rain runs from it to three basins."
+      },
+      {
+       "cue": "Tigray Plateau",
+       "fact": "Mount Tsibet",
+       "text": "Do not mix it with the North Central Massif: Ras Dashen, Guna and Choke."
+      },
+      {
+       "cue": "Southwestern Highlands",
+       "fact": "Mount Gughe",
+       "text": "The wettest part of the country."
+      },
+      {
+       "cue": "Arsi, Bale, Sidama",
+       "fact": "Tullu Dimtu, Batu, Kaka",
+       "text": "Hararghe has Gara Muleta."
+      },
+      {
+       "cue": "Highest point",
+       "fact": "Ras Dashen, about 4,600 m",
+       "text": "More than half of the country lies above 1,000 m: the \"Roof of Eastern Africa\"."
+      }
+     ],
+     "text": "The Rift Valley cuts the high land into two halves. Put each mountain in its half."
+    },
+    {
+     "title": "Lowlands",
+     "section": 5,
+     "asked": {
+      "geography-2015-social_science": [
+       1
+      ],
+      "geography-2016-social_science": [
+       11
+      ],
+      "geography-2017-social_science": [
+       28
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Where are the lowlands?",
+       "fact": "around the edges of the country",
+       "text": "The highlands fill the middle.",
+       "careful": "The Rift is low too, but it runs through the middle."
+      },
+      {
+       "cue": "Lowest point",
+       "fact": "Kobar Sink, about 116 m below sea level",
+       "text": "In the Danakil, in the north of the Rift."
+      },
+      {
+       "cue": "Western lowlands, north to south",
+       "fact": "Tekeze, Abbay, Baro-Akobo, Omo-Ghibe",
+       "text": "They follow the big rivers."
+      },
+      {
+       "cue": "Southeastern lowlands",
+       "fact": "Ogaden and Borena",
+       "text": "Wide, dry and used by herders."
+      },
+      {
+       "cue": "Parts of the Rift Valley",
+       "fact": "Afar, main rift with lakes, Chew Bahir",
+       "text": "Wide in the north, narrow in the middle."
+      }
+     ],
+     "text": "Picture a high centre with a low rim around it."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Climate of Ethiopia"
+   "title": "Climate of Ethiopia",
+   "asked": 12
   },
   {
    "unit": 3,
-   "title": "Natural Resource Base of Ethiopia"
+   "title": "Natural Resource Base of Ethiopia",
+   "asked": 28
   },
   {
    "unit": 4,
-   "title": "Population and Demographic Characteristics of Ethiopia"
+   "title": "Population and Demographic Characteristics of Ethiopia",
+   "asked": 34
   },
   {
    "unit": 5,
-   "title": "Major Economic and Cultural Activities in Ethiopia"
+   "title": "Major Economic and Cultural Activities in Ethiopia",
+   "asked": 12
   },
   {
    "unit": 6,
-   "title": "Human-Natural Environment Interactions in Ethiopia"
+   "title": "Human-Natural Environment Interactions in Ethiopia",
+   "asked": 2
   },
   {
    "unit": 7,
-   "title": "Contemporary Geographic Issues and Public Concerns in Ethiopia"
+   "title": "Contemporary Geographic Issues and Public Concerns in Ethiopia",
+   "asked": 1
   },
   {
    "unit": 8,
-   "title": "Geographic Inquiry Skills and Techniques"
+   "title": "Geographic Inquiry Skills and Techniques",
+   "asked": 11
   }
  ]
 }

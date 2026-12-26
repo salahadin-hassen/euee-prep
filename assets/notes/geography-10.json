@@ -305,35 +305,220 @@
       }
      ]
     }
+   ],
+   "asked": 9,
+   "map": [
+    {
+     "title": "World landforms",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Plateau",
+       "fact": "high and mostly flat on top",
+       "text": "A mountain is high with a narrow top. A plain is low and flat."
+      },
+      {
+       "cue": "Internal forces",
+       "fact": "folding, faulting, volcanoes",
+       "text": "They build the land up."
+      },
+      {
+       "cue": "External forces",
+       "fact": "rivers, wind, ice, waves",
+       "text": "They wear it down. A river cut the Abbay Gorge."
+      }
+     ],
+     "text": "Forces from inside build. Forces from outside wear down."
+    },
+    {
+     "title": "Size, shape and coast",
+     "section": 2,
+     "asked": {
+      "geography-2014-social_science": [
+       52
+      ],
+      "geography-2015-social_science": [
+       19,
+       20
+      ],
+      "geography-2016-social_science": [
+       37
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Size of Africa",
+       "fact": "second, after Asia",
+       "text": "About 30 million km^{2}, one fifth of the land of the earth. Europe and Antarctica together would fit in."
+      },
+      {
+       "cue": "Longest coast",
+       "fact": "on the Atlantic",
+       "text": "The whole west side. Indian Ocean in the east, Mediterranean in the north."
+      },
+      {
+       "cue": "Compact shape",
+       "fact": "easier to govern and defend",
+       "text": "Short borders for the size."
+      },
+      {
+       "cue": "Smooth coast",
+       "fact": "few natural harbours",
+       "text": "! The shape is an advantage, the coast a disadvantage. Read which one is asked."
+      },
+      {
+       "cue": "Three narrow places",
+       "fact": "Suez Canal, Gibraltar, Bab-el-Mandeb",
+       "text": "Suez parts it from Asia, Gibraltar from Europe."
+      },
+      {
+       "cue": "Lines that cross it",
+       "fact": "equator and both tropics",
+       "text": "No other continent has all three."
+      }
+     ],
+     "text": "Second in size, round in shape, smooth at the edge."
+    },
+    {
+     "title": "The five regions",
+     "section": 3,
+     "asked": {
+      "geography-2015-social_science": [
+       22
+      ],
+      "geography-2016-social_science": [
+       38
+      ]
+     },
+     "facts": [
+      {
+       "cue": "In both hemispheres",
+       "fact": "Eastern Africa",
+       "text": "The equator crosses Kenya, Uganda and Somalia.",
+       "careful": "Central Africa is crossed too, but Northern and Western are not."
+      },
+      {
+       "cue": "What they share",
+       "fact": "every region has a coast",
+       "text": "Yet 16 countries have none."
+      },
+      {
+       "cue": "Most people",
+       "fact": "Eastern and Western Africa, nearly equal",
+       "text": "Southern Africa has the fewest."
+      }
+     ],
+     "text": "All five touch the sea, but not all countries do."
+    },
+    {
+     "title": "How Africa was made",
+     "section": 4,
+     "asked": {
+      "geography-2016-social_science": [
+       39
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Precambrian",
+       "fact": "hard old rock: the shield",
+       "text": "Gold, copper and diamonds lie in it."
+      },
+      {
+       "cue": "Mesozoic",
+       "fact": "Gondwanaland broke up",
+       "text": "Africa became a continent of its own."
+      },
+      {
+       "cue": "Cenozoic",
+       "fact": "the landscape of today",
+       "text": "Atlas folded, Ethiopian Highlands built, Rift opened."
+      }
+     ],
+     "text": "Old base, young surface."
+    },
+    {
+     "title": "Landform areas",
+     "section": 5,
+     "asked": {
+      "geography-2015-social_science": [
+       24
+      ],
+      "geography-2016-social_science": [
+       40
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Commonest landform",
+       "fact": "plateau, more than half of the land",
+       "text": "Europe is mostly lowland plain. Mountains and coast plains are small in Africa."
+      },
+      {
+       "cue": "Atlas; Kilimanjaro; Rwenzori",
+       "fact": "fold; volcanic; block",
+       "text": "Three ways to make a mountain."
+      },
+      {
+       "cue": "Highest; lowest",
+       "fact": "Kilimanjaro, 5,895 m; Lake Assal",
+       "text": "Lake Assal is in Djibouti, 155 m below the sea."
+      },
+      {
+       "cue": "Rift Valley",
+       "fact": "normal faulting: the land was pulled apart",
+       "text": "Red Sea to Mozambique."
+      },
+      {
+       "cue": "Erg, reg, hamada",
+       "fact": "sand, pebbles, bare rock",
+       "text": "Three faces of the Sahara. The Sahel is the dry belt south of it."
+      },
+      {
+       "cue": "Namib and Kalahari",
+       "fact": "on the coast; inland",
+       "text": "The Namib is dry partly because of the cold Benguela current."
+      }
+     ],
+     "text": "The plateau continent."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Climate of Africa"
+   "title": "Climate of Africa",
+   "asked": 16
   },
   {
    "unit": 3,
-   "title": "Natural Resource Base of Africa"
+   "title": "Natural Resource Base of Africa",
+   "asked": 16
   },
   {
    "unit": 4,
-   "title": "Population of Africa"
+   "title": "Population of Africa",
+   "asked": 9
   },
   {
    "unit": 5,
-   "title": "Major Economic and Cultural Activities of Africa"
+   "title": "Major Economic and Cultural Activities of Africa",
+   "asked": 10
   },
   {
    "unit": 6,
-   "title": "Human-Natural Environment Interactions in Africa"
+   "title": "Human-Natural Environment Interactions in Africa",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "Geographic Issues and Public Concerns in Africa"
+   "title": "Geographic Issues and Public Concerns in Africa",
+   "asked": 2
   },
   {
    "unit": 8,
-   "title": "Geospatial Information and Data Processing"
+   "title": "Geospatial Information and Data Processing",
+   "asked": 0
   }
  ]
 }

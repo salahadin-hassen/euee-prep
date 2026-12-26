@@ -254,35 +254,215 @@
       }
      ]
     }
+   ],
+   "asked": 3,
+   "map": [
+    {
+     "title": "The first crust",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Age of the earth",
+       "fact": "about 4.6 billion years",
+       "text": "Heavy iron sank to the centre, light rock rose."
+      },
+      {
+       "cue": "Continental or oceanic crust?",
+       "fact": "granite, about 35 km; basalt, about 7 km",
+       "text": "The continental crust is thicker and lighter."
+      },
+      {
+       "cue": "Why is the sea floor young?",
+       "fact": "made at ridges, destroyed in trenches",
+       "text": "Not older than about 200 million years. Continents are too light to sink."
+      },
+      {
+       "cue": "Shield",
+       "fact": "very old, hard, stable centre of a continent",
+       "text": "Parts of Tigray, Wollega and Sidama show such rock."
+      }
+     ],
+     "text": "Light rock floats, heavy rock sinks."
+    },
+    {
+     "title": "Moving continents",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Continental drift",
+       "fact": "Wegener, 1912: once all was one land",
+       "text": "The land was Pangaea, the ocean around it Panthalassa."
+      },
+      {
+       "cue": "His evidence",
+       "fact": "fit, fossils, rocks, old climate",
+       "text": "**Mesosaurus** lived only in southern Africa and South America."
+      },
+      {
+       "cue": "Sea-floor spreading",
+       "fact": "Hess: new floor forms at ridges",
+       "text": "The rock is older the further it lies from the ridge."
+      },
+      {
+       "cue": "Plate tectonics",
+       "fact": "plates move on the soft asthenosphere",
+       "text": "! The plates move, and the continents ride on them."
+      }
+     ],
+     "text": "Wegener had the idea, Hess the sea floor, plates joined the two."
+    },
+    {
+     "title": "The four eras",
+     "section": 3,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Precambrian",
+       "fact": "the longest: over 85% of all time",
+       "text": "First rocks and simple life."
+      },
+      {
+       "cue": "Palaeozoic",
+       "fact": "fish and first land plants",
+       "text": "Began about 540 million years ago."
+      },
+      {
+       "cue": "Mesozoic",
+       "fact": "dinosaurs",
+       "text": "From about 250 to 66 million years ago."
+      },
+      {
+       "cue": "Cenozoic",
+       "fact": "mammals, people, Rift Valley",
+       "text": "Tertiary, then Quaternary. We live in the Quaternary."
+      }
+     ],
+     "text": "The names tell the order: old life, middle life, new life."
+    },
+    {
+     "title": "Dating rocks",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Relative age",
+       "fact": "older or younger, without a number",
+       "text": "The lowest layer is the oldest. A dike is younger than the rock it cuts."
+      },
+      {
+       "cue": "Absolute age",
+       "fact": "in years, from radioactive decay",
+       "text": "**Half-life**: the time for half of the element to decay."
+      },
+      {
+       "cue": "Potassium-argon; carbon-14",
+       "fact": "very old volcanic rock; once-living things",
+       "text": "! Carbon-14 only reaches back about 50,000 years."
+      }
+     ],
+     "text": "Older or younger, or how many years?"
+    },
+    {
+     "title": "Land and sea today",
+     "section": 5,
+     "asked": {
+      "geography-2014-social_science": [
+       104
+      ]
+     },
+     "facts": [
+      {
+       "cue": "The three smallest",
+       "fact": "Antarctica, then Europe, then Australia",
+       "text": "The four larger: Asia, Africa, North America, South America.",
+       "careful": "Antarctica is larger than Europe. The last place is asked most."
+      },
+      {
+       "cue": "Water and land",
+       "fact": "71% and 29%",
+       "text": "Most land lies in the northern hemisphere."
+      },
+      {
+       "cue": "Largest ocean",
+       "fact": "Pacific",
+       "text": "Then Atlantic, Indian, Southern, Arctic."
+      }
+     ],
+     "text": "Seven continents in order of size."
+    },
+    {
+     "title": "Pangaea breaks up",
+     "section": 6,
+     "asked": {
+      "geography-2014-social_science": [
+       53
+      ],
+      "geography-2017-social_science": [
+       32
+      ]
+     },
+     "facts": [
+      {
+       "cue": "When did it break up?",
+       "fact": "in the Mesozoic, 200 million years ago",
+       "text": "The age of the dinosaurs."
+      },
+      {
+       "cue": "Laurasia, in the north",
+       "fact": "North America, Europe, most of Asia",
+       "text": "The Tethys Sea lay between the two halves."
+      },
+      {
+       "cue": "Gondwanaland, in the south",
+       "fact": "South America, Africa, Arabia, India, Australia, Antarctica",
+       "text": "! India is in Asia today, but it came from here."
+      },
+      {
+       "cue": "India moved north",
+       "fact": "hit Asia and raised the Himalayas",
+       "text": "Arabia left Africa, and the Red Sea opened."
+      }
+     ],
+     "text": "One land became two, and two became seven."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Climate Classification and Climate Regions of Our World"
+   "title": "Climate Classification and Climate Regions of Our World",
+   "asked": 30
   },
   {
    "unit": 3,
-   "title": "Natural Resources and Conflicts Over Resources"
+   "title": "Natural Resources and Conflicts Over Resources",
+   "asked": 7
   },
   {
    "unit": 4,
-   "title": "Global Population Dynamics and Challenges"
+   "title": "Global Population Dynamics and Challenges",
+   "asked": 13
   },
   {
    "unit": 5,
-   "title": "Geography and Economic Development"
+   "title": "Geography and Economic Development",
+   "asked": 7
   },
   {
    "unit": 6,
-   "title": "Major Global Environmental Changes"
+   "title": "Major Global Environmental Changes",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "Geographic Issues and Public Concerns"
+   "title": "Geographic Issues and Public Concerns",
+   "asked": 0
   },
   {
    "unit": 8,
-   "title": "Geo-spatial Information and Data Processing"
+   "title": "Geo-spatial Information and Data Processing",
+   "asked": 9
   }
  ]
 }
