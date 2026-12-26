@@ -356,27 +356,97 @@
      ],
      "text": "The one question from this unit asked which industry is wrongly matched. Think of the **raw material** and you will not need to learn the list by heart."
     }
+   ],
+   "card_count": 7,
+   "cards": [
+    {
+     "topic": "What chemistry studies",
+     "question": "Is the heat of a stove matter?",
+     "answer": "No, it is energy",
+     "text": "Matter must have mass and take up space. The air above the stove is matter, but its heat and light are not."
+    },
+    {
+     "topic": "What chemistry studies",
+     "question": "Diamond and graphite are both pure carbon. What makes one hard and the other soft?",
+     "answer": "Their structure",
+     "text": "The composition is the same. Only the way the atoms are arranged is different."
+    },
+    {
+     "topic": "The five branches",
+     "question": "A laboratory measures how much fluoride is in well water. Which branch of chemistry is this?",
+     "answer": "Analytical chemistry",
+     "text": "Look at the **job**. Finding what is in a sample, and how much, is analysis.",
+     "mixups": [
+      [
+       "Inorganic chemistry",
+       "It studies compounds without a carbon chain. Fluoride is one, but the job here is to measure it."
+      ],
+      [
+       "Physical chemistry",
+       "It studies energy, speed and the laws of change."
+      ]
+     ]
+    },
+    {
+     "topic": "The five branches",
+     "question": "CO_{2} contains carbon. Is it an organic compound?",
+     "answer": "No, it is counted as inorganic",
+     "text": "CO, CO_{2}, carbonates and cyanides are the exceptions to learn."
+    },
+    {
+     "topic": "Industries and products",
+     "question": "You want to start a glass factory. What is the main raw material?",
+     "answer": "Sand, SiO_{2}",
+     "text": "It is melted together with soda ash and limestone.",
+     "careful": "Cement starts from limestone and clay, not from sand."
+    },
+    {
+     "topic": "Industries and products",
+     "question": "What is the difference between soda ash and caustic soda?",
+     "answer": "Soda ash is Na_{2}CO_{3}, caustic soda is NaOH",
+     "text": "Glass needs the first. Soap needs the second."
+    },
+    {
+     "topic": "Industries and products",
+     "question": "Which kind of medicine stops pain, and which one kills bacteria?",
+     "answer": "Analgesic stops pain, antibiotic kills bacteria",
+     "text": "Learn the pair together, because they are easily swapped.",
+     "mixups": [
+      [
+       "Anaesthetic",
+       "It removes feeling during an operation."
+      ],
+      [
+       "Antiseptic",
+       "It kills germs on the skin."
+      ]
+     ]
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Measurements and Scientific Methods",
-   "asked": 8
+   "asked": 8,
+   "card_count": 18
   },
   {
    "unit": 3,
    "title": "Structure of the Atom",
-   "asked": 16
+   "asked": 16,
+   "card_count": 17
   },
   {
    "unit": 4,
    "title": "Periodic Classification of Elements",
-   "asked": 7
+   "asked": 7,
+   "card_count": 10
   },
   {
    "unit": 5,
    "title": "Chemical Bonding",
-   "asked": 18
+   "asked": 18,
+   "card_count": 22
   }
  ]
 }

@@ -947,32 +947,246 @@
      ],
      "text": "Across: more pull in the same shell. Down: one more shell."
     }
+   ],
+   "card_count": 29,
+   "cards": [
+    {
+     "topic": "Models of the atom",
+     "question": "Put these models in order: Bohr, Thomson, quantum, Dalton, Rutherford.",
+     "answer": "Dalton, Thomson, Rutherford, Bohr, quantum",
+     "text": "Each new model explained an experiment that the old one could not.",
+     "chain": [
+      "Solid ball",
+      "Positive ball",
+      "Nucleus",
+      "Fixed orbits",
+      "Cloud"
+     ]
+    },
+    {
+     "topic": "Models of the atom",
+     "question": "Which part of Dalton's theory is still correct?",
+     "answer": "Atoms combine in simple whole-number ratios",
+     "text": "The parts \"atoms cannot be divided\" and \"all atoms of an element are identical\" were changed."
+    },
+    {
+     "topic": "Models of the atom",
+     "question": "Thomson knew e/m for the electron. What did Millikan's oil drops add?",
+     "answer": "The charge of the electron",
+     "text": "With the charge and the ratio together, the mass could be calculated."
+    },
+    {
+     "topic": "Models of the atom",
+     "question": "Alpha, beta or gamma: which one is stopped by paper, and which one goes through best?",
+     "answer": "Alpha is stopped by paper, gamma goes through best",
+     "text": "Alpha is a helium nucleus, heavy and +2. Gamma is radiation with no mass and no charge."
+    },
+    {
+     "topic": "Light and photons",
+     "question": "Light A has a longer wavelength than light B. Which one has photons of higher energy?",
+     "answer": "Light B",
+     "text": "E = hc/λ. A longer wavelength means a lower frequency and less energy."
+    },
+    {
+     "topic": "Light and photons",
+     "question": "What is the wavelength of light with frequency 6.0 × 10^{14} Hz?",
+     "answer": "500 nm",
+     "text": "λ = c/ν = 3.0 × 10^{8} / 6.0 × 10^{14} = 5.0 × 10^{−7} m.",
+     "chain": [
+      "λ = c/ν",
+      "Metres",
+      "× 10^{9} for nm"
+     ]
+    },
+    {
+     "topic": "Light and photons",
+     "question": "Red light does not free electrons from a metal. You make it brighter. What happens?",
+     "answer": "Still nothing",
+     "text": "Each photon has too little energy. Only a higher **frequency** helps.",
+     "careful": "If the frequency is high enough, brighter light gives more electrons, not faster ones."
+    },
+    {
+     "topic": "Light and photons",
+     "question": "Which travels faster in vacuum: X-rays or radio waves?",
+     "answer": "Neither, both have the speed of light",
+     "text": "They differ in wavelength, frequency and energy, but not in speed."
+    },
+    {
+     "topic": "Bohr and line spectra",
+     "question": "Why does hydrogen give separate coloured lines and not a full rainbow?",
+     "answer": "Only certain energy levels exist",
+     "text": "Each line is one jump between two levels."
+    },
+    {
+     "topic": "Bohr and line spectra",
+     "question": "An electron goes from n = 4 to n = 2. Is a photon absorbed or emitted? Which series?",
+     "answer": "Emitted; Balmer",
+     "text": "Falling gives light out. Jumps that end at n = 2 are visible.",
+     "mixups": [
+      [
+       "Lyman",
+       "These jumps end at n = 1 and give ultraviolet."
+      ],
+      [
+       "Paschen",
+       "These jumps end at n = 3 and give infrared."
+      ]
+     ]
+    },
+    {
+     "topic": "Bohr and line spectra",
+     "question": "Find the energy of the photon when H goes from n = 2 to n = 1.",
+     "answer": "1.64 × 10^{−18} J",
+     "text": "2.18 × 10^{−18} × (1/1 − 1/4) = 2.18 × 10^{−18} × 0.75.",
+     "careful": "Square the numbers **before** you subtract."
+    },
+    {
+     "topic": "Bohr and line spectra",
+     "question": "For which particles does Bohr's model give the right spectrum: H, He, He^{+}, Li?",
+     "answer": "H and He^{+}",
+     "text": "It works only when there is **one** electron."
+    },
+    {
+     "topic": "The quantum model",
+     "question": "What is the difference between an orbit and an orbital?",
+     "answer": "Orbit: a fixed circle. Orbital: a region where the electron is likely",
+     "text": "The first belongs to Bohr and the second to the quantum model."
+    },
+    {
+     "topic": "The quantum model",
+     "question": "Why can we not draw the exact path of an electron?",
+     "answer": "Its position and momentum cannot both be known exactly",
+     "text": "This is Heisenberg's uncertainty principle."
+    },
+    {
+     "topic": "Quantum numbers",
+     "question": "Which subshell has n = 4 and ℓ = 2?",
+     "answer": "4d",
+     "text": "ℓ = 0, 1, 2, 3 means s, p, d, f."
+    },
+    {
+     "topic": "Quantum numbers",
+     "question": "Can an electron have n = 3 and ℓ = 3?",
+     "answer": "No",
+     "text": "ℓ goes only from 0 to n − 1, so for n = 3 it can be 0, 1 or 2.",
+     "careful": "For the same reason 1p and 2d do not exist."
+    },
+    {
+     "topic": "Quantum numbers",
+     "question": "How many orbitals are in a d subshell, and how many electrons can it hold?",
+     "answer": "5 orbitals, 10 electrons",
+     "text": "m goes from −2 to +2, which makes 5 values. Each orbital holds 2 electrons."
+    },
+    {
+     "topic": "Quantum numbers",
+     "question": "Two electrons are in the same orbital. Which quantum number must be different?",
+     "answer": "The spin",
+     "text": "Pauli's principle: no two electrons in an atom have the same four numbers."
+    },
+    {
+     "topic": "Electron configuration",
+     "question": "Write the configuration of iron, Z = 26.",
+     "answer": "[Ar] 4s^{2} 3d^{6}",
+     "text": "4s fills before 3d. After [Ar] = 18 there are 8 electrons left."
+    },
+    {
+     "topic": "Electron configuration",
+     "question": "Write the configuration of Fe^{3+}.",
+     "answer": "[Ar] 3d^{5}",
+     "text": "The 4s electrons leave **first**, then one 3d electron.",
+     "mixups": [
+      [
+       "[Ar] 4s^{2} 3d^{3}",
+       "This wrongly takes the electrons from 3d first."
+      ]
+     ]
+    },
+    {
+     "topic": "Electron configuration",
+     "question": "How many unpaired electrons does phosphorus have? (3s^{2} 3p^{3})",
+     "answer": "Three",
+     "text": "Hund's rule: each p orbital gets one electron before any pair is made."
+    },
+    {
+     "topic": "Electron configuration",
+     "question": "Chromium is Z = 24. Why is it not [Ar] 4s^{2} 3d^{4}?",
+     "answer": "A half-full 3d subshell is more stable",
+     "text": "So it is 4s^{1} 3d^{5}. Copper is 4s^{1} 3d^{10} for a similar reason."
+    },
+    {
+     "topic": "Finding the place",
+     "question": "Where is the element 1s^{2} 2s^{2} 2p^{6} 3s^{2} 3p^{5}?",
+     "answer": "Period 3, Group VIIA",
+     "text": "Highest n is 3. Outer s and p electrons are 2 + 5 = 7."
+    },
+    {
+     "topic": "Finding the place",
+     "question": "Where is [Ar] 4s^{2} 3d^{10} 4p^{2}?",
+     "answer": "Period 4, Group IVA",
+     "text": "Count only 4s and 4p for the group: 2 + 2. The full 3d is not counted.",
+     "careful": "Do not read the period from 3d."
+    },
+    {
+     "topic": "Finding the place",
+     "question": "An atom ends in 4s^{2} 3d^{3}. Which block is it in, and what is this kind of element called?",
+     "answer": "d-block, a transition element",
+     "text": "The block is named after the subshell that fills last."
+    },
+    {
+     "topic": "Finding the place",
+     "question": "Two elements are in the same group. What is the same in their configurations?",
+     "answer": "The number of outer electrons",
+     "text": "Only the highest n is different, so their chemistry is similar."
+    },
+    {
+     "topic": "Trends",
+     "question": "Why is the first ionization energy of O lower than that of N?",
+     "answer": "In O two electrons share one p orbital and repel",
+     "text": "So one of them leaves more easily. In N each p orbital has only one electron."
+    },
+    {
+     "topic": "Trends",
+     "question": "Ionization energies are 578, 1817, 2745 and 11,578 kJ/mol. Which group is it?",
+     "answer": "Group IIIA",
+     "text": "The big jump comes after the **third** electron, so there are three outer electrons."
+    },
+    {
+     "topic": "Trends",
+     "question": "S^{2−}, Cl^{−}, K^{+} and Ca^{2+} all have 18 electrons. Which one is the largest?",
+     "answer": "S^{2−}",
+     "text": "It has the fewest protons (16), so it holds the same electrons least tightly."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Chemical Bonding",
-   "asked": 28
+   "asked": 28,
+   "card_count": 34
   },
   {
    "unit": 3,
    "title": "Physical States of Matter",
-   "asked": 26
+   "asked": 26,
+   "card_count": 28
   },
   {
    "unit": 4,
    "title": "Chemical Kinetics",
-   "asked": 18
+   "asked": 18,
+   "card_count": 23
   },
   {
    "unit": 5,
    "title": "Chemical Equilibrium",
-   "asked": 16
+   "asked": 16,
+   "card_count": 21
   },
   {
    "unit": 6,
    "title": "Some Important Oxygen-Containing Organic Compounds",
-   "asked": 15
+   "asked": 15,
+   "card_count": 25
   }
  ]
 }

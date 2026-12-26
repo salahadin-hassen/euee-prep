@@ -690,32 +690,210 @@
      ],
      "text": "One reactant runs out first. It decides everything."
     }
+   ],
+   "card_count": 22,
+   "cards": [
+    {
+     "topic": "Balanced equations",
+     "question": "Balance: Al + O_{2} → Al_{2}O_{3}",
+     "answer": "4Al + 3O_{2} → 2Al_{2}O_{3}",
+     "text": "Leave the free element O_{2} for last. If you get 3/2, multiply everything by 2.",
+     "careful": "Never change a small number inside a formula."
+    },
+    {
+     "topic": "Balanced equations",
+     "question": "Balance the burning of butane: C_{4}H_{10} + O_{2} → CO_{2} + H_{2}O. What stands in front of O_{2}?",
+     "answer": "13",
+     "text": "2C_{4}H_{10} + 13O_{2} → 8CO_{2} + 10H_{2}O. First C, then H, then O.",
+     "chain": [
+      "C",
+      "H",
+      "O last",
+      "Remove fractions"
+     ]
+    },
+    {
+     "topic": "Balanced equations",
+     "question": "Zinc is put in dilute H_{2}SO_{4}. What are the products?",
+     "answer": "ZnSO_{4} and H_{2}",
+     "text": "Active metal + dilute acid gives a salt and hydrogen.",
+     "mixups": [
+      [
+       "SO_{2}",
+       "It comes when copper meets **hot, concentrated** H_{2}SO_{4}."
+      ]
+     ]
+    },
+    {
+     "topic": "Types of reactions",
+     "question": "What type of reaction is CaCO_{3} → CaO + CO_{2}?",
+     "answer": "Decomposition",
+     "text": "One substance becomes many. Heat is usually needed."
+    },
+    {
+     "topic": "Types of reactions",
+     "question": "Magnesium is dipped into CuSO_{4} solution. What type of reaction, and what do you see?",
+     "answer": "Single displacement; copper forms on the magnesium",
+     "text": "Mg is more active, so it pushes copper out.",
+     "mixups": [
+      [
+       "Double displacement",
+       "It needs two **compounds** that swap ions. Here Mg is a free element."
+      ]
+     ]
+    },
+    {
+     "topic": "Types of reactions",
+     "question": "Two clear solutions are mixed and a solid forms. What type of reaction is this most likely?",
+     "answer": "Double displacement",
+     "text": "Two compounds swapped ions, and one new pair does not dissolve."
+    },
+    {
+     "topic": "Oxidation and reduction",
+     "question": "Fe^{2+} becomes Fe^{3+}. Is it oxidized or reduced?",
+     "answer": "Oxidized",
+     "text": "It lost an electron, and its oxidation number went up. **OIL RIG**: Oxidation Is Loss."
+    },
+    {
+     "topic": "Oxidation and reduction",
+     "question": "In CuO + H_{2} → Cu + H_{2}O, what is the oxidizing agent?",
+     "answer": "CuO",
+     "text": "Cu goes from +2 to 0, so CuO is reduced. The substance that is reduced is the oxidizing agent.",
+     "careful": "Name the whole reactant CuO, not only Cu, and never a product."
+    },
+    {
+     "topic": "Oxidation and reduction",
+     "question": "Find the oxidation number of Mn in KMnO_{4}.",
+     "answer": "+7",
+     "text": "1 + x + 4(−2) = 0, so x = 7."
+    },
+    {
+     "topic": "Oxidation and reduction",
+     "question": "Find the oxidation number of S in SO_{4}^{2−}.",
+     "answer": "+6",
+     "text": "The sum equals the charge of the ion: x − 8 = −2.",
+     "careful": "For an ion the sum is **not** zero."
+    },
+    {
+     "topic": "Oxidation and reduction",
+     "question": "Which type of reaction is never redox?",
+     "answer": "Double displacement",
+     "text": "The ions only change partners, so no oxidation number changes.",
+     "mixups": [
+      [
+       "Single displacement",
+       "It is always redox, because a free element changes."
+      ]
+     ]
+    },
+    {
+     "topic": "Moles and formulas",
+     "question": "How many moles are in 22 g of CO_{2}?",
+     "answer": "0.5 mol",
+     "text": "Molar mass is 12 + 2 × 16 = 44 g/mol, and 22/44 = 0.5."
+    },
+    {
+     "topic": "Moles and formulas",
+     "question": "How many molecules are in 5.6 L of oxygen gas at STP?",
+     "answer": "1.5 × 10^{23}",
+     "text": "5.6/22.4 = 0.25 mol. Then 0.25 × 6.02 × 10^{23}.",
+     "chain": [
+      "Litres ÷ 22.4",
+      "× Avogadro number"
+     ]
+    },
+    {
+     "topic": "Moles and formulas",
+     "question": "Empirical formula CH_{2}, molar mass 56 g/mol. What is the molecular formula?",
+     "answer": "C_{4}H_{8}",
+     "text": "The mass of CH_{2} is 14, and 56/14 = 4. Multiply every number by 4."
+    },
+    {
+     "topic": "Moles and formulas",
+     "question": "A compound has 40% Ca, 12% C and 48% O. What is its empirical formula?",
+     "answer": "CaCO_{3}",
+     "text": "Moles are 40/40 = 1, 12/12 = 1 and 48/16 = 3."
+    },
+    {
+     "topic": "Mole ratios",
+     "question": "N_{2} + 3H_{2} → 2NH_{3}. How many moles of H_{2} make 6 moles of NH_{3}?",
+     "answer": "9 moles",
+     "text": "The ratio of H_{2} to NH_{3} is 3 : 2, so 6 × 3/2 = 9."
+    },
+    {
+     "topic": "Mole ratios",
+     "question": "2Mg + O_{2} → 2MgO. What mass of MgO comes from 12 g of Mg?",
+     "answer": "20 g",
+     "text": "12/24 = 0.5 mol of Mg gives 0.5 mol of MgO, and 0.5 × 40 = 20 g.",
+     "chain": [
+      "To moles",
+      "Use the ratio",
+      "To grams"
+     ],
+     "careful": "The numbers in the equation never compare grams."
+    },
+    {
+     "topic": "Mole ratios",
+     "question": "2H_{2} + O_{2} → 2H_{2}O. How many litres of O_{2} burn with 10 L of H_{2}, at the same T and P?",
+     "answer": "5 L",
+     "text": "For gases the volume ratio equals the mole ratio, here 2 : 1."
+    },
+    {
+     "topic": "Limiting reactant and yield",
+     "question": "N_{2} + 3H_{2} → 2NH_{3}. You have 2 mol of N_{2} and 3 mol of H_{2}. Which one runs out first?",
+     "answer": "H_{2}",
+     "text": "Moles ÷ coefficient: 2/1 = 2 for N_{2}, 3/3 = 1 for H_{2}. The smallest is limiting.",
+     "careful": "H_{2} has more moles here, but it still runs out first."
+    },
+    {
+     "topic": "Limiting reactant and yield",
+     "question": "You calculate 50 g of product but collect 40 g. What is the percentage yield?",
+     "answer": "80%",
+     "text": "Actual ÷ theoretical × 100 = 40/50 × 100."
+    },
+    {
+     "topic": "Limiting reactant and yield",
+     "question": "What decides how much product you can get when two reactants are mixed?",
+     "answer": "The limiting reactant",
+     "text": "It is used up first. Some of the other one is left over."
+    },
+    {
+     "topic": "Limiting reactant and yield",
+     "question": "Which type of reaction has 100% atom economy?",
+     "answer": "Combination",
+     "text": "There is only one product, so every atom ends in it and nothing is waste."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Solutions",
-   "asked": 12
+   "asked": 12,
+   "card_count": 20
   },
   {
    "unit": 3,
    "title": "Important Inorganic Compounds",
-   "asked": 20
+   "asked": 20,
+   "card_count": 27
   },
   {
    "unit": 4,
    "title": "Energy Changes and Electrochemistry",
-   "asked": 18
+   "asked": 18,
+   "card_count": 22
   },
   {
    "unit": 5,
    "title": "Metals and Nonmetals",
-   "asked": 10
+   "asked": 10,
+   "card_count": 19
   },
   {
    "unit": 6,
    "title": "Hydrocarbons and Their Natural Sources",
-   "asked": 22
+   "asked": 22,
+   "card_count": 27
   }
  ]
 }

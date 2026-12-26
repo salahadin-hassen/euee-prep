@@ -798,27 +798,229 @@
      ],
      "text": "A way to measure an unknown concentration."
     }
+   ],
+   "card_count": 30,
+   "cards": [
+    {
+     "topic": "Three kinds of acid and base",
+     "question": "NH_{3} has no OH in its formula. Why is it a base?",
+     "answer": "Its lone pair takes a proton, H^{+}",
+     "text": "This is the Brønsted-Lowry idea. The Arrhenius idea needs OH^{−} in water."
+    },
+    {
+     "topic": "Three kinds of acid and base",
+     "question": "BF_{3} + NH_{3} → F_{3}B–NH_{3}. Which one is the Lewis acid?",
+     "answer": "BF_{3}",
+     "text": "It **a**ccepts the electron pair, because B has only 6 electrons. NH_{3} gives the pair.",
+     "careful": "The acid takes electrons here, but in Brønsted-Lowry it **gives** a proton."
+    },
+    {
+     "topic": "Three kinds of acid and base",
+     "question": "Which one can be a Lewis acid but not a Brønsted-Lowry acid: HCl, AlCl_{3} or H_{2}SO_{4}?",
+     "answer": "AlCl_{3}",
+     "text": "It has no H to give, but Al has an empty place for an electron pair."
+    },
+    {
+     "topic": "Conjugate pairs",
+     "question": "What is the conjugate base of HCO_{3}^{−}?",
+     "answer": "CO_{3}^{2−}",
+     "text": "Take away one H^{+}, so the charge goes down by one.",
+     "mixups": [
+      [
+       "H_{2}CO_{3}",
+       "This is the conjugate **acid**, with one H^{+} more."
+      ]
+     ]
+    },
+    {
+     "topic": "Conjugate pairs",
+     "question": "Are H_{3}PO_{4} and HPO_{4}^{2−} a conjugate pair?",
+     "answer": "No",
+     "text": "They differ by two H^{+}. The pair is H_{3}PO_{4} and H_{2}PO_{4}^{−}."
+    },
+    {
+     "topic": "Conjugate pairs",
+     "question": "HF + H_{2}O ⇌ F^{−} + H_{3}O^{+}. Name the two conjugate pairs.",
+     "answer": "HF and F^{−}; H_{3}O^{+} and H_{2}O",
+     "text": "Each pair has one member on each side and differs by one H^{+}."
+    },
+    {
+     "topic": "Conjugate pairs",
+     "question": "The stronger the acid, the … its conjugate base. Which word is missing?",
+     "answer": "Weaker",
+     "text": "HCl gives its proton easily, so Cl^{−} does not want it back."
+    },
+    {
+     "topic": "Water, pH and pOH",
+     "question": "[OH^{−}] = 10^{−4} M at 25 °C. What are pOH and pH?",
+     "answer": "pOH 4, pH 10",
+     "text": "pH + pOH = 14. Many choices give you the 4, so read which one is asked."
+    },
+    {
+     "topic": "Water, pH and pOH",
+     "question": "What is the pH of 0.005 M Ba(OH)_{2}?",
+     "answer": "12",
+     "text": "Two OH^{−} give 0.010 M, so pOH is 2.",
+     "chain": [
+      "× 2",
+      "pOH",
+      "14 − pOH"
+     ]
+    },
+    {
+     "topic": "Water, pH and pOH",
+     "question": "Pure water at 37 °C has pH 6.8. Is it acidic?",
+     "answer": "No, it is neutral",
+     "text": "[H_{3}O^{+}] still equals [OH^{−}]. K_{w} grows with temperature, so neutral is below 7."
+    },
+    {
+     "topic": "Water, pH and pOH",
+     "question": "[H_{3}O^{+}] = 2 × 10^{−3} M. What is the pH? (log 2 = 0.3)",
+     "answer": "2.7",
+     "text": "3 − 0.3 = 2.7. The pH lies between 2 and 3.",
+     "careful": "It is not 3.3. A number larger than 10^{−3} has a pH **below** 3."
+    },
+    {
+     "topic": "Weak acids and bases",
+     "question": "A weak acid has K_{a} = 10^{−5} and C = 0.1 M. What is the pH?",
+     "answer": "3",
+     "text": "√(10^{−5} × 0.1) = √(10^{−6}) = 10^{−3}."
+    },
+    {
+     "topic": "Weak acids and bases",
+     "question": "A 0.1 M weak acid has pH 4. What is K_{a}?",
+     "answer": "10^{−7}",
+     "text": "(10^{−4})^{2}/0.1 = 10^{−8}/10^{−1}."
+    },
+    {
+     "topic": "Weak acids and bases",
+     "question": "A weak base has K_{b} = 10^{−5} and C = 0.1 M. What is the pH?",
+     "answer": "11",
+     "text": "[OH^{−}] = 10^{−3}, so pOH is 3 and pH is 11.",
+     "careful": "Stopping at 3 gives an acidic answer for a base."
+    },
+    {
+     "topic": "Weak acids and bases",
+     "question": "Acid X has pK_{a} 3 and acid Y has pK_{a} 5. Which one is stronger?",
+     "answer": "X",
+     "text": "Smaller pK_{a} means larger K_{a}, here 100 times larger."
+    },
+    {
+     "topic": "Weak acids and bases",
+     "question": "K_{a} of an acid is 10^{−5}. What is K_{b} of its conjugate base?",
+     "answer": "10^{−9}",
+     "text": "K_{a} × K_{b} = K_{w} = 10^{−14}."
+    },
+    {
+     "topic": "Percent ionization",
+     "question": "A 0.20 M weak acid gives [H_{3}O^{+}] = 0.002 M. What is the percent ionization?",
+     "answer": "1%",
+     "text": "0.002/0.20 × 100. Divide by the **starting** concentration."
+    },
+    {
+     "topic": "Percent ionization",
+     "question": "You dilute a weak acid. What happens to the percent ionization and to [H_{3}O^{+}]?",
+     "answer": "The percent rises, [H_{3}O^{+}] falls",
+     "text": "More of the molecules ionize, but there is much more water."
+    },
+    {
+     "topic": "Percent ionization",
+     "question": "What happens to K_{a} when you dilute the acid?",
+     "answer": "It stays the same",
+     "text": "Only temperature changes it."
+    },
+    {
+     "topic": "Common ions and buffers",
+     "question": "Sodium ethanoate is added to ethanoic acid. What happens to the pH?",
+     "answer": "It rises",
+     "text": "The extra ethanoate pushes the equilibrium back, so there is less H_{3}O^{+}. This is the common-ion effect."
+    },
+    {
+     "topic": "Common ions and buffers",
+     "question": "Which one is a buffer: HCl + NaCl, or NH_{3} + NH_{4}Cl?",
+     "answer": "NH_{3} + NH_{4}Cl",
+     "text": "A buffer needs a **weak** acid or base with its conjugate."
+    },
+    {
+     "topic": "Common ions and buffers",
+     "question": "A buffer has 0.1 M acid with pK_{a} 4.7 and 1.0 M conjugate base. What is the pH?",
+     "answer": "5.7",
+     "text": "pH = pK_{a} + log(base/acid) = 4.7 + log 10."
+    },
+    {
+     "topic": "Common ions and buffers",
+     "question": "1 mol of a weak acid is mixed with 0.5 mol of NaOH. The pK_{a} is 4.7. What is the pH?",
+     "answer": "4.7",
+     "text": "Half of the acid turned into its base, so the two are equal and log 1 = 0.",
+     "careful": "React first, in moles. Then use the buffer formula."
+    },
+    {
+     "topic": "Salts in water",
+     "question": "Is a solution of Na_{2}CO_{3} acidic, basic or neutral?",
+     "answer": "Basic",
+     "text": "Its parents are NaOH (strong) and H_{2}CO_{3} (weak). The stronger one decides."
+    },
+    {
+     "topic": "Salts in water",
+     "question": "Is a solution of NH_{4}NO_{3} acidic, basic or neutral?",
+     "answer": "Acidic",
+     "text": "NH_{4}^{+} comes from a weak base and gives H^{+} to water."
+    },
+    {
+     "topic": "Salts in water",
+     "question": "Which ion makes a solution of KF basic?",
+     "answer": "F^{−}",
+     "text": "It takes H^{+} from water and leaves OH^{−}. K^{+} comes from a strong base and does nothing."
+    },
+    {
+     "topic": "Titration",
+     "question": "What is the difference between the equivalence point and the end point?",
+     "answer": "Equivalence: moles are equal. End point: the colour changes",
+     "text": "A good indicator makes the two almost the same."
+    },
+    {
+     "topic": "Titration",
+     "question": "What is the equivalent mass of H_{3}PO_{4} when all its H^{+} react? (Molar mass 98)",
+     "answer": "32.7 g",
+     "text": "98/3, because it gives three H^{+}."
+    },
+    {
+     "topic": "Titration",
+     "question": "A weak acid is titrated with NaOH. Which indicator, phenolphthalein or methyl orange?",
+     "answer": "Phenolphthalein",
+     "text": "The equivalence point is above pH 7, where this indicator changes."
+    },
+    {
+     "topic": "Titration",
+     "question": "20 mL of H_{2}SO_{4} needs 40 mL of 0.1 M NaOH. What is the molarity of the acid?",
+     "answer": "0.1 M",
+     "text": "Normality: 40 × 0.1/20 = 0.2 N. Divide by 2, because it has two H^{+}."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Electrochemistry",
-   "asked": 24
+   "asked": 24,
+   "card_count": 31
   },
   {
    "unit": 3,
    "title": "Industrial Chemistry",
-   "asked": 16
+   "asked": 16,
+   "card_count": 25
   },
   {
    "unit": 4,
    "title": "Polymers",
-   "asked": 9
+   "asked": 9,
+   "card_count": 14
   },
   {
    "unit": 5,
    "title": "Introduction to Environmental Chemistry",
-   "asked": 11
+   "asked": 11,
+   "card_count": 19
   }
  ]
 }
