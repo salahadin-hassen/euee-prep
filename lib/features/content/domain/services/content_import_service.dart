@@ -180,7 +180,7 @@ class ContentImportService {
       (await _subjectRepository.getAll()).map((s) => s.id),
     );
     var nextQuestionId = _maxPlusOne(
-      (await _questionRepository.getAll()).map((q) => q.id),
+      (await _questionRepository.getPackLocalIds()).keys,
     );
     var nextExamId = _maxPlusOne(
       (await _examRepository.getAll()).map((e) => e.id),

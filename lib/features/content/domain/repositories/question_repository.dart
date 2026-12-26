@@ -14,6 +14,11 @@ abstract interface class QuestionRepository {
 
   Future<List<Question>> getAll();
 
+  /// The id inside its pack of every question, by question id. Unlike
+  /// [getAll] it opens no protected content, so it stays quick however many
+  /// papers are on the phone.
+  Future<Map<int, String>> getPackLocalIds();
+
   Future<List<Question>> getByIds(List<int> ids);
 
   /// Whether this phone can open the pack's protected questions

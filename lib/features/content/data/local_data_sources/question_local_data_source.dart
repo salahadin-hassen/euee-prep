@@ -91,6 +91,17 @@ class QuestionLocalDataSource {
     return _map(rows);
   }
 
+  Future<Map<int, String>> getPackLocalIds() async {
+    final questions = _database.questions;
+    final rows = await (_database.selectOnly(questions)
+          ..addColumns([questions.id, questions.packLocalId]))
+        .get();
+    return {
+      for (final row in rows)
+        row.read(questions.id)!: row.read(questions.packLocalId)!,
+    };
+  }
+
   Future<List<QuestionPersistenceModel>> getByIds(List<int> ids) async {
     if (ids.isEmpty) return const [];
     final rows = await (_database.select(_database.questions)

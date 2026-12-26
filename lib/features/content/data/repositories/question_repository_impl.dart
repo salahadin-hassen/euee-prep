@@ -21,6 +21,10 @@ class QuestionRepositoryImpl implements QuestionRepository {
   }
 
   @override
+  Future<Map<int, String>> getPackLocalIds() =>
+      _localDataSource.getPackLocalIds();
+
+  @override
   Future<List<Question>> getByIds(List<int> ids) async {
     final models = await _localDataSource.getByIds(ids);
     return models.map(_toDomain).toList();
