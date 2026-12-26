@@ -5,13 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/design/app_theme.dart';
 import 'core/design/widgets/status_message.dart';
+import 'core/navigation/app_intro.dart';
 import 'core/navigation/app_shell.dart';
 import 'core/providers.dart';
 import 'features/streams/domain/models/stream_model.dart';
 import 'features/streams/presentation/onboarding_screen.dart';
 import 'features/subjects/domain/services/subject_catalog.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
     for (final font in ['HankenGrotesk', 'STIXTwoText']) {
@@ -21,11 +22,15 @@ void main() {
       );
     }
   });
-  runApp(const ProviderScope(child: EueePrepApp()));
+  final intro = await IntroArt.load();
+  runApp(ProviderScope(child: EueePrepApp(intro: intro)));
 }
 
 class EueePrepApp extends StatelessWidget {
-  const EueePrepApp({super.key});
+  const EueePrepApp({super.key, this.intro});
+
+  /// Plays the intro over the opening app; null opens it at once.
+  final IntroArt? intro;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +38,10 @@ class EueePrepApp extends StatelessWidget {
       title: 'EUEE Prep',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const _AppHome(),
+      home: switch (intro) {
+        null => const _AppHome(),
+        final art => AppIntro(art: art, child: const _AppHome()),
+      },
     );
   }
 }
