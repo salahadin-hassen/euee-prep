@@ -3,7 +3,8 @@
 import { assertStudioWritable } from "@/lib/deployment-mode";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessAdminSurface, type AppRole } from "@/lib/auth/roles";
+import { requireAdmin } from "@/lib/auth/staff";
+import { MAX_IMPORT_BYTES } from "@/lib/upload-limits";
 
 export type ImportState = {
   error: string | null;
@@ -11,31 +12,20 @@ export type ImportState = {
   count: number;
 };
 
-const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024;
-
 export async function importQuestions(
   _prev: ImportState,
   formData: FormData,
 ): Promise<ImportState> {
   assertStudioWritable();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "You must be signed in.", success: false, count: 0 };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-  if (!profile || !canAccessAdminSurface(profile.role as AppRole)) {
-    return { error: "Only admins can import questions.", success: false, count: 0 };
-  }
+  const admin = await requireAdmin(supabase, "import questions");
+  if (admin.error) return { error: admin.error, success: false, count: 0 };
 
   const projectId = formData.get("project_id") as string;
   const file = formData.get("file") as File | null;
   if (!projectId) return { error: "Missing project.", success: false, count: 0 };
   if (!file || file.size === 0) return { error: "Choose a JSON file.", success: false, count: 0 };
-  if (file.size > MAX_PAYLOAD_BYTES) {
+  if (file.size > MAX_IMPORT_BYTES) {
     return { error: "JSON file is too large (max 2 MB).", success: false, count: 0 };
   }
 

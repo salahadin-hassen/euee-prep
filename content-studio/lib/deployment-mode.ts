@@ -11,8 +11,7 @@
  * Enforced on the server in three layers, none of which depend on the UI:
  *   1. proxy.ts refuses every non-GET request (server actions included).
  *   2. Every mutating server action calls assertStudioWritable().
- *   3. Publishing (lib/publish-pack.ts) and the worker routes
- *      (lib/worker/auth.ts) check again.
+ *   3. Publishing (lib/publish-pack.ts) and the app's endpoints check again.
  *
  * Kept free of Next.js imports so plain Node tests can exercise it.
  */

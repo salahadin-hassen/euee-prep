@@ -2,9 +2,11 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminRole, type AppRole } from "@/lib/auth/roles";
-import { verifyAndRedirect } from "./_actions/verify-redirect";
+import { must } from "@/lib/supabase/must";
+import { UUID, inScope, nextQuestion, questionNumber } from "@/lib/review-queue";
 import { EditForm } from "./edit-form";
 import { FlagForm } from "./flag-form";
+import { ReopenForm, ReviewForm } from "./review-form";
 
 export const dynamic = "force-dynamic";
 
@@ -19,14 +21,15 @@ interface Question {
   status: string;
   flag_note: string | null;
   image_path: string | null;
-  extraction_question_id: string | null;
   source_document_id: string | null;
   source_pdf_page: number | null;
-  source_region: Record<string, number> | null;
+  source_hashes: { figure?: string | null } | null;
+  source_figure_declined: boolean;
   ai_predicted_choice_index: number | null;
   ai_confidence: string | null;
   ai_reasoning: string | null;
   ai_answer_basis: string | null;
+  updated_at: string;
 }
 
 interface Assignment {
@@ -35,236 +38,202 @@ interface Assignment {
   end_order_index: number | null;
 }
 
-function isValidUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
-}
-
-function inAssignment(question: Question, assignment: Assignment | null): boolean {
-  if (!assignment) return true;
-  return (assignment.start_order_index === null || question.order_index >= assignment.start_order_index)
-    && (assignment.end_order_index === null || question.order_index <= assignment.end_order_index);
-}
+const letter = (index: number) => String.fromCharCode(65 + index);
 
 export default async function ReviewPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ q?: string; show?: string; assignment?: string; error?: string }>;
+  searchParams: Promise<{ q?: string; after?: string; assignment?: string }>;
 }) {
   const { id } = await params;
-  const { q, assignment: assignmentId, error: errorMessage } = await searchParams;
-  if (!isValidUuid(id)) notFound();
+  const { q, after, assignment: assignmentParam } = await searchParams;
+  if (!UUID.test(id)) notFound();
+  const assignmentId = assignmentParam && UUID.test(assignmentParam) ? assignmentParam : null;
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const profile = must(await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle());
   const role = profile?.role as AppRole | undefined;
   if (!role || (!isAdminRole(role) && role !== "reviewer")) redirect("/projects");
   const admin = isAdminRole(role);
 
-  const { data: project } = await supabase
-    .from("projects")
-    .select("id, title, subject, exam_year, status")
-    .eq("id", id)
-    .single();
+  const project = must(await supabase.from("projects").select("id, title, status").eq("id", id).maybeSingle());
   if (!project) notFound();
 
   let assignment: Assignment | null = null;
   if (!admin) {
-    const query = supabase
+    const open = supabase
       .from("review_assignments")
       .select("id, start_order_index, end_order_index")
       .eq("project_id", id)
       .eq("reviewer_id", user.id)
-      .neq("status", "completed");
-    const { data } = assignmentId
-      ? await query.eq("id", assignmentId).maybeSingle()
-      : await query.order("assigned_at", { ascending: true }).limit(1).maybeSingle();
-    if (!data) redirect(`/projects/${id}`);
-    assignment = data as Assignment;
+      .is("revoked_at", null);
+    assignment = must(assignmentId
+      ? await open.eq("id", assignmentId).maybeSingle()
+      : await open.order("status").order("assigned_at", { ascending: true }).limit(1).maybeSingle()) as Assignment | null;
+    if (!assignment) redirect("/projects");
   } else if (assignmentId) {
-    const { data } = await supabase
+    assignment = must(await supabase
       .from("review_assignments")
       .select("id, start_order_index, end_order_index")
       .eq("id", assignmentId)
       .eq("project_id", id)
-      .maybeSingle();
-    assignment = data as Assignment | null;
+      .maybeSingle()) as Assignment | null;
   }
 
-  const { data: allQuestions } = await supabase
+  const questions = ((must(await supabase
     .from("questions")
     .select("*")
     .eq("project_id", id)
-    .order("order_index", { ascending: true });
-  const scopedQuestions = ((allQuestions ?? []) as Question[]).filter((question) => inAssignment(question, assignment));
-  const pendingQuestions = scopedQuestions.filter((question) => question.status !== "verified");
-  const requestedOrder = q ? Number(q) - 1 : null;
-  const current = requestedOrder !== null && Number.isInteger(requestedOrder)
-    ? pendingQuestions.find((question) => question.order_index === requestedOrder) ?? pendingQuestions[0] ?? null
-    : pendingQuestions[0] ?? null;
-  const currentIndex = current ? pendingQuestions.findIndex((question) => question.id === current.id) : -1;
-  const previous = currentIndex > 0 ? pendingQuestions[currentIndex - 1] : null;
-  const next = currentIndex >= 0 && currentIndex < pendingQuestions.length - 1 ? pendingQuestions[currentIndex + 1] : null;
-  const verifiedCount = scopedQuestions.filter((question) => question.status === "verified").length;
+    .order("order_index", { ascending: true })) ?? []) as Question[]).filter((question) => inScope(question, assignment));
+  const pending = questions.filter((question) => question.status !== "verified");
+  const verifiedCount = questions.length - pending.length;
 
-  let sourceUrl: string | null = null;
-  let sourceFilename: string | null = null;
-  if (current?.source_document_id) {
-    const { data: source } = await supabase
-      .from("source_documents")
-      .select("storage_path, original_filename")
-      .eq("id", current.source_document_id)
-      .maybeSingle();
-    sourceFilename = source?.original_filename ?? null;
-    if (source?.storage_path) {
-      const { data: signed } = await supabase.storage.from("source-pdfs").createSignedUrl(source.storage_path, 3600);
-      sourceUrl = signed?.signedUrl ?? null;
-    }
-  }
-
-  let assetUrls: string[] = [];
-  let currentImageUrl: string | null = null;
-  if (current?.image_path) {
-    const { data } = await supabase.storage.from("question-images").createSignedUrl(current.image_path, 3600);
-    currentImageUrl = data?.signedUrl ?? null;
-  }
-  if (current?.extraction_question_id) {
-    const { data: assets } = await supabase
-      .from("extraction_visual_assets")
-      .select("storage_path")
-      .eq("extraction_question_id", current.extraction_question_id)
-      .not("storage_path", "is", null);
-    const signedAssets = await Promise.all((assets ?? []).map(async (asset) => {
-      const { data } = await supabase.storage.from("extraction-assets").createSignedUrl(asset.storage_path, 3600);
-      return data?.signedUrl ?? null;
-    }));
-    assetUrls = signedAssets.filter((url): url is string => Boolean(url));
-  }
+  // ?q= opens exactly that question, checked or not; otherwise the next one to do.
+  const requested = questionNumber(q);
+  const current = (requested === null ? null : questions.find((question) => question.order_index === requested) ?? null)
+    ?? nextQuestion(questions, questionNumber(after));
 
   const assignmentQuery = assignment ? `&assignment=${assignment.id}` : "";
   const reviewHref = (question: Question) => `/projects/${id}/review?q=${question.order_index + 1}${assignmentQuery}`;
+  const links = (
+    <div className="review-actions">
+      {!admin && <Link className="button" href="/projects">My work</Link>}
+      <Link className="button" href={`/projects/${id}`}>Back to paper</Link>
+    </div>
+  );
 
   if (!current) {
     return (
       <main className="content">
         <section className="hero">
           <div>
-            <p className="eyebrow">Review · {project.title}</p>
-            <h1>Review complete</h1>
-            <p className="lede">{verifiedCount} of {scopedQuestions.length} assigned questions verified.</p>
+            <p className="eyebrow">{project.title}</p>
+            <h1>{questions.length === 0 ? "No questions here" : "Review complete"}</h1>
+            <p className="lede">
+              {questions.length === 0
+                ? "This paper has no questions in your part yet."
+                : `All ${questions.length} questions are checked.`}
+            </p>
           </div>
-          <div className="review-actions">
-            {!admin && <Link className="button" href="/projects">My work</Link>}
-            <Link className="button" href={`/projects/${id}`}>Back to paper</Link>
-          </div>
+          {links}
         </section>
       </main>
     );
   }
 
+  const position = pending.findIndex((question) => question.id === current.id);
+  const previous = position > 0 ? pending[position - 1] : null;
+  const next = position >= 0 && position < pending.length - 1 ? pending[position + 1] : null;
+
+  const [imageUrl, source] = await Promise.all([
+    current.image_path
+      ? supabase.storage.from("question-images").createSignedUrl(current.image_path, 3600).then(({ data }) => data?.signedUrl ?? null)
+      : null,
+    current.source_document_id ? sourcePdf(supabase, current.source_document_id) : null,
+  ]);
+  const pictureMissing = Boolean(current.source_hashes?.figure) && !current.image_path && !current.source_figure_declined;
+  const checked = current.status === "verified";
+  const closed = project.status === "approved" || project.status === "exported" || project.status === "archived";
+  const target = { questionId: current.id, projectId: id, orderIndex: current.order_index, assignmentId: assignment?.id ?? null };
+  const suggested = current.ai_predicted_choice_index;
+  const range = !assignment ? null
+    : assignment.start_order_index === null ? "Whole paper"
+      : `Questions ${assignment.start_order_index + 1}–${(assignment.end_order_index ?? assignment.start_order_index) + 1}`;
+
   return (
     <main className="content">
       <section className="hero">
         <div>
-          <p className="eyebrow">Review · {project.title}</p>
+          <p className="eyebrow">{project.title}</p>
           <h1>Question {current.order_index + 1}</h1>
           <p className="lede">
-            {verifiedCount} / {scopedQuestions.length} verified · {pendingQuestions.length} remaining
-            {assignment && <> · {assignment.start_order_index === null ? "Whole paper" : `Questions ${assignment.start_order_index + 1}-${(assignment.end_order_index ?? assignment.start_order_index) + 1}`}</>}
+            {verifiedCount} of {questions.length} checked, {pending.length} left{range ? ` (${range})` : ""}
           </p>
         </div>
-        <div className="review-actions">
-          {!admin && <Link className="button" href="/projects">My work</Link>}
-          <Link className="button" href={`/projects/${id}`}>Back to paper</Link>
-        </div>
+        {links}
       </section>
 
       <div className="btn-stack" style={{ marginBottom: 16 }}>
-        {previous ? <Link className="button button-sm" href={reviewHref(previous)}>← Previous</Link> : <span />}
+        {previous && <Link className="button button-sm" href={reviewHref(previous)}>← Previous</Link>}
         {next && <Link className="button button-sm" href={reviewHref(next)}>Next →</Link>}
       </div>
 
-      {errorMessage && <p className="error" role="alert">{errorMessage}</p>}
-
-      <section className="panel">
-        {(sourceUrl || assetUrls.length > 0) && (
-          <div style={{ marginBottom: 20, padding: 14, background: "#f8f9fa", borderRadius: 8 }}>
-            <strong>Source</strong>
-            <div className="project-meta">
-              {sourceFilename ?? "Original paper"}{current.source_pdf_page ? ` · PDF page ${current.source_pdf_page}` : ""}
-              {sourceUrl && <> · <a href={`${sourceUrl}${current.source_pdf_page ? `#page=${current.source_pdf_page}` : ""}`} target="_blank" rel="noreferrer">Open PDF</a></>}
-            </div>
-            {assetUrls.map((url, index) => (
-              <span key={url}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt={`Original source figure ${index + 1}`} style={{ maxWidth: "100%", maxHeight: 300, marginTop: 10, borderRadius: 8 }} />
-              </span>
-            ))}
-          </div>
+      {/* Keyed by question: nothing typed for one question can be saved into another. */}
+      <section className="panel" key={current.id}>
+        {source && (
+          <p className="project-meta" style={{ marginTop: 0 }}>
+            {source.filename}{current.source_pdf_page ? `, page ${current.source_pdf_page}` : ""}{" "}
+            {source.url && <a className="text-button" href={`${source.url}${current.source_pdf_page ? `#page=${current.source_pdf_page}` : ""}`} target="_blank" rel="noreferrer">Open PDF</a>}
+          </p>
         )}
-
-        {currentImageUrl && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={currentImageUrl} alt="Question image" style={{ maxWidth: "100%", maxHeight: 300, marginBottom: 16, borderRadius: 8 }} />
-          </>
+        {current.flag_note && <p className="notice-amber"><strong>Flagged:</strong> {current.flag_note}</p>}
+        {current.image_path && !imageUrl && <p className="error" role="alert">The picture could not be loaded. Reload the page before checking this question.</p>}
+        {imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt="Question picture" style={{ maxWidth: "100%", maxHeight: 420, marginBottom: 16, borderRadius: 8 }} />
         )}
-        <h2 style={{ fontSize: 20, lineHeight: 1.5, marginBottom: 16 }}>{current.question_text}</h2>
+        <h2 style={{ fontSize: 20, lineHeight: 1.5, marginBottom: 16, whiteSpace: "pre-wrap" }}>{current.question_text}</h2>
         <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 8 }}>
-          {current.choices.map((choice, index) => (
-            <li key={choice} style={{ padding: "10px 14px", border: "1px solid var(--line)", borderRadius: 8 }}>
-              {String.fromCharCode(65 + index)}. {choice}
-            </li>
-          ))}
+          {current.choices.map((choice, index) => {
+            const right = checked && choice === current.correct_answer;
+            return (
+              <li key={index} style={{ padding: "10px 14px", border: `1px solid var(${right ? "--teal" : "--line"})`, borderRadius: 8, background: right ? "#e8f5f0" : undefined }}>
+                {letter(index)}. {choice || <em>empty</em>}{right && <strong> (correct answer)</strong>}
+              </li>
+            );
+          })}
         </ul>
 
-        <div style={{ marginTop: 20, padding: 14, border: "1px solid var(--line)", borderRadius: 8 }}>
-          <strong>AI suggestion</strong>
-          <p className="project-meta">
-            {current.ai_predicted_choice_index === null ? "No answer suggested" : `${String.fromCharCode(65 + current.ai_predicted_choice_index)} — ${current.ai_confidence ?? "unknown"} confidence`}
-            {current.ai_answer_basis ? ` · ${current.ai_answer_basis}` : ""}
-          </p>
-          {current.ai_reasoning && <p style={{ fontSize: 14 }}>{current.ai_reasoning}</p>}
-        </div>
-
-        <EditForm question={current} imageUrl={currentImageUrl} projectId={id} />
-
-        <form action={verifyAndRedirect} className="form" style={{ marginTop: 16 }}>
-          <input type="hidden" name="question_id" value={current.id} />
-          <input type="hidden" name="project_id" value={id} />
-          {assignment && <input type="hidden" name="assignment_id" value={assignment.id} />}
-          <fieldset>
-            <legend>Verified answer</legend>
-            <div className="choice-row">
-              {current.choices.map((choice, index) => (
-                <label key={choice}>
-                  <input type="radio" name="correct_answer" value={choice} required />
-                  {String.fromCharCode(65 + index)}
-                </label>
-              ))}
+        {checked ? (
+          <>
+            <h3>Explanation</h3>
+            <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{current.explanation || "None. Students see no explanation."}</p>
+            {admin && project.status !== "archived" && <ReopenForm target={target} />}
+            {!admin && <p className="project-meta">This question is checked. Ask an admin to reopen it if something is wrong.</p>}
+          </>
+        ) : closed ? (
+          <p className="project-meta">This paper is closed. Nothing can be changed here.</p>
+        ) : (
+          <>
+            <div style={{ marginTop: 20, padding: 14, border: "1px solid var(--line)", borderRadius: 8 }}>
+              <strong>Suggested answer: {suggested === null || !current.choices[suggested] ? "none" : letter(suggested)}</strong>
+              <p className="project-meta" style={{ marginBottom: 0 }}>
+                Not checked by a person.{current.ai_confidence ? ` Confidence: ${current.ai_confidence}.` : ""}{current.ai_answer_basis ? ` ${current.ai_answer_basis}.` : ""}
+              </p>
+              {current.ai_reasoning && <p style={{ fontSize: 14, marginBottom: 0 }}>{current.ai_reasoning}</p>}
             </div>
-          </fieldset>
-          <label>
-            Explanation draft
-            <textarea name="explanation_draft" rows={3} defaultValue={current.explanation_draft ?? ""} placeholder="Explain why the verified answer is correct." />
-          </label>
-          <label>
-            Final explanation
-            <textarea name="explanation" rows={3} defaultValue={current.explanation} placeholder="Leave blank if the explanation still needs work." />
-          </label>
-          <label>
-            <input type="checkbox" name="mark_explanation_verified" /> Explanation reviewed
-          </label>
-          <button className="button" type="submit">Save &amp; next</button>
-        </form>
 
-        {current.flag_note && <p style={{ marginTop: 12, padding: 10, background: "#fff8ed", borderRadius: 8, color: "#875b14" }}><strong>Flagged:</strong> {current.flag_note}</p>}
-        <FlagForm questionId={current.id} projectId={id} />
+            <EditForm
+              questionId={current.id}
+              projectId={id}
+              updatedAt={current.updated_at}
+              questionText={current.question_text}
+              choices={current.choices}
+              imageUrl={imageUrl}
+              pictureMissing={pictureMissing}
+            />
+            <ReviewForm target={target} choices={current.choices} explanation={current.explanation || current.explanation_draft || ""} />
+            <FlagForm target={target} note={current.flag_note} />
+          </>
+        )}
       </section>
     </main>
   );
+}
+
+/** The scanned paper an older question came from, when it was uploaded as a PDF. */
+async function sourcePdf(supabase: Awaited<ReturnType<typeof createClient>>, documentId: string) {
+  const { data } = await supabase
+    .from("source_documents")
+    .select("storage_path, original_filename")
+    .eq("id", documentId)
+    .maybeSingle();
+  if (!data) return null;
+  const { data: signed } = await supabase.storage.from("source-pdfs").createSignedUrl(data.storage_path, 3600);
+  return { filename: data.original_filename as string, url: signed?.signedUrl ?? null };
 }

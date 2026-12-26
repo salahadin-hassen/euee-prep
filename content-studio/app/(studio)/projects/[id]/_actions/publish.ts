@@ -2,6 +2,7 @@
 
 import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth/staff";
 import { publishApprovedProject, type PublishResult } from "@/lib/publish-pack";
 
 export type { PublishResult };
@@ -30,18 +31,8 @@ export async function publishContentPack(formData: FormData): Promise<PublishRes
   if (!projectId) return failed("Missing project ID.");
 
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return failed("You must be signed in.");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-  const role = profile?.role;
-  if (role !== "owner" && role !== "admin") {
-    return failed("Only admins can publish.");
-  }
+  const admin = await requireAdmin(supabase, "publish");
+  if (admin.error) return failed(admin.error);
 
   return publishApprovedProject(supabase, projectId);
 }

@@ -5,44 +5,31 @@ import { createClient } from "@/lib/supabase/server";
 
 export type EditState = {
   error: string | null;
-  saved: boolean;
+  /** Changes with every save, so the form can tell a new save from an old one. */
+  savedAt: number | null;
 };
 
-export async function editQuestion(
-  _prev: EditState,
-  formData: FormData,
-): Promise<EditState> {
+export async function editQuestion(_prev: EditState, formData: FormData): Promise<EditState> {
   assertStudioWritable();
+  const failed = (error: string): EditState => ({ error, savedAt: null });
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "You must be signed in.", saved: false };
+  if (!user) return failed("You must be signed in.");
 
-  const questionId = formData.get("question_id") as string;
-  if (!questionId) return { error: "Missing question.", saved: false };
-
-  const questionText = formData.get("question_text") as string;
-  const correctAnswer = formData.get("correct_answer") as string;
-  const explanation = formData.get("explanation") as string;
-  const choicesRaw = formData.get("choices") as string;
-
-  let choices: string[] = [];
-  if (choicesRaw) {
-    try {
-      choices = JSON.parse(choicesRaw);
-    } catch {
-      return { error: "Invalid choices format.", saved: false };
-    }
-  }
+  const questionId = String(formData.get("question_id") ?? "");
+  const updatedAt = String(formData.get("updated_at") ?? "");
+  if (!questionId || !updatedAt) return failed("This form is out of date. Reload the page.");
 
   const { error } = await supabase.rpc("edit_question", {
     p_question_id: questionId,
-    p_question_text: questionText,
-    p_choices: choices,
-    p_correct_answer: correctAnswer,
-    p_explanation: explanation,
+    p_question_text: String(formData.get("question_text") ?? "").trim(),
+    p_choices: formData.getAll("choice").map((c) => String(c).trim()),
+    // The answer is chosen in the review form, after the edit.
+    p_correct_answer: "",
+    // Blank keeps the draft: the explanation has its own box in the review form.
+    p_explanation: "",
+    p_expected_updated_at: updatedAt,
   });
-
-  if (error) return { error: `Failed to save: ${error.message}`, saved: false };
-
-  return { error: null, saved: true };
+  if (error) return failed(`Not saved: ${error.message}`);
+  return { error: null, savedAt: Date.now() };
 }

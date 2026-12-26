@@ -14,7 +14,7 @@
  *   - Every POST refuses on read-only (preview) deployments.
  */
 
-import { bearerToken, LIFETIME_PRODUCT_ID, type VerifiedUser } from "./access-control.ts";
+import { AUTH_UNAVAILABLE, bearerToken, LIFETIME_PRODUCT_ID, type VerifiedUser } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
 import { referenceFromInput } from "./payment-checker/receipts.ts";
 
@@ -72,7 +72,7 @@ export interface Submission {
 type Failure = { error: true };
 
 export interface PurchaseDeps {
-  resolveUser(token: string): Promise<VerifiedUser | null>;
+  resolveUser(token: string): Promise<VerifiedUser | null | { error: true }>;
   product(): Promise<ProductRow | null | Failure>;
   paymentMethods(): Promise<PaymentMethodRow[] | Failure>;
   createOrder(userId: string, idempotencyKey: string): Promise<{ result: string; orderId: string | null } | Failure>;
@@ -107,6 +107,7 @@ async function signedInUser(headers: Headers, deps: PurchaseDeps): Promise<Verif
   if (!token) return { status: 401, body: { error: "Sign in first." } };
   const user = await deps.resolveUser(token);
   if (!user) return { status: 401, body: { error: "Your sign-in has expired. Sign in again." } };
+  if ("error" in user) return { status: 503, body: { error: AUTH_UNAVAILABLE } };
   if (!user.isStudent) return { status: 403, body: { error: "Use a student account to buy." } };
   return user;
 }

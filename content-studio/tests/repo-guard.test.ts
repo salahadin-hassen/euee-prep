@@ -94,6 +94,48 @@ describe("scripts/repo-guard.ts --range", () => {
     }
   });
 
+  const check = (setup: (dir: string, git: (...a: string[]) => string) => void, range: string) => {
+    const { dir, git } = repo();
+    try {
+      setup(dir, git);
+      return run(dir, ["--range", range]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const add = (name: string, content: string | Buffer) => (dir: string, git: (...a: string[]) => string) => {
+    writeFileSync(join(dir, name), content);
+    git("add", "."); git("commit", "-q", "-m", "add");
+  };
+
+  it("fails on what it cannot read, and on renamed images", () => {
+    for (const [name, content, why] of [
+      ["data.bin", Buffer.from([1, 2, 0, 3]), /unrecognised binary/],
+      ["big.txt", "a".repeat(5_000_001), /too large to check/],
+      ["scan.txt", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]), /PNG image/],
+      ["bank.sql", '"prompt": "x", '.repeat(11), /question fields/],
+    ] as const) {
+      const r = check(add(name, content), "HEAD~1..HEAD");
+      assert.equal(r.status, 1, name);
+      assert.match(r.stderr, why);
+    }
+  });
+
+  it("sees a file added inside a merge commit", () => {
+    const r = check((dir, git) => {
+      git("checkout", "-q", "-b", "side");
+      add("b.txt", "b\n")(dir, git);
+      git("checkout", "-q", "main");
+      add("c.txt", "c\n")(dir, git);
+      git("merge", "-q", "--no-commit", "--no-ff", "side");
+      writeFileSync(join(dir, "smuggled.txt"), "%PDF-1.4\n");
+      git("add", "."); git("commit", "-q", "-m", "merge");
+      git("rm", "-q", "smuggled.txt"); git("commit", "-q", "-m", "clean");
+    }, "HEAD~2..HEAD");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /smuggled\.txt/);
+  });
+
   it("passes a clean range", () => {
     const { dir, git } = repo();
     try {

@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth/staff";
 import {
   assertProjectReady,
   buildContentPack,
@@ -16,22 +17,13 @@ export async function exportContentPack(formData: FormData): Promise<{ error: st
   if (!projectId) return { error: "Missing project ID.", filename: null, blob: null };
 
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "You must be signed in.", filename: null, blob: null };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-  const role = profile?.role;
-  if (role !== "owner" && role !== "admin") {
-    return { error: "Only admins can export.", filename: null, blob: null };
-  }
+  const admin = await requireAdmin(supabase, "export");
+  if (admin.error) return { error: admin.error, filename: null, blob: null };
 
   const { data: project, error: projectError } = await supabase
     .from("projects")
-    .select("id, title, exam_year, subject, stream, status")
+    // "*" keeps exam_round, which is part of a re-sit's pack id.
+    .select("*")
     .eq("id", projectId)
     .single();
 
@@ -64,7 +56,6 @@ export async function exportContentPack(formData: FormData): Promise<{ error: st
     return { error: (e as Error).message, filename: null, blob: null };
   }
 
-  const blob = await createPackZip(pack);
-
-  return { error: null, filename, blob: blob as unknown as Blob };
+  const zip = await createPackZip(pack);
+  return { error: null, filename, blob: new Blob([new Uint8Array(zip)], { type: "application/zip" }) };
 }

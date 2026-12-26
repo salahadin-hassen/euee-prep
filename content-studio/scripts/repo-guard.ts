@@ -16,7 +16,12 @@ import { binaryKind, forbiddenReason } from "../lib/repo-guard.ts";
 const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const MAX_TEXT_BYTES = 5_000_000;
 /** Binary files that are part of the build and may be committed. */
-const ALLOWED_BINARY = [/^android\/gradle\/wrapper\/gradle-wrapper\.jar$/];
+const ALLOWED_BINARY = [
+  /^android\/gradle\/wrapper\/gradle-wrapper\.jar$/,
+  /^assets\/fonts\/[A-Za-z0-9]+\.ttf$/,
+  /^admin\/app\/hanken-grotesk\.ttf$/,
+  /^windows\/runner\/resources\/app_icon\.ico$/,
+];
 
 function git(args: string[]): Buffer {
   return execFileSync("git", ["-C", ROOT, ...args], { maxBuffer: 256 * 1024 * 1024 });
@@ -26,11 +31,16 @@ function git(args: string[]): Buffer {
 export function blobProblem(path: string, bytes: Buffer): string | null {
   const kind = binaryKind(bytes);
   if (kind && !ALLOWED_BINARY.some((re) => re.test(path))) {
-    const isAllowedImage = kind === "JPEG image" && /\.jpe?g$/i.test(path) && forbiddenReason(path) === null;
-    if (!isAllowedImage) return `content is a ${kind}`;
+    // A real image, named as one, in one of the app's icon folders.
+    const isAllowedImage = kind.endsWith(" image") && /\.(png|jpe?g|webp|gif)$/i.test(path) && forbiddenReason(path) === null;
+    return isAllowedImage ? null : `content is a ${kind}`;
   }
-  const text = !kind && bytes.length <= MAX_TEXT_BYTES && !bytes.includes(0) ? bytes.toString("utf8") : undefined;
-  return forbiddenReason(path, text);
+  const named = forbiddenReason(path);
+  if (named || kind) return named;
+  // What cannot be read cannot be cleared, so it is refused.
+  if (bytes.length > MAX_TEXT_BYTES) return "too large to check";
+  if (bytes.includes(0)) return ALLOWED_BINARY.some((re) => re.test(path)) ? null : "unrecognised binary file";
+  return forbiddenReason(path, bytes.toString("utf8"));
 }
 
 function checkTree(): string[] {
@@ -51,9 +61,11 @@ function checkTree(): string[] {
 
 function checkRange(range: string): string[] {
   const out: string[] = [];
-  const commits = git(["rev-list", "--no-merges", range]).toString("utf8").split("\n").filter(Boolean);
+  const commits = git(["rev-list", range]).toString("utf8").split("\n").filter(Boolean);
   for (const commit of commits) {
-    const changed = git(["diff-tree", "--no-commit-id", "--root", "-r", "-z", "--diff-filter=ACMR", "--name-only", commit])
+    // -c: for a merge, the files that differ from every parent, which is where
+    // something added while merging shows up.
+    const changed = git(["diff-tree", "-c", "--no-commit-id", "--root", "-r", "-z", "--diff-filter=ACMR", "--name-only", commit])
       .toString("utf8").split("\0").filter(Boolean);
     for (const path of changed) {
       const problem = blobProblem(path, git(["cat-file", "blob", `${commit}:${path}`]));

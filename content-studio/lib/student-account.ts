@@ -20,6 +20,7 @@
  *   - per-network and per-email rate limits sit in front of Supabase's own.
  */
 
+import { AUTH_UNAVAILABLE, isTemporaryAuthError } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
 import { clientIp, pseudonym } from "./paper-download.ts";
 
@@ -35,9 +36,10 @@ export interface StudentSession {
 export interface AccountDeps {
   accountKind(email: string): Promise<"none" | "student" | "staff" | { error: true }>;
   createStudent(email: string): Promise<boolean>;
-  sendCode(email: string): Promise<boolean>;
-  verifyCode(email: string, code: string): Promise<StudentSession | null>;
-  refresh(refreshToken: string): Promise<StudentSession | null>;
+  /** "limited" when the email service refused because too many were sent. */
+  sendCode(email: string): Promise<"sent" | "limited" | "failed">;
+  verifyCode(email: string, code: string): Promise<StudentSession | null | { error: true }>;
+  refresh(refreshToken: string): Promise<StudentSession | null | { error: true }>;
   /** Saves the student's phone number (no SMS is ever sent to it). */
   setPhone(userId: string, phone: string): Promise<boolean>;
   /** true = allowed. */
@@ -50,10 +52,17 @@ export interface ApiResponse {
 }
 
 export const ACCOUNT_LIMITS = {
-  codePerNetworkPerHour: 20,
+  // A class or a whole mobile network can share one address.
+  codePerNetworkPerHour: 200,
   codePerEmailPerHour: 3,
-  verifyPerEmailPerHour: 10,
-  refreshPerNetworkPerHour: 120,
+  /** Everyone together: caps what an attack can cost in emails. */
+  codeTotalPerHour: 1000,
+  verifyPerNetworkPerHour: 600,
+  /** One person guessing from one place. */
+  verifyPerEmailAndNetworkPerHour: 10,
+  /** The same email from many places; high, so others cannot lock its owner out cheaply. */
+  verifyPerEmailPerHour: 50,
+  refreshPerNetworkPerHour: 1000,
 } as const;
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
@@ -79,6 +88,7 @@ export function normalisePhone(raw: unknown): string | null {
 const PHONE_ERROR = { status: 400, body: { error: "Enter your phone number, for example 0911 223344." } };
 
 const TOO_MANY = { status: 429, body: { error: "Too many attempts. Try again later." } };
+const UNAVAILABLE = { status: 503, body: { error: AUTH_UNAVAILABLE } };
 // The same answer whether or not a code was really sent, so the endpoint does
 // not reveal which emails belong to staff.
 const CODE_SENT = { status: 202, body: { sent: true, message: "If this email can be used, a code is on its way." } };
@@ -92,6 +102,7 @@ export async function handleRequestCode(headers: Headers, body: unknown, deps: A
 
   if (!(await deps.rateLimit("account_code_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.codePerNetworkPerHour, 3600))) return TOO_MANY;
   if (!(await deps.rateLimit("account_code_email", pseudonym("email", email, env), ACCOUNT_LIMITS.codePerEmailPerHour, 3600))) return TOO_MANY;
+  if (!(await deps.rateLimit("account_code_all", "all", ACCOUNT_LIMITS.codeTotalPerHour, 3600))) return TOO_MANY;
 
   const kind = await deps.accountKind(email);
   if (typeof kind !== "string") return { status: 502, body: { error: "Could not send a code. Try again." } };
@@ -99,7 +110,10 @@ export async function handleRequestCode(headers: Headers, body: unknown, deps: A
   if (kind === "none" && !(await deps.createStudent(email))) {
     return { status: 502, body: { error: "Could not send a code. Try again." } };
   }
-  if (!(await deps.sendCode(email))) return { status: 502, body: { error: "Could not send a code. Try again." } };
+  const sent = await deps.sendCode(email);
+  if (sent === "failed") return { status: 502, body: { error: "Could not send a code. Try again." } };
+  // Answering differently here would show which emails are student accounts.
+  if (sent === "limited") console.warn("sign-in code not sent: the email service's own limit was reached");
   return CODE_SENT;
 }
 
@@ -122,11 +136,18 @@ export async function handleVerifyCode(headers: Headers, body: unknown, deps: Ac
   }
   const phone = normalisePhone((body as { phone?: unknown } | null)?.phone);
   if (!phone) return PHONE_ERROR;
+  // Narrowest last, and each one only counted when the earlier ones allowed it:
+  // someone guessing from one place runs out before touching the owner's limit.
+  const ip = clientIp(headers);
+  if (!(await deps.rateLimit("account_verify_ip", pseudonym("ip", ip, env), ACCOUNT_LIMITS.verifyPerNetworkPerHour, 3600))) return TOO_MANY;
+  if (!(await deps.rateLimit("account_verify_pair", pseudonym("email", `${email}|${ip}`, env), ACCOUNT_LIMITS.verifyPerEmailAndNetworkPerHour, 3600))) return TOO_MANY;
   if (!(await deps.rateLimit("account_verify_email", pseudonym("email", email, env), ACCOUNT_LIMITS.verifyPerEmailPerHour, 3600))) return TOO_MANY;
 
   const kind = await deps.accountKind(email);
+  if (typeof kind !== "string") return UNAVAILABLE;
   if (kind !== "student") return { status: 401, body: { error: "That code is not valid." } };
   const session = await deps.verifyCode(email, code.trim());
+  if (session && "error" in session) return UNAVAILABLE;
   if (!session || !session.user.isStudent) return { status: 401, body: { error: "That code is not valid." } };
   // Saved only now that the code proved the email is theirs.
   if (!(await deps.setPhone(session.user.id, phone))) {
@@ -144,6 +165,7 @@ export async function handleRefresh(headers: Headers, body: unknown, deps: Accou
   }
   if (!(await deps.rateLimit("account_refresh_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.refreshPerNetworkPerHour, 3600))) return TOO_MANY;
   const session = await deps.refresh(token);
+  if (session && "error" in session) return UNAVAILABLE;
   if (!session || !session.user.isStudent) return { status: 401, body: { error: "Sign in again." } };
   return { status: 200, body: sessionBody(session) };
 }
@@ -183,15 +205,18 @@ export function supabaseAccountDeps(admin: any, makePublicClient: () => any): Ac
     },
     async sendCode(email) {
       const { error } = await makePublicClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-      return !error;
+      if (!error) return "sent";
+      return error.status === 429 ? "limited" : "failed";
     },
     async verifyCode(email, code) {
       const { data, error } = await makePublicClient().auth.verifyOtp({ email, token: code, type: "email" });
-      return error ? null : toSession(data);
+      if (error) return isTemporaryAuthError(error) ? { error: true } : null;
+      return toSession(data);
     },
     async refresh(refreshToken) {
       const { data, error } = await makePublicClient().auth.refreshSession({ refresh_token: refreshToken });
-      return error ? null : toSession(data);
+      if (error) return isTemporaryAuthError(error) ? { error: true } : null;
+      return toSession(data);
     },
     async setPhone(userId, phone) {
       const { data, error } = await admin.rpc("set_student_phone", { p_user_id: userId, p_phone: phone });

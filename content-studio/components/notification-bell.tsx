@@ -6,10 +6,6 @@ import type { NotificationRow } from "@/app/(studio)/_actions/notification";
 import { markNotificationsRead, markAllRead } from "@/app/(studio)/_actions/notification";
 
 const KIND_LABELS: Record<string, string> = {
-  extraction_started: "Extraction started",
-  extraction_completed: "Extraction complete",
-  extraction_failed: "Extraction failed",
-  extraction_issues: "Extraction completed with issues",
   review_assigned: "Review assigned",
   review_ready: "Review ready",
 };
@@ -25,6 +21,14 @@ function timeAgo(dateStr: string): string {
   return `${days}d ago`;
 }
 
+async function succeeded(action: Promise<boolean>): Promise<boolean> {
+  try {
+    return await action;
+  } catch {
+    return false;
+  }
+}
+
 export function NotificationBell({ initialNotifications, initialUnread }: {
   initialNotifications: NotificationRow[];
   initialUnread: number;
@@ -32,6 +36,7 @@ export function NotificationBell({ initialNotifications, initialUnread }: {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState(initialNotifications);
+  const [error, setError] = useState<string | null>(null);
   const [unread, setUnread] = useState(initialUnread);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -47,14 +52,26 @@ export function NotificationBell({ initialNotifications, initialUnread }: {
     setOpen((prev) => !prev);
   }, []);
 
+  // The page reloads its data after each action; show what came back.
+  const [loaded, setLoaded] = useState(initialNotifications);
+  if (loaded !== initialNotifications) {
+    setLoaded(initialNotifications);
+    setNotifications(initialNotifications);
+    setUnread(initialUnread);
+  }
+
   const markRead = useCallback(async (ids: string[]) => {
-    await markNotificationsRead(ids);
+    if (!(await succeeded(markNotificationsRead(ids)))) return;
     setNotifications((prev) => prev.map((n) => ids.includes(n.id) ? { ...n, read: true } : n));
     setUnread((prev) => Math.max(0, prev - ids.length));
   }, []);
 
   const markAll = useCallback(async () => {
-    await markAllRead();
+    if (!(await succeeded(markAllRead()))) {
+      setError("Not saved. Try again.");
+      return;
+    }
+    setError(null);
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     setUnread(0);
   }, []);
@@ -62,7 +79,7 @@ export function NotificationBell({ initialNotifications, initialUnread }: {
   function handleNotificationClick(n: NotificationRow) {
     if (!n.read) markRead([n.id]);
     setOpen(false);
-    if (n.assignment_id || n.kind === "extraction_completed" || n.kind === "extraction_issues" || n.kind === "review_assigned" || n.kind === "review_ready") {
+    if (n.assignment_id || n.kind === "review_assigned" || n.kind === "review_ready") {
       router.push(`/projects/${n.project_id}/review${n.assignment_id ? `?assignment=${n.assignment_id}` : ""}`);
     } else {
       router.push(`/projects/${n.project_id}`);
@@ -75,6 +92,7 @@ export function NotificationBell({ initialNotifications, initialUnread }: {
         className="bell-button"
         type="button"
         onClick={toggle}
+        aria-expanded={open}
         aria-label={`Notifications${unread > 0 ? ` (${unread} unread)` : ""}`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -89,11 +107,12 @@ export function NotificationBell({ initialNotifications, initialUnread }: {
           <div className="dropdown-header">
             <span>Notifications</span>
             {unread > 0 && (
-              <button className="signout" type="button" onClick={markAll}>
+              <button className="text-button" type="button" onClick={markAll}>
                 Mark all read
               </button>
             )}
           </div>
+          {error && <p className="error" role="alert">{error}</p>}
           {notifications.length === 0 ? (
             <div className="dropdown-empty">No notifications yet.</div>
           ) : (
@@ -105,8 +124,8 @@ export function NotificationBell({ initialNotifications, initialUnread }: {
                   type="button"
                   onClick={() => handleNotificationClick(n)}
                 >
-                  <div className="item-title">{KIND_LABELS[n.kind] ?? n.kind}</div>
-                  <div className="item-body">{n.title} &mdash; {n.body}</div>
+                  <div className="item-title">{KIND_LABELS[n.kind] ?? "Paper update"}</div>
+                  <div className="item-body">{n.title}{n.body ? `: ${n.body}` : ""}</div>
                   <div className="item-time">{timeAgo(n.created_at)}</div>
                 </button>
               ))}

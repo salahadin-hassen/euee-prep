@@ -2,7 +2,7 @@
  * Content-Security-Policy for the studio (docs/security-review.md, S-6).
  * Sent as Content-Security-Policy-Report-Only for now: browsers report what
  * it would block to /api/csp-report and block nothing. Enforce it only after
- * a preview deployment has run through sign-in, upload, extraction, review
+ * a preview deployment has run through sign-in, picture upload, review
  * and publish with no reports.
  */
 export function buildCsp(supabaseUrl: string | undefined): string {
@@ -27,10 +27,9 @@ export function buildCsp(supabaseUrl: string | undefined): string {
     // Signed storage URLs, blob: previews of a chosen image, data: images.
     `img-src 'self' data: blob: ${supabase}`,
     "font-src 'self' data:",
-    // Sign-in, direct PDF uploads and signed-URL downloads.
+    // Sign-in.
     `connect-src 'self' ${supabase} ${supabaseWs}`,
-    // pdf.js runs /pdf.worker.min.mjs.
-    "worker-src 'self' blob:",
+    "worker-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

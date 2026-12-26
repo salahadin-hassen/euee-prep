@@ -85,44 +85,21 @@ begin
   perform pg_temp.check('the lease-requeue trigger still fires without EXECUTE on its function', st = 'queued', st);
 end $$;
 
--- 6b. A job whose worker died can be reclaimed (finding DB-2), and the
--- counters stay right: one completed page, one requeued.
-do $$
-declare uid uuid := gen_random_uuid(); pid uuid; sid uuid := gen_random_uuid(); jid uuid;
-        p1 uuid; p2 uuid; r jsonb; msg text; done int; failed int; st text;
-begin
-  insert into auth.users (id, email) values (uid, 'priv-worker@test');
-  insert into public.projects (title, exam_year, subject, stream, created_by)
-    values ('Reclaim test', 2016, 'Physics', 'natural_science', uid) returning id into pid;
-  insert into public.source_documents (id, project_id, storage_path, original_filename, mime_type, byte_size, sha256, uploaded_by)
-    values (sid, pid, pid || '/' || sid || '/y.pdf', 'y.pdf', 'application/pdf', 10, repeat('b', 64), uid);
-  insert into public.extraction_jobs (project_id, source_document_id, created_by, requested_pages, total_pages)
-    values (pid, sid, uid, '[1,2]'::jsonb, 2) returning id into jid;
-  insert into public.extraction_job_pages (job_id, pdf_page, status) values (jid, 1, 'completed') returning id into p1;
-  insert into public.extraction_job_pages (job_id, pdf_page, status) values (jid, 2, 'processing') returning id into p2;
-  update public.extraction_jobs set status = 'processing', claimed_by = 'dead-worker',
-    lease_expires_at = now() - interval '1 minute' where id = jid;
+-- 6b. The retired extraction tool: nothing outside the database can use it.
+select pg_temp.check('extraction functions are closed to every API role', not exists (
+  select 1 from pg_proc p, unnest(array['anon', 'authenticated', 'service_role']) r
+  where p.pronamespace = 'public'::regnamespace and has_function_privilege(r, p.oid, 'execute')
+    and p.proname in ('create_source_document', 'create_extraction_job', 'cancel_extraction_job', 'can_upload_source_document',
+      'claim_extraction_job', 'claim_next_extraction_job', 'renew_extraction_job_lease', 'record_extraction_page_started',
+      'record_extraction_page_result', 'record_extraction_page_failure', 'complete_extraction_job', 'promote_extraction_questions')));
 
-  perform set_config('role', 'service_role', true);
-  perform set_config('request.jwt.claim.role', 'service_role', true);
-  begin
-    r := public.claim_extraction_job(jid, 'new-worker', 600);
-    msg := 'claimed';
-  exception when others then
-    msg := sqlerrm;
-  end;
-  perform set_config('role', 'postgres', true);
-  perform set_config('request.jwt.claim.role', '', true);
-  perform pg_temp.check('a worker can reclaim a job whose lease expired', msg = 'claimed', msg);
-  select status::text into st from public.extraction_job_pages where id = p2;
-  perform pg_temp.check('the dead worker''s page is queued again', st = 'queued', st);
-  select completed_pages, failed_pages into done, failed from public.extraction_jobs where id = jid;
-  perform pg_temp.check('progress counters are unchanged by the requeue', done = 1 and failed = 0, done || '/' || failed);
-
-  update public.extraction_job_pages set status = 'failed' where id = p2;
-  select completed_pages, failed_pages into done, failed from public.extraction_jobs where id = jid;
-  perform pg_temp.check('a page that fails is still counted', done = 1 and failed = 1, done || '/' || failed);
-end $$;
+-- 6c. Final state of tables, whatever any single migration says.
+select pg_temp.check('every public table has row level security', not exists (
+  select 1 from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not c.relrowsecurity),
+  (select string_agg(relname, ', ') from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not c.relrowsecurity));
+select pg_temp.check('signed-in people cannot write papers, members, assignments or the audit trail directly', not exists (
+  select 1 from unnest(array['projects', 'project_members', 'audit_events', 'review_assignments', 'notifications', 'manual_imports', 'source_documents', 'extraction_jobs']) t, unnest(array['insert', 'update', 'delete']) a
+  where has_table_privilege('authenticated', 'public.' || t, a)));
 
 -- 7. A function added later is not executable by anon unless a migration grants it.
 create function public.privileges_probe() returns int language sql as 'select 1';
@@ -158,9 +135,6 @@ begin
   perform pg_temp.check('payments waiting for review are counted',
     (r->'payments'->>'waiting')::int = (select count(*) from public.purchase_orders where status in ('submitted', 'under_review')),
     r->>'payments');
-  perform pg_temp.check('the dead worker''s job shows as stuck',
-    (r->'extraction'->>'stuck')::int = (select count(*) from public.extraction_jobs where status = 'processing' and lease_expires_at < now()),
-    r->>'extraction');
   perform pg_temp.check('role changes this week are counted',
     (r->'security_7d'->>'role_changes')::int >= 1, r->>'security_7d');
   perform pg_temp.check('the status holds no email, transaction reference or payer name',

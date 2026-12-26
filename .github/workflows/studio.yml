@@ -48,7 +48,7 @@ jobs:
         run: npm run build
       - name: No server-only code in browser bundles
         run: |
-          ! grep -rlE 'SUPABASE_SERVICE_ROLE_KEY|GITHUB_APP_PRIVATE_KEY|CONTENT_SOURCE_TOKEN|WORKER_SHARED_SECRET|GITHUB_ACTIONS_DISPATCH_TOKEN' .next/static
+          ! grep -rlE 'SUPABASE_SERVICE_ROLE_KEY|GITHUB_APP_PRIVATE_KEY|CONTENT_SOURCE_TOKEN' .next/static
 
   admin:
     name: Admin site tests, typecheck, lint and build
@@ -99,17 +99,31 @@ jobs:
           grep -q 'all payment checker checks passed' ../db-test.log
           grep -q 'all admin site checks passed' ../db-test.log
           grep -q 'all privilege checks passed' ../db-test.log
+          grep -q 'all studio fix checks passed' ../db-test.log
           grep -q 'all concurrency checks passed' ../db-test.log
           ! grep -E 'ERROR|not ok' ../db-test.log
-      # Production's schema (the migrations deployed from master), production-
+      # Production's schema (up to tests/upgrade/production-version), production-
       # shaped data, then every pending migration: proves the upgrade path.
       - name: Upgrade rehearsal from the deployed schema
         run: |
-          bash supabase/tests/upgrade/upgrade-rehearsal.sh origin/master | tee ../upgrade.log
+          bash supabase/tests/upgrade/upgrade-rehearsal.sh | tee ../upgrade.log
           grep -q 'existing rows unchanged' ../upgrade.log
           grep -q 'all post-upgrade checks passed' ../upgrade.log
           grep -q 'all concurrency checks passed' ../upgrade.log
           ! grep -E 'ERROR|FAILED' ../upgrade.log
+
+  validator:
+    name: Content pack validator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools/content_pipeline/tests -v
 
   security:
     name: Secrets, exam material and dependencies

@@ -6,6 +6,7 @@ import {
   parsePublishedPaperQuery,
   type PublishedPaperRow,
 } from "@/lib/published-papers";
+import { writeBlockedMessage } from "@/lib/deployment-mode";
 import { hiddenContent } from "@/lib/hidden-content";
 import { latestPerPack } from "@/lib/pack-versioning";
 import { catalogEntries, catalogLinkKind } from "@/lib/catalog";
@@ -23,6 +24,14 @@ import { paperAccessMode, type PaperTier } from "@/lib/access-control";
  */
 export async function GET(request: NextRequest) {
   try {
+    // A signed link is the paper itself. Previews share production data and must
+    // not hand papers out (the download endpoint refuses there too).
+    const kind = catalogLinkKind();
+    const blocked = kind === "signed" ? writeBlockedMessage() : null;
+    if (blocked) {
+      return NextResponse.json({ error: blocked }, { status: 403, headers: { "Cache-Control": "no-store", "X-Studio-Read-Only": "1" } });
+    }
+
     const query = parsePublishedPaperQuery(request.nextUrl.searchParams);
     if (query.error) return NextResponse.json({ error: query.error }, { status: 400 });
 
@@ -52,7 +61,6 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const kind = catalogLinkKind();
     let signedUrls: Map<string, string> | undefined;
     if (kind === "signed") {
       const { data: signed, error: signError } = await supabase.storage

@@ -2,6 +2,7 @@
 
 import { assertStudioWritable } from "@/lib/deployment-mode";
 import { createClient } from "@/lib/supabase/server";
+import { MAX_IMAGE_BYTES, MAX_IMAGE_LABEL } from "@/lib/upload-limits";
 
 export type UploadImageState = {
   error: string | null;
@@ -45,9 +46,8 @@ export async function uploadQuestionImage(
     return { error: "Only PNG, JPEG, WebP, and GIF images are allowed.", image_path: null };
   }
 
-  const maxSize = 5 * 1024 * 1024; // 5MB
-  if (file.size > maxSize) {
-    return { error: "Image must be under 5MB.", image_path: null };
+  if (file.size > MAX_IMAGE_BYTES) {
+    return { error: `The image must be under ${MAX_IMAGE_LABEL}.`, image_path: null };
   }
 
   const { data: existing, error: questionError } = await supabase
@@ -115,8 +115,9 @@ export async function removeQuestionImage(
     .single();
 
   if (questionError || !existing) return { error: "Question not found or inaccessible." };
-  if (!existing.image_path) return { error: null };
 
+  // Also called when there is no picture: for a question whose source has one,
+  // that records "this question needs no picture" (set_question_image_path).
   const { data: oldPath, error } = await supabase.rpc("set_question_image_path", {
     p_question_id: questionId,
     p_project_id: existing.project_id,

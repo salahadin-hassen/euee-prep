@@ -2,8 +2,9 @@
 
 The Content Studio is a separate Next.js application under `content-studio/`.
 It shares the repository with the Flutter application but does not import or
-modify Flutter code. The Python content pipeline remains an external worker
-boundary; Gemini credentials will never be present in browser code.
+modify Flutter code. Questions arrive as JSON files or from the private content
+repository (`content-pipeline.md`); the PDF extraction tool was removed
+(Decision 057).
 
 ## M0 decisions
 
@@ -19,8 +20,8 @@ boundary; Gemini credentials will never be present in browser code.
 ## M1 authorization model
 
 `profiles.role` is the source of truth for `owner`, `admin`, `reviewer`, and
-`uploader`. New Auth users receive the least-privileged `uploader` role through
-the database trigger. Promotion is an administrative database operation.
+`uploader`. A new Auth user is `pending`, which opens nothing, until an owner
+gives them a role on the admin site.
 
 Projects are visible through `is_project_member(project_id)`, which allows
 owners/admins, project creators, and explicit project members. Reviewers can
@@ -32,10 +33,3 @@ actual authorization boundary for direct Supabase calls.
 The UI intentionally does not load reviewer analytics, other reviewers'
 decisions, private notes, or audit events on reviewer routes. Later slices will
 add question-level policy functions rather than broadening a reviewer role.
-
-## Later integration boundary
-
-Processing jobs will invoke `tools/content_pipeline/` through a separately
-executable worker. Its page artifacts and resumable state will be ingested into
-authoring tables without changing the Flutter content-pack schema. An adapter
-will isolate Gemini SDK/API changes from the web application.

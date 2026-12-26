@@ -177,14 +177,9 @@ describe("published papers transport contract", () => {
     assert.doesNotMatch(routeSource, /\.insert\(|\.update\(|\.delete\(|\.upsert\(/);
   });
 
-  it("publishing stays behind the admin server action", () => {
-    assert.match(publishActionSource, /"owner"/);
-    assert.match(publishActionSource, /"admin"/);
-    assert.match(publishActionSource, /Only admins can publish/);
-    assert.match(publishActionSource, /PUBLISHED_PAPERS_BUCKET/);
-    assert.match(publishActionSource, /\.upload\(storagePath/);
-    assert.match(publishActionSource, /\.upsert\(/);
-    assert.match(publishActionSource, /onConflict: "pack_id,pack_version"/);
+  it("publishing checks for an administrator before it reads or writes a paper", () => {
+    const check = publishActionSource.indexOf('requireAdmin(supabase, "publish")');
+    assert.ok(check > 0 && check < publishActionSource.indexOf("return publishApprovedProject("));
   });
 
   it("exposes publishing in the approved-paper admin UI", () => {

@@ -47,7 +47,7 @@ export function InviteForm({ projectId, reviewers, totalQuestions }: InviteFormP
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Review assignments</h2>
+        <h2>Add a reviewer</h2>
       </div>
 
       {!open && (
@@ -67,13 +67,13 @@ export function InviteForm({ projectId, reviewers, totalQuestions }: InviteFormP
 
           <label>
             Reviewer
-            <select name="display_name" required defaultValue="">
+            <select name="reviewer_id" required defaultValue="">
               <option value="" disabled>
-                {reviewers.length === 0 ? "No reviewers found" : "Select a friend"}
+                {reviewers.length === 0 ? "No reviewers found" : "Choose a reviewer"}
               </option>
               {reviewers.map((r) => (
-                <option key={r.id} value={r.display_name ?? ""}>
-                  {r.display_name ?? "Unnamed"}
+                <option key={r.id} value={r.id}>
+                  {r.display_name || `Unnamed (${r.id.slice(0, 8)})`}
                 </option>
               ))}
             </select>

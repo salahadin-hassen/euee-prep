@@ -83,6 +83,21 @@ class TestValidPack(unittest.TestCase):
 
 
 class TestMetadataValidation(unittest.TestCase):
+    def test_pack_version_must_be_three_numbers(self):
+        for bad in ["1.0", "v1.0.0", "1.0.0-beta", "1.0.0\n"]:
+            pack = load_fixture()
+            pack["pack_version"] = bad
+            self.assertTrue(
+                any("MAJOR.MINOR.PATCH" in e for e in validate(resign(pack))), bad
+            )
+
+    def test_question_numbers_must_be_unique(self):
+        pack = load_fixture()
+        pack["questions"][1]["number"] = pack["questions"][0]["number"]
+        self.assertTrue(
+            any("duplicate question number" in e for e in validate(resign(pack)))
+        )
+
     def test_stale_v2_schema_version_is_rejected(self):
         pack = load_fixture()
         pack["schema_version"] = "2"

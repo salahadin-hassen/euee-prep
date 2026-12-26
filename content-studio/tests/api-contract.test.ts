@@ -70,7 +70,7 @@ function world() {
   const account: AccountDeps = {
     accountKind: async () => "student",
     createStudent: async () => true,
-    sendCode: async () => true,
+    sendCode: async () => "sent" as const,
     verifyCode: async (e, c) => (c === "123456" ? { access_token: TOKEN, refresh_token: "contract-refresh-token", expires_in: 3600, user: { id: "student-1", email: e, isStudent: true } } : null),
     refresh: async (t) => (t === "contract-refresh-token" ? { access_token: TOKEN, refresh_token: "contract-refresh-token-2", expires_in: 3600, user: { id: "student-1", email: null, isStudent: true } } : null),
     setPhone: async () => true,

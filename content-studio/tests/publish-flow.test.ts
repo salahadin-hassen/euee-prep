@@ -19,6 +19,7 @@ class FakeSupabase {
   tables: Record<string, Row[]> = { projects: [], questions: [], published_papers: [] };
   objects = new Map<string, Uint8Array>();
   uploads: string[] = [];
+  failInsert = false;
   /** Every table and storage call, reads included. */
   calls: string[] = [];
   /**
@@ -60,12 +61,13 @@ class FakeSupabase {
         single = true;
         return builder;
       },
-      upsert: async (row: Row, opts: { onConflict: string }) => {
-        const keys = opts.onConflict.split(",");
+      insert: async (row: Row) => {
+        if (this.failInsert) return { error: { message: "connection lost" } };
         const rows = tables[table];
-        const at = rows.findIndex((r) => keys.every((k) => r[k] === row[k]));
-        if (at >= 0) rows[at] = row;
-        else rows.push(row);
+        if (rows.some((r) => r.pack_id === row.pack_id && r.pack_version === row.pack_version)) {
+          return { error: { message: "duplicate key value violates unique constraint" } };
+        }
+        rows.push(row);
         return { error: null };
       },
       then: (resolve: (v: unknown) => void) => resolve(run()),
@@ -81,6 +83,7 @@ class FakeSupabase {
       from: (bucket: string) => ({
         upload: async (path: string, bytes: Uint8Array) => {
           calls.push(`upload:${bucket}/${path}`);
+          if (objects.has(`${bucket}/${path}`)) return { error: { message: "The resource already exists" } };
           uploads.push(`${bucket}/${path}`);
           objects.set(`${bucket}/${path}`, bytes);
           return { error: null };
@@ -163,6 +166,21 @@ describe("publish flow", () => {
     db.objects.delete("published-papers/biology-2018-natural_science/1.0.0.zip");
     const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
     assert.equal(result.packVersion, "1.0.1");
+  });
+
+  it("a publish that failed half way is finished by the next one, without replacing its file", async () => {
+    db.failInsert = true;
+    assert.match((await publishApprovedProject(client(), sampleProject.id, PRODUCTION)).error ?? "", /Failed to register/);
+    assert.equal(db.tables.published_papers.length, 0);
+    const left = db.objects.get("published-papers/biology-2018-natural_science/1.0.0.zip");
+    db.failInsert = false;
+    const result = await publishApprovedProject(client(), sampleProject.id, PRODUCTION);
+    assert.equal(result.error, null);
+    assert.equal(result.packVersion, "1.0.1");
+    assert.equal(db.objects.get("published-papers/biology-2018-natural_science/1.0.0.zip"), left, "a stored version is never replaced");
+    const { row, pack } = await servedPack("biology-2018-natural_science");
+    assert.equal(pack.pack_version, row.pack_version);
+    assert.equal(row.size_bytes, db.objects.get(`published-papers/${row.storage_path}`)!.byteLength);
   });
 
   it("a second paper with the same identity is refused before anything is stored", async () => {

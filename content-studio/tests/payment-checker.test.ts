@@ -192,7 +192,7 @@ describe("the studio's side", () => {
     };
     assert.deepEqual(await refusedWith(bearer(), ENV), [401, 401]);
     assert.deepEqual(await refusedWith(bearer(SECRET + "x"), ENV), [401, 401]);
-    assert.deepEqual(await refusedWith(bearer(SECRET), { ...ENV, WORKER_SHARED_SECRET: SECRET }), [401, 401]);
+    assert.deepEqual(await refusedWith(bearer(SECRET), { ...ENV, PAYMENT_CHECKER_SECRET: "another-secret-of-at-least-32-characters", SUPABASE_SERVICE_ROLE_KEY: SECRET }), [401, 401]);
     assert.deepEqual(await refusedWith(bearer("short"), { ...ENV, PAYMENT_CHECKER_SECRET: "short" }), [401, 401]);
     assert.deepEqual(await refusedWith(bearer("undefined"), { STUDIO_ALLOW_LOCAL_WRITES: "true" }), [401, 401]);
     assert.deepEqual(await refusedWith(bearer(SECRET), { ...ENV, STUDIO_ALLOW_LOCAL_WRITES: "", VERCEL_ENV: "preview" }), [403, 403]);

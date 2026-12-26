@@ -16,11 +16,13 @@ interface CatalogPaper { pack_id?: unknown; pack_version?: unknown; size_bytes?:
 
 let activeFetch: typeof fetch = fetch;
 
-async function get(url: string): Promise<Response> {
+/** The whole answer: the time limit covers the body too, not only the first byte. */
+async function get(url: string): Promise<{ status: number; headers: Headers; body: Uint8Array }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    return await activeFetch(url, { signal: controller.signal, redirect: "follow", headers: { "user-agent": "euee-prep-canary" } });
+    const res = await activeFetch(url, { signal: controller.signal, redirect: "follow", headers: { "user-agent": "euee-prep-canary" } });
+    return { status: res.status, headers: res.headers, body: new Uint8Array(await res.arrayBuffer()) };
   } finally {
     clearTimeout(timer);
   }
@@ -30,7 +32,7 @@ export async function checkProduction(base: string, fetchImpl: typeof fetch = fe
   activeFetch = fetchImpl;
   const failures: string[] = [];
   const started = Date.now();
-  let res: Response;
+  let res: Awaited<ReturnType<typeof get>>;
   try {
     res = await get(new URL("/api/published-papers", base).toString());
   } catch (e) {
@@ -42,7 +44,7 @@ export async function checkProduction(base: string, fetchImpl: typeof fetch = fe
   if (!res.headers.get("strict-transport-security")) failures.push("catalog response has no Strict-Transport-Security header");
   let papers: CatalogPaper[];
   try {
-    papers = ((await res.json()) as { papers?: CatalogPaper[] }).papers ?? [];
+    papers = (JSON.parse(new TextDecoder().decode(res.body)) as { papers?: CatalogPaper[] }).papers ?? [];
   } catch {
     return [...failures, "catalog is not JSON"];
   }
@@ -57,14 +59,15 @@ export async function checkProduction(base: string, fetchImpl: typeof fetch = fe
     failures.push(`paid access is on but none of ${tiered.length} papers is free: apply the trial list or unset PAPER_ACCESS_MODE`);
   }
 
-  // One downloadable pack, chosen by the day so every pack is tried over time.
-  const downloadable = papers.filter((p) => typeof p.download_url === "string" && typeof p.size_bytes === "number");
+  // One pack anyone may download (paid ones answer 401 without an account), chosen by the day so every pack is tried over time.
+  const downloadable = papers.filter((p) => p.access !== "paid" && typeof p.download_url === "string" && typeof p.size_bytes === "number");
+  if (downloadable.length === 0 && papers.length > 0) failures.push("no paper can be downloaded without an account, so no pack was tried");
   if (downloadable.length > 0) {
     const day = Math.floor(Date.now() / 86_400_000);
     const p = downloadable[day % downloadable.length];
     try {
       const pack = await get(p.download_url as string);
-      const bytes = pack.status === 200 ? (await pack.arrayBuffer()).byteLength : -1;
+      const bytes = pack.body.byteLength;
       if (pack.status !== 200) failures.push(`pack ${String(p.pack_id)} answered HTTP ${pack.status}`);
       else if (bytes !== p.size_bytes) failures.push(`pack ${String(p.pack_id)} is ${bytes} bytes, catalog says ${String(p.size_bytes)}`);
       else console.log(`pack ${String(p.pack_id)} ${String(p.pack_version)}: ${bytes} bytes, as listed`);

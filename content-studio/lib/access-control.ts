@@ -39,18 +39,30 @@ export interface VerifiedUser {
   isStudent: boolean;
 }
 
+export const AUTH_UNAVAILABLE = "Sign-in is not answering right now. Try again in a minute.";
+
+/**
+ * True when Supabase Auth could not answer (no connection, too busy, broken),
+ * as opposed to refusing the token or code. Telling a student to sign in again
+ * because of a hiccup would cost them a working session.
+ */
+export function isTemporaryAuthError(error: { status?: number; name?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return !error.status || error.status === 429 || error.status >= 500;
+}
+
 /** Supabase-backed lookups; injectable for tests. */
 export interface AccessDeps {
   /** Tier of a paper; unknown papers are paid. */
   paperTier(packId: string): Promise<PaperTier | { error: true }>;
-  /** Verifies the token with Supabase Auth; null when invalid or expired. */
-  resolveUser(token: string): Promise<VerifiedUser | null>;
+  /** Verifies the token with Supabase Auth; null when invalid or expired, an error when Auth could not say. */
+  resolveUser(token: string): Promise<VerifiedUser | null | { error: true }>;
   hasEntitlement(userId: string): Promise<boolean | { error: true }>;
 }
 
 export type AccessDecision =
   | { allowed: true; tier: PaperTier; userId: string | null }
-  | { allowed: false; status: 401 | 403 | 502; error: string; reason: string };
+  | { allowed: false; status: 401 | 403 | 502 | 503; error: string; reason: string };
 
 /**
  * Decides whether this request may download [packId]. Fails closed: a lookup
@@ -84,6 +96,12 @@ export async function authorizePaid(
   if (!user) {
     return { allowed: false, status: 401, error: "Your sign-in has expired. Sign in again.", reason: "invalid_token" };
   }
+  if ("error" in user) {
+    return { allowed: false, status: 503, error: AUTH_UNAVAILABLE, reason: "auth_unavailable" };
+  }
+  if (!user.isStudent) {
+    return { allowed: false, status: 403, error: `Use a student account to download ${what}.`, reason: "not_entitled" };
+  }
   const entitled = await deps.hasEntitlement(user.id);
   if (typeof entitled !== "boolean") {
     return { allowed: false, status: 502, error: `Could not check access to ${what}.`, reason: "entitlement_lookup" };
@@ -105,7 +123,8 @@ export function supabaseAccessDeps(supabase: any): AccessDeps {
     },
     async resolveUser(token) {
       const { data, error } = await supabase.auth.getUser(token);
-      if (error || !data?.user) return null;
+      if (error) return isTemporaryAuthError(error) ? { error: true } : null;
+      if (!data?.user) return null;
       return {
         id: data.user.id,
         email: data.user.email ?? null,
