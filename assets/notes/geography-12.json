@@ -850,42 +850,268 @@
      ],
      "text": "The most asked topic: match agent and landform."
     }
+   ],
+   "card_count": 36,
+   "cards": [
+    {
+     "topic": "Inside the earth",
+     "question": "Which layer of the earth is liquid, and what does it make?",
+     "answer": "The outer core; the magnetic field",
+     "text": "It is iron and nickel."
+    },
+    {
+     "topic": "Inside the earth",
+     "question": "The inner core is the hottest layer. Why is it solid?",
+     "answer": "The pressure is enormous",
+     "text": "It keeps the metal from melting."
+    },
+    {
+     "topic": "Inside the earth",
+     "question": "Compare the crust under continents and under oceans.",
+     "answer": "Continents: thick, light granite. Oceans: thin, heavy basalt",
+     "text": "\"Thin granite\" and \"thick basalt\" are the usual wrong pairs."
+    },
+    {
+     "topic": "Inside the earth",
+     "question": "What is the difference between the lithosphere and the asthenosphere?",
+     "answer": "Lithosphere: solid plates. Asthenosphere: soft layer below",
+     "text": "The plates move over the soft one."
+    },
+    {
+     "topic": "Drift and plates",
+     "question": "What happens at a divergent, a convergent and a transform boundary?",
+     "answer": "Apart, together, past each other",
+     "text": "New crust, crust destroyed, and neither of the two."
+    },
+    {
+     "topic": "Drift and plates",
+     "question": "The Himalayas and the Andes: which kinds of plates met in each?",
+     "answer": "Two continents; an ocean plate and a continent",
+     "text": "Two light continents crumple. A heavy ocean plate sinks: **subduction**."
+    },
+    {
+     "topic": "Drift and plates",
+     "question": "Two ocean plates meet. What forms?",
+     "answer": "A trench and a curve of volcanic islands",
+     "text": "Japan and the Philippines lie on such curves."
+    },
+    {
+     "topic": "Drift and plates",
+     "question": "Why did people not accept Wegener's idea at first?",
+     "answer": "He knew no force that moves continents",
+     "text": "His evidence was good but indirect. Sea-floor spreading brought the answer."
+    },
+    {
+     "topic": "Drift and plates",
+     "question": "On which kind of boundary does the East African Rift lie?",
+     "answer": "Divergent",
+     "text": "The land is pulled apart, as at an ocean ridge."
+    },
+    {
+     "topic": "Folding and faulting",
+     "question": "What is the difference between an anticline and a syncline?",
+     "answer": "Anticline: bent up. Syncline: bent down",
+     "text": "Both come from a push from two sides."
+    },
+    {
+     "topic": "Folding and faulting",
+     "question": "Which force makes a normal fault, and which one a reverse fault?",
+     "answer": "Tension; compression",
+     "text": "Pulling lets a block slide down. Pushing sends it up."
+    },
+    {
+     "topic": "Folding and faulting",
+     "question": "What is a graben? Give an example.",
+     "answer": "A block that dropped between faults; the Ethiopian Rift",
+     "text": "A **horst** is the block left high."
+    },
+    {
+     "topic": "Folding and faulting",
+     "question": "Plates slide past each other sideways. Which fault is it?",
+     "answer": "A strike-slip fault",
+     "text": "The force is called shearing."
+    },
+    {
+     "topic": "Volcanoes",
+     "question": "When does magma become lava?",
+     "answer": "When it reaches the surface",
+     "text": "It is the same melted rock."
+    },
+    {
+     "topic": "Volcanoes",
+     "question": "What is the difference between a dike and a sill?",
+     "answer": "A dike cuts across the layers, a sill lies between them",
+     "text": "A sill lies flat, like a window sill."
+    },
+    {
+     "topic": "Volcanoes",
+     "question": "What is the largest mass of rock that cooled deep below?",
+     "answer": "A batholith",
+     "text": "A laccolith is a smaller dome that lifts the layers above."
+    },
+    {
+     "topic": "Volcanoes",
+     "question": "What is a caldera?",
+     "answer": "A wide hollow where the top of a volcano fell in",
+     "text": "It is much larger than a crater."
+    },
+    {
+     "topic": "Earthquakes",
+     "question": "What is the difference between the focus and the epicentre?",
+     "answer": "Focus: where the rock breaks. Epicentre: the point above it",
+     "text": "The epicentre is on the surface."
+    },
+    {
+     "topic": "Earthquakes",
+     "question": "How much larger are the waves of magnitude 7 than of magnitude 5?",
+     "answer": "100 times",
+     "text": "Each step on the Richter scale is 10 times."
+    },
+    {
+     "topic": "Earthquakes",
+     "question": "Do Ethiopia's volcanoes belong to the Ring of Fire?",
+     "answer": "No, they belong to the East African Rift",
+     "text": "The Ring of Fire runs around the **Pacific** Ocean."
+    },
+    {
+     "topic": "Earthquakes",
+     "question": "People do not feel it, but the instrument records it. About which magnitude?",
+     "answer": "Below 3.5",
+     "text": "Real damage begins at about 5.5."
+    },
+    {
+     "topic": "Rocks",
+     "question": "Granite has large crystals and basalt tiny ones. Why?",
+     "answer": "Granite cooled slowly below, basalt fast at the surface",
+     "text": "Crystals need time to grow."
+    },
+    {
+     "topic": "Rocks",
+     "question": "Match: limestone, shale, sandstone become …",
+     "answer": "Marble, slate, quartzite",
+     "text": "Heat and pressure change them without melting."
+    },
+    {
+     "topic": "Rocks",
+     "question": "In which kind of rock do you find fossils, coal and oil?",
+     "answer": "Sedimentary",
+     "text": "It is made of pieces that were pressed and glued in layers."
+    },
+    {
+     "topic": "Rocks",
+     "question": "Can an igneous rock become metamorphic?",
+     "answer": "Yes",
+     "text": "Any rock can, if heat and pressure change it."
+    },
+    {
+     "topic": "Weathering and mass wasting",
+     "question": "Limestone dissolves, and a rock splits by frost. Which is chemical weathering?",
+     "answer": "The dissolving limestone",
+     "text": "The minerals become something else. Frost only makes smaller pieces."
+    },
+    {
+     "topic": "Weathering and mass wasting",
+     "question": "Where is chemical weathering fastest?",
+     "answer": "Where it is hot and wet",
+     "text": "Water does the work, and heat makes it faster."
+    },
+    {
+     "topic": "Weathering and mass wasting",
+     "question": "What moves the soil in mass wasting?",
+     "answer": "Its own weight: gravity",
+     "text": "Rain only helps. In erosion water, wind or ice carries the soil."
+    },
+    {
+     "topic": "Weathering and mass wasting",
+     "question": "Which mass wasting is slow, and which kinds are fast?",
+     "answer": "Creep is slow; landslide, mudflow and rock fall are fast",
+     "text": "Cutting trees or slopes makes them more likely."
+    },
+    {
+     "topic": "Weathering and mass wasting",
+     "question": "How can a plant weather a rock in both ways?",
+     "answer": "Its roots split the rock, its acids dissolve it",
+     "text": "Physical and chemical at the same time."
+    },
+    {
+     "topic": "Erosion and deposition",
+     "question": "A barchan is shaped like a new moon. Where do its horns point?",
+     "answer": "Where the wind goes",
+     "text": "Wind also makes seif dunes and mushroom rocks. Its dust makes loess."
+    },
+    {
+     "topic": "Erosion and deposition",
+     "question": "Which of these are built by waves, not cut: cliff, beach, arch, spit, lagoon?",
+     "answer": "Beach, spit and lagoon",
+     "text": "Cliff, arch and stack are cut."
+    },
+    {
+     "topic": "Erosion and deposition",
+     "question": "A delta and a lagoon both lie on the coast. What makes each?",
+     "answer": "A river; waves",
+     "text": "A lagoon is salt water behind a bank of sand."
+    },
+    {
+     "topic": "Erosion and deposition",
+     "question": "Which valley is cut by a river, and which one by ice?",
+     "answer": "V-shaped by a river, U-shaped by ice",
+     "text": "Ice is wide and grinds the sides too."
+    },
+    {
+     "topic": "Erosion and deposition",
+     "question": "What is an elbow of river capture?",
+     "answer": "The sharp bend where one river took another's water",
+     "text": "The stronger river cuts back until it reaches the weaker one."
+    },
+    {
+     "topic": "Erosion and deposition",
+     "question": "Put gully, sheet and rill erosion in order as a slope gets worse.",
+     "answer": "Sheet, rill, gully",
+     "text": "A thin wide layer, small cuts, deep cuts."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Climate Change",
-   "asked": 16
+   "asked": 16,
+   "card_count": 23
   },
   {
    "unit": 3,
    "title": "Management of Conflict Over Resources",
-   "asked": 15
+   "asked": 15,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Population Policies, Programs and the Environment",
-   "asked": 16
+   "asked": 16,
+   "card_count": 20
   },
   {
    "unit": 5,
    "title": "Challenges of Economic Development",
-   "asked": 21
+   "asked": 21,
+   "card_count": 22
   },
   {
    "unit": 6,
    "title": "Solutions to Environmental and Sustainability Problems",
-   "asked": 8
+   "asked": 8,
+   "card_count": 18
   },
   {
    "unit": 7,
    "title": "Contemporary Global Geographic Issues and Public Concerns",
-   "asked": 5
+   "asked": 5,
+   "card_count": 14
   },
   {
    "unit": 8,
    "title": "Geographical Enquiry and Map Making",
-   "asked": 15
+   "asked": 15,
+   "card_count": 19
   }
  ]
 }

@@ -647,42 +647,204 @@
      ],
      "text": "Picture a high centre with a low rim around it."
     }
+   ],
+   "card_count": 21,
+   "cards": [
+    {
+     "topic": "Geography and its branches",
+     "question": "Which branch of geography studies landforms, and which one studies towns?",
+     "answer": "Geomorphology; human geography",
+     "text": "Physical geography is about nature. Human geography is about people and what they build."
+    },
+    {
+     "topic": "Geography and its branches",
+     "question": "Who first used the word geography, and what does it mean?",
+     "answer": "Eratosthenes; writing about the earth",
+     "text": "Both parts of the word are Greek."
+    },
+    {
+     "topic": "Where Ethiopia lies",
+     "question": "\"Ethiopia lies between 3° and 15° N, and 33° and 48° E.\" Which kind of location is this?",
+     "answer": "Absolute location",
+     "text": "Numbers only: latitude and longitude."
+    },
+    {
+     "topic": "Where Ethiopia lies",
+     "question": "\"Ethiopia lies south of Eritrea and east of Sudan.\" Which kind of location is this?",
+     "answer": "Vicinal location",
+     "text": "The neighbour **countries** are named. Think of vicinity.",
+     "mixups": [
+      [
+       "Strategic location",
+       "It names larger lands and seas: \"near the Red Sea, close to the Middle East\"."
+      ]
+     ]
+    },
+    {
+     "topic": "Where Ethiopia lies",
+     "question": "Which countries make up the Horn of Africa?",
+     "answer": "Ethiopia, Eritrea, Djibouti and Somalia",
+     "text": "Kenya and Sudan are neighbours of the Horn, not a part of it."
+    },
+    {
+     "topic": "Where Ethiopia lies",
+     "question": "Which neighbour has the longest border with Ethiopia, and which the shortest?",
+     "answer": "Somalia; Djibouti",
+     "text": "The six neighbours are Eritrea, Djibouti, Somalia, Kenya, South Sudan and Sudan."
+    },
+    {
+     "topic": "Where Ethiopia lies",
+     "question": "A place lies at 45° E. How many hours is it ahead of Greenwich?",
+     "answer": "3 hours",
+     "text": "15° of longitude is one hour. East is ahead."
+    },
+    {
+     "topic": "Size and shape",
+     "question": "Ethiopia has a compact shape. Why is this good?",
+     "answer": "A short border for its size: easier to defend and govern",
+     "text": "Every part is about the same way from the centre.",
+     "mixups": [
+      [
+       "Elongated",
+       "Long and narrow, such as Malawi and Chile."
+      ],
+      [
+       "Fragmented",
+       "In pieces, such as Indonesia."
+      ]
+     ]
+    },
+    {
+     "topic": "Size and shape",
+     "question": "What do we call the shape of South Africa, and why?",
+     "answer": "Perforated, because Lesotho lies inside it",
+     "text": "Protruded is different: a long arm, as in Namibia."
+    },
+    {
+     "topic": "Size and shape",
+     "question": "Name one good and one hard side of being a large country.",
+     "answer": "Many climates and minerals; costly roads and long borders",
+     "text": "Far places are hard to reach with services."
+    },
+    {
+     "topic": "Geological eras",
+     "question": "In which era did the Rift Valley and the highlands of today form?",
+     "answer": "Cenozoic",
+     "text": "Uplift, lava and cracking all belong here. Almost everything you see now is Cenozoic."
+    },
+    {
+     "topic": "Geological eras",
+     "question": "What happened in Ethiopia in the Mesozoic?",
+     "answer": "The sea came in and went out",
+     "text": "It left sandstone and limestone. Reptiles ruled the land."
+    },
+    {
+     "topic": "Geological eras",
+     "question": "Put these rocks from the bottom up: Upper sandstone, Hintalo limestone, Adigrat sandstone.",
+     "answer": "Adigrat sandstone, Hintalo limestone, Upper sandstone",
+     "text": "Limestone is in the middle, when the sea was deepest."
+    },
+    {
+     "topic": "Geological eras",
+     "question": "Which rocks lie under all the others and hold gold?",
+     "answer": "Precambrian basement rock",
+     "text": "It is the oldest. In the next era, the Palaeozoic, the land was worn down."
+    },
+    {
+     "topic": "Highlands",
+     "question": "What divides the Ethiopian highlands into two halves?",
+     "answer": "The Rift Valley",
+     "text": "The western highlands are on one side, the southeastern on the other."
+    },
+    {
+     "topic": "Highlands",
+     "question": "Which plateau parts the waters of Abbay, Awash and Omo?",
+     "answer": "The Shewa Plateau",
+     "text": "It stands in the centre of the country.",
+     "mixups": [
+      [
+       "Tigray Plateau",
+       "Mount Tsibet stands here."
+      ],
+      [
+       "North Central Massif",
+       "Ras Dashen, Guna and Choke stand here."
+      ]
+     ]
+    },
+    {
+     "topic": "Highlands",
+     "question": "On which side of the Rift are Tullu Dimtu and Batu?",
+     "answer": "The southeastern side, in Bale",
+     "text": "Gara Muleta is in Hararghe, also on this side."
+    },
+    {
+     "topic": "Highlands",
+     "question": "What is the highest point of Ethiopia, and how high is it?",
+     "answer": "Ras Dashen, about 4,600 m",
+     "text": "More than half of the country lies above 1,000 m."
+    },
+    {
+     "topic": "Lowlands",
+     "question": "Where are the lowlands of Ethiopia?",
+     "answer": "Around the edges of the country",
+     "text": "The highlands fill the middle. Only the Rift is a low strip through them."
+    },
+    {
+     "topic": "Lowlands",
+     "question": "What is the lowest point of Ethiopia?",
+     "answer": "Kobar Sink, about 116 m below sea level",
+     "text": "It lies in the Danakil, in the north of the Rift."
+    },
+    {
+     "topic": "Lowlands",
+     "question": "Which lowlands belong to the southeast, and who uses them?",
+     "answer": "Ogaden and Borena, used by herders",
+     "text": "They are wide and dry. Tekeze, Abbay, Baro-Akobo and Omo-Ghibe are in the **west**."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Climate of Ethiopia",
-   "asked": 12
+   "asked": 12,
+   "card_count": 20
   },
   {
    "unit": 3,
    "title": "Natural Resource Base of Ethiopia",
-   "asked": 28
+   "asked": 28,
+   "card_count": 30
   },
   {
    "unit": 4,
    "title": "Population and Demographic Characteristics of Ethiopia",
-   "asked": 34
+   "asked": 34,
+   "card_count": 36
   },
   {
    "unit": 5,
    "title": "Major Economic and Cultural Activities in Ethiopia",
-   "asked": 12
+   "asked": 12,
+   "card_count": 17
   },
   {
    "unit": 6,
    "title": "Human-Natural Environment Interactions in Ethiopia",
-   "asked": 2
+   "asked": 2,
+   "card_count": 11
   },
   {
    "unit": 7,
    "title": "Contemporary Geographic Issues and Public Concerns in Ethiopia",
-   "asked": 1
+   "asked": 1,
+   "card_count": 12
   },
   {
    "unit": 8,
    "title": "Geographic Inquiry Skills and Techniques",
-   "asked": 11
+   "asked": 11,
+   "card_count": 17
   }
  ]
 }

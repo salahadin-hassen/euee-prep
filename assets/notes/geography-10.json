@@ -483,42 +483,142 @@
      ],
      "text": "The plateau continent."
     }
+   ],
+   "card_count": 15,
+   "cards": [
+    {
+     "topic": "World landforms",
+     "question": "What is the difference between a plateau and a mountain?",
+     "answer": "A plateau is wide and flat on top",
+     "text": "A mountain has a narrow top. A plain is low and flat."
+    },
+    {
+     "topic": "World landforms",
+     "question": "Which forces build land up, and which wear it down?",
+     "answer": "Folding, faulting, volcanoes; rivers, wind, ice, waves",
+     "text": "Internal forces work from inside, external forces from outside."
+    },
+    {
+     "topic": "Size, shape and coast",
+     "question": "Which continent is larger than Africa?",
+     "answer": "Asia",
+     "text": "Africa is second, with about 30 million km^{2}, one fifth of all land."
+    },
+    {
+     "topic": "Size, shape and coast",
+     "question": "Africa has a smooth coast. Is this an advantage?",
+     "answer": "No, it has few natural harbours",
+     "text": "Its compact **shape** is the advantage. Read which one is asked."
+    },
+    {
+     "topic": "Size, shape and coast",
+     "question": "Which narrow waters part Africa from Europe and from Asia?",
+     "answer": "Gibraltar; the Suez Canal and Bab-el-Mandeb",
+     "text": "Suez is made by people."
+    },
+    {
+     "topic": "Size, shape and coast",
+     "question": "Which ocean has the longest African coast?",
+     "answer": "The Atlantic",
+     "text": "It forms the whole west side."
+    },
+    {
+     "topic": "Size, shape and coast",
+     "question": "Which three famous lines of latitude cross Africa?",
+     "answer": "The equator and both tropics",
+     "text": "No other continent has all three."
+    },
+    {
+     "topic": "The five regions",
+     "question": "Which region of Africa has land on both sides of the equator: Northern, Western or Eastern?",
+     "answer": "Eastern",
+     "text": "The equator crosses Kenya, Uganda and Somalia."
+    },
+    {
+     "topic": "The five regions",
+     "question": "Which regions of Africa have the most people, and which the fewest?",
+     "answer": "Eastern and Western; Southern",
+     "text": "Every region has a coast, but 16 countries have none."
+    },
+    {
+     "topic": "How Africa was made",
+     "question": "When did Africa become a continent of its own?",
+     "answer": "In the Mesozoic, when Gondwanaland broke up",
+     "text": "The hard base is Precambrian and the landscape of today is Cenozoic."
+    },
+    {
+     "topic": "How Africa was made",
+     "question": "In which kind of rock do the gold and diamonds of Africa lie?",
+     "answer": "In the old Precambrian shield",
+     "text": "It is hard and stable."
+    },
+    {
+     "topic": "Landform areas",
+     "question": "What is the most common landform of Africa?",
+     "answer": "The plateau",
+     "text": "It covers more than half of the land. Europe is mostly lowland plain."
+    },
+    {
+     "topic": "Landform areas",
+     "question": "How did the Atlas, Kilimanjaro and Rwenzori form?",
+     "answer": "By folding, by a volcano, as a block",
+     "text": "Three ways to make a mountain."
+    },
+    {
+     "topic": "Landform areas",
+     "question": "How did the Great Rift Valley form?",
+     "answer": "The land was pulled apart, by normal faulting",
+     "text": "It runs from the Red Sea to Mozambique."
+    },
+    {
+     "topic": "Landform areas",
+     "question": "What are erg, reg and hamada?",
+     "answer": "Desert of sand, of pebbles, of bare rock",
+     "text": "All three are in the Sahara."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Climate of Africa",
-   "asked": 16
+   "asked": 16,
+   "card_count": 22
   },
   {
    "unit": 3,
    "title": "Natural Resource Base of Africa",
-   "asked": 16
+   "asked": 16,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Population of Africa",
-   "asked": 9
+   "asked": 9,
+   "card_count": 15
   },
   {
    "unit": 5,
    "title": "Major Economic and Cultural Activities of Africa",
-   "asked": 10
+   "asked": 10,
+   "card_count": 20
   },
   {
    "unit": 6,
    "title": "Human-Natural Environment Interactions in Africa",
-   "asked": 0
+   "asked": 0,
+   "card_count": 12
   },
   {
    "unit": 7,
    "title": "Geographic Issues and Public Concerns in Africa",
-   "asked": 2
+   "asked": 2,
+   "card_count": 9
   },
   {
    "unit": 8,
    "title": "Geospatial Information and Data Processing",
-   "asked": 0
+   "asked": 0,
+   "card_count": 12
   }
  ]
 }

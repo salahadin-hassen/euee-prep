@@ -427,42 +427,143 @@
      ],
      "text": "One land became two, and two became seven."
     }
+   ],
+   "card_count": 15,
+   "cards": [
+    {
+     "topic": "The first crust",
+     "question": "Which crust is thicker, and which one is heavier?",
+     "answer": "Continental is thicker, oceanic is heavier",
+     "text": "Continents are granite, about 35 km. The sea floor is basalt, about 7 km."
+    },
+    {
+     "topic": "The first crust",
+     "question": "Why is no sea floor older than about 200 million years?",
+     "answer": "It is made at ridges and destroyed in trenches",
+     "text": "Continents are too light to sink, so they keep very old rock."
+    },
+    {
+     "topic": "Moving continents",
+     "question": "Who had the idea of continental drift, and what did he call the one great land?",
+     "answer": "Wegener; Pangaea",
+     "text": "The ocean around it was Panthalassa."
+    },
+    {
+     "topic": "Moving continents",
+     "question": "How does the fossil of Mesosaurus support the drift?",
+     "answer": "It is found only in southern Africa and South America",
+     "text": "It could not swim across an ocean, so the two were once joined."
+    },
+    {
+     "topic": "Moving continents",
+     "question": "You move away from an ocean ridge. Does the rock get older or younger?",
+     "answer": "Older",
+     "text": "New floor forms at the ridge. This is Hess's sea-floor spreading."
+    },
+    {
+     "topic": "The four eras",
+     "question": "Put these eras in order: Cenozoic, Precambrian, Mesozoic, Palaeozoic.",
+     "answer": "Precambrian, Palaeozoic, Mesozoic, Cenozoic",
+     "text": "The last three names mean old, middle and new life."
+    },
+    {
+     "topic": "The four eras",
+     "question": "In which era did dinosaurs live, and in which one do we live?",
+     "answer": "Mesozoic; Cenozoic",
+     "text": "The Precambrian is the longest: over 85% of all time."
+    },
+    {
+     "topic": "Dating rocks",
+     "question": "A dike cuts through three layers. Is it older or younger than they are?",
+     "answer": "Younger",
+     "text": "The layers had to be there first. This is a **relative** age, without a number."
+    },
+    {
+     "topic": "Dating rocks",
+     "question": "You find burned wood from an old fire. Which method gives its age?",
+     "answer": "Carbon-14",
+     "text": "It works for once-living things up to about 50,000 years. Potassium-argon is for very old volcanic rock."
+    },
+    {
+     "topic": "Land and sea today",
+     "question": "Which is the smallest continent, and which one comes just before it?",
+     "answer": "Australia; Europe",
+     "text": "Antarctica is larger than Europe.",
+     "careful": "The end of the list is asked most."
+    },
+    {
+     "topic": "Land and sea today",
+     "question": "Put Asia, South America, Africa and North America in order of size.",
+     "answer": "Asia, Africa, North America, South America",
+     "text": "Then come Antarctica, Europe and Australia."
+    },
+    {
+     "topic": "Land and sea today",
+     "question": "What part of the earth is water, and which is the largest ocean?",
+     "answer": "71%; the Pacific",
+     "text": "Most of the land lies in the northern hemisphere."
+    },
+    {
+     "topic": "Pangaea breaks up",
+     "question": "Which lands belonged to Laurasia?",
+     "answer": "North America, Europe and most of Asia",
+     "text": "It was the northern half. The Tethys Sea lay south of it."
+    },
+    {
+     "topic": "Pangaea breaks up",
+     "question": "India is in Asia today. To which half of Pangaea did it belong?",
+     "answer": "Gondwanaland",
+     "text": "It moved north, hit Asia and raised the Himalayas."
+    },
+    {
+     "topic": "Pangaea breaks up",
+     "question": "When did Pangaea begin to break up?",
+     "answer": "About 200 million years ago, in the Mesozoic",
+     "text": "It was the age of the dinosaurs."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Climate Classification and Climate Regions of Our World",
-   "asked": 30
+   "asked": 30,
+   "card_count": 33
   },
   {
    "unit": 3,
    "title": "Natural Resources and Conflicts Over Resources",
-   "asked": 7
+   "asked": 7,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Global Population Dynamics and Challenges",
-   "asked": 13
+   "asked": 13,
+   "card_count": 23
   },
   {
    "unit": 5,
    "title": "Geography and Economic Development",
-   "asked": 7
+   "asked": 7,
+   "card_count": 21
   },
   {
    "unit": 6,
    "title": "Major Global Environmental Changes",
-   "asked": 0
+   "asked": 0,
+   "card_count": 15
   },
   {
    "unit": 7,
    "title": "Geographic Issues and Public Concerns",
-   "asked": 0
+   "asked": 0,
+   "card_count": 14
   },
   {
    "unit": 8,
    "title": "Geo-spatial Information and Data Processing",
-   "asked": 9
+   "asked": 9,
+   "card_count": 15
   }
  ]
 }
