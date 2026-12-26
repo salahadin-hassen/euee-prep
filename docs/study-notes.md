@@ -12,7 +12,7 @@ Decision 051. A subject's mind maps travel inside its notes: each unit may hold 
 
 - `MindMapScreen` (More, Mind maps) shows one grade. `MindMapLayout` places the boxes and `MindMapView` draws and moves them.
 - A topic lists its questions by pack id and number, so "Practise" opens exactly those that are on the phone. `mind_map_test.dart` checks the counts of every unit against `assets/chapters/chapters.json`: after adding a paper, sort its questions into the maps too.
-- "Test myself" keeps what the student knew in the settings table as `mind_map_<subject>_<grade>`, by unit number, topic title and cue. Renaming one of these forgets its mark.
+- The map is only the map: no "Test myself", no "Open all". The student drags, zooms, opens branches and taps a box for its explanation.
 
 All seven subjects have maps.
 

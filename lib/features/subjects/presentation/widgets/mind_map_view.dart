@@ -15,29 +15,14 @@ class MindMapView extends StatefulWidget {
     required this.focusId,
     required this.onToggle,
     required this.onTap,
-    this.isOverview = false,
-    this.marks = const {},
-    this.hidden = const {},
-    this.currentId,
   });
 
   final MapNode root;
   final Set<String> open;
   final String focusId;
 
-  /// Shows the whole height, small, in place of the branch in focus.
-  final bool isOverview;
   final ValueChanged<MapNode> onToggle;
   final ValueChanged<MapNode> onTap;
-
-  /// Facts the student knew, or not yet, by id.
-  final Map<String, bool> marks;
-
-  /// Facts whose answer is covered, in a test.
-  final Set<String> hidden;
-
-  /// The fact being asked.
-  final String? currentId;
 
   @override
   State<MindMapView> createState() => _MindMapViewState();
@@ -77,11 +62,7 @@ class _MindMapViewState extends State<MindMapView>
     final isSameMap = identical(widget.root, old.root) &&
         widget.open.length == old.open.length &&
         widget.open.containsAll(old.open);
-    if (isSameMap &&
-        widget.focusId == old.focusId &&
-        widget.currentId == old.currentId) {
-      return;
-    }
+    if (isSameMap && widget.focusId == old.focusId) return;
     _arrange(keepLayout: isSameMap);
   }
 
@@ -178,13 +159,6 @@ class _MindMapViewState extends State<MindMapView>
     final rects = _layout!.rects;
     final area = Offset.zero & _viewport;
     final focus = rects[id] ?? rects['']!;
-    if (widget.isOverview) {
-      const scale = 0.5;
-      return (
-        scale: scale,
-        offset: Offset(_margin, area.center.dy - focus.center.dy * scale),
-      );
-    }
     var block = focus;
     var right = focus.right + MindMapLayout.toggleSpace;
     for (final node in _layout!.nodes) {
@@ -214,8 +188,7 @@ class _MindMapViewState extends State<MindMapView>
       min(_margin, _margin + width - right * scale),
     );
     final fits = block.height * scale <= area.height - 2 * _margin;
-    // A branch taller than the screen follows the fact being asked.
-    final middle = (fits ? block : rects[widget.currentId] ?? focus).center;
+    final middle = (fits ? block : focus).center;
     return (
       scale: scale,
       offset: Offset(
@@ -262,9 +235,6 @@ class _MindMapViewState extends State<MindMapView>
                       node: node,
                       textScaler: scaler,
                       isOpen: widget.open.contains(node.id),
-                      isHidden: widget.hidden.contains(node.id),
-                      isCurrent: widget.currentId == node.id,
-                      mark: widget.marks[node.id],
                       onTap: () => widget.onTap(node),
                     ),
                   ),
@@ -298,18 +268,12 @@ class _Box extends StatelessWidget {
     required this.node,
     required this.textScaler,
     required this.isOpen,
-    required this.isHidden,
-    required this.isCurrent,
-    required this.mark,
     required this.onTap,
   });
 
   final MapNode node;
   final TextScaler textScaler;
   final bool isOpen;
-  final bool isHidden;
-  final bool isCurrent;
-  final bool? mark;
   final VoidCallback onTap;
 
   @override
@@ -319,112 +283,41 @@ class _Box extends StatelessWidget {
       2 => Color.alphaBlend(node.color.withValues(alpha: 0.15), Colors.white),
       _ => Colors.white,
     };
-    final side = isCurrent
-        ? const BorderSide(color: AppColors.colorAccent, width: 3)
-        : node.depth == 3
-            ? BorderSide(color: node.color.withValues(alpha: 0.55), width: 1.5)
-            : BorderSide.none;
+    final side = node.depth == 3
+        ? BorderSide(color: node.color.withValues(alpha: 0.55), width: 1.5)
+        : BorderSide.none;
     final asked = node.asked ?? 0;
     return Semantics(
       button: true,
       expanded: node.children.isEmpty ? null : isOpen,
       label: [
         node.title,
-        if (isHidden)
-          'answer hidden'
-        else if (node.detail case final detail?)
-          detail,
+        if (node.detail case final detail?) detail,
         if (asked > 0) '$asked past questions',
         if (node.isLocked) 'locked',
-        if (mark != null && !isHidden) mark! ? 'you knew it' : 'not yet known',
       ].join(', '),
       excludeSemantics: true,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Material(
-              color: fill,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-                side: side,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onTap,
-                child: Padding(
-                  padding: MindMapLayout.padding,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: isHidden
-                        ? _Hidden(node: node, textScaler: textScaler)
-                        : Text.rich(
-                            MindMapLayout.labelOf(node),
-                            textScaler: textScaler,
-                          ),
-                  ),
-                ),
+      child: Material(
+        color: fill,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+          side: side,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: MindMapLayout.padding,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text.rich(
+                MindMapLayout.labelOf(node),
+                textScaler: textScaler,
               ),
             ),
           ),
-          if (mark case final knewIt? when !isHidden)
-            Positioned(
-              right: -7,
-              top: -7,
-              child: IgnorePointer(
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: knewIt
-                        ? AppColors.colorSecondary
-                        : AppColors.colorAccent,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
-                  ),
-                  child: Icon(
-                    knewIt ? Icons.check_rounded : Icons.replay_rounded,
-                    size: 13,
-                    color: knewIt ? Colors.white : AppColors.colorPrimary,
-                  ),
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
-    );
-  }
-}
-
-/// The cue alone. The box keeps its size, so nothing moves when it opens.
-class _Hidden extends StatelessWidget {
-  const _Hidden({required this.node, required this.textScaler});
-
-  final MapNode node;
-  final TextScaler textScaler;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = MindMapLayout.labelOf(node).style!;
-    return Text.rich(
-      TextSpan(
-        style: style,
-        children: [
-          TextSpan(
-            text: node.title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const TextSpan(
-            text: '\n?',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.colorSecondary,
-            ),
-          ),
-        ],
-      ),
-      textScaler: textScaler,
     );
   }
 }

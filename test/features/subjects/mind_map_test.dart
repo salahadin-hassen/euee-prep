@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:euee_prep/core/database/app_database.dart' hide Subject, Exam;
+import 'package:euee_prep/core/design/app_button.dart';
 import 'package:euee_prep/core/providers.dart';
 import 'package:euee_prep/features/account/presentation/unlock_screen.dart';
 import 'package:euee_prep/features/progress/domain/models/study_overview.dart';
@@ -160,53 +161,16 @@ void main() {
     expect(find.byType(UnlockScreen), findsOneWidget);
   });
 
-  testWidgets('open all, then close all', (tester) async {
-    await open(tester);
-    await tap(tester, find.text('Open all'));
-    expect(box('Nucleus Two'), findsOneWidget);
-    await tap(tester, find.text('Close all'));
-    expect(box('Nucleus'), findsNothing);
-  });
-
-  testWidgets('a test hides the facts, keeps the marks and repeats the rest',
+  testWidgets('the map has no buttons around it, and back leaves it',
       (tester) async {
-    await open(tester);
-    await tap(tester, arrow('Open Cells'));
-    await tap(tester, find.text('Test myself'));
-    expect(find.text('Say it, then check. 1 of 4'), findsOneWidget);
-    expect(box('Wall One, answer hidden'), findsOneWidget);
-    expect(find.text('I knew it'), findsNothing);
-
-    await tap(tester, find.text('Show the answer'));
-    expect(box('Wall One, fact of Wall One'), findsOneWidget);
-    expect(box('Wall Two, answer hidden'), findsOneWidget);
-    await tap(tester, find.text('Not yet'));
-    // Tapping the box is the other way to look.
-    await tap(tester, box('Wall Two'));
-    await tap(tester, find.text('I knew it'));
-    expect(box('Nucleus One, answer hidden'), findsOneWidget);
-    for (var i = 0; i < 2; i++) {
-      await tap(tester, find.text('Show the answer'));
-      await tap(tester, find.text('I knew it'));
+    for (final size in const [Size(360, 740), Size(740, 340)]) {
+      await open(tester, size: size);
+      expect(find.byType(AppButton), findsNothing);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(box('Cells'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
     }
-    expect(find.text('You knew 3 of 4'), findsOneWidget);
-    expect(
-      jsonDecode((await database.getSetting('mind_map_biology_12'))!),
-      {
-        '1/Wall/Wall One': false,
-        '1/Wall/Wall Two': true,
-        '1/Nucleus/Nucleus One': true,
-        '1/Nucleus/Nucleus Two': true,
-      },
-    );
-
-    await tap(tester, find.text('Go over it again'));
-    expect(find.text('Say it, then check. 1 of 1'), findsOneWidget);
-    // Back leaves the test, not the map.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text('Grade 12 mind map'), findsOneWidget);
-    expect(box('Wall One, fact of Wall One, not yet known'), findsOneWidget);
   });
 
   for (final (name, size, scale) in [
@@ -234,19 +198,6 @@ void main() {
     expect(
       (Offset.zero & const Size(740, 360))
           .contains(tester.getCenter(box('Wall'))),
-      isTrue,
-    );
-  });
-
-  testWidgets('a test on a low screen follows the question', (tester) async {
-    const size = Size(640, 200);
-    await open(tester, size: size);
-    await tap(tester, arrow('Open Cells'));
-    await tap(tester, find.text('Test myself'));
-    await tap(tester, find.text('Show the answer'));
-    await tap(tester, find.text('I knew it'));
-    expect(
-      (Offset.zero & size).contains(tester.getCenter(box('Wall Two'))),
       isTrue,
     );
   });
