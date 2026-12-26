@@ -103,13 +103,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('No mind map yet'), findsOneWidget);
+    await tester.ensureVisible(find.text('Biology'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Biology'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('2 units, 49 past questions'),
+      find.text('1 of 2 units free').last,
       100,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Grade 12'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Grade 12'));
     await tester.pumpAndSettle();

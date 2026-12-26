@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:euee_prep/core/database/app_database.dart' hide Subject, Exam;
+import 'package:euee_prep/core/design/widgets/access_marks.dart';
 import 'package:euee_prep/core/network/network_client.dart';
 import 'package:euee_prep/core/providers.dart';
 import 'package:euee_prep/features/account/presentation/unlock_screen.dart';
@@ -117,7 +118,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Grades 11 and 12'), findsOneWidget);
+    expect(
+      find.text(hasAccess ? 'Grades 11 and 12' : '2 of 3 units free'),
+      findsOneWidget,
+    );
     if (guides.isNotEmpty) return;
     expect(find.text('No notes yet'), findsOneWidget);
     await tester.tap(find.text('Chemistry'));
@@ -135,7 +139,7 @@ void main() {
       tester.getTopLeft(find.text('Grade 12')).dy,
       lessThan(tester.getTopLeft(find.text('Grade 11')).dy),
     );
-    expect(find.text('Free'), findsNWidgets(2));
+    expect(find.byType(LockMark), findsOneWidget);
     expect(find.text('Download notes'), findsNothing);
 
     await tester.tap(find.text('Acids'));
@@ -156,7 +160,7 @@ void main() {
   testWidgets('with the unlock, one download opens every unit', (tester) async {
     await open(tester, hasAccess: true);
     expect(find.textContaining('18 KB'), findsOneWidget);
-    expect(find.text('Free'), findsNothing);
+    expect(find.byType(LockMark), findsNothing);
 
     store.error = NetworkRequestException(Uri());
     await tester.tap(find.text('Download notes'));
@@ -196,10 +200,10 @@ void main() {
   testWidgets('a guide has parts, no grades, and part of it is paid',
       (tester) async {
     await open(tester, hasAccess: false, guides: guides);
-    expect(find.text('Skill guide'), findsOneWidget);
+    expect(find.text('1 of 2 parts free'), findsOneWidget);
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    expect(find.text('Start with the free part'), findsOneWidget);
+    expect(find.text('1 part is locked'), findsOneWidget);
     expect(find.textContaining('Grade'), findsNothing);
 
     await tester.tap(find.text('Know the paper'));
@@ -214,7 +218,7 @@ void main() {
       await open(tester, hasAccess: hasAccess, guides: guides);
       await tester.tap(find.text('Exam guide'));
       await tester.pumpAndSettle();
-      expect(find.text('Unlock papers and notes'), findsNothing);
+      expect(find.text('Unlock everything'), findsNothing);
       expect(find.textContaining('Get all'), findsNothing);
 
       await tester.tap(find.text('At a glance'));

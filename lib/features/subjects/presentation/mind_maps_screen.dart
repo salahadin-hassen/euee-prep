@@ -13,6 +13,7 @@ import '../domain/models/subject.dart';
 import '../domain/models/unit_note.dart';
 import 'mind_map_screen.dart';
 import 'widgets/notes_access_cards.dart';
+import 'widgets/notes_subject_list.dart';
 
 /// More, Mind maps: every subject, and the grades that have a map.
 class MindMapsScreen extends ConsumerWidget {
@@ -37,11 +38,25 @@ class MindMapsScreen extends ConsumerWidget {
           data: (notes) => ListView(
             padding: _padding,
             children: [
-              AppListCard(
-                rows: [
-                  for (final subject in overview.subjects)
-                    _subjectRow(context, subject, notes[subject.slug]),
-                ],
+              NotesSubjectList(
+                subjects: overview.subjects,
+                notes: notes,
+                emptyText: 'No mind map yet',
+                detailOf: (notes) => switch (_gradesWithMap(notes)) {
+                  [] => null,
+                  [final grade] => 'Grade $grade',
+                  [final last, ...final most] =>
+                    'Grades ${most.reversed.join(', ')} and $last',
+                },
+                freeTextOf: (notes) => _freeText(notes.units),
+                onOpen: (subject) => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SubjectMindMapsScreen(
+                      subject: subject,
+                      overview: overview,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -49,31 +64,12 @@ class MindMapsScreen extends ConsumerWidget {
       ),
     );
   }
-
-  Widget _subjectRow(BuildContext context, Subject subject, SubjectNotes? n) {
-    final grades = n == null ? const <int>[] : _gradesWithMap(n);
-    return AppListRow(
-      leading: SubjectIconTile(slug: subject.slug, locked: grades.isEmpty),
-      title: subject.title,
-      subtitle: switch (grades) {
-        [] => 'No mind map yet',
-        [final grade] => 'Grade $grade',
-        [final last, ...final most] =>
-          'Grades ${most.reversed.join(', ')} and $last',
-      },
-      onTap: grades.isEmpty
-          ? null
-          : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SubjectMindMapsScreen(
-                    subject: subject,
-                    overview: overview,
-                  ),
-                ),
-              ),
-    );
-  }
 }
+
+/// "1 of 7 units free".
+String _freeText(Iterable<UnitNote> units) =>
+    '${units.where((unit) => !unit.isLocked).length} of ${units.length} '
+    'units free';
 
 /// Grade 12 first.
 List<int> _gradesWithMap(SubjectNotes notes) => [
@@ -129,22 +125,29 @@ class SubjectMindMapsScreen extends ConsumerWidget {
           data: (notes) => ListView(
             padding: _padding,
             children: [
-              if (!hasAccess && notes.hasLocked)
-                const NotesUnlockCard(isGuide: false)
-              else if (hasAccess && (notes.hasLocked || notes.version != null))
+              if (hasAccess && (notes.hasLocked || notes.version != null)) ...[
                 NotesDownloadCard(subject: subject, notes: notes, pack: pack),
-              const SizedBox(height: AppSpacing.spaceMd),
+                const SizedBox(height: AppSpacing.spaceMd),
+              ],
               AppListCard(
                 rows: [
                   for (final grade in _gradesWithMap(notes))
                     AppListRow(
-                      leading: const AppIconBadge(
-                        icon: Icons.account_tree_outlined,
-                        color: AppColors.colorSecondary,
-                        tint: AppColors.colorTint,
-                      ),
+                      leading:
+                          hasAccess || SubjectNotes.isFree(notes.grades[grade]!)
+                              ? const AppIconBadge(
+                                  icon: Icons.account_tree_outlined,
+                                )
+                              : const AppIconBadge.locked(
+                                  icon: Icons.account_tree_outlined,
+                                ),
                       title: 'Grade $grade',
-                      subtitle: _summary(notes.grades[grade]!),
+                      subtitle:
+                          hasAccess || SubjectNotes.isFree(notes.grades[grade]!)
+                              ? _summary(notes.grades[grade]!)
+                              : _freeText(notes.grades[grade]!),
+                      isLocked: !hasAccess &&
+                          !SubjectNotes.isFree(notes.grades[grade]!),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => MindMapScreen(
@@ -157,6 +160,10 @@ class SubjectMindMapsScreen extends ConsumerWidget {
                     ),
                 ],
               ),
+              if (!hasAccess && notes.hasLocked) ...[
+                const SizedBox(height: AppSpacing.spaceMd),
+                NotesUnlockCard(notes: notes),
+              ],
             ],
           ),
         ),

@@ -20,6 +20,7 @@ import '../domain/models/unit_note.dart';
 import '../domain/services/card_deck.dart';
 import 'flashcard_round_screen.dart';
 import 'widgets/notes_access_cards.dart';
+import 'widgets/notes_subject_list.dart';
 
 const _padding = EdgeInsets.fromLTRB(
   AppSpacing.screen,
@@ -32,6 +33,11 @@ int _count(Iterable<UnitNote> units) =>
     units.fold(0, (sum, unit) => sum + unit.cardCount);
 
 String _cards(int count) => count == 1 ? '1 card' : '$count cards';
+
+/// "148 of 592 cards free".
+String _freeText(Iterable<UnitNote> units) =>
+    '${_count(units.where((unit) => !unit.isLocked))} of ${_count(units)} '
+    'cards free';
 
 /// More, Flashcards: every subject.
 class FlashcardSubjectsScreen extends ConsumerWidget {
@@ -56,35 +62,16 @@ class FlashcardSubjectsScreen extends ConsumerWidget {
           data: (notes) => ListView(
             padding: _padding,
             children: [
-              AppListCard(
-                rows: [
-                  for (final subject in overview.subjects)
-                    _row(
-                      context,
-                      subject,
-                      _count([
-                        ...?notes[subject.slug]
-                            ?.grades
-                            .values
-                            .expand((units) => units)
-                      ]),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _row(BuildContext context, Subject subject, int count) => AppListRow(
-        leading: SubjectIconTile(slug: subject.slug, locked: count == 0),
-        title: subject.title,
-        subtitle: count == 0 ? 'No flashcards yet' : _cards(count),
-        onTap: count == 0
-            ? null
-            : () => Navigator.of(context).push(
+              NotesSubjectList(
+                subjects: overview.subjects,
+                notes: notes,
+                emptyText: 'No flashcards yet',
+                detailOf: (notes) => switch (_count(notes.units)) {
+                  0 => null,
+                  final count => _cards(count),
+                },
+                freeTextOf: (notes) => _freeText(notes.units),
+                onOpen: (subject) => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => SubjectFlashcardsScreen(
                       subject: subject,
@@ -92,7 +79,13 @@ class FlashcardSubjectsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-      );
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The rounds of one subject, or the units of one [grade] of it. The cards
@@ -151,27 +144,31 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _access(WidgetRef ref, SubjectNotes notes) {
-    final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
-    if (!hasAccess) {
-      return [
-        if (notes.hasLocked) ...[
-          NotesUnlockCard(isGuide: notes.isGuide),
+  /// The download, for a student who has paid.
+  List<Widget> _download(WidgetRef ref, SubjectNotes notes) => [
+        if (_hasAccess(ref) && (notes.hasLocked || notes.version != null)) ...[
+          NotesDownloadCard(
+            subject: subject,
+            notes: notes,
+            pack: ref.watch(notePacksProvider).valueOrNull?[subject.slug],
+          ),
           const SizedBox(height: AppSpacing.spaceMd),
         ],
       ];
-    }
-    return [
-      if (notes.hasLocked || notes.version != null) ...[
-        NotesDownloadCard(
-          subject: subject,
-          notes: notes,
-          pack: ref.watch(notePacksProvider).valueOrNull?[subject.slug],
-        ),
-        const SizedBox(height: AppSpacing.spaceMd),
-      ],
-    ];
-  }
+
+  /// The offer, below what is free.
+  List<Widget> _offer(WidgetRef ref, SubjectNotes notes) => [
+        if (!_hasAccess(ref) &&
+            (grade == null
+                ? notes.hasLocked
+                : !SubjectNotes.isFree(notes.grades[grade] ?? const []))) ...[
+          const SizedBox(height: AppSpacing.spaceMd),
+          NotesUnlockCard(notes: notes, grade: grade),
+        ],
+      ];
+
+  static bool _hasAccess(WidgetRef ref) =>
+      ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
 
   List<Widget> _rounds(
     BuildContext context,
@@ -188,6 +185,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     final plan = planRound(deck, marks, dayOf(DateTime.now()), weak: weak);
     final weakCards = deck.where((c) => weak.contains(c.topicId)).toList();
     final grades = notes.grades.keys.toList()..sort((a, b) => b - a);
+    final isLimited = !_hasAccess(ref) && notes.hasLocked;
     void start(List<DeckCard> cards) => _start(context, ref, cards);
     return [
       _Today(
@@ -197,7 +195,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
         onStart: () => start(deck),
       ),
       const SizedBox(height: AppSpacing.spaceMd),
-      ..._access(ref, notes),
+      ..._download(ref, notes),
       const SizedBox(height: AppSpacing.spaceSm),
       const Text('Or choose', style: AppTypography.typeHeading3),
       const SizedBox(height: AppSpacing.spaceSm),
@@ -217,10 +215,18 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
             for (final grade in grades)
               if (_count(notes.grades[grade]!) case final count when count > 0)
                 AppListRow(
-                  leading: const _Badge(Icons.style_outlined),
+                  leading: isLimited &&
+                          !SubjectNotes.isFree(notes.grades[grade]!)
+                      ? const AppIconBadge.locked(icon: Icons.style_outlined)
+                      : const _Badge(Icons.style_outlined),
                   title: 'Grade $grade',
                   subtitle:
-                      '${notes.grades[grade]!.length} units, ${_cards(count)}',
+                      isLimited && !SubjectNotes.isFree(notes.grades[grade]!)
+                          ? _freeText(notes.grades[grade]!)
+                          : '${notes.grades[grade]!.length} units, '
+                              '${_cards(count)}',
+                  isLocked:
+                      isLimited && !SubjectNotes.isFree(notes.grades[grade]!),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => SubjectFlashcardsScreen(
@@ -233,6 +239,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
                 ),
           ],
         ),
+      ..._offer(ref, notes),
     ];
   }
 
@@ -246,7 +253,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     final units = notes.grades[grade] ?? const [];
     final deck = deckOf(notes, grade: grade);
     return [
-      ..._access(ref, notes),
+      ..._download(ref, notes),
       AppButton(
         label: units.any((unit) => unit.isLocked)
             ? 'Start with the open units'
@@ -255,6 +262,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
       ),
       const SizedBox(height: AppSpacing.spaceMd),
       _unitList(context, ref, notes, grade, marks),
+      ..._offer(ref, notes),
     ];
   }
 
@@ -265,15 +273,16 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     int grade,
     Map<String, CardMark> marks,
   ) {
-    final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
+    final hasAccess = _hasAccess(ref);
     return AppListCard(
       rows: [
         for (final unit in notes.grades[grade] ?? const <UnitNote>[])
           if (unit.isLocked)
             AppListRow(
-              leading: const _Badge(Icons.lock_outline_rounded),
+              leading: const AppIconBadge.locked(icon: Icons.style_outlined),
               title: '${unit.number}. ${unit.title}',
               subtitle: _cards(unit.cardCount),
+              isLocked: !hasAccess,
               // With the unlock, the download is offered above.
               onTap: hasAccess ? null : () => openLifetimeUnlock(context),
             )

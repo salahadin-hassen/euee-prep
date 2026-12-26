@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/design/subject_palette.dart';
 import '../../../../core/design/tokens.dart';
+import '../../../../core/design/widgets/access_marks.dart';
 import '../../../../core/design/widgets/app_card.dart';
 import '../../../../core/design/widgets/progress_bar.dart';
 import '../../../../core/design/widgets/subject_icon_tile.dart';
@@ -22,17 +23,21 @@ class SubjectCard extends StatelessWidget {
     if (!subject.isOpen) {
       return '${subject.name}, locked. Double tap to unlock.';
     }
+    if (subject.isLocked) {
+      return '${subject.name}, locked, ${subject.detail}. '
+          'Double tap to see what is in it.';
+    }
     final progress = subject.progress;
     if (progress != null && progress > 0) {
       final percent = (progress * 100).round();
       return '${subject.name}, $percent percent complete. Double tap to open.';
     }
-    return '${subject.name}. Double tap to open.';
+    return '${subject.name}, ${subject.detail}. Double tap to open.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final isOpen = subject.isOpen;
+    final isOpen = subject.isOpen && !subject.isLocked;
     final progress = subject.progress ?? 0;
 
     return Semantics(
@@ -43,6 +48,8 @@ class SubjectCard extends StatelessWidget {
       child: AppCard(
         onTap: onTap,
         color: isOpen ? AppColors.colorSurface : AppColors.colorSurfaceMuted,
+        borderColor:
+            isOpen ? AppColors.colorBorder : AppColors.colorSurfaceMuted,
         child: Row(
           children: [
             SubjectIconTile(
@@ -73,10 +80,13 @@ class SubjectCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.spaceSm),
-            Icon(
-              isOpen ? Icons.chevron_right_rounded : Icons.lock_outline,
-              color: AppColors.colorOutline,
-            ),
+            if (!isOpen)
+              const LockMark()
+            else
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.colorOutline,
+              ),
           ],
         ),
       ),

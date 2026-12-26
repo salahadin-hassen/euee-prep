@@ -8,10 +8,12 @@ import '../../../core/design/widgets/app_card.dart';
 import '../../../core/design/widgets/section_title.dart';
 import '../../../core/design/widgets/status_message.dart';
 import '../../../core/providers.dart';
+import '../../entitlements/domain/models/subject_access.dart';
 import '../../entitlements/domain/services/access_policy.dart';
 import '../../practice/presentation/practice_launcher.dart';
 import '../../progress/data/study_store.dart';
 import '../../progress/domain/models/study_overview.dart';
+import '../../subjects/domain/models/subject.dart';
 import '../../subjects/presentation/subject_actions.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/home_status_cards.dart';
@@ -98,7 +100,13 @@ class _HomeBody extends ConsumerWidget {
       for (var i = 0; i < overview.subjects.length; i++)
         overview.subjects[i].id: i,
     };
+    final papers = ref.watch(subjectAccessProvider(streamId));
+    final access =
+        papers?.values.any((a) => a.locked > 0) ?? false ? papers : null;
+    int lockedLast(Subject s) => access?[s.slug]?.isLocked ?? false ? 1 : 0;
     final preview = [...overview.subjects]..sort((a, b) {
+        final byLock = lockedLast(a).compareTo(lockedLast(b));
+        if (byLock != 0) return byLock;
         final byAnswers = (overview.stats[b.id]?.answeredCount ?? 0)
             .compareTo(overview.stats[a.id]?.answeredCount ?? 0);
         return byAnswers != 0
@@ -123,7 +131,7 @@ class _HomeBody extends ConsumerWidget {
             AppSpacing.screen,
             AppSpacing.screen,
           ),
-          child: _hero(context, ref),
+          child: _hero(context, ref, access),
         ),
         const SizedBox(height: AppSpacing.spaceMd),
         Padding(
@@ -164,6 +172,7 @@ class _HomeBody extends ConsumerWidget {
               SubjectPreviewCard(
                 subjects: preview.take(3).toList(),
                 stats: overview.stats,
+                access: access,
                 publishedCounts:
                     ref.watch(publishedPaperCountsProvider(streamId)),
                 onSubjectTap: (subject) => openSubject(
@@ -192,7 +201,11 @@ class _HomeBody extends ConsumerWidget {
     );
   }
 
-  Widget _hero(BuildContext context, WidgetRef ref) {
+  Widget _hero(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, SubjectAccess>? access,
+  ) {
     final draft = ref.watch(examDraftProvider).valueOrNull;
     final examPaper = draft == null
         ? null
@@ -206,6 +219,19 @@ class _HomeBody extends ConsumerWidget {
       return ContinueStudyingCard(
         paper: paper,
         onContinue: () => openPaperPractice(context, ref, paper),
+      );
+    }
+    final free = [
+      for (final subject in overview.subjects)
+        if (access?[subject.slug]?.isTrial ?? false) subject.title,
+    ];
+    if (overview.papersStarted == 0 && free.isNotEmpty) {
+      return HomeHero(
+        title: 'Try a whole paper free',
+        message: '${free.join(' and ')} ${free.length == 1 ? 'has' : 'have'} '
+            'a free paper, with an explanation for every answer.',
+        actionLabel: 'Choose a subject',
+        onAction: onViewAll,
       );
     }
     return HomeHero(
