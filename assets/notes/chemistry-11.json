@@ -611,27 +611,368 @@
       }
      ]
     }
+   ],
+   "asked": 24,
+   "map": [
+    {
+     "title": "Models of the atom",
+     "section": 1,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       25,
+       26
+      ],
+      "chemistry-2015-natural_science": [
+       44
+      ]
+     },
+     "facts": [
+      {
+       "cue": "The order of the models",
+       "fact": "Dalton, Thomson, Rutherford, Bohr, quantum",
+       "text": "Solid ball, positive ball with electrons, nucleus, fixed orbits, probability clouds."
+      },
+      {
+       "cue": "What changed in Dalton's theory",
+       "fact": "atoms can be divided; isotopes exist",
+       "text": "\"Atoms combine in simple whole-number ratios\" is still correct."
+      },
+      {
+       "cue": "Millikan's oil drops",
+       "fact": "charge of the electron",
+       "text": "Thomson had only the charge-to-mass ratio. The two together gave the mass."
+      },
+      {
+       "cue": "Radioactivity",
+       "fact": "an unstable nucleus breaks down, gives radiation",
+       "text": "It has nothing to do with the electrons outside."
+      },
+      {
+       "cue": "Alpha, beta, gamma",
+       "fact": "helium nucleus, electron, radiation",
+       "text": "Charges +2, −1 and 0. Paper stops alpha. Gamma goes through best."
+      }
+     ],
+     "text": "Each model kept what worked and changed what an experiment had broken."
+    },
+    {
+     "title": "Light and photons",
+     "section": 3,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       43
+      ],
+      "chemistry-2015-natural_science": [
+       43
+      ],
+      "chemistry-2016-natural_science": [
+       47
+      ],
+      "chemistry-2017-natural_science": [
+       37,
+       56
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Wavelength and frequency",
+       "fact": "c = λν, one up, the other down",
+       "text": "To find λ in nm, work in metres and multiply by 10^{9}."
+      },
+      {
+       "cue": "Energy of a photon",
+       "fact": "E = hν, rises with frequency",
+       "text": "Blue has more energy than red. With wavelength it is E = hc/λ."
+      },
+      {
+       "cue": "Speed of light waves in vacuum",
+       "fact": "the same, 3.00 × 10⁸ m/s",
+       "text": "Colour does not change it. X-rays and radio waves too."
+      },
+      {
+       "cue": "Photoelectric effect",
+       "fact": "shows that light is made of particles",
+       "text": "Only light of high enough frequency frees electrons.",
+       "careful": "Brighter light gives **more** electrons, not faster ones."
+      },
+      {
+       "cue": "Light is",
+       "fact": "both wave and particle",
+       "text": "It spreads like a wave and gives its energy in packets."
+      }
+     ],
+     "text": "Two equations, and one pair that moves in opposite directions."
+    },
+    {
+     "title": "Bohr and line spectra",
+     "section": 4,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       44
+      ],
+      "chemistry-2016-natural_science": [
+       48
+      ],
+      "chemistry-2017-natural_science": [
+       38
+      ],
+      "chemistry-2018-natural_science": [
+       15
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Bohr's orbits",
+       "fact": "circular, each with a fixed energy",
+       "text": "No energy is lost while the electron stays in one."
+      },
+      {
+       "cue": "Electron moves up",
+       "fact": "absorbs a photon, goes farther out",
+       "text": "Falling back, it **emits** one."
+      },
+      {
+       "cue": "Why a line spectrum",
+       "fact": "only certain jumps are possible",
+       "text": "Each jump gives one colour, so we see lines and not a rainbow."
+      },
+      {
+       "cue": "Energy of a jump",
+       "fact": "2.18 × 10⁻¹⁸ J × (1/n₁² − 1/n₂²)",
+       "text": "n_{1} is the **lower** level. For 3 to 2: 1/4 − 1/9.",
+       "careful": "Square the numbers before you subtract."
+      },
+      {
+       "cue": "Lyman, Balmer, Paschen",
+       "fact": "fall to n = 1, 2, 3",
+       "text": "Ultraviolet, visible, infrared."
+      },
+      {
+       "cue": "Where Bohr fails",
+       "fact": "atoms with more than one electron",
+       "text": "It works for H and He^{+}."
+      }
+     ],
+     "text": "Electrons may stand on the steps of a ladder, never between them."
+    },
+    {
+     "title": "The quantum model",
+     "section": 4,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       10
+      ],
+      "chemistry-2015-natural_science": [
+       12
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Uncertainty principle",
+       "fact": "position and momentum not both exact",
+       "text": "Heisenberg. This is why a fixed path makes no sense."
+      },
+      {
+       "cue": "Orbital",
+       "fact": "region where the electron is most likely",
+       "text": "! **Orbit** is Bohr's fixed circle. **Orbital** is a cloud of probability."
+      },
+      {
+       "cue": "Shapes of s and p",
+       "fact": "sphere; dumbbell",
+       "text": "Most d orbitals look like a four-leaf clover.",
+       "section": 5
+      }
+     ],
+     "text": "We cannot give the path of an electron, only where it is likely to be."
+    },
+    {
+     "title": "Quantum numbers",
+     "section": 5,
+     "asked": {
+      "chemistry-2015-natural_science": [
+       41
+      ],
+      "chemistry-2017-natural_science": [
+       39,
+       40
+      ]
+     },
+     "facts": [
+      {
+       "cue": "n",
+       "fact": "the shell: size and energy",
+       "text": "1, 2, 3 and so on."
+      },
+      {
+       "cue": "ℓ",
+       "fact": "the subshell: shape, from 0 to n − 1",
+       "text": "s is 0, p is 1, d is 2, f is 3.",
+       "careful": "ℓ can never equal n, so 2d does not exist."
+      },
+      {
+       "cue": "m of ℓ",
+       "fact": "direction, from −ℓ to +ℓ",
+       "text": "For p: −1, 0, +1, so three orbitals. For s it is always 0."
+      },
+      {
+       "cue": "Spin",
+       "fact": "+1/2 or −1/2",
+       "text": "Two electrons in one orbital must have opposite spins. This is **Pauli's** principle."
+      },
+      {
+       "cue": "Most electrons in a shell",
+       "fact": "2n²",
+       "text": "Shell 3 holds 18. In subshells: s 2, p 6, d 10, f 14."
+      }
+     ],
+     "text": "An address of four numbers. No two electrons in an atom have the same one."
+    },
+    {
+     "title": "Electron configuration",
+     "section": 6,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       27
+      ],
+      "chemistry-2016-natural_science": [
+       49
+      ],
+      "chemistry-2018-natural_science": [
+       21
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Filling order",
+       "fact": "1s 2s 2p 3s 3p 4s 3d 4p 5s 4d",
+       "text": "4s comes before 3d. This is the Aufbau principle."
+      },
+      {
+       "cue": "Hund's rule",
+       "fact": "one electron in each orbital first, then pair",
+       "text": "So N has three unpaired electrons."
+      },
+      {
+       "cue": "Cr and Cu",
+       "fact": "4s¹3d⁵ and 4s¹3d¹⁰",
+       "text": "A half-full or full d subshell is more stable, so one 4s electron moves over."
+      },
+      {
+       "cue": "Ion of a d-block metal",
+       "fact": "loses its 4s electrons first",
+       "text": "Co^{2+} is [Ar] 3d^{7}.",
+       "careful": "4s fills first and also empties first."
+      },
+      {
+       "cue": "Potassium in shells",
+       "fact": "2, 8, 8, 1",
+       "text": "Not 2, 8, 9: 4s fills before 3d."
+      }
+     ],
+     "text": "Three rules and two exceptions."
+    },
+    {
+     "title": "Finding the place",
+     "section": 7,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       11
+      ],
+      "chemistry-2016-natural_science": [
+       31
+      ],
+      "chemistry-2017-natural_science": [
+       41
+      ],
+      "chemistry-2018-natural_science": [
+       2
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Period",
+       "fact": "the highest n",
+       "text": "4s^{2} 3d^{10} 4p^{3} is in Period 4.",
+       "careful": "Do not take the last number written if 3d is last."
+      },
+      {
+       "cue": "Block",
+       "fact": "the subshell filled last",
+       "text": "s, p, d or f."
+      },
+      {
+       "cue": "Group of an s or p element",
+       "fact": "outer s plus p electrons",
+       "text": "ns^{2}np^{4} is 6 electrons, Group VIA."
+      },
+      {
+       "cue": "d-block",
+       "fact": "transition elements",
+       "text": "The f-block holds the lanthanides and actinides."
+      }
+     ],
+     "text": "The configuration tells you the period, the block and the group."
+    },
+    {
+     "title": "Trends",
+     "section": 8,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Across a period",
+       "fact": "smaller atom, higher ionization energy",
+       "text": "Electronegativity and electron affinity rise too."
+      },
+      {
+       "cue": "B below Be, O below N",
+       "fact": "the two dips in ionization energy",
+       "text": "B has a lone 2p electron. In O, two electrons share an orbital and repel."
+      },
+      {
+       "cue": "Cation and anion size",
+       "fact": "cation smaller, anion larger than its atom",
+       "text": "Fewer electrons are held more tightly."
+      },
+      {
+       "cue": "Ions with equal electrons",
+       "fact": "more protons, smaller ion",
+       "text": "O^{2−} > F^{−} > Na^{+} > Mg^{2+}."
+      },
+      {
+       "cue": "Big jump in ionization energy",
+       "fact": "shows the number of outer electrons",
+       "text": "Jump after the second: Group IIA."
+      }
+     ],
+     "text": "Across: more pull in the same shell. Down: one more shell."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Chemical Bonding"
+   "title": "Chemical Bonding",
+   "asked": 28
   },
   {
    "unit": 3,
-   "title": "Physical States of Matter"
+   "title": "Physical States of Matter",
+   "asked": 26
   },
   {
    "unit": 4,
-   "title": "Chemical Kinetics"
+   "title": "Chemical Kinetics",
+   "asked": 18
   },
   {
    "unit": 5,
-   "title": "Chemical Equilibrium"
+   "title": "Chemical Equilibrium",
+   "asked": 16
   },
   {
    "unit": 6,
-   "title": "Some Important Oxygen-Containing Organic Compounds"
+   "title": "Some Important Oxygen-Containing Organic Compounds",
+   "asked": 15
   }
  ]
 }

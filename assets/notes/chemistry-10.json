@@ -439,27 +439,283 @@
       }
      ]
     }
+   ],
+   "asked": 21,
+   "map": [
+    {
+     "title": "Balanced equations",
+     "section": 1,
+     "asked": {
+      "chemistry-2017-natural_science": [
+       17
+      ],
+      "chemistry-2018-natural_science": [
+       3,
+       14
+      ]
+     },
+     "facts": [
+      {
+       "cue": "What you may change",
+       "fact": "only the big numbers in front",
+       "text": "Changing a small number inside a formula makes a different substance: H_{2}O_{2} is not water."
+      },
+      {
+       "cue": "What to leave for last",
+       "fact": "free elements such as O₂",
+       "text": "You can change their number without disturbing any other element."
+      },
+      {
+       "cue": "A fraction appears",
+       "fact": "multiply everything by 2",
+       "text": "13/2 O_{2} becomes 13 O_{2}, and every other number doubles too."
+      },
+      {
+       "cue": "Metal with dilute acid",
+       "fact": "a salt and hydrogen",
+       "text": "Mg + 2HCl → MgCl_{2} + H_{2}.",
+       "careful": "Get the charge of the metal ion right first: aluminium gives AlCl_{3}, not AlCl."
+      },
+      {
+       "cue": "Copper with hot conc. H₂SO₄",
+       "fact": "gives SO₂, not H₂",
+       "text": "Copper is below hydrogen. Some of the acid only forms the salt and some is reduced to SO_{2}, so count S carefully."
+      }
+     ],
+     "text": "A balanced equation is the law of conservation of mass, written with formulas."
+    },
+    {
+     "title": "Types of reactions",
+     "section": 2,
+     "asked": {
+      "chemistry-2015-natural_science": [
+       75
+      ],
+      "chemistry-2016-natural_science": [
+       63,
+       66
+      ],
+      "chemistry-2018-natural_science": [
+       43,
+       52
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Many become one",
+       "fact": "combination",
+       "text": "Also called synthesis or direct combination: Fe + S → FeS."
+      },
+      {
+       "cue": "One becomes many",
+       "fact": "decomposition",
+       "text": "Many need heat. Carbonates give an oxide and CO_{2}."
+      },
+      {
+       "cue": "An element pushes another out",
+       "fact": "single displacement",
+       "text": "Zn + CuSO_{4} → ZnSO_{4} + Cu. The more active metal wins."
+      },
+      {
+       "cue": "Two compounds swap ions",
+       "fact": "double displacement",
+       "text": "A solid, a gas or water forms. Neutralization belongs here."
+      }
+     ],
+     "text": "Count the substances on each side and look for a free element."
+    },
+    {
+     "title": "Oxidation and reduction",
+     "section": 3,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       6
+      ],
+      "chemistry-2015-natural_science": [
+       7,
+       46
+      ],
+      "chemistry-2016-natural_science": [
+       56
+      ],
+      "chemistry-2017-natural_science": [
+       9,
+       16
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Oxidation",
+       "fact": "electrons lost, oxidation number goes up",
+       "text": "**OIL RIG**: Oxidation Is Loss, Reduction Is Gain."
+      },
+      {
+       "cue": "Reduction",
+       "fact": "electrons gained, oxidation number goes down",
+       "text": "The number is *reduced*, so the name fits."
+      },
+      {
+       "cue": "Oxidizing agent",
+       "fact": "is itself reduced",
+       "text": "It takes the electrons.",
+       "careful": "Name the whole reactant, HNO_{3}, not only N, and never a product."
+      },
+      {
+       "cue": "Reducing agent",
+       "fact": "is itself oxidized",
+       "text": "It gives the electrons. Metals and CO are common ones."
+      },
+      {
+       "cue": "Oxygen and hydrogen",
+       "fact": "usually −2 and +1",
+       "text": "O is −1 in peroxides. H is −1 with metals, as in NaH."
+      },
+      {
+       "cue": "Unknown number in an ion or salt",
+       "fact": "the sum equals the charge",
+       "text": "For Cr in K_{2}Cr_{2}O_{7}: 2 + 2x − 14 = 0, so x is +6."
+      },
+      {
+       "cue": "Never redox",
+       "fact": "double displacement",
+       "text": "The ions only change partners. Single displacement is always redox."
+      }
+     ],
+     "text": "Electrons move from one substance to another, so the two changes always happen together."
+    },
+    {
+     "title": "Moles and formulas",
+     "section": 4,
+     "asked": {
+      "chemistry-2018-natural_science": [
+       6
+      ]
+     },
+     "facts": [
+      {
+       "cue": "One mole",
+       "fact": "6.02 × 10²³ particles",
+       "text": "Its mass in grams has the same value as the formula mass."
+      },
+      {
+       "cue": "Moles from mass",
+       "fact": "mass divided by molar mass",
+       "text": "9.0 g of water is 9.0/18 = 0.50 mol."
+      },
+      {
+       "cue": "Moles of a gas at STP",
+       "fact": "volume in litres divided by 22.4",
+       "text": "Only for gases, and only at STP."
+      },
+      {
+       "cue": "Empirical formula",
+       "fact": "simplest whole-number ratio",
+       "text": "Glucose is CH_{2}O. Divide the moles of each element by the smallest."
+      },
+      {
+       "cue": "Molecular formula",
+       "fact": "real number of each atom",
+       "text": "Molar mass ÷ empirical mass tells you how many times to multiply: 180/30 = 6."
+      }
+     ],
+     "text": "Every calculation goes through moles."
+    },
+    {
+     "title": "Mole ratios",
+     "section": 5,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       30,
+       31
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Coefficients give",
+       "fact": "the ratio of moles",
+       "text": "They also give the ratio of speeds, and of gas volumes.",
+       "careful": "They never give the ratio of masses."
+      },
+      {
+       "cue": "Three steps",
+       "fact": "to moles, use the ratio, to the answer",
+       "text": "If you skip the first step, the ratio will be used on grams, which is wrong."
+      },
+      {
+       "cue": "Gas to gas",
+       "fact": "volume ratio equals mole ratio",
+       "text": "At the same temperature and pressure. Avogadro's law is the reason."
+      }
+     ],
+     "text": "The big numbers of the equation compare moles, and nothing else."
+    },
+    {
+     "title": "Limiting reactant and yield",
+     "section": 6,
+     "asked": {
+      "chemistry-2015-natural_science": [
+       38
+      ],
+      "chemistry-2016-natural_science": [
+       67
+      ],
+      "chemistry-2017-natural_science": [
+       8
+      ],
+      "chemistry-2018-natural_science": [
+       55
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Limiting reactant",
+       "fact": "used up first, decides the product",
+       "text": "Like bread and eggs: 10 slices and 2 eggs make only 2 egg sandwiches."
+      },
+      {
+       "cue": "How to find it",
+       "fact": "moles ÷ coefficient, the smallest",
+       "text": "! Not the smallest mass, and not even the fewest moles."
+      },
+      {
+       "cue": "Percentage yield",
+       "fact": "actual ÷ theoretical × 100",
+       "text": "Theoretical is what you calculate. Actual is what you collect."
+      },
+      {
+       "cue": "Atom economy",
+       "fact": "mass wanted ÷ mass of all products × 100",
+       "text": "A combination reaction has 100%, because there is only one product. A gas that escapes is waste."
+      }
+     ],
+     "text": "One reactant runs out first. It decides everything."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Solutions"
+   "title": "Solutions",
+   "asked": 12
   },
   {
    "unit": 3,
-   "title": "Important Inorganic Compounds"
+   "title": "Important Inorganic Compounds",
+   "asked": 20
   },
   {
    "unit": 4,
-   "title": "Energy Changes and Electrochemistry"
+   "title": "Energy Changes and Electrochemistry",
+   "asked": 18
   },
   {
    "unit": 5,
-   "title": "Metals and Nonmetals"
+   "title": "Metals and Nonmetals",
+   "asked": 10
   },
   {
    "unit": 6,
-   "title": "Hydrocarbons and Their Natural Sources"
+   "title": "Hydrocarbons and Their Natural Sources",
+   "asked": 22
   }
  ]
 }

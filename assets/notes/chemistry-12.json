@@ -468,23 +468,357 @@
       }
      ]
     }
+   ],
+   "asked": 27,
+   "map": [
+    {
+     "title": "Three kinds of acid and base",
+     "section": 1,
+     "asked": {
+      "chemistry-2016-natural_science": [
+       21
+      ],
+      "chemistry-2017-natural_science": [
+       58,
+       71
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Arrhenius acid and base",
+       "fact": "gives H⁺; gives OH⁻ in water",
+       "text": "Only for solutions in water."
+      },
+      {
+       "cue": "Brønsted-Lowry acid and base",
+       "fact": "gives a proton; takes a proton",
+       "text": "A substance with no OH in its formula can still be a base, if it has a lone pair for H^{+}."
+      },
+      {
+       "cue": "Lewis acid and base",
+       "fact": "takes an electron pair; gives one",
+       "text": "Acid **a**ccepts.",
+       "careful": "It is the opposite of the proton idea: the one that takes is the acid."
+      },
+      {
+       "cue": "How to see a Lewis acid",
+       "fact": "no octet, or a metal ion",
+       "text": "AlCl_{3}, Cu^{2+} and Fe^{3+}. They need no hydrogen at all."
+      }
+     ],
+     "text": "Each definition is wider than the one before it."
+    },
+    {
+     "title": "Conjugate pairs",
+     "section": 1,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       19
+      ],
+      "chemistry-2016-natural_science": [
+       80
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Conjugate base of an acid",
+       "fact": "remove one H⁺",
+       "text": "H_{2}PO_{4}^{−} becomes HPO_{4}^{2−}. The charge goes down by one."
+      },
+      {
+       "cue": "Conjugate acid of a base",
+       "fact": "add one H⁺",
+       "text": "NH_{3} becomes NH_{4}^{+}."
+      },
+      {
+       "cue": "H₂SO₄ and SO₄²⁻",
+       "fact": "not a pair, two H⁺ apart",
+       "text": "The pair is H_{2}SO_{4} and HSO_{4}^{−}.",
+       "careful": "In an equation the pair is always one from each side."
+      },
+      {
+       "cue": "Strong acid",
+       "fact": "its conjugate base is very weak",
+       "text": "Cl^{−} does nothing in water. CH_{3}COO^{−} does."
+      },
+      {
+       "cue": "Amphiprotic",
+       "fact": "can give or take a proton",
+       "text": "H_{2}O, HCO_{3}^{−}, HSO_{4}^{−}."
+      }
+     ],
+     "text": "Two particles that differ by one H^{+}, and by nothing else."
+    },
+    {
+     "title": "Water, pH and pOH",
+     "section": 2,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       50
+      ],
+      "chemistry-2016-natural_science": [
+       54,
+       55
+      ],
+      "chemistry-2018-natural_science": [
+       31
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Kw",
+       "fact": "H₃O⁺ × OH⁻ concentrations",
+       "text": "K_{w} = [H_{3}O^{+}][OH^{−}] = 1.0 × 10^{−14} at 25 °C. Water itself is left out."
+      },
+      {
+       "cue": "pH and pOH",
+       "fact": "together 14 at 25 °C",
+       "text": "Given H^{+}, find pH, then 14 − pH is pOH. Given OH^{−}, do it the other way."
+      },
+      {
+       "cue": "Read the question",
+       "fact": "H⁺ gives pH, OH⁻ gives pOH",
+       "text": "! Many choices contain the number for the other one."
+      },
+      {
+       "cue": "Neutral",
+       "fact": "equal H₃O⁺ and OH⁻",
+       "text": "At 37 °C this is not pH 7 but a little less, and pH + pOH is less than 14. Pure water is always neutral."
+      },
+      {
+       "cue": "Strong base with two OH⁻",
+       "fact": "double the molarity",
+       "text": "0.010 M Ba(OH)_{2} gives 0.020 M OH^{−}."
+      }
+     ],
+     "text": "Four numbers, and any one gives you the others."
+    },
+    {
+     "title": "Weak acids and bases",
+     "section": 3,
+     "asked": {
+      "chemistry-2015-natural_science": [
+       61
+      ],
+      "chemistry-2016-natural_science": [
+       22,
+       28
+      ],
+      "chemistry-2017-natural_science": [
+       73
+      ],
+      "chemistry-2018-natural_science": [
+       7
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Strong or weak",
+       "fact": "ionizes fully, or only partly",
+       "text": "Two bottles can be equally concentrated, and still the strong acid gives far more ions."
+      },
+      {
+       "cue": "Weak acid of concentration C",
+       "fact": "H₃O⁺ is √(Ka × C)",
+       "text": "Good when less than 5% is ionized."
+      },
+      {
+       "cue": "Ka from pH",
+       "fact": "square of H₃O⁺, divided by C",
+       "text": "pH 4 with 0.01 M: (10^{−4})^{2}/0.01 = 10^{−6}."
+      },
+      {
+       "cue": "Weak base",
+       "fact": "√(Kb × C) gives OH⁻, then pOH",
+       "text": "! Do not stop at pOH if pH is asked. A base must end above 7."
+      },
+      {
+       "cue": "Larger Ka, smaller pKa",
+       "fact": "stronger acid",
+       "text": "For a conjugate pair, K_{a} × K_{b} = K_{w}."
+      }
+     ],
+     "text": "One square root solves most of these."
+    },
+    {
+     "title": "Percent ionization",
+     "section": 3,
+     "asked": {
+      "chemistry-2017-natural_science": [
+       59,
+       72
+      ],
+      "chemistry-2018-natural_science": [
+       17
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Percent ionization",
+       "fact": "H₃O⁺ at equilibrium ÷ starting acid × 100",
+       "text": "The bottom is the **initial** concentration, not what is left."
+      },
+      {
+       "cue": "Dilute a weak acid",
+       "fact": "percent rises, H₃O⁺ falls",
+       "text": "K_{a} stays the same."
+      },
+      {
+       "cue": "Changes Ka, Kb and Kw",
+       "fact": "only temperature",
+       "text": "Same rule as for every K."
+      }
+     ],
+     "text": "What part of the acid has given away its H^{+}?"
+    },
+    {
+     "title": "Common ions and buffers",
+     "section": 4,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       51
+      ],
+      "chemistry-2016-natural_science": [
+       23
+      ],
+      "chemistry-2018-natural_science": [
+       58
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Common-ion effect",
+       "fact": "an ion already there pushes equilibrium back",
+       "text": "A weak acid ionizes less, and a salt dissolves less."
+      },
+      {
+       "cue": "Buffer",
+       "fact": "weak acid with its conjugate base",
+       "text": "Or a weak base with its conjugate acid. HCl + NaCl is **not** one."
+      },
+      {
+       "cue": "pH of a buffer",
+       "fact": "pKa + log(base/acid)",
+       "text": "Equal amounts: log 1 is 0, so pH = pK_{a}."
+      },
+      {
+       "cue": "Weak acid with less NaOH",
+       "fact": "makes a hidden buffer",
+       "text": "React first, in moles.",
+       "careful": "If half of the acid is used up, acid and base are equal."
+      },
+      {
+       "cue": "How it resists",
+       "fact": "acid part takes OH⁻, base part takes H₃O⁺",
+       "text": "So the pH hardly moves."
+      }
+     ],
+     "text": "Le Chatelier's principle, used on weak acids and on salts."
+    },
+    {
+     "title": "Salts in water",
+     "section": 5,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       52
+      ],
+      "chemistry-2018-natural_science": [
+       54
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Strong acid + strong base",
+       "fact": "neutral",
+       "text": "NaCl, KNO_{3}."
+      },
+      {
+       "cue": "Weak acid + strong base",
+       "fact": "basic, the negative ion hydrolyses",
+       "text": "CH_{3}COONa. The ion takes H^{+} from water and leaves OH^{−}."
+      },
+      {
+       "cue": "Strong acid + weak base",
+       "fact": "acidic, the positive ion hydrolyses",
+       "text": "NH_{4}Cl."
+      },
+      {
+       "cue": "Does nothing in water",
+       "fact": "the ion of a strong parent",
+       "text": "Na^{+}, K^{+}, Cl^{−}, NO_{3}^{−}.",
+       "careful": "So it is never the sodium that makes a solution basic."
+      }
+     ],
+     "text": "Ask who the parents are. The stronger one decides."
+    },
+    {
+     "title": "Titration",
+     "section": 6,
+     "asked": {
+      "chemistry-2014-natural_science": [
+       53
+      ],
+      "chemistry-2015-natural_science": [
+       9,
+       55
+      ],
+      "chemistry-2016-natural_science": [
+       24
+      ],
+      "chemistry-2017-natural_science": [
+       60
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Equivalence point",
+       "fact": "moles of H⁺ equal moles of OH⁻",
+       "text": "A fact about the amounts."
+      },
+      {
+       "cue": "End point",
+       "fact": "the indicator changes colour",
+       "text": "What the eye sees. A good indicator brings the two together."
+      },
+      {
+       "cue": "Equivalent mass",
+       "fact": "molar mass ÷ number of H⁺ or OH⁻",
+       "text": "H_{2}SO_{4}: 98/2 = 49 g. Ca(OH)_{2}: 74/2 = 37 g."
+      },
+      {
+       "cue": "Calculation",
+       "fact": "N₁V₁ = N₂V₂",
+       "text": "Then divide N by the number of H^{+} to get molarity."
+      },
+      {
+       "cue": "Weak acid + strong base, end",
+       "fact": "pH above 7, so phenolphthalein",
+       "text": "Strong acid with weak base: below 7, methyl orange."
+      }
+     ],
+     "text": "A way to measure an unknown concentration."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Electrochemistry"
+   "title": "Electrochemistry",
+   "asked": 24
   },
   {
    "unit": 3,
-   "title": "Industrial Chemistry"
+   "title": "Industrial Chemistry",
+   "asked": 16
   },
   {
    "unit": 4,
-   "title": "Polymers"
+   "title": "Polymers",
+   "asked": 9
   },
   {
    "unit": 5,
-   "title": "Introduction to Environmental Chemistry"
+   "title": "Introduction to Environmental Chemistry",
+   "asked": 11
   }
  ]
 }

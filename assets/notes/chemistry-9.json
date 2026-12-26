@@ -253,23 +253,130 @@
       }
      ]
     }
+   ],
+   "asked": 1,
+   "map": [
+    {
+     "title": "What chemistry studies",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Matter",
+       "fact": "has mass and takes up space",
+       "text": "Air counts, because a full ball weighs more than an empty one. Light and heat do not count."
+      },
+      {
+       "cue": "Composition or structure?",
+       "fact": "what it contains; how it is arranged",
+       "text": "Diamond and graphite have the same composition, only carbon. Their structures differ, so one is hard and one is soft."
+      },
+      {
+       "cue": "The central science",
+       "fact": "it links the other sciences",
+       "text": "Biochemistry joins it to biology, geochemistry to geology and medicinal chemistry to medicine.",
+       "section": 3
+      }
+     ],
+     "text": "Chemistry is about matter: what it is made of, how it behaves, how it changes, and the energy that goes with the change."
+    },
+    {
+     "title": "The five branches",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Organic",
+       "fact": "carbon compounds",
+       "text": "Plastics, fuels, medicines and sugar.",
+       "careful": "CO, CO_{2}, carbonates and cyanides contain carbon, but they are counted as inorganic."
+      },
+      {
+       "cue": "Inorganic",
+       "fact": "all the other compounds",
+       "text": "Salts, metals, acids such as HCl."
+      },
+      {
+       "cue": "Physical",
+       "fact": "energy, speed and laws of change",
+       "text": "\"How fast?\" and \"how much heat?\" are its questions."
+      },
+      {
+       "cue": "Analytical",
+       "fact": "what is in a sample, and how much",
+       "text": "Measuring fluoride in well water is the usual example."
+      },
+      {
+       "cue": "Biochemistry",
+       "fact": "chemistry inside living things",
+       "text": "Digestion and respiration are chemical reactions too."
+      }
+     ],
+     "text": "To choose the branch, look at the **job**, not at the substance."
+    },
+    {
+     "title": "Industries and products",
+     "section": 4,
+     "asked": {
+      "chemistry-2016-natural_science": [
+       60
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Textile",
+       "fact": "cotton becomes cloth",
+       "text": "Arba Minch is an example. Cloth starts from a fibre, so a textile factory cannot make anything that starts from sand."
+      },
+      {
+       "cue": "Glass",
+       "fact": "made from sand",
+       "text": "Sand is SiO_{2}. It is melted with soda ash and limestone."
+      },
+      {
+       "cue": "Cement",
+       "fact": "limestone and clay",
+       "text": "Mugher, Dire Dawa, Mesobo and Derba."
+      },
+      {
+       "cue": "Soap",
+       "fact": "fats or oils with a strong base",
+       "text": "Caustic soda, NaOH, is the usual base. It is why a soap factory needs a caustic soda factory."
+      },
+      {
+       "cue": "Soda ash",
+       "fact": "sodium carbonate, from Abijata",
+       "text": "Do not mix it with caustic soda, NaOH, which is made at Ziway."
+      },
+      {
+       "cue": "Health words",
+       "fact": "antibiotic kills bacteria, analgesic stops pain",
+       "text": "An an**aes**thetic removes feeling during an operation. An antiseptic kills germs on the skin."
+      }
+     ],
+     "text": "The one question from this unit asked which industry is wrongly matched. Think of the **raw material** and you will not need to learn the list by heart."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Measurements and Scientific Methods"
+   "title": "Measurements and Scientific Methods",
+   "asked": 8
   },
   {
    "unit": 3,
-   "title": "Structure of the Atom"
+   "title": "Structure of the Atom",
+   "asked": 16
   },
   {
    "unit": 4,
-   "title": "Periodic Classification of Elements"
+   "title": "Periodic Classification of Elements",
+   "asked": 7
   },
   {
    "unit": 5,
-   "title": "Chemical Bonding"
+   "title": "Chemical Bonding",
+   "asked": 18
   }
  ]
 }
