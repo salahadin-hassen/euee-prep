@@ -193,31 +193,102 @@
       }
      ]
     }
+   ],
+   "asked": 1,
+   "map": [
+    {
+     "title": "Physics and technology",
+     "section": 2,
+     "asked": {
+      "physics-2018-natural_science": [
+       31
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Who gains?",
+       "fact": "the question that shows the direction",
+       "text": "If daily life or medicine gains, physics helps technology. If scientists can now discover more, technology helps physics."
+      },
+      {
+       "cue": "Technology helps physics",
+       "fact": "a new tool, then a discovery",
+       "text": "The telescope showed the moons of Jupiter. Accelerators showed the parts of the nucleus."
+      },
+      {
+       "cue": "Physics helps technology",
+       "fact": "a discovery, then a device",
+       "text": "Induction came first, then generators.",
+       "careful": "A medical use is an example of **this** direction, not the other."
+      }
+     ],
+     "text": "Each one helps the other. The exam asks you to say which way."
+    },
+    {
+     "title": "How knowledge is made",
+     "section": 3,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Hypothesis",
+       "fact": "a possible answer that can be tested",
+       "text": "If no test could show it wrong, it is not a hypothesis."
+      },
+      {
+       "cue": "Law or theory?",
+       "fact": "what happens; why it happens",
+       "text": "! A theory is not a guess and does not become a law."
+      },
+      {
+       "cue": "Model",
+       "fact": "a simple picture of something hard to see",
+       "text": "The atom as a small solar system."
+      },
+      {
+       "cue": "Peer review",
+       "fact": "other experts check before publishing",
+       "text": "It removes many mistakes.",
+       "section": 4
+      },
+      {
+       "cue": "Newton's laws today",
+       "fact": "still right for everyday speeds",
+       "text": "Near the speed of light we need relativity, and in atoms quantum mechanics."
+      }
+     ],
+     "text": "Ideas are tested against nature."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Vectors"
+   "title": "Vectors",
+   "asked": 10
   },
   {
    "unit": 3,
-   "title": "Motion in One and Two Dimensions"
+   "title": "Motion in One and Two Dimensions",
+   "asked": 4
   },
   {
    "unit": 4,
-   "title": "Dynamics"
+   "title": "Dynamics",
+   "asked": 28
   },
   {
    "unit": 5,
-   "title": "Heat Conduction and Calorimetry"
+   "title": "Heat Conduction and Calorimetry",
+   "asked": 14
   },
   {
    "unit": 6,
-   "title": "Electrostatics and Electric Circuit"
+   "title": "Electrostatics and Electric Circuit",
+   "asked": 16
   },
   {
    "unit": 7,
-   "title": "Nuclear Physics"
+   "title": "Nuclear Physics",
+   "asked": 4
   }
  ]
 }

@@ -181,31 +181,140 @@
       }
      ]
     }
+   ],
+   "asked": 2,
+   "map": [
+    {
+     "title": "What physics is",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Physics studies",
+       "fact": "matter, energy, and how they act on each other",
+       "text": "The law that pulls down a mango also keeps the Moon in its orbit."
+      },
+      {
+       "cue": "Experimental science",
+       "fact": "an idea must agree with measurement",
+       "text": "A beautiful idea that fails the test is dropped."
+      },
+      {
+       "cue": "Classical or modern?",
+       "fact": "everyday sizes; atoms and very high speeds",
+       "text": "Modern physics began around 1900.",
+       "section": 2
+      }
+     ],
+     "text": "Physics looks for a few laws that explain many different things."
+    },
+    {
+     "title": "The branches",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Mechanics",
+       "fact": "motion, force and energy",
+       "text": "The largest part of the exam."
+      },
+      {
+       "cue": "Acoustics",
+       "fact": "sound",
+       "text": "Echoes and musical notes."
+      },
+      {
+       "cue": "Optics",
+       "fact": "light, mirrors and lenses",
+       "text": "A camera lens belongs here."
+      },
+      {
+       "cue": "Thermodynamics",
+       "fact": "heat, temperature and engines",
+       "text": "From **thermo**, heat."
+      },
+      {
+       "cue": "Atomic or nuclear?",
+       "fact": "atoms and electrons; only the nucleus",
+       "text": "Radioactivity is nuclear."
+      }
+     ],
+     "text": "Match the branch with what it studies."
+    },
+    {
+     "title": "Neighbours and people",
+     "section": 3,
+     "asked": {
+      "physics-2016-natural_science": [
+       16
+      ],
+      "physics-2018-natural_science": [
+       5
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Physics and biology",
+       "fact": "related, but with different main concerns",
+       "text": "Biology is about living things. Physics is about general laws.",
+       "careful": "A choice that gives both the **same** main concern is the wrong statement."
+      },
+      {
+       "cue": "Physics and mathematics",
+       "fact": "mathematics is its language",
+       "text": "Laws are written as formulas."
+      },
+      {
+       "cue": "Physics and medicine",
+       "fact": "X-rays, ultrasound, lasers",
+       "text": "All three were found by physicists."
+      },
+      {
+       "cue": "Ethiopian Physical Society",
+       "fact": "helps physics teaching and research",
+       "text": "It was set up by Ethiopian physicists. Its aim is the growth of the subject, not business or politics.",
+       "section": 4
+      },
+      {
+       "cue": "Faraday and Maxwell",
+       "fact": "induction; light as an electromagnetic wave",
+       "text": "Newton: motion and gravitation. Curie: radioactivity.",
+       "section": 4
+      }
+     ],
+     "text": "Two questions came from this unit, and both are here."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Physical Quantities"
+   "title": "Physical Quantities",
+   "asked": 3
   },
   {
    "unit": 3,
-   "title": "Motion in a Straight Line"
+   "title": "Motion in a Straight Line",
+   "asked": 3
   },
   {
    "unit": 4,
-   "title": "Force, Work, Energy and Power"
+   "title": "Force, Work, Energy and Power",
+   "asked": 7
   },
   {
    "unit": 5,
-   "title": "Simple Machines"
+   "title": "Simple Machines",
+   "asked": 8
   },
   {
    "unit": 6,
-   "title": "Mechanical Oscillation and Sound Wave"
+   "title": "Mechanical Oscillation and Sound Wave",
+   "asked": 14
   },
   {
    "unit": 7,
-   "title": "Temperature and Thermometry"
+   "title": "Temperature and Thermometry",
+   "asked": 2
   }
  ]
 }

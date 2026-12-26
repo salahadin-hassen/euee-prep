@@ -296,23 +296,140 @@
       }
      ]
     }
+   ],
+   "asked": 4,
+   "map": [
+    {
+     "title": "Physics and engineering",
+     "section": 2,
+     "asked": {
+      "physics-2017-natural_science": [
+       43
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Mechanical",
+       "fact": "force, motion, stress and heat",
+       "text": "Engines and machines. Heat here is called **thermodynamics**."
+      },
+      {
+       "cue": "Civil",
+       "fact": "equilibrium, stress, pressure of water and soil",
+       "text": "A dam wall must hold back the push of the water."
+      },
+      {
+       "cue": "Electrical",
+       "fact": "current, fields, electronics",
+       "text": "Generators turn motion into current by induction."
+      },
+      {
+       "cue": "Border subjects",
+       "fact": "biophysics, geophysics, astrophysics",
+       "text": "The first part of the name tells what is studied.",
+       "section": 1
+      }
+     ],
+     "text": "Science asks why. Engineering uses the answer to build."
+    },
+    {
+     "title": "Medical physics",
+     "section": 3,
+     "asked": {
+      "physics-2016-natural_science": [
+       17
+      ],
+      "physics-2018-natural_science": [
+       42
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Medical physics",
+       "fact": "physics used to find and treat disease",
+       "text": "Diagnosis **and** treatment."
+      },
+      {
+       "cue": "Ultrasound",
+       "fact": "echoes of very high sound",
+       "text": "Safe for an unborn baby, because it has no ionizing radiation."
+      },
+      {
+       "cue": "Anechoic, hyperechoic",
+       "fact": "black, no echo; white, strong echo",
+       "text": "An means \"without\". Clear fluid is black and bone is white."
+      },
+      {
+       "cue": "X-ray and CT",
+       "fact": "radiation that bone absorbs",
+       "text": "CT joins many X-ray pictures into slices."
+      },
+      {
+       "cue": "MRI",
+       "fact": "strong magnet and radio waves",
+       "text": "Best for the brain and joints. No ionizing radiation."
+      },
+      {
+       "cue": "Depth from an echo",
+       "fact": "speed × time ÷ 2",
+       "text": "The sound goes there and back."
+      }
+     ],
+     "text": "Each machine uses another part of physics."
+    },
+    {
+     "title": "Defence and communication",
+     "section": 4,
+     "asked": {
+      "physics-2017-natural_science": [
+       44
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Radar and sonar",
+       "fact": "radio waves; sound",
+       "text": "Both time an echo. Sonar works under water, where radio waves are absorbed."
+      },
+      {
+       "cue": "Infrared device",
+       "fact": "finds the heat of warm bodies",
+       "text": "So it works in the dark."
+      },
+      {
+       "cue": "GPS",
+       "fact": "timed radio signals from satellites",
+       "text": "The receiver works out its own position."
+      },
+      {
+       "cue": "Optical fibre",
+       "fact": "total internal reflection of light",
+       "text": "It carries more data than copper."
+      }
+     ],
+     "text": "The pairs to match: machine and principle."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Two-Dimensional Motion"
+   "title": "Two-Dimensional Motion",
+   "asked": 25
   },
   {
    "unit": 3,
-   "title": "Fluid Mechanics"
+   "title": "Fluid Mechanics",
+   "asked": 20
   },
   {
    "unit": 4,
-   "title": "Electromagnetism"
+   "title": "Electromagnetism",
+   "asked": 17
   },
   {
    "unit": 5,
-   "title": "Basics of Electronics"
+   "title": "Basics of Electronics",
+   "asked": 12
   }
  ]
 }

@@ -326,27 +326,157 @@
       }
      ]
     }
+   ],
+   "asked": 7,
+   "map": [
+    {
+     "title": "Scalars and vectors",
+     "section": 1,
+     "asked": {
+      "physics-2015-natural_science": [
+       42
+      ],
+      "physics-2017-natural_science": [
+       1
+      ],
+      "physics-2018-natural_science": [
+       46
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Vector has",
+       "fact": "size, unit and direction",
+       "text": "A scalar has only size and unit."
+      },
+      {
+       "cue": "Common vectors",
+       "fact": "displacement, velocity, acceleration, force, momentum",
+       "text": "Torque, weight and the electric and magnetic fields too."
+      },
+      {
+       "cue": "Common scalars",
+       "fact": "distance, speed, mass, time, energy, work",
+       "text": "Temperature, pressure and charge too.",
+       "careful": "Electric current has an arrow in diagrams, but it is a scalar."
+      },
+      {
+       "cue": "Weight and mass",
+       "fact": "vector; scalar",
+       "text": "The other pairs: velocity and speed, displacement and distance."
+      },
+      {
+       "cue": "Length of the arrow",
+       "fact": "shows the size, to a scale",
+       "text": "The arrowhead shows the direction.",
+       "section": 2
+      }
+     ],
+     "text": "Does the direction matter? Then it is a vector."
+    },
+    {
+     "title": "Adding two vectors",
+     "section": 3,
+     "asked": {
+      "physics-2015-natural_science": [
+       24
+      ],
+      "physics-2016-natural_science": [
+       25
+      ],
+      "physics-2017-natural_science": [
+       5,
+       36
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Same direction",
+       "fact": "add the sizes",
+       "text": "This is the largest resultant possible."
+      },
+      {
+       "cue": "Opposite directions",
+       "fact": "subtract the sizes",
+       "text": "This is the smallest possible."
+      },
+      {
+       "cue": "At right angles",
+       "fact": "square, add, take the root",
+       "text": "Learn 3–4–5, 5–12–13 and their multiples. 9 and 12 give 15."
+      },
+      {
+       "cue": "Any other angle",
+       "fact": "between A − B and A + B",
+       "text": "! A resultant outside these limits is impossible, whatever the angle."
+      },
+      {
+       "cue": "Head-to-tail method",
+       "fact": "join the first tail to the last head",
+       "text": "The order does not matter. In the parallelogram method, both start at one point."
+      },
+      {
+       "cue": "Arrow length from a scale",
+       "fact": "size ÷ value of 1 cm",
+       "text": "60 N at 15 N per cm is 4 cm. Find the resultant first."
+      }
+     ],
+     "text": "Look at the angle between them first."
+    },
+    {
+     "title": "Components",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Part next to the angle",
+       "fact": "takes cos",
+       "text": "The part opposite the angle takes sin."
+      },
+      {
+       "cue": "Sin and cos of 37°",
+       "fact": "0.6 and 0.8",
+       "text": "For 53° they change places. For 30°, sin is 0.5."
+      },
+      {
+       "cue": "Adding many vectors",
+       "fact": "add all x parts, all y parts, then Pythagoras",
+       "text": "Keep the minus signs for west and south."
+      },
+      {
+       "cue": "30° north of east",
+       "fact": "face east, turn 30° to the north",
+       "text": "Start from the **last** word."
+      }
+     ],
+     "text": "Split a slanted vector into two that are easy to add."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Uniformly Accelerated Motion"
+   "title": "Uniformly Accelerated Motion",
+   "asked": 11
   },
   {
    "unit": 3,
-   "title": "Elasticity and Static Equilibrium of Rigid Body"
+   "title": "Elasticity and Static Equilibrium of Rigid Body",
+   "asked": 7
   },
   {
    "unit": 4,
-   "title": "Static and Current Electricity"
+   "title": "Static and Current Electricity",
+   "asked": 13
   },
   {
    "unit": 5,
-   "title": "Magnetism"
+   "title": "Magnetism",
+   "asked": 5
   },
   {
    "unit": 6,
-   "title": "Electromagnetic Waves and Geometrical Optics"
+   "title": "Electromagnetic Waves and Geometrical Optics",
+   "asked": 12
   }
  ]
 }

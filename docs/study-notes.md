@@ -14,7 +14,7 @@ Decision 051. A subject's mind maps travel inside its notes: each unit may hold 
 - A topic lists its questions by pack id and number, so "Practise" opens exactly those that are on the phone. `mind_map_test.dart` checks the counts of every unit against `assets/chapters/chapters.json`: after adding a paper, sort its questions into the maps too.
 - "Test myself" keeps what the student knew in the settings table as `mind_map_<subject>_<grade>`, by unit number, topic title and cue. Renaming one of these forgets its mark.
 
-So far Biology and Chemistry have maps.
+So far Biology, Chemistry and Physics have maps.
 
 ## Where things are
 
