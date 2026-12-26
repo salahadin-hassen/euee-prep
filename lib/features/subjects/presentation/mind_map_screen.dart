@@ -12,7 +12,6 @@ import '../../account/presentation/unlock_screen.dart';
 import '../../practice/presentation/practice_launcher.dart';
 import '../../progress/domain/models/study_overview.dart';
 import '../data/chapter_index_provider.dart';
-import '../data/map_progress_provider.dart';
 import '../data/unit_note_provider.dart';
 import '../domain/models/subject.dart';
 import '../domain/models/unit_note.dart';
@@ -22,8 +21,7 @@ import 'widgets/mind_map_view.dart';
 import 'widgets/note_view.dart';
 import 'widgets/notes_access_cards.dart';
 
-/// The mind map of one grade: arrows open branches, boxes explain themselves,
-/// and "Test myself" covers the facts until the student has said them.
+/// The mind map of one grade: arrows open branches and boxes explain themselves.
 class MindMapScreen extends ConsumerStatefulWidget {
   const MindMapScreen({
     super.key,
@@ -40,31 +38,11 @@ class MindMapScreen extends ConsumerStatefulWidget {
   ConsumerState<MindMapScreen> createState() => _MindMapScreenState();
 }
 
-/// Facts in the order they are asked.
-class _Test {
-  _Test(this.facts);
-
-  final List<MapNode> facts;
-  final notYet = <MapNode>[];
-  int at = 0;
-  bool isShown = false;
-
-  MapNode get fact => facts[at];
-
-  /// Everything still to come in the topic on screen.
-  Set<String> get hidden => {
-        for (final (i, fact) in facts.indexed)
-          if (i > at || (i == at && !isShown)) fact.id,
-      };
-}
-
 class _MindMapScreenState extends ConsumerState<MindMapScreen> {
   static const _rootId = '';
 
   Set<String> _open = const {_rootId};
   String _focusId = _rootId;
-  bool _isOverview = false;
-  _Test? _test;
 
   List<UnitNote>? _units;
   MapNode? _root;
@@ -80,16 +58,12 @@ class _MindMapScreenState extends ConsumerState<MindMapScreen> {
     return _root!;
   }
 
-  MapKey get _progressKey =>
-      (subjectSlug: widget.subject.slug, grade: widget.grade);
-
   void _toggle(MapNode node) {
     if (node.isLocked) {
       unawaited(_getLocked());
       return;
     }
     setState(() {
-      _isOverview = false;
       if (_open.contains(node.id)) {
         _open = {..._open}..removeAll(node.withDescendants.map((n) => n.id));
       } else {
@@ -100,85 +74,10 @@ class _MindMapScreenState extends ConsumerState<MindMapScreen> {
   }
 
   void _tap(MapNode node) {
-    if (_test case final test?) {
-      if (node.id == test.fact.id && !test.isShown) {
-        setState(() => test.isShown = true);
-      } else if (node.fact != null && !test.hidden.contains(node.id)) {
-        unawaited(_explain(node));
-      }
-      return;
-    }
     // A unit has nothing to say that its topics do not say better.
     if (node.topic == null) return _toggle(node);
     if (!_open.contains(node.id) && node.children.isNotEmpty) _toggle(node);
     unawaited(_explain(node));
-  }
-
-  void _toggleAll(MapNode root) => setState(() {
-        _focusId = _rootId;
-        _isOverview = _open.length == 1;
-        _open = {
-          _rootId,
-          if (_isOverview)
-            for (final node in root.withDescendants)
-              if (node.children.isNotEmpty) node.id,
-        };
-      });
-
-  /// Asks the topic or unit opened last, or else the whole grade.
-  void _startTest(MapNode root, {List<MapNode>? facts}) {
-    final scope = root.withDescendants.firstWhere(
-      (node) => node.id == _focusId && _open.contains(node.id),
-      orElse: () => root,
-    );
-    final asked = facts ??
-        [
-          for (final node in scope.withDescendants)
-            if (node.fact != null) node,
-        ];
-    if (asked.isEmpty) return;
-    setState(() {
-      _test = _Test(asked);
-      _showAsked();
-    });
-  }
-
-  void _showAsked() {
-    final id = _test!.fact.id;
-    final topic = id.substring(0, id.lastIndexOf('/'));
-    _isOverview = false;
-    _open = {_rootId, '${_test!.fact.unit!.number}', topic};
-    _focusId = topic;
-  }
-
-  Future<void> _answer(MapNode root, {required bool knewIt}) async {
-    final test = _test!;
-    unawaited(
-      ref
-          .read(mapProgressProvider(_progressKey).notifier)
-          .mark(test.fact.id, knewIt: knewIt),
-    );
-    if (!knewIt) test.notYet.add(test.fact);
-    if (test.at + 1 < test.facts.length) {
-      setState(() {
-        test
-          ..at += 1
-          ..isShown = false;
-        _showAsked();
-      });
-      return;
-    }
-    setState(() => _test = null);
-    final again = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: AppColors.colorSurface,
-      isScrollControlled: true,
-      builder: (_) => _Result(
-        total: test.facts.length,
-        notYet: test.notYet.length,
-      ),
-    );
-    if ((again ?? false) && mounted) _startTest(root, facts: test.notYet);
   }
 
   Future<void> _getLocked() async {
@@ -241,165 +140,55 @@ class _MindMapScreenState extends ConsumerState<MindMapScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = subjectNotesProvider(widget.subject.slug);
-    final test = _test;
-    // A phone on its side has no height to spare for a header and a bar.
+    // A phone on its side has no height to spare for a header.
     final isShort = MediaQuery.sizeOf(context).height < 480;
-    return PopScope(
-      canPop: test == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _test = null);
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.colorSurface,
-        body: Column(
-          children: [
-            if (!isShort)
-              AppHeader(
-                title: test == null
-                    ? widget.subject.title
-                    : test.fact.topic!.title,
-                subtitle: test == null
-                    ? 'Grade ${widget.grade} mind map'
-                    : 'Say it, then check. '
-                        '${test.at + 1} of ${test.facts.length}',
-                leading: HeaderLeading.back,
-              ),
-            Expanded(
-              child: AsyncView(
-                value: ref.watch(provider),
-                onRetry: () => ref.invalidate(provider),
-                data: (notes) => _map(
-                  _rootOf(notes.grades[widget.grade] ?? const []),
-                  isShort: isShort,
-                ),
+    return Scaffold(
+      backgroundColor: AppColors.colorSurface,
+      body: Column(
+        children: [
+          if (!isShort)
+            AppHeader(
+              title: widget.subject.title,
+              subtitle: 'Grade ${widget.grade} mind map',
+              leading: HeaderLeading.back,
+            ),
+          Expanded(
+            child: AsyncView(
+              value: ref.watch(provider),
+              onRetry: () => ref.invalidate(provider),
+              data: (notes) => _map(
+                _rootOf(notes.grades[widget.grade] ?? const []),
+                isShort: isShort,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _map(MapNode root, {required bool isShort}) {
-    final test = _test;
     final map = MindMapView(
       root: root,
       open: _open,
       focusId: _focusId,
-      isOverview: _isOverview,
-      marks:
-          ref.watch(mapProgressProvider(_progressKey)).valueOrNull ?? const {},
-      hidden: test?.hidden ?? const {},
-      currentId: test?.fact.id,
-      onToggle: test == null ? _toggle : (_) {},
+      onToggle: _toggle,
       onTap: _tap,
     );
-    final buttons = [
-      if (test == null) ...[
-        AppButton(
-          label: _open.length == 1 ? 'Open all' : 'Close all',
-          variant: AppButtonVariant.secondary,
-          isCompact: isShort,
-          onPressed: () => _toggleAll(root),
-        ),
-        AppButton(
-          label: 'Test myself',
-          isCompact: isShort,
-          onPressed: () => _startTest(root),
-        ),
-      ] else if (!test.isShown)
-        AppButton(
-          label: 'Show the answer',
-          isCompact: isShort,
-          onPressed: () => setState(() => test.isShown = true),
-        )
-      else ...[
-        AppButton(
-          label: 'Not yet',
-          variant: AppButtonVariant.secondary,
-          isCompact: isShort,
-          onPressed: () => _answer(root, knewIt: false),
-        ),
-        AppButton(
-          label: 'I knew it',
-          isCompact: isShort,
-          onPressed: () => _answer(root, knewIt: true),
-        ),
-      ],
-    ];
-    if (isShort) {
-      return SafeArea(
-        child: Row(
-          children: [
-            SizedBox(
-              width: 132,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.spaceSm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 20,
-                        ),
-                        color: AppColors.colorPrimary,
-                        tooltip: 'Back',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                    ),
-                    if (test != null)
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.spaceSm),
-                        child: Text(
-                          '${test.at + 1} of ${test.facts.length}',
-                          style: AppTypography.typeHeading3,
-                        ),
-                      ),
-                    // Large text on a very low screen scrolls.
-                    Expanded(
-                      child: SingleChildScrollView(
-                        reverse: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: buttons,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const VerticalDivider(width: 1, color: AppColors.colorBorder),
-            Expanded(child: map),
-          ],
-        ),
-      );
-    }
-    return Column(
-      children: [
-        Expanded(child: map),
-        DecoratedBox(
-          decoration: const BoxDecoration(
-            color: AppColors.colorSurface,
-            border: Border(top: BorderSide(color: AppColors.colorBorder)),
+    if (!isShort) return map;
+    return SafeArea(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            color: AppColors.colorPrimary,
+            tooltip: 'Back',
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.spaceMs),
-              child: Row(
-                spacing: AppSpacing.spaceMs,
-                children: [
-                  for (final button in buttons) Expanded(child: button),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+          Expanded(child: map),
+        ],
+      ),
     );
   }
 }
@@ -475,46 +264,6 @@ class _Explanation extends StatelessWidget {
           label: 'Read it in the note',
           variant: AppButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(_Next.note),
-        ),
-      ],
-    );
-  }
-}
-
-class _Result extends StatelessWidget {
-  const _Result({required this.total, required this.notYet});
-
-  final int total;
-  final int notYet;
-
-  @override
-  Widget build(BuildContext context) {
-    return _Sheet(
-      children: [
-        Text(
-          'You knew ${total - notYet} of $total',
-          style: AppTypography.typeHeading1,
-        ),
-        const SizedBox(height: AppSpacing.spaceSm),
-        Text(
-          notYet == 0
-              ? 'Come back to this in a few days, to see what has stayed.'
-              : 'The ones to learn are marked on the map. Going over them '
-                  'now helps the most.',
-          style: AppTypography.typeBody,
-        ),
-        const SizedBox(height: AppSpacing.screen),
-        if (notYet > 0) ...[
-          AppButton(
-            label: notYet == 1 ? 'Go over it again' : 'Go over the $notYet',
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-          const SizedBox(height: AppSpacing.spaceSm),
-        ],
-        AppButton(
-          label: 'Back to the map',
-          variant: AppButtonVariant.secondary,
-          onPressed: () => Navigator.of(context).pop(false),
         ),
       ],
     );
