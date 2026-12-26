@@ -2,35 +2,43 @@
  "units": [
   {
    "unit": 1,
-   "title": "Formation of the Continents"
+   "title": "Formation of the Continents",
+   "asked": 3
   },
   {
    "unit": 2,
-   "title": "Climate Classification and Climate Regions of Our World"
+   "title": "Climate Classification and Climate Regions of Our World",
+   "asked": 30
   },
   {
    "unit": 3,
-   "title": "Natural Resources and Conflicts Over Resources"
+   "title": "Natural Resources and Conflicts Over Resources",
+   "asked": 7
   },
   {
    "unit": 4,
-   "title": "Global Population Dynamics and Challenges"
+   "title": "Global Population Dynamics and Challenges",
+   "asked": 13
   },
   {
    "unit": 5,
-   "title": "Geography and Economic Development"
+   "title": "Geography and Economic Development",
+   "asked": 7
   },
   {
    "unit": 6,
-   "title": "Major Global Environmental Changes"
+   "title": "Major Global Environmental Changes",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "Geographic Issues and Public Concerns"
+   "title": "Geographic Issues and Public Concerns",
+   "asked": 0
   },
   {
    "unit": 8,
-   "title": "Geo-spatial Information and Data Processing"
+   "title": "Geo-spatial Information and Data Processing",
+   "asked": 9
   }
  ]
 }

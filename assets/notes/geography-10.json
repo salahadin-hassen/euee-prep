@@ -2,35 +2,43 @@
  "units": [
   {
    "unit": 1,
-   "title": "Landforms of Africa"
+   "title": "Landforms of Africa",
+   "asked": 9
   },
   {
    "unit": 2,
-   "title": "Climate of Africa"
+   "title": "Climate of Africa",
+   "asked": 16
   },
   {
    "unit": 3,
-   "title": "Natural Resource Base of Africa"
+   "title": "Natural Resource Base of Africa",
+   "asked": 16
   },
   {
    "unit": 4,
-   "title": "Population of Africa"
+   "title": "Population of Africa",
+   "asked": 9
   },
   {
    "unit": 5,
-   "title": "Major Economic and Cultural Activities of Africa"
+   "title": "Major Economic and Cultural Activities of Africa",
+   "asked": 10
   },
   {
    "unit": 6,
-   "title": "Human-Natural Environment Interactions in Africa"
+   "title": "Human-Natural Environment Interactions in Africa",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "Geographic Issues and Public Concerns in Africa"
+   "title": "Geographic Issues and Public Concerns in Africa",
+   "asked": 2
   },
   {
    "unit": 8,
-   "title": "Geospatial Information and Data Processing"
+   "title": "Geospatial Information and Data Processing",
+   "asked": 0
   }
  ]
 }
