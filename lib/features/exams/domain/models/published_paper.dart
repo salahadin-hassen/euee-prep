@@ -111,6 +111,12 @@ class PublishedPaper {
   /// Matches the local `content_packs.id` format: `{pack_id}#{pack_version}`.
   String get packVersionId => '$packId#$packVersion';
 
+  /// 1 for the main sitting, 2 and up for a re-sit (`…-r3`).
+  static int roundOf(String packId) =>
+      int.parse(_round.firstMatch(packId)?.group(1) ?? '1');
+
+  static final _round = RegExp(r'-r(\d+)$');
+
   /// Inverse of [fromJson] — the exact JSON shape the catalog endpoint
   /// returns.
   Map<String, dynamic> toJson() => {

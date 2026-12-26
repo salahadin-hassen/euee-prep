@@ -28,6 +28,7 @@ import '../features/entitlements/domain/models/entitlement.dart'
     as entitlement_domain;
 import '../features/entitlements/domain/repositories/entitlement_repository.dart';
 import '../features/entitlements/domain/repositories/install_identity_repository.dart';
+import '../features/exams/data/paper_list_provider.dart';
 import '../features/exams/data/remote_data_sources/published_paper_remote_data_source.dart';
 import '../features/exams/data/repositories/published_paper_repository_impl.dart';
 import '../features/exams/domain/models/published_paper.dart';
@@ -433,8 +434,8 @@ final papersWithStatusProvider = FutureProvider.autoDispose
   },
 );
 
-/// Papers on offer in a stream, by subject slug: every published one, or null
-/// while that isn't known (offline, or still loading).
+/// Papers on offer in a stream, by subject slug: every published one, or the
+/// app's own list while the server can't be reached. Null while loading.
 final publishedPaperCountsProvider =
     Provider.autoDispose.family<Map<String, int>?, int>((ref, streamId) {
   final slug = ref
@@ -444,9 +445,15 @@ final publishedPaperCountsProvider =
       .firstOrNull
       ?.slug;
   if (slug == null) return null;
-  final papers = ref
-      .watch(publishedPapersProvider(PublishedPaperQuery(stream: slug)))
-      .valueOrNull;
+  final published =
+      ref.watch(publishedPapersProvider(PublishedPaperQuery(stream: slug)));
+  final papers = published.valueOrNull ??
+      (published.hasError
+          ? ref
+              .watch(paperListProvider)
+              .valueOrNull
+              ?.where((paper) => paper.stream == slug)
+          : null);
   if (papers == null) return null;
   final counts = <String, int>{};
   for (final paper in papers) {

@@ -1195,3 +1195,16 @@ Flashcards only turn over to show their answer. They travel inside the subject's
 Reason: the founder found rating every card tiring and did not want choices. Weak topics are known from past papers instead. The question side has the subject's color with the ibex of the app behind the question.
 
 Status: Biology implemented and tested locally. Not published.
+
+---
+
+# Decision 053 (NEW)
+
+Every past paper is always listed, whether or not it is on the phone, paid for, or the phone is online. The student sees what the unlock holds.
+
+- A paper that needs the unlock is a faded card with a lock. Any tap on it opens the unlock screen. One card above the list offers the unlock, in place of a button on every paper.
+- The server's list is used whenever it can be read. Without it the app shows its own, `assets/papers/papers.json`: ids, question counts and sizes, no questions. Those rows can't be downloaded until the phone is online.
+- `tool/papers/build_list.py` writes that list from finished packs, and takes the free papers from the trial seed. Run it again after adding a paper.
+- A re-sit (`…-r3`) shows its round beside its year.
+
+Status: implemented and tested locally. Three listed papers are not published yet (English 2013 social, Economics 2018, English 2018 round 3): publish them, or leave them out of the list, before release.

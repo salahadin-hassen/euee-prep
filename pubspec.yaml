@@ -34,6 +34,7 @@ flutter:
     - assets/subjects/
     - assets/chapters/
     - assets/notes/
+    - assets/papers/
   fonts:
     - family: HankenGrotesk
       fonts:

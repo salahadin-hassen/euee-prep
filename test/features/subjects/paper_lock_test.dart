@@ -188,8 +188,9 @@ void main() {
         (tester) async {
       await tester.pumpWidget(detail([_paper(2017, PaperAccess.paid)]));
       await tester.pumpAndSettle();
-      expect(find.text('Locked'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Locked')), findsOneWidget);
       expect(find.text('Download paper'), findsNothing);
+      expect(find.text('1 paper is locked'), findsOneWidget);
 
       await tester.tap(find.text('Unlock every paper'));
       await tester.pumpAndSettle();
@@ -217,7 +218,7 @@ void main() {
       await unlock();
       await tester.pumpWidget(detail([_paper(2017, PaperAccess.paid)]));
       await tester.pumpAndSettle();
-      expect(find.text('Locked'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Locked')), findsNothing);
       await tester.tap(find.text('Download paper'));
       await tester.pumpAndSettle();
       expect(downloads.requested, ['bio-2017']);
@@ -228,7 +229,7 @@ void main() {
       await install(2017, 'paid');
       await tester.pumpWidget(detail([_paper(2017, PaperAccess.paid)]));
       await tester.pumpAndSettle();
-      expect(find.text('Locked'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Locked')), findsOneWidget);
       expect(find.text('Start'), findsNothing);
       await tester.tap(find.text('2017'));
       await tester.pumpAndSettle();
@@ -241,7 +242,7 @@ void main() {
       final exam = await install(2017, 'paid');
       await tester.pumpWidget(detail([_paper(2017, PaperAccess.open)]));
       await tester.pumpAndSettle();
-      expect(find.text('Locked'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Locked')), findsNothing);
       expect(find.text('Start'), findsOneWidget);
       final row = await (database.select(database.packAccessTiers)
             ..where((t) => t.packId.equals('bio-2017')))
@@ -255,7 +256,7 @@ void main() {
       await install(2014, null);
       await tester.pumpWidget(detail([_paper(2014, PaperAccess.paid)]));
       await tester.pumpAndSettle();
-      expect(find.text('Locked'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Locked')), findsNothing);
       expect(find.text('Start'), findsOneWidget);
       expect(find.text('Update'), findsNothing);
     });
