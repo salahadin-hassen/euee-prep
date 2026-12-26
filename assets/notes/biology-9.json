@@ -287,27 +287,184 @@
       }
      ]
     }
+   ],
+   "asked": 9,
+   "map": [
+    {
+     "title": "The scientific method",
+     "section": 2,
+     "asked": {
+      "biology-2014-natural_science": [
+       83
+      ],
+      "biology-2016-natural_science": [
+       23,
+       24
+      ]
+     },
+     "facts": [
+      {
+       "cue": "First step",
+       "fact": "observe, then ask a question",
+       "text": "\"Why does the milk curdle?\"",
+       "careful": "An option that starts with an experiment comes too early."
+      },
+      {
+       "cue": "Hypothesis",
+       "fact": "a possible answer that can be tested",
+       "text": "Then a prediction: what should happen if it is right."
+      },
+      {
+       "cue": "Independent variable",
+       "fact": "what you change",
+       "text": "**I** change the **i**ndependent."
+      },
+      {
+       "cue": "Dependent variable",
+       "fact": "what you measure",
+       "text": "Its value depends on the other."
+      },
+      {
+       "cue": "Control group",
+       "fact": "no treatment, to compare with",
+       "text": "If only the treated group gets better, the drug has an effect. A placebo keeps the test fair."
+      },
+      {
+       "cue": "Theory",
+       "fact": "supported by many experiments",
+       "text": "Not a guess. A hypothesis is the guess."
+      }
+     ],
+     "text": "Most questions give a small story and ask for the next step."
+    },
+    {
+     "title": "The scientific report",
+     "section": 2,
+     "asked": {
+      "biology-2014-natural_science": [
+       81
+      ],
+      "biology-2015-natural_science": [
+       40
+      ],
+      "biology-2016-natural_science": [
+       25
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Order",
+       "fact": "title, hypothesis, prediction, procedure, results, conclusion",
+       "text": "Asked twice in five years, in the same words."
+      },
+      {
+       "cue": "Results or conclusion?",
+       "fact": "what you saw; what it means",
+       "text": "\"The plants were 4 cm taller\" is a result. \"Fertilizer helps\" is a conclusion."
+      },
+      {
+       "cue": "Reporting",
+       "fact": "telling other scientists",
+       "text": "So that they can check it and build on it."
+      }
+     ],
+     "text": "The same order as the work itself."
+    },
+    {
+     "title": "Tools",
+     "section": 3,
+     "asked": {
+      "biology-2014-natural_science": [
+       82
+      ],
+      "biology-2016-natural_science": [
+       31,
+       32
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Petri dish",
+       "fact": "growing microbes",
+       "text": "With agar jelly in it. A test tube is for mixing and heating."
+      },
+      {
+       "cue": "Centrifuge",
+       "fact": "spins, heaviest at the bottom",
+       "text": "Lightest stays on top. The exam credits **centripetal force** for it."
+      },
+      {
+       "cue": "Pipette",
+       "fact": "exact small volumes",
+       "text": "A measuring cylinder is for larger ones."
+      },
+      {
+       "cue": "Autoclave",
+       "fact": "kills microbes with steam",
+       "text": "At 121 °C it kills spores as well (Grade 12 Unit 2)."
+      }
+     ],
+     "text": "Match each tool with one job."
+    },
+    {
+     "title": "The light microscope",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Magnification",
+       "fact": "eyepiece × objective",
+       "text": "10 × 40 = 400. Never add them."
+      },
+      {
+       "cue": "Real size",
+       "fact": "image size / magnification",
+       "text": "8 mm at 400 times is 0.02 mm, or 20 μm. Change mm to μm by × 1,000."
+      },
+      {
+       "cue": "Resolution",
+       "fact": "two close points seen as two",
+       "text": "A larger blurred picture has more magnification and no more resolution."
+      },
+      {
+       "cue": "Start with",
+       "fact": "the lowest power",
+       "text": "The field is widest, so you can find the object. At high power use only the fine knob."
+      },
+      {
+       "cue": "Electron microscope",
+       "fact": "far more detail, only dead cells",
+       "text": "Used to see ribosomes and membranes."
+      }
+     ],
+     "text": "Two lenses multiply each other."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Characteristics and Classification of Organisms"
+   "title": "Characteristics and Classification of Organisms",
+   "asked": 9
   },
   {
    "unit": 3,
-   "title": "Cells"
+   "title": "Cells",
+   "asked": 30
   },
   {
    "unit": 4,
-   "title": "Reproduction"
+   "title": "Reproduction",
+   "asked": 0
   },
   {
    "unit": 5,
-   "title": "Human Health, Nutrition and Disease"
+   "title": "Human Health, Nutrition and Disease",
+   "asked": 7
   },
   {
    "unit": 6,
-   "title": "Ecology"
+   "title": "Ecology",
+   "asked": 7
   }
  ]
 }

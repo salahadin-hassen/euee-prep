@@ -201,27 +201,150 @@
       }
      ]
     }
+   ],
+   "asked": 4,
+   "map": [
+    {
+     "title": "Copying nature",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Velcro",
+       "fact": "hooks of burdock seeds",
+       "text": "The seeds stick to animal fur to travel. The same hooks now close shoes and bags."
+      },
+      {
+       "cue": "Sonar and ultrasound",
+       "fact": "echoes of bats",
+       "text": "A bat finds an insect by its echo. Doctors see a baby in the womb the same way."
+      },
+      {
+       "cue": "Cool buildings",
+       "fact": "termite mounds",
+       "text": "Channels in the mound let warm air rise and leave, so no machine is needed."
+      },
+      {
+       "cue": "Why copy?",
+       "fact": "little energy, little material",
+       "text": "Wasteful designs did not survive. That is natural selection working as an engineer (Grade 12 Unit 4)."
+      }
+     ],
+     "text": "Nature has tested its designs for millions of years. Copying them is called biomimicry."
+    },
+    {
+     "title": "Biology and the future",
+     "section": 2,
+     "asked": {
+      "biology-2016-natural_science": [
+       33
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Stem cells",
+       "fact": "can become many kinds of cell",
+       "text": "They may repair a damaged heart or grow a new organ. This is the usual \"future promise\" answer."
+      },
+      {
+       "cue": "Gene therapy",
+       "fact": "may cure inherited diseases",
+       "text": "A working gene is put into the patient's cells."
+      },
+      {
+       "cue": "What technology gives",
+       "fact": "microscopes, MRI, DNA sequencers",
+       "text": "Without the microscope nobody would know that microbes cause disease."
+      }
+     ],
+     "text": "Each side helps the other: biology gives ideas and enzymes, technology gives tools to see and measure."
+    },
+    {
+     "title": "Good and bad effects",
+     "section": 3,
+     "asked": {
+      "biology-2018-natural_science": [
+       8
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Antibiotics",
+       "fact": "cure, but overuse makes resistant microbes",
+       "text": "The drug kills the weak ones and the resistant ones multiply. That is directional selection."
+      },
+      {
+       "cue": "DDT",
+       "fact": "saves lives from malaria, but builds up in food chains",
+       "text": "See bioaccumulation in Unit 6: the top predators get the most."
+      },
+      {
+       "cue": "What biology cannot do",
+       "fact": "settle social conflicts",
+       "text": "It gives food, medicine and energy. When asked what is **not** its role, look for a political or social job."
+      }
+     ],
+     "text": "Most discoveries help and harm at the same time, so a full answer gives both sides."
+    },
+    {
+     "title": "Ethics",
+     "section": 4,
+     "asked": {
+      "biology-2018-natural_science": [
+       1,
+       16
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Ethical issue",
+       "fact": "how a discovery is used for people",
+       "text": "Cloning, GM food, animal tests, DNA data. The science may work and still raise the question."
+      },
+      {
+       "cue": "A risky discovery",
+       "fact": "accept it with strict rules",
+       "text": "Weigh benefit against harm. The best answer is rarely \"ban it\" or \"allow everything\"."
+      },
+      {
+       "cue": "Three Rs",
+       "fact": "replace, reduce, refine",
+       "text": "For animals in research. Use none if you can, then fewer, then cause less pain."
+      },
+      {
+       "cue": "Informed consent",
+       "fact": "people understand and agree freely",
+       "text": "Both parts are needed. A signature without understanding is not consent."
+      }
+     ],
+     "text": "Science asks \"can we?\". Ethics asks \"should we?\"."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Animals"
+   "title": "Animals",
+   "asked": 27
   },
   {
    "unit": 3,
-   "title": "Enzymes"
+   "title": "Enzymes",
+   "asked": 31
   },
   {
    "unit": 4,
-   "title": "Genetics"
+   "title": "Genetics",
+   "asked": 28
   },
   {
    "unit": 5,
-   "title": "The Human Body Systems"
+   "title": "The Human Body Systems",
+   "asked": 22
   },
   {
    "unit": 6,
-   "title": "Population and Natural Resources"
+   "title": "Population and Natural Resources",
+   "asked": 24
   }
  ]
 }

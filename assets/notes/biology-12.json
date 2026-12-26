@@ -298,27 +298,256 @@
       }
      ]
     }
+   ],
+   "asked": 14,
+   "map": [
+    {
+     "title": "Conservation and food",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Renewable",
+       "fact": "comes back if we are careful",
+       "text": "Forests, fish, wind, sunlight. Cut trees faster than they grow and even a forest behaves like a non-renewable resource."
+      },
+      {
+       "cue": "Non-renewable",
+       "fact": "a fixed amount, then gone",
+       "text": "Coal, oil, natural gas and gold. They took millions of years to form, so for us there is no second supply."
+      },
+      {
+       "cue": "Food security",
+       "fact": "enough food that people can reach and afford",
+       "text": "A country can grow plenty and still have hungry people, if roads or prices keep the food from them."
+      },
+      {
+       "cue": "Nutrition security",
+       "fact": "the right food, clean water, health care",
+       "text": "A child can eat until full every day and still be stunted, because the food lacks protein, iron or vitamin A."
+      },
+      {
+       "cue": "Wasting or stunting?",
+       "fact": "too thin for height; too short for age",
+       "text": "Wasting shows hunger **now**. Stunting shows hunger over **years**."
+      }
+     ],
+     "text": "Biology helps us use nature without using it up, and tells us what a good diet needs."
+    },
+    {
+     "title": "Traditional biotechnology",
+     "section": 2,
+     "asked": {
+      "biology-2014-natural_science": [
+       60
+      ],
+      "biology-2015-natural_science": [
+       11
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Injera and bread",
+       "fact": "yeast gives CO₂ bubbles",
+       "text": "In injera the gas escapes and leaves the \"eyes\". In bread it is trapped, so the dough rises. Same gas, different result."
+      },
+      {
+       "cue": "Tella, tej, beer",
+       "fact": "yeast gives ethanol",
+       "text": "It is the same fermentation as in bread. In drinks we keep the alcohol. In bread it evaporates in the oven."
+      },
+      {
+       "cue": "Yoghurt and ergo",
+       "fact": "bacteria give lactic acid",
+       "text": "The acid makes the milk proteins clump, so milk thickens. The low pH also keeps harmful microbes away."
+      },
+      {
+       "cue": "Traditional or modern?",
+       "fact": "no genes are moved",
+       "text": "Making cheese or tella uses the microbe **as it is**. Once a gene is moved from one species to another, it is genetic engineering."
+      }
+     ],
+     "text": "People used microbes for thousands of years without knowing it. The key process is fermentation, breaking down sugar without oxygen."
+    },
+    {
+     "title": "Genetic engineering",
+     "section": 3,
+     "asked": {
+      "biology-2015-natural_science": [
+       96
+      ],
+      "biology-2016-natural_science": [
+       91
+      ],
+      "biology-2017-natural_science": [
+       50
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Transgenic",
+       "fact": "carries a gene from another species",
+       "text": "Also called a GMO. A plant improved only by choosing the best seeds is **not** transgenic."
+      },
+      {
+       "cue": "Restriction enzyme",
+       "fact": "the scissors: cuts DNA",
+       "text": "The same enzyme cuts the gene and the plasmid, so their ends match and can join."
+      },
+      {
+       "cue": "Ligase",
+       "fact": "the glue: joins DNA",
+       "text": "It seals the gene into the plasmid. The joined DNA is called **recombinant** DNA.",
+       "careful": "These two are easy to swap: restriction cuts, ligase joins."
+      },
+      {
+       "cue": "Plasmid",
+       "fact": "the carrier, a small ring of DNA",
+       "text": "A carrier is called a **vector**. Viruses can do the job too."
+      },
+      {
+       "cue": "Bacterium",
+       "fact": "the factory: holds the recombinant plasmid",
+       "text": "It divides about every 20 minutes and every new cell makes the product. Human insulin is made this way."
+      },
+      {
+       "cue": "Gene therapy",
+       "fact": "a working gene is put into a patient",
+       "text": "It treats the person's own faulty cells. It does not make a new kind of organism."
+      }
+     ],
+     "text": "Cut a gene out of one organism, carry it into another, and let the new cell read it. It works because all living things use the same genetic code."
+    },
+    {
+     "title": "Farming",
+     "section": 4,
+     "asked": {
+      "biology-2016-natural_science": [
+       94
+      ],
+      "biology-2018-natural_science": [
+       60
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Herbicide-resistant crop",
+       "fact": "has an enzyme that survives glyphosate",
+       "text": "The farmer sprays the whole field. The weeds die and the crop lives. The gene does not kill weeds itself."
+      },
+      {
+       "cue": "Bt crop",
+       "fact": "makes a protein that poisons insects",
+       "text": "The gene comes from the soil bacterium **Bacillus thuringiensis**. Bt cotton and Bt maize are examples."
+      },
+      {
+       "cue": "Golden rice",
+       "fact": "makes beta-carotene for vitamin A",
+       "text": "The body turns beta-carotene into vitamin A, which prevents night blindness. Grade 9 Unit 5 has that link."
+      },
+      {
+       "cue": "Biopesticide",
+       "fact": "living microbes, or their products, kill pests",
+       "text": "Bacteria and fungi are used. They harm fewer other species than chemical sprays do."
+      },
+      {
+       "cue": "Biofertilizer",
+       "fact": "Rhizobium adds nitrogen to soil",
+       "text": "It is the same bacterium as in the nitrogen cycle, living in the roots of beans and peas."
+      },
+      {
+       "cue": "Tissue culture",
+       "fact": "many identical, disease-free plants",
+       "text": "Small pieces grow on sterile jelly. Used for banana, enset and coffee. The plants are clones, so one new disease can hit them all."
+      }
+     ],
+     "text": "Most uses in farming either protect the crop, feed it, or make it more nutritious."
+    },
+    {
+     "title": "Medicine, industry, law",
+     "section": 5,
+     "asked": {
+      "biology-2016-natural_science": [
+       92,
+       93
+      ],
+      "biology-2017-natural_science": [
+       51,
+       52,
+       53
+      ],
+      "biology-2018-natural_science": [
+       73,
+       82
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Bioremediation",
+       "fact": "living things clean up pollution",
+       "text": "Bacteria break spilled oil into harmless substances. Think \"bio + remedy\": a living cure for a dirty place."
+      },
+      {
+       "cue": "Biosensor",
+       "fact": "a living part detects a chemical",
+       "text": "Used to find **pollutants**. It measures and gives a signal. It does not clean.",
+       "careful": "Sensor finds the pollution, remediation removes it."
+      },
+      {
+       "cue": "Biological washing powder",
+       "fact": "enzymes work in warm water, so energy is saved",
+       "text": "They cut large insoluble stains into small soluble pieces: protease for blood, lipase for grease.",
+       "careful": "Boiling water would denature the enzymes."
+      },
+      {
+       "cue": "DNA in crime cases",
+       "fact": "blood, hair or saliva points to a person",
+       "text": "Everyone's DNA is different, except identical twins. Family tests use the same idea."
+      },
+      {
+       "cue": "Biological warfare",
+       "fact": "germs or toxins used to harm on purpose",
+       "text": "The key words are \"on purpose\". Anthrax is the usual example. It is banned by an international agreement."
+      },
+      {
+       "cue": "Tapeworm plants",
+       "fact": "kosso and dubba (pumpkin seed)",
+       "text": "Dubba is **Cucurbita pepo** and kosso is **Hagenia abyssinica**. Endod is different: it kills the snails of bilharzia."
+      },
+      {
+       "cue": "Biogas",
+       "fact": "methane from dung, without oxygen",
+       "text": "Used for cooking and light. The archaea that make it are the methanogens of Unit 2."
+      }
+     ],
+     "text": "Half of this unit's questions are here. Each is a word and its meaning, so learn the pairs."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Microorganisms"
+   "title": "Microorganisms",
+   "asked": 34
   },
   {
    "unit": 3,
-   "title": "Energy Transformation"
+   "title": "Energy Transformation",
+   "asked": 45
   },
   {
    "unit": 4,
-   "title": "Evolution"
+   "title": "Evolution",
+   "asked": 35
   },
   {
    "unit": 5,
-   "title": "Human Body System"
+   "title": "Human Body System",
+   "asked": 49
   },
   {
    "unit": 6,
-   "title": "Climate Change"
+   "title": "Climate Change",
+   "asked": 8
   }
  ]
 }

@@ -341,27 +341,180 @@
       }
      ]
     }
+   ],
+   "asked": 4,
+   "map": [
+    {
+     "title": "The branches",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Entomology",
+       "fact": "insects",
+       "text": "Ornithology is birds, ichthyology fish, mycology fungi."
+      },
+      {
+       "cue": "Anatomy or physiology?",
+       "fact": "what it is made of; how it works",
+       "text": "The chambers of the heart are anatomy. How it beats is physiology."
+      },
+      {
+       "cue": "Small to large",
+       "fact": "cytology cells, histology tissues",
+       "text": "Then anatomy for organs, and ecology for living things with their surroundings."
+      }
+     ],
+     "text": "Most names are Greek: learn the first half of the word and you know the animal."
+    },
+    {
+     "title": "Pure and applied",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Pure",
+       "fact": "to know more",
+       "text": "Counting the bird species of a forest."
+      },
+      {
+       "cue": "Applied",
+       "fact": "to solve a problem",
+       "text": "Using wasps against maize pests. Medicine and agriculture are applied."
+      },
+      {
+       "cue": "Farming words",
+       "fact": "apiculture bees, pisciculture fish",
+       "text": "Sericulture is silkworms, horticulture is fruit, vegetables and flowers."
+      }
+     ],
+     "text": "The same knowledge, with a different purpose."
+    },
+    {
+     "title": "Great discoveries",
+     "section": 3,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Hooke, then Leeuwenhoek",
+       "fact": "named cells; saw living microbes",
+       "text": "Hooke saw only the dead walls in cork."
+      },
+      {
+       "cue": "Jenner",
+       "fact": "first vaccine, smallpox",
+       "text": "He used mild cowpox. Memory cells did the rest (Unit 5)."
+      },
+      {
+       "cue": "Pasteur",
+       "fact": "germs cause disease",
+       "text": "His swan-neck flask is in Grade 12 Unit 4."
+      },
+      {
+       "cue": "Fleming",
+       "fact": "penicillin, 1928",
+       "text": "A mould killed the bacteria around it on a dish."
+      },
+      {
+       "cue": "Watson and Crick",
+       "fact": "shape of DNA, 1953",
+       "text": "They used the X-ray pictures of **Rosalind Franklin**."
+      }
+     ],
+     "text": "Each one opened a door for the next."
+    },
+    {
+     "title": "Ethiopian scientists",
+     "section": 4,
+     "asked": {
+      "biology-2015-natural_science": [
+       59
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Aklilu Lemma",
+       "fact": "endod against bilharzia",
+       "text": "Endod kills the **snails** that carry the parasite, not the parasite itself."
+      },
+      {
+       "cue": "Gebisa Ejeta",
+       "fact": "sorghum against drought and Striga",
+       "text": "Won the World Food Prize in 2009."
+      },
+      {
+       "cue": "Tilahun Yilma",
+       "fact": "vaccine against rinderpest",
+       "text": "A disease of cattle. This name has been asked."
+      },
+      {
+       "cue": "Melaku Worede",
+       "fact": "saved farmers' seeds",
+       "text": "His work is behind the gene bank."
+      }
+     ],
+     "text": "One name, one discovery."
+    },
+    {
+     "title": "Institutes",
+     "section": 4,
+     "asked": {
+      "biology-2014-natural_science": [
+       36
+      ],
+      "biology-2016-natural_science": [
+       61
+      ],
+      "biology-2017-natural_science": [
+       1
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Biodiversity Institute",
+       "fact": "gene bank, genetic resources",
+       "text": "Older papers call it the Institute of Biodiversity Conservation.",
+       "careful": "It does **not** work on soil conservation."
+      },
+      {
+       "cue": "Armauer Hansen (AHRI)",
+       "fact": "drugs for TB, leprosy, leishmaniasis",
+       "text": "Hansen discovered the leprosy bacterium, which is how to remember it."
+      },
+      {
+       "cue": "Agricultural Research",
+       "fact": "better crops and livestock",
+       "text": "The Public Health Institute works on disease control and nutrition."
+      }
+     ],
+     "text": "Three of the unit's four questions are about these."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Plants"
+   "title": "Plants",
+   "asked": 22
   },
   {
    "unit": 3,
-   "title": "Biochemical Molecules"
+   "title": "Biochemical Molecules",
+   "asked": 22
   },
   {
    "unit": 4,
-   "title": "Cell Reproduction"
+   "title": "Cell Reproduction",
+   "asked": 12
   },
   {
    "unit": 5,
-   "title": "Human Biology"
+   "title": "Human Biology",
+   "asked": 37
   },
   {
    "unit": 6,
-   "title": "Ecological Interaction"
+   "title": "Ecological Interaction",
+   "asked": 15
   }
  ]
 }

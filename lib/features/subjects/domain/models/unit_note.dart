@@ -1,3 +1,5 @@
+import 'unit_map.dart';
+
 /// The notes of one subject: one note per grade, its textbook units as
 /// chapters. English and SAT follow no textbook and have a single guide
 /// instead, kept as grade [guide], whose chapters are parts. Text may hold `**bold**`, `_{subscript}` and `^{superscript}`.
@@ -57,6 +59,8 @@ class UnitNote {
     required this.title,
     this.intro = const [],
     this.sections = const [],
+    this.map = const [],
+    this.asked,
   });
 
   factory UnitNote.fromJson(Map<String, dynamic> json) => UnitNote(
@@ -70,6 +74,11 @@ class UnitNote {
               _blocks(section['blocks']),
             ),
         ],
+        map: [
+          for (final topic in json['map'] as List? ?? const <Object>[])
+            MapTopic.fromJson(topic as Map<String, dynamic>),
+        ],
+        asked: json['asked'] as int?,
       );
 
   final int number;
@@ -80,6 +89,13 @@ class UnitNote {
 
   /// Empty for a paid unit that is not on this phone.
   final List<NoteSection> sections;
+
+  /// The unit's branch of the mind map. Empty when it has none, or is locked.
+  final List<MapTopic> map;
+
+  /// Questions from this unit in all past papers. Null when the subject has no
+  /// mind map yet.
+  final int? asked;
 
   bool get isLocked => sections.isEmpty;
 }

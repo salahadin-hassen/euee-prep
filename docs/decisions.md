@@ -1175,3 +1175,13 @@ Each subject has one note per grade, with the textbook units as chapters. The li
 The paid text lives in the private content repository and never in this one. An administrator uploads it as one ZIP per subject. The server checks the entitlement before every download, whatever `PAPER_ACCESS_MODE` says, and the phone stores the notes sealed with the same key as the papers. See `docs/study-notes.md`.
 
 Notes are original writing, made with AI help. The studio asks the administrator to confirm that a subject teacher has checked a file before it is published.
+
+---
+
+# Decision 051 (NEW)
+
+Mind maps are one tree per subject and grade, and travel inside the subject's notes (Decision 050).
+
+Reason: a map and a note cover the same units, so one download, one unlock and one version serve both, and the server does not change. The founder chose a tree that opens to the right, branch by branch.
+
+Status: Biology implemented and tested locally. Not published.
