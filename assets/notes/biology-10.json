@@ -489,32 +489,106 @@
      ],
      "text": "Three of the unit's four questions are about these."
     }
+   ],
+   "card_count": 6,
+   "cards": [
+    {
+     "topic": "The branches",
+     "question": "The four chambers of the heart, and the way it beats. Which is anatomy and which physiology?",
+     "answer": "Chambers: anatomy. Beating: physiology",
+     "text": "Anatomy is how it is built. Physiology is how it works."
+    },
+    {
+     "topic": "Pure and applied",
+     "question": "A scientist releases wasps to kill maize pests. Is this pure or applied biology?",
+     "answer": "Applied",
+     "text": "It solves a problem. Counting the wasps only to know more would be pure biology."
+    },
+    {
+     "topic": "Great discoveries",
+     "question": "Jenner, Pasteur, Fleming. Who found penicillin?",
+     "answer": "Fleming",
+     "text": "In 1928 he saw that a mould killed the bacteria around it.",
+     "mixups": [
+      [
+       "Jenner",
+       "He made the first vaccine, against smallpox."
+      ],
+      [
+       "Pasteur",
+       "He showed that germs cause disease."
+      ]
+     ]
+    },
+    {
+     "topic": "Ethiopian scientists",
+     "question": "Who found that endod can help against bilharzia?",
+     "answer": "Aklilu Lemma",
+     "text": "Endod kills the snails that carry the parasite.",
+     "mixups": [
+      [
+       "Gebisa Ejeta",
+       "Known for sorghum that stands drought and Striga."
+      ],
+      [
+       "Tilahun Yilma",
+       "Known for a vaccine against rinderpest, a cattle disease."
+      ]
+     ]
+    },
+    {
+     "topic": "Ethiopian scientists",
+     "question": "Endod works against bilharzia. What exactly does it kill?",
+     "answer": "The snails",
+     "text": "The parasite lives in snails for part of its life. Without snails, it cannot reach people."
+    },
+    {
+     "topic": "Institutes",
+     "question": "Which Ethiopian institute keeps seeds in a gene bank?",
+     "answer": "Biodiversity Institute",
+     "text": "It protects genetic resources. Its older name is Institute of Biodiversity Conservation.",
+     "mixups": [
+      [
+       "Armauer Hansen Institute",
+       "It works on TB, leprosy and leishmaniasis."
+      ],
+      [
+       "Public Health Institute",
+       "It works on disease control and nutrition."
+      ]
+     ]
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Plants",
-   "asked": 22
+   "asked": 22,
+   "card_count": 17
   },
   {
    "unit": 3,
    "title": "Biochemical Molecules",
-   "asked": 22
+   "asked": 22,
+   "card_count": 17
   },
   {
    "unit": 4,
    "title": "Cell Reproduction",
-   "asked": 12
+   "asked": 12,
+   "card_count": 9
   },
   {
    "unit": 5,
    "title": "Human Biology",
-   "asked": 37
+   "asked": 37,
+   "card_count": 20
   },
   {
    "unit": 6,
    "title": "Ecological Interaction",
-   "asked": 15
+   "asked": 15,
+   "card_count": 9
   }
  ]
 }

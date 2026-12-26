@@ -522,32 +522,171 @@
      ],
      "text": "Half of this unit's questions are here. Each is a word and its meaning, so learn the pairs."
     }
+   ],
+   "card_count": 14,
+   "cards": [
+    {
+     "topic": "Conservation and food",
+     "question": "A country grows plenty of grain, but bad roads keep it from the poor. What is missing?",
+     "answer": "Food security",
+     "text": "Enough food is not enough. People must be able to **reach** it and **afford** it."
+    },
+    {
+     "topic": "Conservation and food",
+     "question": "A child is too short for its age. Wasting or stunting?",
+     "answer": "Stunting",
+     "text": "It shows hunger over years.",
+     "mixups": [
+      [
+       "Wasting",
+       "This is too thin for the height, and shows hunger now."
+      ],
+      [
+       "Over-nutrition",
+       "This is too much body fat."
+      ]
+     ]
+    },
+    {
+     "topic": "Traditional biotechnology",
+     "question": "The same yeast makes injera, bread and tella. Which product do we want in each?",
+     "answer": "CO_{2} in injera and bread, ethanol in tella",
+     "text": "In injera the gas leaves the \"eyes\". In bread the alcohol evaporates in the oven."
+    },
+    {
+     "topic": "Traditional biotechnology",
+     "question": "What turns milk into yoghurt?",
+     "answer": "Bacteria that make lactic acid",
+     "text": "The acid makes the milk proteins clump.",
+     "mixups": [
+      [
+       "Yeast that makes ethanol",
+       "This is how tella and tej are made."
+      ],
+      [
+       "An added gene",
+       "Nothing is moved between species, so this is traditional."
+      ]
+     ]
+    },
+    {
+     "topic": "Genetic engineering",
+     "question": "Which enzyme cuts the gene out, and which one joins it in?",
+     "answer": "Restriction enzyme cuts, ligase joins",
+     "text": "The same restriction enzyme cuts gene and plasmid, so their ends match.",
+     "chain": [
+      "Cut",
+      "Match ends",
+      "Join",
+      "Put in bacterium"
+     ],
+     "careful": "The two names get swapped. **Li**gase **li**nks."
+    },
+    {
+     "topic": "Genetic engineering",
+     "question": "A maize plant was improved only by choosing the best seeds. Is it transgenic?",
+     "answer": "No",
+     "text": "Transgenic means it carries a gene from **another species**."
+    },
+    {
+     "topic": "Genetic engineering",
+     "question": "Why are bacteria used to make human insulin?",
+     "answer": "They multiply fast and copy the gene each time",
+     "text": "Every new cell carries the plasmid and makes the protein."
+    },
+    {
+     "topic": "Farming",
+     "question": "Bt cotton needs little spraying. Why?",
+     "answer": "It makes a protein that poisons insects",
+     "text": "The gene comes from a soil bacterium.",
+     "mixups": [
+      [
+       "It survives weedkiller",
+       "This is a herbicide-resistant crop."
+      ],
+      [
+       "It has more vitamin A",
+       "This is golden rice."
+      ]
+     ]
+    },
+    {
+     "topic": "Farming",
+     "question": "A field of herbicide-resistant soya is sprayed. What dies, and what lives?",
+     "answer": "The weeds die, the crop lives",
+     "text": "The gene does not kill weeds. It only lets the crop survive the spray."
+    },
+    {
+     "topic": "Farming",
+     "question": "Banana plants from tissue culture are free of disease. What is still a danger?",
+     "answer": "One new disease can hit them all",
+     "text": "They are clones, with the same genes and the same weakness."
+    },
+    {
+     "topic": "Medicine, industry, law",
+     "question": "Bacteria are spread on spilled oil to break it down. What is this called?",
+     "answer": "Bioremediation",
+     "text": "Bio + remedy: a living cure for a dirty place.",
+     "mixups": [
+      [
+       "Biosensor",
+       "This finds and measures the pollution. It does not remove it."
+      ],
+      [
+       "Biological warfare",
+       "This is harm on purpose."
+      ]
+     ]
+    },
+    {
+     "topic": "Medicine, industry, law",
+     "question": "Why must you not use boiling water with biological washing powder?",
+     "answer": "It denatures the enzymes",
+     "text": "They work in warm water, and that saves energy too."
+    },
+    {
+     "topic": "Medicine, industry, law",
+     "question": "Kosso and endod are both Ethiopian medicines. Which one works against tapeworm?",
+     "answer": "Kosso",
+     "text": "Endod kills the snails that carry bilharzia."
+    },
+    {
+     "topic": "Medicine, industry, law",
+     "question": "Biogas comes from dung in a closed tank. Which gas burns, and why is the tank closed?",
+     "answer": "Methane, made without oxygen",
+     "text": "The archaea that make it cannot live in air."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Microorganisms",
-   "asked": 34
+   "asked": 34,
+   "card_count": 24
   },
   {
    "unit": 3,
    "title": "Energy Transformation",
-   "asked": 45
+   "asked": 45,
+   "card_count": 25
   },
   {
    "unit": 4,
    "title": "Evolution",
-   "asked": 35
+   "asked": 35,
+   "card_count": 24
   },
   {
    "unit": 5,
    "title": "Human Body System",
-   "asked": 49
+   "asked": 49,
+   "card_count": 29
   },
   {
    "unit": 6,
    "title": "Climate Change",
-   "asked": 8
+   "asked": 8,
+   "card_count": 8
   }
  ]
 }

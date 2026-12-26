@@ -30,7 +30,8 @@ class NotesUnlockCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.spaceXs),
           Text(
             'The other ${isGuide ? 'parts' : 'units'} come with the full '
-            'unlock: one payment for all exam papers, notes and mind maps.',
+            'unlock: one payment for all exam papers, notes, mind maps and '
+            'flashcards.',
             style: AppTypography.typeBody,
           ),
           const SizedBox(height: AppSpacing.spaceMd),
@@ -60,8 +61,15 @@ class NotesDownloadCard extends ConsumerWidget {
   /// Null when offline, or when the server has none for this subject.
   final NotePack? pack;
 
-  bool get _hasMaps => notes.grades.values
-      .any((units) => units.any((unit) => unit.asked != null));
+  /// ", mind maps and flashcards included", as far as the subject has them.
+  String get _extras {
+    final units = notes.grades.values.expand((units) => units);
+    final extras = [
+      if (units.any((unit) => unit.asked != null)) 'mind maps',
+      if (units.any((unit) => unit.cardCount > 0)) 'flashcards',
+    ];
+    return extras.isEmpty ? '' : ', ${extras.join(' and ')} included';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,7 +99,7 @@ class NotesDownloadCard extends ConsumerWidget {
             pack == null
                 ? 'Connect to the internet to download them. After that they '
                     'work without it.'
-                : 'One download of $size KB${_hasMaps ? ', mind maps included' : ''}. '
+                : 'One download of $size KB$_extras. '
                     'After that they work without internet.',
             style: AppTypography.typeBody,
           ),

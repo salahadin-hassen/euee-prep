@@ -16,6 +16,17 @@ Decision 051. A subject's mind maps travel inside its notes: each unit may hold 
 
 All seven subjects have maps.
 
+## Flashcards
+
+Decision 052. Cards travel inside the notes as well: a unit may hold `cards` and `card_count`, and a locked unit shows only the count. Each card belongs to a topic of the unit's mind map, which gives it its past questions and its note section.
+
+- A card is turned over to see its answer, and that is all: no choices and no "I knew it" buttons. A card counts as seen once the student goes on to the next.
+- `card_deck.dart` holds the rules: a card returns after 1, 3, 7, 14 and then every 30 days. A round has up to 20 cards, at most 12 of them for review while there are new ones. Topics whose past questions the student last got wrong come first, then the most asked ones.
+- `cardMarksProvider` keeps `[due day, gap]` in the settings table as `flashcards_<subject>`, by grade, unit and question. Rewording a question makes it a new card.
+- The older `flashcards_screen.dart` is a mock-up with invented data that nothing opens.
+
+So far Biology has flashcards.
+
 ## Where things are
 
 | What | Where |

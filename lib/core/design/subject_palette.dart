@@ -20,6 +20,22 @@ class SubjectPalette {
     'economics': Color(0xFF8F7420),
   };
 
+  /// Darker than [_subjects], so that white text on them is easy to read.
+  static const Map<String, Color> _cards = {
+    'english': Color(0xFF9A3A4F),
+    'mathematics': Color(0xFF5A42A0),
+    'sat': Color(0xFF0C6A6D),
+    'physics': Color(0xFFA9500F),
+    'chemistry': Color(0xFF2459AE),
+    'biology': Color(0xFF22744A),
+    'geography': Color(0xFF3E7430),
+    'history': Color(0xFF80502B),
+    'economics': Color(0xFF75601A),
+  };
+
+  /// The question side of the subject's flashcards.
+  static Color cardOf(String slug) => _cards[slug] ?? AppColors.colorPrimary;
+
   static Color accentOf(String slug) =>
       _subjects[slug] ?? AppColors.colorSecondary;
 

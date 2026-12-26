@@ -155,7 +155,8 @@ void main() {
 
   List<Override> overrides(List<PublishedPaper> papers) => [
         databaseProvider.overrideWithValue(database),
-        publishedPaperRemoteDataSourceProvider.overrideWithValue(_Remote(papers)),
+        publishedPaperRemoteDataSourceProvider
+            .overrideWithValue(_Remote(papers)),
         paperDownloadServiceProvider.overrideWithValue(downloads),
         productOfferProvider.overrideWith((ref) async => _offer),
       ];
@@ -281,8 +282,8 @@ void main() {
     testWidgets('a timed exam on a locked paper opens the unlock instead',
         (tester) async {
       final exam = await install(2017, 'paid');
-      await tester.pumpWidget(launcher((context, ref) => openTimedExam(
-          context, ref, exam: exam, subjectName: 'Biology')));
+      await tester.pumpWidget(launcher((context, ref) =>
+          openTimedExam(context, ref, exam: exam, subjectName: 'Biology')));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       expect(find.byType(UnlockScreen), findsOneWidget);
@@ -291,8 +292,8 @@ void main() {
 
     testWidgets('a timed exam on a free paper opens', (tester) async {
       final exam = await install(2016, 'trial');
-      await tester.pumpWidget(launcher((context, ref) => openTimedExam(
-          context, ref, exam: exam, subjectName: 'Biology')));
+      await tester.pumpWidget(launcher((context, ref) =>
+          openTimedExam(context, ref, exam: exam, subjectName: 'Biology')));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       expect(find.byType(PracticeScreen), findsOneWidget);

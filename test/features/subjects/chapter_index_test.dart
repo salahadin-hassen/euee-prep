@@ -38,14 +38,15 @@ void main() {
       'papers': {'p': '11-2 12-1 x 11-2 11-1'},
     });
 
-    String name(UnitQuestions u) => u.unit == null
-        ? 'other'
-        : '${u.unit!.grade}-${u.unit!.number}';
+    String name(UnitQuestions u) =>
+        u.unit == null ? 'other' : '${u.unit!.grade}-${u.unit!.number}';
 
     test('a paper lists its units, Grade 12 first and older topics last', () {
       final units =
           index.unitsOfPaper('history', 'p', questionIds: [10, 11, 12, 13, 14]);
-      expect({for (final u in units) name(u): u.questionIds}, {
+      expect({
+        for (final u in units) name(u): u.questionIds
+      }, {
         '12-1': [11],
         '11-1': [14],
         '11-2': [10, 13],
@@ -63,11 +64,9 @@ void main() {
     test('a paper of another length is left out, not guessed at', () {
       expect(index.unitsOfPaper('history', 'p', questionIds: [1]), isEmpty);
       expect(
-        index
-            .unitsOfSubject('history', [
-              _paper('p', [1, 2]),
-            ])
-            .every((u) => u.count == 0),
+        index.unitsOfSubject('history', [
+          _paper('p', [1, 2]),
+        ]).every((u) => u.count == 0),
         isTrue,
       );
     });
@@ -77,7 +76,9 @@ void main() {
         _paper('p', [10, 11, 12, 13, 14]),
         _paper('unknown', [99]),
       ]);
-      expect({for (final u in units) name(u): u.questionIds}, {
+      expect({
+        for (final u in units) name(u): u.questionIds
+      }, {
         '12-1': [11],
         '11-1': [14],
         '11-2': [10, 13],

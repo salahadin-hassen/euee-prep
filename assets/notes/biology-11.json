@@ -319,32 +319,112 @@
      ],
      "text": "Science asks \"can we?\". Ethics asks \"should we?\"."
     }
+   ],
+   "card_count": 7,
+   "cards": [
+    {
+     "topic": "Copying nature",
+     "question": "Shoes close with small hooks that hold on to loops. Which plant gave the idea?",
+     "answer": "Burdock seeds, copied as Velcro",
+     "text": "The seeds hook on to animal fur to travel. Copying nature is called biomimicry."
+    },
+    {
+     "topic": "Biology and the future",
+     "question": "Which cells could one day grow a new organ, and why?",
+     "answer": "Stem cells",
+     "text": "They can still become many kinds of cell.",
+     "mixups": [
+      [
+       "Red blood cells",
+       "They are finished cells and have no nucleus."
+      ],
+      [
+       "Nerve cells",
+       "They are specialised and hardly divide."
+      ]
+     ]
+    },
+    {
+     "topic": "Good and bad effects",
+     "question": "Why does using antibiotics too often make them useless?",
+     "answer": "Resistant bacteria survive and multiply",
+     "text": "The drug kills the weak ones and leaves the field to the resistant ones. This is natural selection."
+    },
+    {
+     "topic": "Good and bad effects",
+     "question": "Raise crop yields, produce fuel, settle a political conflict. Which is not a job for biology?",
+     "answer": "Settle a political conflict",
+     "text": "Look for the social or political job in the list.",
+     "mixups": [
+      [
+       "Raise crop yields",
+       "Better seeds and pest control come from biology."
+      ],
+      [
+       "Produce fuel",
+       "Biogas and biofuel come from living things."
+      ]
+     ]
+    },
+    {
+     "topic": "Ethics",
+     "question": "A discovery could cure many people but could also be misused. Which answer do exams usually prefer?",
+     "answer": "Use it under strict rules",
+     "text": "Weigh the benefit against the harm.",
+     "mixups": [
+      [
+       "Ban it for ever",
+       "This throws away the benefit."
+      ],
+      [
+       "Allow everything",
+       "This ignores the harm."
+      ]
+     ]
+    },
+    {
+     "topic": "Ethics",
+     "question": "A patient signs a form without understanding it. Is this informed consent?",
+     "answer": "No",
+     "text": "The person must **understand** and agree **freely**. Both are needed."
+    },
+    {
+     "topic": "Ethics",
+     "question": "The three Rs protect animals in research. What are they?",
+     "answer": "Replace, reduce, refine",
+     "text": "Use none if you can, then fewer, then cause less pain."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Animals",
-   "asked": 27
+   "asked": 27,
+   "card_count": 22
   },
   {
    "unit": 3,
    "title": "Enzymes",
-   "asked": 31
+   "asked": 31,
+   "card_count": 17
   },
   {
    "unit": 4,
    "title": "Genetics",
-   "asked": 28
+   "asked": 28,
+   "card_count": 21
   },
   {
    "unit": 5,
    "title": "The Human Body Systems",
-   "asked": 22
+   "asked": 22,
+   "card_count": 18
   },
   {
    "unit": 6,
    "title": "Population and Natural Resources",
-   "asked": 24
+   "asked": 24,
+   "card_count": 15
   }
  ]
 }

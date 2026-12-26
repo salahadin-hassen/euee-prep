@@ -439,32 +439,155 @@
      ],
      "text": "Two lenses multiply each other."
     }
+   ],
+   "card_count": 10,
+   "cards": [
+    {
+     "topic": "The scientific method",
+     "question": "You notice that milk left on the table curdles faster than milk in a cool place. What comes next?",
+     "answer": "Ask a question, then suggest a possible answer",
+     "text": "The observation is already made. The possible answer is the hypothesis, and only then comes the experiment.",
+     "chain": [
+      "Observe",
+      "Ask",
+      "Hypothesis",
+      "Experiment",
+      "Conclusion"
+     ],
+     "careful": "An option that jumps straight to the experiment comes too early."
+    },
+    {
+     "topic": "The scientific method",
+     "question": "You give three plants different amounts of water and measure their height. Which is the independent variable?",
+     "answer": "The amount of water",
+     "text": "You change it on purpose. **I** change the **i**ndependent.",
+     "mixups": [
+      [
+       "The height of the plants",
+       "This is what you measure, so it is the dependent variable."
+      ],
+      [
+       "The kind of plant",
+       "You keep this the same, so that the test is fair."
+      ]
+     ]
+    },
+    {
+     "topic": "The scientific method",
+     "question": "Ten patients take a new drug and get better. Why does that prove nothing yet?",
+     "answer": "There was no control group",
+     "text": "They might have recovered without the drug. A group without it, given a placebo, shows the difference."
+    },
+    {
+     "topic": "The scientific method",
+     "question": "\"A theory is just a scientist's guess.\" What is wrong here?",
+     "answer": "A guess is a hypothesis. A theory has many experiments behind it",
+     "text": "The hypothesis comes before the tests. The theory comes after many of them agree."
+    },
+    {
+     "topic": "The scientific report",
+     "question": "In a report, where do you write \"the plants grew 4 cm taller\"?",
+     "answer": "Results",
+     "text": "It is what you saw or measured, with no opinion in it.",
+     "mixups": [
+      [
+       "Conclusion",
+       "Here you say what it means: \"Fertilizer helps this plant.\""
+      ],
+      [
+       "Hypothesis",
+       "This was written before the experiment."
+      ]
+     ]
+    },
+    {
+     "topic": "The scientific report",
+     "question": "Put these in order: results, procedure, title, conclusion, hypothesis.",
+     "answer": "Title, hypothesis, procedure, results, conclusion",
+     "text": "The report follows the work itself. You cannot have results before the procedure.",
+     "chain": [
+      "Title",
+      "Hypothesis",
+      "Procedure",
+      "Results",
+      "Conclusion"
+     ]
+    },
+    {
+     "topic": "Tools",
+     "question": "You need to separate blood cells from plasma. Which tool do you use?",
+     "answer": "Centrifuge",
+     "text": "It spins the tube, and the heaviest part goes to the bottom.",
+     "mixups": [
+      [
+       "Autoclave",
+       "It kills microbes with hot steam under pressure."
+      ],
+      [
+       "Petri dish",
+       "It is a flat dish for growing microbes on jelly."
+      ]
+     ]
+    },
+    {
+     "topic": "Tools",
+     "question": "You must add exactly 2 mL of a solution. Pipette or measuring cylinder?",
+     "answer": "Pipette",
+     "text": "It is made for small, exact volumes. The cylinder is for larger ones."
+    },
+    {
+     "topic": "The light microscope",
+     "question": "The eyepiece is 10× and the objective is 40×. What is the magnification?",
+     "answer": "400 times",
+     "text": "The two lenses multiply each other: 10 × 40.",
+     "mixups": [
+      [
+       "50 times",
+       "This adds the two numbers. Lenses multiply."
+      ],
+      [
+       "40 times",
+       "The eyepiece magnifies too."
+      ]
+     ]
+    },
+    {
+     "topic": "The light microscope",
+     "question": "A cell looks 8 mm wide at 400 times. What is its real size?",
+     "answer": "0.02 mm, which is 20 μm",
+     "text": "Real size = image size ÷ magnification. Then × 1,000 to change mm to μm."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Characteristics and Classification of Organisms",
-   "asked": 9
+   "asked": 9,
+   "card_count": 11
   },
   {
    "unit": 3,
    "title": "Cells",
-   "asked": 30
+   "asked": 30,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Reproduction",
-   "asked": 0
+   "asked": 0,
+   "card_count": 7
   },
   {
    "unit": 5,
    "title": "Human Health, Nutrition and Disease",
-   "asked": 7
+   "asked": 7,
+   "card_count": 10
   },
   {
    "unit": 6,
    "title": "Ecology",
-   "asked": 7
+   "asked": 7,
+   "card_count": 7
   }
  ]
 }
