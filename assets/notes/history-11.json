@@ -340,39 +340,340 @@
       }
      ]
     }
+   ],
+   "asked": 28,
+   "map": [
+    {
+     "title": "What history is for",
+     "section": 1,
+     "asked": {
+      "history-2014-social_science": [
+       68
+      ],
+      "history-2015-social_science": [
+       81
+      ],
+      "history-2016-social_science": [
+       1
+      ],
+      "history-2017-social_science": [
+       59
+      ]
+     },
+     "facts": [
+      {
+       "cue": "First use",
+       "fact": "to know what people did before us",
+       "text": "From this come all other uses."
+      },
+      {
+       "cue": "Second use",
+       "fact": "to see the roots of today's problems",
+       "text": "Both kinds of answer are asked. Look at what the question stresses."
+      },
+      {
+       "cue": "Istoria",
+       "fact": "Greek for inquiry",
+       "text": "Herodotus is called the father of history."
+      },
+      {
+       "cue": "Prehistory",
+       "fact": "the time without writing",
+       "text": "! People lived then, too. We know them from bones and tools."
+      }
+     ],
+     "text": "Four easy marks: past first, then present."
+    },
+    {
+     "title": "Sources",
+     "section": 2,
+     "asked": {
+      "history-2014-social_science": [
+       69
+      ],
+      "history-2015-social_science": [
+       51
+      ],
+      "history-2016-social_science": [
+       41
+      ],
+      "history-2017-social_science": [
+       21
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Primary",
+       "fact": "from the time itself",
+       "text": "Letters, coins, inscriptions, a person who saw it."
+      },
+      {
+       "cue": "Secondary",
+       "fact": "made later from other sources",
+       "text": "Textbook, article, biography."
+      },
+      {
+       "cue": "Testing a source",
+       "fact": "who, when, why, and do others agree?",
+       "text": "This is **criticism** of the source. No source is true only because it is old."
+      },
+      {
+       "cue": "Objectivity",
+       "fact": "evidence decides, not my feelings",
+       "text": "Its opposite is subjectivity."
+      }
+     ],
+     "text": "Close to the event, or later?"
+    },
+    {
+     "title": "Writing Ethiopia's history",
+     "section": 3,
+     "asked": {
+      "history-2014-social_science": [
+       70
+      ],
+      "history-2015-social_science": [
+       52
+      ],
+      "history-2017-social_science": [
+       58
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Weak point of older works",
+       "fact": "too much politics: kings and wars",
+       "text": "Daily life, economy and the south were left out."
+      },
+      {
+       "cue": "What opened the field",
+       "fact": "spoken sources, collected and tested, 1960s",
+       "text": "Above all for peoples without old written records."
+      },
+      {
+       "cue": "Hiob Ludolf",
+       "fact": "began Ethiopian studies in Europe",
+       "text": "17th century."
+      },
+      {
+       "cue": "Historiography",
+       "fact": "history of how history was written",
+       "text": "Not the past itself."
+      }
+     ],
+     "text": "From kings to all peoples."
+    },
+    {
+     "title": "Dividing time",
+     "section": 4,
+     "asked": {
+      "history-2014-social_science": [
+       19
+      ],
+      "history-2016-social_science": [
+       42
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Periodization",
+       "fact": "shows what changed and what stayed",
+       "text": "Ancient, medieval, modern."
+      },
+      {
+       "cue": "From BC to AD",
+       "fact": "add, then take away 1",
+       "text": "There was no year 0. 44 BC to 476 AD: 519 years."
+      },
+      {
+       "cue": "Hijra calendar",
+       "fact": "begins in 622",
+       "text": "The Ethiopian one is 7 to 8 years behind the Gregorian."
+      }
+     ],
+     "text": "BC counts down, AD counts up."
+    },
+    {
+     "title": "Early humans",
+     "section": 5,
+     "asked": {
+      "history-2014-social_science": [
+       20,
+       71
+      ],
+      "history-2015-social_science": [
+       53,
+       82
+      ],
+      "history-2016-social_science": [
+       2,
+       43
+      ],
+      "history-2017-social_science": [
+       22,
+       60
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Darwin",
+       "fact": "slow change; the best fitted survive",
+       "text": "! He did not say that we come from today's monkeys."
+      },
+      {
+       "cue": "Australopithecus",
+       "fact": "upright, small brain, large face",
+       "text": "Lucy belongs here: species **afarensis**."
+      },
+      {
+       "cue": "Homo habilis",
+       "fact": "first simple stone tools: Oldowan",
+       "text": "The name means handy person."
+      },
+      {
+       "cue": "Homo erectus",
+       "fact": "fire, hand axes, first to leave Africa",
+       "text": "The hand axes are called **Acheulean**."
+      },
+      {
+       "cue": "Homo sapiens",
+       "fact": "Omo Kibish, Herto",
+       "text": "Modern humans."
+      },
+      {
+       "cue": "Where did humans begin?",
+       "fact": "in Africa: oldest remains are there",
+       "text": "From here they went to the other continents."
+      },
+      {
+       "cue": "Two richest valleys in Ethiopia",
+       "fact": "Awash and Omo",
+       "text": "Hadar, where Lucy was found, is in the Awash valley."
+      }
+     ],
+     "text": "Eight questions, the most in this unit."
+    },
+    {
+     "title": "The Stone Age",
+     "section": 6,
+     "asked": {
+      "history-2015-social_science": [
+       54,
+       83
+      ],
+      "history-2016-social_science": [
+       44
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Palaeolithic",
+       "fact": "hunting and gathering, rough tools",
+       "text": "Late in it: tools of several materials joined, cave painting."
+      },
+      {
+       "cue": "Mesolithic",
+       "fact": "tiny sharp stones, fishing",
+       "text": "Between the old and the new."
+      },
+      {
+       "cue": "Neolithic",
+       "fact": "farming, tame animals, pots",
+       "text": "People make food instead of finding it."
+      },
+      {
+       "cue": "Traces in Ethiopia",
+       "fact": "Gobedra, Lake Beseka, Lalibela Cave, Laga Oda",
+       "text": "Gobedra is near Aksum, Beseka near Metehara."
+      }
+     ],
+     "text": "Old, middle, new."
+    },
+    {
+     "title": "First states",
+     "section": 7,
+     "asked": {
+      "history-2014-social_science": [
+       72
+      ],
+      "history-2015-social_science": [
+       55,
+       84
+      ],
+      "history-2016-social_science": [
+       45
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Religion",
+       "fact": "priests spoke for the gods",
+       "text": "Also called **theocratic**."
+      },
+      {
+       "cue": "War",
+       "fact": "successful leaders kept their power",
+       "text": "After the war was over."
+      },
+      {
+       "cue": "Trade",
+       "fact": "routes needed protection and paid tax",
+       "text": "Look for markets and caravans."
+      },
+      {
+       "cue": "Oriental Despotism",
+       "fact": "great water works need one authority",
+       "text": "Wittfogel. Despotism: hard rule."
+      },
+      {
+       "cue": "Were early states equal?",
+       "fact": "no: kings, nobles, commoners, slaves",
+       "text": "! The false choice in a \"not true\" question."
+      }
+     ],
+     "text": "Surplus first. Then four theories, each with one key word."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Major Spots of Ancient World Civilizations up to c. 500 AD"
+   "title": "Major Spots of Ancient World Civilizations up to c. 500 AD",
+   "asked": 15
   },
   {
    "unit": 3,
-   "title": "Peoples, States and Historical Processes in Ethiopia and the Horn to the End of the 13th Century"
+   "title": "Peoples, States and Historical Processes in Ethiopia and the Horn to the End of the 13th Century",
+   "asked": 29
   },
   {
    "unit": 4,
-   "title": "The Middle Ages and Early Modern World, c. 500 to 1789"
+   "title": "The Middle Ages and Early Modern World, c. 500 to 1789",
+   "asked": 32
   },
   {
    "unit": 5,
-   "title": "Peoples and States of Africa to 1500"
+   "title": "Peoples and States of Africa to 1500",
+   "asked": 10
   },
   {
    "unit": 6,
-   "title": "Africa and the Outside World, 1500 to 1880s"
+   "title": "Africa and the Outside World, 1500 to 1880s",
+   "asked": 13
   },
   {
    "unit": 7,
-   "title": "States, Principalities, Population Movements and Interactions in Ethiopia"
+   "title": "States, Principalities, Population Movements and Interactions in Ethiopia",
+   "asked": 35
   },
   {
    "unit": 8,
-   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century"
+   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century",
+   "asked": 18
   },
   {
    "unit": 9,
-   "title": "The Age of Revolutions, 1789 to 1815"
+   "title": "The Age of Revolutions, 1789 to 1815",
+   "asked": 14
   }
  ]
 }

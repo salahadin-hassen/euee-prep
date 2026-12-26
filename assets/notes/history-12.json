@@ -355,39 +355,270 @@
       }
      ]
     }
+   ],
+   "asked": 15,
+   "map": [
+    {
+     "title": "Capitalism",
+     "section": 1,
+     "asked": {
+      "history-2014-social_science": [
+       45
+      ],
+      "history-2015-social_science": [
+       39
+      ],
+      "history-2016-social_science": [
+       71
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Its aim",
+       "fact": "gain for the owner",
+       "text": "Land, factories and money are in private hands."
+      },
+      {
+       "cue": "Industrial capitalism",
+       "fact": "machines do what muscles did",
+       "text": "First water and steam, then oil and electricity."
+      },
+      {
+       "cue": "First and second revolution",
+       "fact": "coal, cloth; electricity, oil, steel",
+       "text": "In the second, the machines themselves changed. Leaders: Germany and the USA."
+      },
+      {
+       "cue": "Three stages",
+       "fact": "trade, factories, giant firms and banks",
+       "text": "1500, 1750, 1870."
+      },
+      {
+       "cue": "Two new classes",
+       "fact": "bourgeoisie, proletariat",
+       "text": "Owners and workers. Answer of the workers: unions, socialism."
+      }
+     ],
+     "text": "Private owners, market, profit."
+    },
+    {
+     "title": "Nationalism and 1848",
+     "section": 2,
+     "asked": {
+      "history-2015-social_science": [
+       8
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Two effects",
+       "fact": "joins the divided, breaks the mixed",
+       "text": "Italy and Germany; Ottomans and Austria."
+      },
+      {
+       "cue": "What all risings of 1848 wanted",
+       "fact": "constitutions and liberal rule",
+       "text": "! Unity was no aim in France, which was already one state."
+      },
+      {
+       "cue": "Metternich",
+       "fact": "old kings back, new ideas out",
+       "text": "Vienna, 1815."
+      }
+     ],
+     "text": "One people, one state."
+    },
+    {
+     "title": "Italy",
+     "section": 3,
+     "asked": {
+      "history-2015-social_science": [
+       23,
+       61
+      ],
+      "history-2016-social_science": [
+       21
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Mazzini",
+       "fact": "the idea: Young Italy",
+       "text": "He wanted a republic."
+      },
+      {
+       "cue": "Cavour",
+       "fact": "the brain: talks and allies",
+       "text": "Prime minister of Piedmont."
+      },
+      {
+       "cue": "Garibaldi",
+       "fact": "the sword: volunteers in red shirts",
+       "text": "Took Sicily and Naples in 1860."
+      },
+      {
+       "cue": "Why it worked",
+       "fact": "national feeling; both talks and arms",
+       "text": "! Not one alone."
+      },
+      {
+       "cue": "1861, 1866, 1870",
+       "fact": "kingdom, Venetia, Rome",
+       "text": "Austria was the main enemy."
+      }
+     ],
+     "text": "Idea, brain, sword."
+    },
+    {
+     "title": "Germany",
+     "section": 4,
+     "asked": {
+      "history-2015-social_science": [
+       24
+      ],
+      "history-2017-social_science": [
+       67,
+       74
+      ]
+     },
+     "facts": [
+      {
+       "cue": "First step, 1815",
+       "fact": "loose league of 39 states",
+       "text": "With Austria at its head. Not yet a united country."
+      },
+      {
+       "cue": "Main obstacle",
+       "fact": "each prince wanted to keep his own rule",
+       "text": "Also Austria and France."
+      },
+      {
+       "cue": "Zollverein",
+       "fact": "one customs area, 1834",
+       "text": "Trade joined them before war did."
+      },
+      {
+       "cue": "Three wars of Bismarck",
+       "fact": "Denmark 1864, Austria 1866, France 1870",
+       "text": "Empire on 18 January 1871."
+      },
+      {
+       "cue": "Same in both countries",
+       "fact": "some states joined in peace, others by war",
+       "text": "! \"Only war\" and \"only talks\" are both wrong."
+      }
+     ],
+     "text": "Blood and iron."
+    },
+    {
+     "title": "American Civil War",
+     "section": 5,
+     "asked": {
+      "history-2015-social_science": [
+       25
+      ],
+      "history-2016-social_science": [
+       73
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Two sides",
+       "fact": "Union: factories; Confederacy: cotton and slaves",
+       "text": "Lincoln was elected in 1860."
+      },
+      {
+       "cue": "Two results",
+       "fact": "slaves freed, industry grew fast",
+       "text": "Each has been asked once. 13th Amendment, 1865."
+      },
+      {
+       "cue": "What did not come",
+       "fact": "equal treatment",
+       "text": "For another hundred years."
+      }
+     ],
+     "text": "1861 to 1865."
+    },
+    {
+     "title": "Eastern Question",
+     "section": 6,
+     "asked": {
+      "history-2014-social_science": [
+       79
+      ],
+      "history-2015-social_science": [
+       26
+      ],
+      "history-2017-social_science": [
+       68
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Its two halves",
+       "fact": "the Ottomans weaken, Russia pushes south",
+       "text": "The name comes from the first."
+      },
+      {
+       "cue": "What made it sharper",
+       "fact": "Slavs and Greeks wanted their own states",
+       "text": "Nationalism again."
+      },
+      {
+       "cue": "Crimean War",
+       "fact": "Britain, France and Turkey against Russia",
+       "text": "1853 to 1856."
+      },
+      {
+       "cue": "Berlin, 1878",
+       "fact": "limits Russia",
+       "text": "Serbia, Romania and Montenegro become free."
+      }
+     ],
+     "text": "Who will inherit from the sick man?"
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Africa and the Colonial Experience, 1880s to 1960s"
+   "title": "Africa and the Colonial Experience, 1880s to 1960s",
+   "asked": 12
   },
   {
    "unit": 3,
-   "title": "Social, Economic and Political Developments in Ethiopia, Mid-19th Century to 1941"
+   "title": "Social, Economic and Political Developments in Ethiopia, Mid-19th Century to 1941",
+   "asked": 65
   },
   {
    "unit": 4,
-   "title": "Society and Politics in the Age of World Wars, 1914 to 1945"
+   "title": "Society and Politics in the Age of World Wars, 1914 to 1945",
+   "asked": 21
   },
   {
    "unit": 5,
-   "title": "Global and Regional Developments Since 1945"
+   "title": "Global and Regional Developments Since 1945",
+   "asked": 22
   },
   {
    "unit": 6,
-   "title": "Ethiopia: Internal Developments and External Influences, 1941 to 1991"
+   "title": "Ethiopia: Internal Developments and External Influences, 1941 to 1991",
+   "asked": 23
   },
   {
    "unit": 7,
-   "title": "Africa Since the 1960s"
+   "title": "Africa Since the 1960s",
+   "asked": 18
   },
   {
    "unit": 8,
-   "title": "Post-1991 Developments in Ethiopia"
+   "title": "Post-1991 Developments in Ethiopia",
+   "asked": 4
   },
   {
    "unit": 9,
-   "title": "Indigenous Knowledge Systems and Heritages of Ethiopia"
+   "title": "Indigenous Knowledge Systems and Heritages of Ethiopia",
+   "asked": 3
   }
  ]
 }

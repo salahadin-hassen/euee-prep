@@ -270,39 +270,232 @@
       }
      ]
     }
+   ],
+   "asked": 0,
+   "map": [
+    {
+     "title": "The past and history",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "History",
+       "fact": "study of the human past from evidence",
+       "text": "! The past is everything. History is the part we can explain."
+      },
+      {
+       "cue": "Four questions",
+       "fact": "what, when, why, what followed",
+       "text": "Use them for every topic."
+      },
+      {
+       "cue": "Herodotus",
+       "fact": "father of history",
+       "text": "Greek, 5th century BC. Istoria means inquiry."
+      },
+      {
+       "cue": "What it is good for",
+       "fact": "today explained, evidence weighed, others respected",
+       "text": "Not only dates to learn by heart."
+      }
+     ],
+     "text": "Not everything that happened, but what we can show."
+    },
+    {
+     "title": "Sources",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Primary or secondary?",
+       "fact": "from the time; made later",
+       "text": "Coin or witness; textbook or article."
+      },
+      {
+       "cue": "Three forms",
+       "fact": "written, things, spoken",
+       "text": "Spoken sources matter most where people did not write."
+      },
+      {
+       "cue": "Test for a source",
+       "fact": "who, when, why, do others agree?",
+       "text": "Do this even with an old source."
+      },
+      {
+       "cue": "Historiography",
+       "fact": "how history has been written",
+       "text": "In Ethiopia first royal chronicles, university work from the 1960s."
+      }
+     ],
+     "text": "How do we know?"
+    },
+    {
+     "title": "Counting time",
+     "section": 3,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Which is older: 500 or 300 BC?",
+       "fact": "500 BC",
+       "text": "! Before Christ the larger number is earlier."
+      },
+      {
+       "cue": "Century of a year",
+       "fact": "full hundreds plus one",
+       "text": "1529: 15 + 1 = 16th. 330: 4th."
+      },
+      {
+       "cue": "10, 100, 1,000 years",
+       "fact": "decade, century, millennium",
+       "text": "Three words for time."
+      }
+     ],
+     "text": "Down before Christ, up after."
+    },
+    {
+     "title": "Prehistory and early humans",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Who studies prehistory?",
+       "fact": "archaeologists",
+       "text": "From bones and tools."
+      },
+      {
+       "cue": "Evolution",
+       "fact": "slow change; the best fitted live on",
+       "text": "Darwin. Religion explains it by creation."
+      },
+      {
+       "cue": "Four steps",
+       "fact": "Australopithecus, habilis, erectus, sapiens",
+       "text": "Upright, first tools, fire, us."
+      },
+      {
+       "cue": "First to leave Africa",
+       "fact": "Homo erectus",
+       "text": "He used fire."
+      },
+      {
+       "cue": "Lucy",
+       "fact": "Hadar, Afar, 1974, 3.2 million years",
+       "text": "Also called Dinknesh. Ardi is older: 4.4 million."
+      }
+     ],
+     "text": "Before writing, but not before people."
+    },
+    {
+     "title": "The Stone Age",
+     "section": 5,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Old",
+       "fact": "hunted, gathered, moved, found fire",
+       "text": "Palaeolithic."
+      },
+      {
+       "cue": "Middle",
+       "fact": "small sharp tools",
+       "text": "Mesolithic."
+      },
+      {
+       "cue": "New",
+       "fact": "farms, animals, pots, villages",
+       "text": "Neolithic."
+      },
+      {
+       "cue": "Why call it a revolution?",
+       "fact": "farming changed everything",
+       "text": "Stored food, settled life, more people, crafts."
+      }
+     ],
+     "text": "Named after the tools."
+    },
+    {
+     "title": "How states began",
+     "section": 6,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Four parts of a state",
+       "fact": "people, land, government, sovereignty",
+       "text": "Sovereignty: the right to rule itself."
+      },
+      {
+       "cue": "Four explanations",
+       "fact": "religion, war, trade, irrigation",
+       "text": "Priest, war leader, market, canal."
+      }
+     ],
+     "text": "Extra food makes other jobs possible."
+    },
+    {
+     "title": "Answering why",
+     "section": 7,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Basic cause",
+       "fact": "works for years",
+       "text": "Too little water in two villages."
+      },
+      {
+       "cue": "Immediate cause",
+       "fact": "the event that sets it off",
+       "text": "One chased ox.",
+       "careful": "Exams ask for each separately."
+      },
+      {
+       "cue": "Result",
+       "fact": "short-term or long-term",
+       "text": "What came at once, what stayed."
+      }
+     ],
+     "text": "Deep reason or spark?"
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Ancient World Civilizations up to c. 500 AD"
+   "title": "Ancient World Civilizations up to c. 500 AD",
+   "asked": 0
   },
   {
    "unit": 3,
-   "title": "Peoples and States in Ethiopia and the Horn to the End of the 13th Century"
+   "title": "Peoples and States in Ethiopia and the Horn to the End of the 13th Century",
+   "asked": 0
   },
   {
    "unit": 4,
-   "title": "The Middle Ages and Early Modern World, c. 500 to 1750s"
+   "title": "The Middle Ages and Early Modern World, c. 500 to 1750s",
+   "asked": 0
   },
   {
    "unit": 5,
-   "title": "Peoples and States of Africa to 1500"
+   "title": "Peoples and States of Africa to 1500",
+   "asked": 0
   },
   {
    "unit": 6,
-   "title": "Africa and the Outside World, 1500 to 1880s"
+   "title": "Africa and the Outside World, 1500 to 1880s",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "States, Principalities, Population Movements and Interactions in Ethiopia, 13th to Mid-16th Century"
+   "title": "States, Principalities, Population Movements and Interactions in Ethiopia, 13th to Mid-16th Century",
+   "asked": 0
   },
   {
    "unit": 8,
-   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century"
+   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century",
+   "asked": 0
   },
   {
    "unit": 9,
-   "title": "The Age of Revolutions, 1750s to 1815"
+   "title": "The Age of Revolutions, 1750s to 1815",
+   "asked": 0
   }
  ]
 }

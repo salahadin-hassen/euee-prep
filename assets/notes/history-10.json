@@ -267,39 +267,221 @@
       }
      ]
     }
+   ],
+   "asked": 0,
+   "map": [
+    {
+     "title": "Capitalism",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Four features",
+       "fact": "private owners, market, competition, wages",
+       "text": "Profit drives it."
+      },
+      {
+       "cue": "Three stages",
+       "fact": "trade, factories, banks and giant firms",
+       "text": "1500s, 1750, 1870."
+      },
+      {
+       "cue": "After 1870",
+       "fact": "steel, electricity, chemicals, oil",
+       "text": "Germany and the USA caught up with Britain."
+      }
+     ],
+     "text": "Owning, selling, earning."
+    },
+    {
+     "title": "What it did to people",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Gains",
+       "fact": "cheaper goods, railways, jobs",
+       "text": "Later also better medicine."
+      },
+      {
+       "cue": "Losses",
+       "fact": "12 hours a day, child labour, dirty housing",
+       "text": "And a wide gap between rich and poor."
+      },
+      {
+       "cue": "Workers' answers",
+       "fact": "trade unions, strikes, socialism",
+       "text": "Karl Marx: workers should own the factories."
+      },
+      {
+       "cue": "Capitalism or industry?",
+       "fact": "a way of owning; of producing",
+       "text": "! They grew together, but they are not the same."
+      }
+     ],
+     "text": "Cheap goods, hard lives."
+    },
+    {
+     "title": "Nationalism",
+     "section": 3,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "What it grows from",
+       "fact": "language, history, land, a common enemy",
+       "text": "At least some of these."
+      },
+      {
+       "cue": "It can join or divide",
+       "fact": "Italy, Germany; the Ottoman Empire",
+       "text": "Two opposite effects."
+      }
+     ],
+     "text": "One nation, one state."
+    },
+    {
+     "title": "Italy",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Mazzini",
+       "fact": "Young Italy",
+       "text": "The thinker."
+      },
+      {
+       "cue": "Cavour",
+       "fact": "Piedmont-Sardinia, talks with France",
+       "text": "The planner."
+      },
+      {
+       "cue": "Garibaldi",
+       "fact": "Red Shirts take Sicily and Naples, 1860",
+       "text": "The fighter."
+      },
+      {
+       "cue": "1861, 1866, 1870",
+       "fact": "kingdom, Venice, Rome",
+       "text": "First king: Victor Emmanuel II."
+      }
+     ],
+     "text": "Thinker, planner, fighter."
+    },
+    {
+     "title": "Germany",
+     "section": 5,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Prussia's strength",
+       "fact": "coal, railways, army, customs union",
+       "text": "Zollverein, 1834."
+      },
+      {
+       "cue": "Bismarck",
+       "fact": "blood and iron: war and industry",
+       "text": "Chief minister from 1862."
+      },
+      {
+       "cue": "1864, 1866, 1870",
+       "fact": "Denmark, Austria, France",
+       "text": "Empire declared at Versailles, January 1871."
+      },
+      {
+       "cue": "Italy and Germany compared",
+       "fact": "allies and volunteers; own army",
+       "text": "In both, one state led and Austria stood in the way."
+      }
+     ],
+     "text": "Prussia does it."
+    },
+    {
+     "title": "American Civil War",
+     "section": 6,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "North; South",
+       "fact": "factories; cotton and four million slaves",
+       "text": "! The question was above all whether slavery could spread west."
+      },
+      {
+       "cue": "Lincoln elected, 1860",
+       "fact": "the South leaves",
+       "text": "The spark."
+      },
+      {
+       "cue": "Results",
+       "fact": "slavery ended, Union saved, industry grew",
+       "text": "Equal rights came much later."
+      }
+     ],
+     "text": "North against South, 1861 to 1865."
+    },
+    {
+     "title": "The Eastern Question",
+     "section": 7,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Russia's wish",
+       "fact": "a way to the Mediterranean",
+       "text": "Britain and France said no."
+      },
+      {
+       "cue": "Crimean War",
+       "fact": "1853 to 1856",
+       "text": "They fought beside the Ottomans."
+      },
+      {
+       "cue": "Balkan peoples",
+       "fact": "Greece first, by 1830",
+       "text": "The First World War began in this region."
+      }
+     ],
+     "text": "Who takes the Ottoman lands?"
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Africa and the Colonial Experience, 1880s to 1960s"
+   "title": "Africa and the Colonial Experience, 1880s to 1960s",
+   "asked": 0
   },
   {
    "unit": 3,
-   "title": "Social, Economic and Political Developments in Ethiopia, Mid-19th Century to 1941"
+   "title": "Social, Economic and Political Developments in Ethiopia, Mid-19th Century to 1941",
+   "asked": 0
   },
   {
    "unit": 4,
-   "title": "Society and Politics in the Age of World Wars, 1914 to 1945"
+   "title": "Society and Politics in the Age of World Wars, 1914 to 1945",
+   "asked": 0
   },
   {
    "unit": 5,
-   "title": "Global and Regional Developments Since 1945"
+   "title": "Global and Regional Developments Since 1945",
+   "asked": 0
   },
   {
    "unit": 6,
-   "title": "Ethiopia: Internal Developments and External Influences, 1941 to 1991"
+   "title": "Ethiopia: Internal Developments and External Influences, 1941 to 1991",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "Africa Since 1960"
+   "title": "Africa Since 1960",
+   "asked": 0
   },
   {
    "unit": 8,
-   "title": "Post-1991 Developments in Ethiopia"
+   "title": "Post-1991 Developments in Ethiopia",
+   "asked": 0
   },
   {
    "unit": 9,
-   "title": "Indigenous Knowledge and Heritages of Ethiopia"
+   "title": "Indigenous Knowledge and Heritages of Ethiopia",
+   "asked": 0
   }
  ]
 }
