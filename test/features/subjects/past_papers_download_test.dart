@@ -12,6 +12,7 @@ import 'package:euee_prep/features/content/data/repositories/question_repository
 import 'package:euee_prep/features/content/domain/models/content_pack.dart';
 import 'package:euee_prep/features/content/domain/models/exam.dart';
 import 'package:euee_prep/features/content/domain/models/question.dart';
+import 'package:euee_prep/features/exams/data/paper_list_provider.dart';
 import 'package:euee_prep/features/exams/data/remote_data_sources/published_paper_remote_data_source.dart';
 import 'package:euee_prep/features/exams/domain/models/published_paper.dart';
 import 'package:euee_prep/features/exams/domain/services/paper_download_service.dart';
@@ -193,12 +194,14 @@ void main() {
     required _FakeRemote remote,
     required _FakeDownloadService service,
     ChapterIndex? index,
+    List<PublishedPaper> builtIn = const [],
   }) {
     return ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(database),
         publishedPaperRemoteDataSourceProvider.overrideWithValue(remote),
         paperDownloadServiceProvider.overrideWithValue(service),
+        paperListProvider.overrideWith((ref) => builtIn),
         chapterIndexProvider.overrideWith(
           (ref) =>
               index ??
@@ -363,6 +366,57 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
     expect(find.text('No papers available'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without internet every paper is still listed', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The 2018 paper on the phone is the one the app's own list names too.
+    await seedExam(sourcePackId: 'biology-2018-natural_science#1.0.0');
+    PublishedPaper paper(int year, PaperAccess access, {String? round}) =>
+        PublishedPaper(
+          packId: 'biology-$year-natural_science${round ?? ''}',
+          subjectSlug: 'biology',
+          subjectTitle: 'Biology',
+          stream: 'natural_science',
+          year: year,
+          title: 'Biology $year',
+          questionCount: 100,
+          packVersion: '1.0.0',
+          sizeBytes: 1024,
+          storagePath: '',
+          publishedAt: '',
+          minimumAppVersion: '1.0.0',
+          updatedAt: '',
+          downloadUrl: '',
+          access: access,
+        );
+    final service = _FakeDownloadService();
+    await tester.pumpWidget(buildDetail(
+      remote: _FakeRemote(const [], fail: true),
+      service: service,
+      builtIn: [
+        paper(2018, PaperAccess.paid),
+        paper(2018, PaperAccess.paid, round: '-r3'),
+        paper(2017, PaperAccess.paid),
+        paper(2016, PaperAccess.trial),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 papers, 1 downloaded'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('2 papers are locked'), findsOneWidget);
+    expect(find.text('E.C., round 3, 100 questions'), findsOneWidget);
+    expect(
+      find.text('Connect to the internet to download it.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Download paper'));
+    await tester.pumpAndSettle();
+    expect(service.called, isFalse);
   });
 
   group('textbook units', () {

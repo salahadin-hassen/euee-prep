@@ -12,6 +12,7 @@ import '../../../core/design/widgets/subject_icon_tile.dart';
 import '../../../core/providers.dart';
 import '../../account/presentation/unlock_screen.dart';
 import '../../entitlements/domain/services/paper_access_policy.dart';
+import '../../exams/data/paper_list_provider.dart';
 import '../../exams/domain/models/published_paper.dart';
 import '../../exams/presentation/paper_download_controller.dart';
 import '../../practice/presentation/models/practice_models.dart';
@@ -28,7 +29,7 @@ import 'widgets/unit_list.dart';
 /// ones that can be downloaded.
 ///
 /// Local papers come from [studyOverviewProvider]; the rest from
-/// [papersWithStatusProvider]. Learners never import content by hand —
+/// [papersWithStatusProvider], or from [paperListProvider] while offline. Learners never import content by hand —
 /// [paperDownloadControllerProvider] is the only way it arrives.
 class SubjectDetailScreen extends ConsumerWidget {
   const SubjectDetailScreen({
@@ -57,6 +58,8 @@ class SubjectDetailScreen extends ConsumerWidget {
         streamSlug == null ? null : ref.watch(papersWithStatusProvider(query));
     // While offline the last try counts, not the one before it.
     final isListMissing = catalog != null && catalog.hasError;
+    final isOffline = isListMissing && !catalog.hasValue;
+    final builtIn = isOffline ? ref.watch(paperListProvider) : null;
 
     void retry() {
       ref.invalidate(publishedPapersProvider(query));
@@ -89,8 +92,12 @@ class SubjectDetailScreen extends ConsumerWidget {
               data.papers.where((p) => p.exam.subjectId == subjectId),
               (catalog?.valueOrNull ?? const [])
                   .where((a) => a.paper.subjectSlug == subjectSlug),
+              builtIn: (builtIn?.valueOrNull ?? const []).where(
+                (p) => p.stream == streamSlug && p.subjectSlug == subjectSlug,
+              ),
             );
             if (rows.isEmpty) {
+              if (builtIn?.isLoading ?? false) return const CardListSkeleton();
               if (isListMissing) {
                 return StatusMessage(
                   icon: Icons.wifi_off_rounded,
@@ -126,11 +133,14 @@ class SubjectDetailScreen extends ConsumerWidget {
                 subjectName: subjectName,
                 subjectSlug: subjectSlug,
                 stats: data.stats[subjectId] ?? SubjectStats.empty,
-                publishedCount: catalog?.valueOrNull == null
-                    ? null
-                    : rows.where((r) => r.availability != null).length,
+                publishedCount: isOffline
+                    ? rows.length
+                    : catalog?.valueOrNull == null
+                        ? null
+                        : rows.where((r) => r.availability != null).length,
                 onRetryList: isListMissing && !catalog.isLoading ? retry : null,
                 isListMissing: isListMissing,
+                canDownload: !isOffline,
               ),
             );
           },
@@ -142,10 +152,11 @@ class SubjectDetailScreen extends ConsumerWidget {
   /// Joins papers on the phone with the ones on offer, newest year first.
   static List<_PaperRow> _rows(
     Iterable<PaperProgress> local,
-    Iterable<PaperAvailability> published,
-  ) {
+    Iterable<PaperAvailability> published, {
+    Iterable<PublishedPaper> builtIn = const [],
+  }) {
     final byPackId = {for (final a in published) a.paper.packId: a};
-    return [
+    final rows = [
       for (final paper in local)
         _PaperRow(
           local: paper,
@@ -156,7 +167,24 @@ class SubjectDetailScreen extends ConsumerWidget {
       for (final availability in byPackId.values)
         if (availability.state == PaperInstallState.available)
           _PaperRow(availability: availability),
-    ]..sort((a, b) => b.year.compareTo(a.year));
+    ];
+    final known = {for (final row in rows) row.packId};
+    return [
+      ...rows,
+      for (final paper in builtIn)
+        if (!known.contains(paper.packId))
+          _PaperRow(
+            availability: PaperAvailability(
+              paper: paper,
+              status: PaperInstallStatus.compute(
+                publishedVersion: paper.packVersion,
+              ),
+            ),
+          ),
+    ]..sort((a, b) {
+        final byYear = b.year.compareTo(a.year);
+        return byYear != 0 ? byYear : a.round.compareTo(b.round);
+      });
   }
 }
 
@@ -170,6 +198,10 @@ class _PaperRow {
   String? get packId => local == null
       ? availability!.paper.packId
       : packIdOf(local!.exam.sourcePackId);
+
+  /// 1 for the main sitting of the year.
+  int get round => PublishedPaper.roundOf(packId ?? '');
+  String get sitting => round == 1 ? 'E.C.' : 'E.C., round $round';
 }
 
 class _PaperList extends ConsumerStatefulWidget {
@@ -181,6 +213,7 @@ class _PaperList extends ConsumerStatefulWidget {
     required this.stats,
     required this.publishedCount,
     required this.isListMissing,
+    required this.canDownload,
     required this.onRetryList,
   });
 
@@ -191,6 +224,9 @@ class _PaperList extends ConsumerStatefulWidget {
   final SubjectStats stats;
   final int? publishedCount;
   final bool isListMissing;
+
+  /// False while the rows come from the app's own list.
+  final bool canDownload;
   final VoidCallback? onRetryList;
 
   @override
@@ -235,8 +271,10 @@ class _PaperListState extends ConsumerState<_PaperList> {
           );
     final waiting = [
       for (final row in rows)
-        if (row.local == null && !locked(row)) row.availability!.paper,
+        if (widget.canDownload && row.local == null && !locked(row))
+          row.availability!.paper,
     ];
+    final lockedCount = shown.where(locked).length;
     final accuracy = widget.stats.accuracy;
 
     return Column(
@@ -315,6 +353,13 @@ class _PaperListState extends ConsumerState<_PaperList> {
                   ),
                   const SizedBox(height: AppSpacing.spaceMd),
                 ],
+                if (lockedCount > 0) ...[
+                  _UnlockCard(
+                    count: lockedCount,
+                    onUnlock: () => openLifetimeUnlock(context),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMd),
+                ],
                 for (final row in shown) ...[
                   _PaperCard(
                     row: row,
@@ -327,8 +372,9 @@ class _PaperListState extends ConsumerState<_PaperList> {
                         ),
                     onUnlock: () => openLifetimeUnlock(context),
                     download: download,
-                    onDownload: () =>
-                        controller.download(row.availability!.paper),
+                    onDownload: widget.canDownload
+                        ? () => controller.download(row.availability!.paper)
+                        : null,
                     onOpen: () => _showStartSheet(context, ref, row.local!),
                   ),
                   const SizedBox(height: AppSpacing.spaceMs),
@@ -339,7 +385,9 @@ class _PaperListState extends ConsumerState<_PaperList> {
                       onOpenMissing: locked(row)
                           ? () => openLifetimeUnlock(context)
                           : row.local == null
-                              ? () =>
+                              ? !widget.canDownload
+                                  ? () {}
+                                  : () =>
                                   controller.download(row.availability!.paper)
                               : null,
                     ),
@@ -355,8 +403,9 @@ class _PaperListState extends ConsumerState<_PaperList> {
                       Icons.wifi_off_rounded,
                       color: AppColors.colorTextSecondary,
                     ),
-                    title: 'Showing downloaded papers',
-                    subtitle: 'Connect to the internet to see the rest.',
+                    title: 'No internet',
+                    subtitle: 'Connect to download papers. The ones on your '
+                        'phone work without it.',
                     trailing: TextButton(
                       onPressed: widget.onRetryList,
                       child: const Text('Try again'),
@@ -638,11 +687,14 @@ class _PaperCard extends StatelessWidget {
   final bool updateLocked;
   final VoidCallback onUnlock;
   final PaperDownloadState download;
-  final VoidCallback onDownload;
+
+  /// Null while there is no internet to download with.
+  final VoidCallback? onDownload;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
+    if (isLocked) return _LockedPaper(row: row, onUnlock: onUnlock);
     final local = row.local;
     final availability = row.availability;
     final versionId = availability?.paper.packVersionId;
@@ -660,9 +712,7 @@ class _PaperCard extends StatelessWidget {
     final total = local?.total ?? availability!.paper.questionCount;
     final accent = SubjectPalette.accentOf(subjectSlug);
 
-    final (String chip, Color chipColor, Color chipTint) = isLocked
-        ? ('Locked', AppColors.colorWarning, AppColors.colorAccentTint)
-        : isDownloading
+    final (String chip, Color chipColor, Color chipTint) = isDownloading
             ? ('Downloading', AppColors.colorSecondary, AppColors.colorTint)
             : isWaiting
                 ? (
@@ -695,15 +745,7 @@ class _PaperCard extends StatelessWidget {
                               );
 
     final Widget action;
-    if (isLocked) {
-      action = AppButton(
-        label: 'Unlock every paper',
-        icon: Icons.lock_open_rounded,
-        variant: AppButtonVariant.tonal,
-        isFullWidth: true,
-        onPressed: onUnlock,
-      );
-    } else if (hasFailed) {
+    if (hasFailed) {
       action = AppButton(
         label: 'Retry',
         icon: Icons.refresh_rounded,
@@ -740,7 +782,7 @@ class _PaperCard extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      onTap: isLocked ? onUnlock : (local == null ? null : onOpen),
+      onTap: local == null ? null : onOpen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -766,7 +808,8 @@ class _PaperCard extends StatelessWidget {
                       ),
                       Text(
                         [
-                          'E.C., $total questions',
+                          row.sitting,
+                          '$total questions',
                           if (local == null)
                             formatSize(availability!.paper.sizeBytes),
                           if (isFree) 'free to use',
@@ -796,13 +839,7 @@ class _PaperCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (isLocked)
-                        const Text(
-                          'Part of the one-time unlock. Free papers stay '
-                          'open without an account.',
-                          style: AppTypography.typeCaption,
-                        )
-                      else if (local != null) ...[
+                      if (local != null) ...[
                         _Fact(
                           label: 'Time allowed',
                           value: formatDuration(
@@ -823,7 +860,9 @@ class _PaperCard extends StatelessWidget {
                         Text(
                           hasFailed
                               ? download.failureText!
-                              : 'Download this paper to practise it offline.',
+                              : onDownload == null
+                                  ? 'Connect to the internet to download it.'
+                                  : 'Download this paper to practise it offline.',
                           style: AppTypography.typeCaption.copyWith(
                             color: hasFailed ? AppColors.colorError : null,
                           ),
@@ -864,6 +903,90 @@ class _PaperCard extends StatelessWidget {
                 backgroundColor: AppColors.colorSurfaceMuted,
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Offers the one unlock, above the papers it opens.
+class _UnlockCard extends StatelessWidget {
+  const _UnlockCard({required this.count, required this.onUnlock});
+
+  final int count;
+  final VoidCallback onUnlock;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            count == 1 ? '1 paper is locked' : '$count papers are locked',
+            style: AppTypography.typeHeading3,
+          ),
+          const SizedBox(height: AppSpacing.spaceXs),
+          const Text(
+            'One payment opens every exam paper, with the notes, mind maps '
+            'and flashcards.',
+            style: AppTypography.typeBody,
+          ),
+          const SizedBox(height: AppSpacing.spaceMd),
+          AppButton(
+            label: 'Unlock every paper',
+            icon: Icons.lock_open_rounded,
+            isFullWidth: true,
+            onPressed: onUnlock,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A paper that needs the unlock: faded, and any tap offers it.
+class _LockedPaper extends StatelessWidget {
+  const _LockedPaper({required this.row, required this.onUnlock});
+
+  final _PaperRow row;
+  final VoidCallback onUnlock;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = row.local?.total ?? row.availability!.paper.questionCount;
+    return AppCard(
+      color: AppColors.colorSurfaceMuted,
+      borderColor: AppColors.colorSurfaceMuted,
+      onTap: onUnlock,
+      child: Row(
+        children: [
+          Expanded(
+            child: Opacity(
+              opacity: 0.55,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${row.year}',
+                    semanticsLabel: '${row.year} paper',
+                    style: AppTypography.typeHeading2
+                        .copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    '${row.sitting}, $total questions',
+                    style: AppTypography.typeCaption,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Icon(
+            Icons.lock_outline_rounded,
+            size: 22,
+            color: AppColors.colorTextSecondary,
+            semanticLabel: 'Locked',
+          ),
         ],
       ),
     );
