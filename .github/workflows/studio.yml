@@ -101,7 +101,8 @@ jobs:
           grep -q 'all privilege checks passed' ../db-test.log
           grep -q 'all studio fix checks passed' ../db-test.log
           grep -q 'all concurrency checks passed' ../db-test.log
-          ! grep -E 'ERROR|not ok' ../db-test.log
+          # A passing line may quote the error it expected.
+          ! grep -v '^ok ' ../db-test.log | grep -E 'ERROR|not ok'
       # Production's schema (up to tests/upgrade/production-version), production-
       # shaped data, then every pending migration: proves the upgrade path.
       - name: Upgrade rehearsal from the deployed schema
