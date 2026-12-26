@@ -6,6 +6,16 @@ Decision 050. Status: implemented and tested locally. The migration is not appli
 
 English and SAT follow no textbook, so each has one skill guide instead of a note per grade. It is stored as grade 0 (`SubjectNotes.guide`) and its units are shown as parts. Part 1 is free. The exam guide (`exam-0.json`) is stored the same way, is free as a whole, and needs no download. Its facts carry the month they were checked: **check them again before each exam year.**
 
+## Mind maps
+
+Decision 051. A subject's mind maps travel inside its notes: each unit may hold `map` (topics with their facts) and `asked` (its past questions). The format number stays 1, because an app that knows no maps ignores both. So maps share the notes' download, unlock, version and free units, and the server needs no change. A unit that is locked shows only its title and count.
+
+- `MindMapScreen` (More, Mind maps) shows one grade. `MindMapLayout` places the boxes and `MindMapView` draws and moves them.
+- A topic lists its questions by pack id and number, so "Practise" opens exactly those that are on the phone. `mind_map_test.dart` checks the counts of every unit against `assets/chapters/chapters.json`: after adding a paper, sort its questions into the maps too.
+- "Test myself" keeps what the student knew in the settings table as `mind_map_<subject>_<grade>`, by unit number, topic title and cue. Renaming one of these forgets its mark.
+
+So far only Biology has maps.
+
 ## Where things are
 
 | What | Where |

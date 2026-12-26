@@ -21,6 +21,7 @@ class NoteScreen extends ConsumerWidget {
     required this.questionCount,
     required this.onPractise,
     this.onNext,
+    this.openAtSection,
   });
 
   final String subjectSlug;
@@ -34,6 +35,9 @@ class NoteScreen extends ConsumerWidget {
 
   /// Null in the last chapter.
   final VoidCallback? onNext;
+
+  /// Scrolls to this section at once, counted from 1.
+  final int? openAtSection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,6 +73,7 @@ class NoteScreen extends ConsumerWidget {
           ),
           child: _NoteBody(
             note: unit,
+            openAtSection: openAtSection,
             end: [
               if (onPractise != null)
                 AppButton(
@@ -96,9 +101,14 @@ class NoteScreen extends ConsumerWidget {
 }
 
 class _NoteBody extends StatefulWidget {
-  const _NoteBody({required this.note, required this.end});
+  const _NoteBody({
+    required this.note,
+    required this.end,
+    required this.openAtSection,
+  });
 
   final UnitNote note;
+  final int? openAtSection;
   final List<Widget> end;
 
   @override
@@ -111,6 +121,18 @@ class _NoteBodyState extends State<_NoteBody> {
 
   final _read = ValueNotifier<double>(0);
   late final _keys = [for (final _ in widget.note.sections) GlobalKey()];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openAtSection case final section?
+        when section >= 1 && section <= _keys.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _keys[section - 1].currentContext;
+        if (target != null) Scrollable.ensureVisible(target);
+      });
+    }
+  }
 
   @override
   void dispose() {

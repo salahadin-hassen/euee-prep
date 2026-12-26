@@ -147,6 +147,20 @@ class ChapterIndex {
     ]);
   }
 
+  /// The questions that [asked] numbers, by pack id, from the [papers] on the
+  /// phone. A paper this index doesn't know is left out, as everywhere here.
+  List<int> questionIdsAt(
+    Map<String, List<int>> asked,
+    Iterable<PaperProgress> papers,
+  ) =>
+      [
+        for (final paper in papers)
+          if (packIdOf(paper.exam.sourcePackId) case final packId?)
+            if (_papers[packId]?.length == paper.exam.questionIds.length)
+              for (final number in asked[packId] ?? const <int>[])
+                paper.exam.questionIds[number - 1],
+      ];
+
   static List<UnitQuestions> _sorted(List<UnitQuestions> units) => units
     ..sort((a, b) {
       final (x, y) = (a.unit, b.unit);
