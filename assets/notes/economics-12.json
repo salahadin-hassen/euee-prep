@@ -359,35 +359,311 @@
       }
      ]
     }
+   ],
+   "asked": 26,
+   "map": [
+    {
+     "title": "What macroeconomics is",
+     "section": 1,
+     "asked": {
+      "economics-2016-social_science": [
+       1,
+       2
+      ],
+      "economics-2017-social_science": [
+       31,
+       32,
+       33
+      ],
+      "economics-2018-social_science": [
+       12
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Micro or macro?",
+       "fact": "one market; whole economy",
+       "text": "Price of teff: micro. Inflation: macro."
+      },
+      {
+       "cue": "Key word",
+       "fact": "aggregate, which means total",
+       "text": "If you see it, think of the whole country."
+      },
+      {
+       "cue": "Five themes",
+       "fact": "growth, inflation, unemployment, cycle, trade balance",
+       "text": "The answer is nearly always one of these.",
+       "careful": "\"Price of one good\" is the false choice."
+      }
+     ],
+     "text": "Six easy marks: the whole, not the part."
+    },
+    {
+     "title": "GDP",
+     "section": 2,
+     "asked": {
+      "economics-2016-social_science": [
+       3
+      ]
+     },
+     "facts": [
+      {
+       "cue": "GDP",
+       "fact": "value of all final goods made in the country in a year",
+       "text": "Final only, so nothing is counted twice."
+      },
+      {
+       "cue": "Expenditure approach",
+       "fact": "C + I + G + net exports",
+       "text": "Who buys?"
+      },
+      {
+       "cue": "Income approach",
+       "fact": "wages, rent, interest, profit",
+       "text": "Who earns?"
+      },
+      {
+       "cue": "Product approach",
+       "fact": "value added in each sector",
+       "text": "Who makes?"
+      }
+     ],
+     "text": "Three ways, one result."
+    },
+    {
+     "title": "Inflation and real wage",
+     "section": 3,
+     "asked": {
+      "economics-2016-social_science": [
+       76,
+       80
+      ],
+      "economics-2017-social_science": [
+       80
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Inflation rate",
+       "fact": "(new index − old) ÷ old × 100",
+       "text": "From 160 to 184: 15%."
+      },
+      {
+       "cue": "Price index from a basket",
+       "fact": "cost now ÷ cost in base year × 100",
+       "text": "! Keep the quantities of the base year. Change only the prices."
+      },
+      {
+       "cue": "Real wage",
+       "fact": "money wage ÷ price index",
+       "text": "90 ÷ 1.80 = 50. Same pay, higher prices: poorer."
+      },
+      {
+       "cue": "Two causes",
+       "fact": "demand-pull, cost-push",
+       "text": "Too much spending; dearer production."
+      },
+      {
+       "cue": "Who loses, who gains?",
+       "fact": "savers, fixed pay; borrowers",
+       "text": "The debt is paid back in weaker money."
+      }
+     ],
+     "text": "Small sums, sure marks."
+    },
+    {
+     "title": "Unemployment",
+     "section": 4,
+     "asked": {
+      "economics-2016-social_science": [
+       77,
+       78
+      ],
+      "economics-2017-social_science": [
+       76,
+       79
+      ],
+      "economics-2018-social_science": [
+       77
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Labour force",
+       "fact": "people with a job + people looking for one",
+       "text": "! If the text says \"able and willing to work\", this is it."
+      },
+      {
+       "cue": "Unemployment rate",
+       "fact": "without a job ÷ labour force × 100",
+       "text": "3 of 25 million: 12%."
+      },
+      {
+       "cue": "Number without a job",
+       "fact": "rate × labour force",
+       "text": "5% of 80,000: 4,000."
+      },
+      {
+       "cue": "Participation rate",
+       "fact": "labour force ÷ all adults × 100",
+       "text": "25 of 40 million: 62.5%. Here divide by the **adults**."
+      },
+      {
+       "cue": "Four types",
+       "fact": "frictional, structural, cyclical, seasonal",
+       "text": "Between jobs; wrong skill; recession; time of year."
+      },
+      {
+       "cue": "Natural rate",
+       "fact": "frictional + structural",
+       "text": "So full employment is not zero."
+      }
+     ],
+     "text": "Five sums, two formulas. Find the labour force first."
+    },
+    {
+     "title": "Business cycle",
+     "section": 5,
+     "asked": {
+      "economics-2016-social_science": [
+       4
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Expansion",
+       "fact": "output, jobs and prices go up",
+       "text": "! Prices rise in the good phase."
+      },
+      {
+       "cue": "Recession",
+       "fact": "output and jobs fall",
+       "text": "Very long and deep: depression."
+      },
+      {
+       "cue": "Peak, trough",
+       "fact": "highest, lowest point",
+       "text": "Turning points."
+      }
+     ],
+     "text": "Up, top, down, bottom."
+    },
+    {
+     "title": "Trade with others",
+     "section": 6,
+     "asked": {
+      "economics-2016-social_science": [
+       5
+      ],
+      "economics-2017-social_science": [
+       34
+      ],
+      "economics-2018-social_science": [
+       16
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Balance of trade",
+       "fact": "exports − imports",
+       "text": "Minus sign: deficit."
+      },
+      {
+       "cue": "Current account",
+       "fact": "goods, services, incomes, gifts",
+       "text": "Capital account: investment and loans."
+      },
+      {
+       "cue": "Signs of trouble",
+       "fact": "trade deficit, falling output, lost jobs",
+       "text": "Cheaper goods are not on this list: buyers gain when prices ease.",
+       "careful": "Long, deep deflation is still harmful."
+      }
+     ],
+     "text": "Sold minus bought."
+    },
+    {
+     "title": "Schools of thought",
+     "section": 7,
+     "asked": {
+      "economics-2016-social_science": [
+       6,
+       7,
+       8
+      ],
+      "economics-2017-social_science": [
+       35,
+       36,
+       37,
+       38
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Classical",
+       "fact": "heals itself; bad times pass",
+       "text": "Prices and wages move freely. Ruled until the 1930s."
+      },
+      {
+       "cue": "Keynesian",
+       "fact": "wages fixed by contract, state must act",
+       "text": "Above all by spending."
+      },
+      {
+       "cue": "Monetarist",
+       "fact": "money supply grows at one steady rate",
+       "text": "Friedman. Key word: money."
+      },
+      {
+       "cue": "Lesson of the Great Depression",
+       "fact": "do not wait: act against a slump",
+       "text": "Unemployment stayed for years."
+      },
+      {
+       "cue": "New Classical, New Keynesian",
+       "fact": "rational expectations; why prices stick",
+       "text": "Seldom asked."
+      }
+     ],
+     "text": "Seven questions. One phrase for each school."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Aggregate Demand and Aggregate Supply Analysis"
+   "title": "Aggregate Demand and Aggregate Supply Analysis",
+   "asked": 24
   },
   {
    "unit": 3,
-   "title": "Market Failure and Consumer Protection"
+   "title": "Market Failure and Consumer Protection",
+   "asked": 20
   },
   {
    "unit": 4,
-   "title": "Macroeconomic Policy Instruments"
+   "title": "Macroeconomic Policy Instruments",
+   "asked": 27
   },
   {
    "unit": 5,
-   "title": "Tax Theory and Practice"
+   "title": "Tax Theory and Practice",
+   "asked": 26
   },
   {
    "unit": 6,
-   "title": "Poverty and Inequality"
+   "title": "Poverty and Inequality",
+   "asked": 26
   },
   {
    "unit": 7,
-   "title": "Macroeconomic Reforms in Ethiopia"
+   "title": "Macroeconomic Reforms in Ethiopia",
+   "asked": 23
   },
   {
    "unit": 8,
-   "title": "Economy, Environment and Climate Change"
+   "title": "Economy, Environment and Climate Change",
+   "asked": 24
   }
  ]
 }

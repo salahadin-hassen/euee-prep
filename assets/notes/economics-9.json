@@ -221,35 +221,155 @@
       }
      ]
     }
+   ],
+   "asked": 0,
+   "map": [
+    {
+     "title": "What economics is",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Definition",
+       "fact": "using scarce resources for unlimited wants",
+       "text": "A social science."
+      },
+      {
+       "cue": "Origin",
+       "fact": "Greek: management of the household",
+       "text": "Oikonomia."
+      },
+      {
+       "cue": "Father of economics",
+       "fact": "Adam Smith, 1776",
+       "text": "The Wealth of Nations."
+      },
+      {
+       "cue": "Not only money",
+       "fact": "time is scarce as well",
+       "text": "! Study or football is an economic choice."
+      }
+     ],
+     "text": "Few means, many wants."
+    },
+    {
+     "title": "Two branches",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Micro",
+       "fact": "one person, firm or market",
+       "text": "Price of onions."
+      },
+      {
+       "cue": "Macro",
+       "fact": "the whole country",
+       "text": "Inflation, unemployment."
+      },
+      {
+       "cue": "Workers of one bakery",
+       "fact": "micro",
+       "text": "Total jobs in the country: macro."
+      }
+     ],
+     "text": "Trees and forest."
+    },
+    {
+     "title": "Two ways to reason",
+     "section": 3,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Deductive",
+       "fact": "general to particular",
+       "text": "Starts with a principle."
+      },
+      {
+       "cue": "Inductive",
+       "fact": "facts to a general rule",
+       "text": "300 families were asked: inductive."
+      }
+     ],
+     "text": "Down from a rule, up from facts."
+    },
+    {
+     "title": "Is or ought?",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Positive",
+       "fact": "says what is",
+       "text": "! It can be false and still be positive."
+      },
+      {
+       "cue": "Normative",
+       "fact": "says what ought to be",
+       "text": "Words: should, must, fair, good."
+      }
+     ],
+     "text": "Can facts test it?"
+    },
+    {
+     "title": "Who decides?",
+     "section": 5,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Households",
+       "fact": "own the factors, want satisfaction",
+       "text": "They decide what to buy."
+      },
+      {
+       "cue": "Firms",
+       "fact": "use the factors, want profit",
+       "text": "What and how to produce."
+      },
+      {
+       "cue": "Government",
+       "fact": "wants welfare",
+       "text": "Taxes, services, laws. Fourth unit: rest of the world."
+      }
+     ],
+     "text": "Three units and their goals."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "The Basic Economic Problems and Economic Systems"
+   "title": "The Basic Economic Problems and Economic Systems",
+   "asked": 0
   },
   {
    "unit": 3,
-   "title": "Economic Resources and Markets"
+   "title": "Economic Resources and Markets",
+   "asked": 0
   },
   {
    "unit": 4,
-   "title": "Introduction to Demand and Supply"
+   "title": "Introduction to Demand and Supply",
+   "asked": 0
   },
   {
    "unit": 5,
-   "title": "Introduction to Production and Cost"
+   "title": "Introduction to Production and Cost",
+   "asked": 0
   },
   {
    "unit": 6,
-   "title": "Introduction to Money"
+   "title": "Introduction to Money",
+   "asked": 0
   },
   {
    "unit": 7,
-   "title": "Introduction to Macroeconomics"
+   "title": "Introduction to Macroeconomics",
+   "asked": 0
   },
   {
    "unit": 8,
-   "title": "Basic Entrepreneurship"
+   "title": "Basic Entrepreneurship",
+   "asked": 0
   }
  ]
 }

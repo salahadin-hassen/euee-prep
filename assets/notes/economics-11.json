@@ -367,31 +367,205 @@
       }
      ]
     }
+   ],
+   "asked": 5,
+   "map": [
+    {
+     "title": "Two approaches",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Cardinal",
+       "fact": "utility in numbers, utils",
+       "text": "Marshall."
+      },
+      {
+       "cue": "Ordinal",
+       "fact": "first, second, third",
+       "text": "Hicks and Allen, with indifference curves."
+      },
+      {
+       "cue": "Utility is not usefulness",
+       "fact": "cigarettes give it to a smoker",
+       "text": "! It differs from person to person."
+      }
+     ],
+     "text": "Count it, or rank it."
+    },
+    {
+     "title": "Marginal utility",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "MU",
+       "fact": "extra satisfaction from one more unit",
+       "text": "TU 50, then 56: MU 6."
+      },
+      {
+       "cue": "TU is highest when",
+       "fact": "MU is zero",
+       "text": "After that it falls."
+      },
+      {
+       "cue": "Best choice",
+       "fact": "same MU for each Birr",
+       "text": "60 ÷ 20 = 3 against 40 ÷ 10 = 4: buy more of the second."
+      }
+     ],
+     "text": "The last one counts."
+    },
+    {
+     "title": "Indifference curves",
+     "section": 3,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "What it joins",
+       "fact": "baskets liked equally",
+       "text": "Many together: a map."
+      },
+      {
+       "cue": "Four properties",
+       "fact": "fall, bowed in, never cross, further is better",
+       "text": "If two crossed, one basket would have two levels."
+      },
+      {
+       "cue": "MRS",
+       "fact": "Y given up for one more X",
+       "text": "Falls as X grows, so the curve is bowed."
+      },
+      {
+       "cue": "Straight line; L shape",
+       "fact": "substitutes; complements",
+       "text": "Two brands of salt; two shoes."
+      }
+     ],
+     "text": "Equally happy all along."
+    },
+    {
+     "title": "The budget line",
+     "section": 4,
+     "asked": {
+      "economics-2018-social_science": [
+       42,
+       57,
+       58,
+       75
+      ]
+     },
+     "facts": [
+      {
+       "cue": "What it shows",
+       "fact": "all baskets that use up the income",
+       "text": "M = price × amount for X and for Y."
+      },
+      {
+       "cue": "Slope",
+       "fact": "−(price of X ÷ price of Y)",
+       "text": "12 and 8: −1.5.",
+       "careful": "X goes on top, and do not forget the minus."
+      },
+      {
+       "cue": "Ends",
+       "fact": "income ÷ price",
+       "text": "240 ÷ 12 = 20 of X, 240 ÷ 8 = 30 of Y."
+      },
+      {
+       "cue": "More income, same prices",
+       "fact": "moves out, parallel",
+       "text": "Same slope."
+      },
+      {
+       "cue": "X becomes dearer",
+       "fact": "end on the X axis moves in",
+       "text": "The end for Y stays."
+      }
+     ],
+     "text": "What I can afford. Four of five questions."
+    },
+    {
+     "title": "The best choice",
+     "section": 5,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Where?",
+       "fact": "budget line just touches a curve",
+       "text": "MRS = price ratio."
+      },
+      {
+       "cue": "For U = X × Y",
+       "fact": "MU of X = Y, MU of Y = X",
+       "text": "Then half of the income goes to each good."
+      }
+     ],
+     "text": "Highest curve that money allows."
+    },
+    {
+     "title": "When things change",
+     "section": 6,
+     "asked": {
+      "economics-2018-social_science": [
+       41
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Normal; inferior",
+       "fact": "more; less, as income grows",
+       "text": "Second-hand shoes: inferior."
+      },
+      {
+       "cue": "Fall in price",
+       "fact": "substitution effect + income effect",
+       "text": "Cheaper than others, and money buys more."
+      },
+      {
+       "cue": "Giffen good",
+       "fact": "rare: dearer, yet more is bought",
+       "text": "Income effect is the stronger one."
+      },
+      {
+       "cue": "Engel curve",
+       "fact": "income and amount of one good",
+       "text": "Price consumption curve gives the demand curve."
+      }
+     ],
+     "text": "Income or price."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Market Structure and the Decision of Firms"
+   "title": "Market Structure and the Decision of Firms",
+   "asked": 5
   },
   {
    "unit": 3,
-   "title": "National Income Accounting"
+   "title": "National Income Accounting",
+   "asked": 6
   },
   {
    "unit": 4,
-   "title": "Consumption, Saving and Investment"
+   "title": "Consumption, Saving and Investment",
+   "asked": 3
   },
   {
    "unit": 5,
-   "title": "Trade and Finance"
+   "title": "Trade and Finance",
+   "asked": 3
   },
   {
    "unit": 6,
-   "title": "Economic Development"
+   "title": "Economic Development",
+   "asked": 5
   },
   {
    "unit": 7,
-   "title": "Main Sectors, Sectorial Policies and Strategies of Ethiopia"
+   "title": "Main Sectors, Sectorial Policies and Strategies of Ethiopia",
+   "asked": 2
   }
  ]
 }

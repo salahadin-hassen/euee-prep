@@ -269,35 +269,153 @@
       }
      ]
     }
+   ],
+   "asked": 2,
+   "map": [
+    {
+     "title": "Utility",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "What it depends on",
+       "fact": "person, place, time",
+       "text": "Water for a thirsty farmer."
+      },
+      {
+       "cue": "Cardinal; ordinal",
+       "fact": "count it; order it",
+       "text": "Unit of the first: util."
+      }
+     ],
+     "text": "Satisfaction, not usefulness."
+    },
+    {
+     "title": "Total and marginal utility",
+     "section": 2,
+     "asked": {
+      "economics-2018-social_science": [
+       76
+      ]
+     },
+     "facts": [
+      {
+       "cue": "MU",
+       "fact": "TU now − TU before",
+       "text": "40, then 47: MU 7."
+      },
+      {
+       "cue": "TU from the MUs",
+       "fact": "add them up",
+       "text": "12 + 9 + 6 = 27."
+      },
+      {
+       "cue": "MU = 0",
+       "fact": "TU is at its top: saturation",
+       "text": "Below 0, TU falls."
+      },
+      {
+       "cue": "Law",
+       "fact": "each new unit adds less",
+       "text": "! MU falls while TU still rises."
+      }
+     ],
+     "text": "Fill in the table."
+    },
+    {
+     "title": "The best choice",
+     "section": 3,
+     "asked": {
+      "economics-2018-social_science": [
+       46
+      ]
+     },
+     "facts": [
+      {
+       "cue": "One good",
+       "fact": "MU in money = price",
+       "text": "MU above price: buy more."
+      },
+      {
+       "cue": "Several goods",
+       "fact": "MU ÷ price is the same for all",
+       "text": "And all income is used."
+      },
+      {
+       "cue": "Pen or notebook?",
+       "fact": "60 ÷ 20 = 3; 160 ÷ 40 = 4",
+       "text": "The notebook, though it costs more."
+      }
+     ],
+     "text": "The last Birr."
+    },
+    {
+     "title": "Weak points",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Of the cardinal way",
+       "fact": "nobody can measure utils",
+       "text": "And one Birr means more to the poor."
+      }
+     ],
+     "text": "Can one count joy?"
+    },
+    {
+     "title": "First step to ordinal",
+     "section": 5,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Indifference curve",
+       "fact": "baskets liked equally",
+       "text": "Further out is better, two never cross."
+      },
+      {
+       "cue": "Milk given up per bread: 4, 3, 2",
+       "fact": "falling rate of substitution",
+       "text": "The more bread, the less it is worth to me."
+      }
+     ],
+     "text": "Like A more, less, or the same?"
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Theories of Demand and Supply"
+   "title": "Theories of Demand and Supply",
+   "asked": 2
   },
   {
    "unit": 3,
-   "title": "Theories of Production and Cost"
+   "title": "Theories of Production and Cost",
+   "asked": 3
   },
   {
    "unit": 4,
-   "title": "Market Structure"
+   "title": "Market Structure",
+   "asked": 2
   },
   {
    "unit": 5,
-   "title": "Banking and Finance"
+   "title": "Banking and Finance",
+   "asked": 2
   },
   {
    "unit": 6,
-   "title": "Economic Growth"
+   "title": "Economic Growth",
+   "asked": 3
   },
   {
    "unit": 7,
-   "title": "The Ethiopian Economy"
+   "title": "The Ethiopian Economy",
+   "asked": 2
   },
   {
    "unit": 8,
-   "title": "Business Startups and Innovation"
+   "title": "Business Startups and Innovation",
+   "asked": 1
   }
  ]
 }
