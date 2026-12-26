@@ -628,42 +628,230 @@
      ],
      "text": "Seven questions. One phrase for each school."
     }
+   ],
+   "card_count": 26,
+   "cards": [
+    {
+     "topic": "What macroeconomics is",
+     "question": "\"Aggregate\" stands in a question. Does it belong to micro or macro?",
+     "answer": "Macro",
+     "text": "Aggregate means total: the whole country."
+    },
+    {
+     "topic": "What macroeconomics is",
+     "question": "Growth, the price of teff, unemployment, inflation: which is not a macro theme?",
+     "answer": "The price of teff",
+     "text": "It is one market, so micro."
+    },
+    {
+     "topic": "What macroeconomics is",
+     "question": "What are the main themes of macroeconomics?",
+     "answer": "Growth, inflation, unemployment, business cycle, trade balance",
+     "text": "Keep this list ready: it answers several easy questions."
+    },
+    {
+     "topic": "GDP",
+     "question": "What does GDP measure?",
+     "answer": "The value of all final goods and services made in a country in a year",
+     "text": "Final only, or things would be counted twice."
+    },
+    {
+     "topic": "GDP",
+     "question": "Who buys, who earns, who makes: which GDP approach asks each?",
+     "answer": "Expenditure; income; product",
+     "text": "All three give the same result."
+    },
+    {
+     "topic": "GDP",
+     "question": "Which four incomes are added in the income approach?",
+     "answer": "Wages, rent, interest, profit",
+     "text": "One for each factor of production."
+    },
+    {
+     "topic": "Inflation and real wage",
+     "question": "The price index rises from 160 to 184. Find the inflation rate.",
+     "answer": "15%",
+     "text": "24 ÷ 160 × 100. Divide by the old index."
+    },
+    {
+     "topic": "Inflation and real wage",
+     "question": "A basket cost 400 Birr in the base year and costs 500 now. Find the price index.",
+     "answer": "125",
+     "text": "Cost now ÷ cost then × 100. The amounts in the basket stay the same."
+    },
+    {
+     "topic": "Inflation and real wage",
+     "question": "You earn 90 Birr an hour and the index is 180. What is your real wage?",
+     "answer": "50 Birr",
+     "text": "90 ÷ 1.80. So much could you buy at the prices of the base year."
+    },
+    {
+     "topic": "Inflation and real wage",
+     "question": "Dearer fuel, or too much spending: name the type of inflation for each.",
+     "answer": "Cost-push; demand-pull",
+     "text": "The first comes from the side of supply, the second from demand."
+    },
+    {
+     "topic": "Inflation and real wage",
+     "question": "Who loses most from inflation?",
+     "answer": "Savers and people with fixed pay",
+     "text": "Borrowers gain, because they pay back weaker money."
+    },
+    {
+     "topic": "Unemployment",
+     "question": "36 million people have a job and 4 million are looking for one. Find the unemployment rate.",
+     "answer": "10%",
+     "text": "The labour force is 40 million: with a job **and** looking.",
+     "careful": "Do not divide 4 by 36."
+    },
+    {
+     "topic": "Unemployment",
+     "question": "Of 50 million adults, 30 million are in the labour force. Find the participation rate.",
+     "answer": "60%",
+     "text": "Labour force ÷ adults. Here the adults stand below the line."
+    },
+    {
+     "topic": "Unemployment",
+     "question": "The labour force is 80,000 and the rate 5%. How many have no job?",
+     "answer": "4,000",
+     "text": "Rate × labour force."
+    },
+    {
+     "topic": "Unemployment",
+     "question": "Which types of unemployment remain at full employment?",
+     "answer": "Frictional and structural",
+     "text": "Together they are the natural rate, so full employment is not zero."
+    },
+    {
+     "topic": "Unemployment",
+     "question": "A hotel closes for the rainy season; a firm lays off people in a recession. Which types?",
+     "answer": "Seasonal; cyclical",
+     "text": "Between two jobs: frictional. Wrong skill: structural."
+    },
+    {
+     "topic": "Business cycle",
+     "question": "What happens to prices and jobs in an expansion?",
+     "answer": "Both rise",
+     "text": "Output rises too. In a recession, output and jobs fall."
+    },
+    {
+     "topic": "Business cycle",
+     "question": "What do peak and trough mean?",
+     "answer": "The highest and the lowest point",
+     "text": "They are the points where the cycle turns.",
+     "chain": [
+      "Expansion",
+      "Peak",
+      "Recession",
+      "Trough"
+     ]
+    },
+    {
+     "topic": "Trade with others",
+     "question": "What does the sign of the balance of trade tell you?",
+     "answer": "Minus: deficit; plus: surplus",
+     "text": "Always exports minus imports."
+    },
+    {
+     "topic": "Trade with others",
+     "question": "Foreign investment and foreign aid: which account does each belong to?",
+     "answer": "Capital account; current account",
+     "text": "Goods, services, incomes and gifts are in the current account."
+    },
+    {
+     "topic": "Trade with others",
+     "question": "Do slightly lower prices show that an economy is sick?",
+     "answer": "No, lost jobs and falling output do",
+     "text": "Buyers even gain when prices ease a little.",
+     "careful": "But long and deep deflation does harm."
+    },
+    {
+     "topic": "Schools of thought",
+     "question": "Why did classical economists want the state to stay out?",
+     "answer": "They thought the economy heals itself",
+     "text": "Prices and wages move freely until all have work."
+    },
+    {
+     "topic": "Schools of thought",
+     "question": "Why do wages not fall fast in a slump, according to Keynes?",
+     "answer": "They are fixed by contracts",
+     "text": "So the economy can stay down, and the state must act."
+    },
+    {
+     "topic": "Schools of thought",
+     "question": "What should the state do in a slump, for Keynes?",
+     "answer": "Spend more",
+     "text": "Spending creates demand, and demand creates jobs."
+    },
+    {
+     "topic": "Schools of thought",
+     "question": "What is the rule of the monetarists?",
+     "answer": "Let the money supply grow at one steady rate",
+     "text": "Friedman is the name, money the key word."
+    },
+    {
+     "topic": "Schools of thought",
+     "question": "What did the world learn from the Great Depression?",
+     "answer": "Do not wait: the state must act against a slump",
+     "text": "Unemployment had stayed high for years.",
+     "mixups": [
+      [
+       "Classical",
+       "Heals itself"
+      ],
+      [
+       "Keynesian",
+       "State spending"
+      ],
+      [
+       "Monetarist",
+       "Steady money"
+      ]
+     ]
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Aggregate Demand and Aggregate Supply Analysis",
-   "asked": 24
+   "asked": 24,
+   "card_count": 22
   },
   {
    "unit": 3,
    "title": "Market Failure and Consumer Protection",
-   "asked": 20
+   "asked": 20,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Macroeconomic Policy Instruments",
-   "asked": 27
+   "asked": 27,
+   "card_count": 23
   },
   {
    "unit": 5,
    "title": "Tax Theory and Practice",
-   "asked": 26
+   "asked": 26,
+   "card_count": 22
   },
   {
    "unit": 6,
    "title": "Poverty and Inequality",
-   "asked": 26
+   "asked": 26,
+   "card_count": 21
   },
   {
    "unit": 7,
    "title": "Macroeconomic Reforms in Ethiopia",
-   "asked": 23
+   "asked": 23,
+   "card_count": 19
   },
   {
    "unit": 8,
    "title": "Economy, Environment and Climate Change",
-   "asked": 24
+   "asked": 24,
+   "card_count": 21
   }
  ]
 }

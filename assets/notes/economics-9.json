@@ -334,42 +334,118 @@
      ],
      "text": "Three units and their goals."
     }
+   ],
+   "card_count": 10,
+   "cards": [
+    {
+     "topic": "What economics is",
+     "question": "What does economics study?",
+     "answer": "How people use scarce resources to meet unlimited wants",
+     "text": "Few means and many wants: from this comes every economic question."
+    },
+    {
+     "topic": "What economics is",
+     "question": "Is it an economic choice when you study instead of playing football?",
+     "answer": "Yes, because time is scarce too",
+     "text": "Economics is not only about money."
+    },
+    {
+     "topic": "What economics is",
+     "question": "Who is called the father of economics, and what is his book?",
+     "answer": "Adam Smith; The Wealth of Nations, 1776",
+     "text": "The word itself is Greek and means managing a household."
+    },
+    {
+     "topic": "Two branches",
+     "question": "The price of onions rises, and the whole country has inflation. Which is micro and which is macro?",
+     "answer": "Onions: micro; inflation: macro",
+     "text": "Micro looks at one tree, macro at the forest."
+    },
+    {
+     "topic": "Two branches",
+     "question": "A bakery hires two more workers. Is this micro or macro?",
+     "answer": "Micro",
+     "text": "It is one firm. The number of jobs in the whole country is macro."
+    },
+    {
+     "topic": "Two ways to reason",
+     "question": "You ask 300 families and then state a general rule. Which method is this?",
+     "answer": "Inductive",
+     "text": "From facts to a rule. The other way, from a rule to one case, is deductive.",
+     "mixups": [
+      [
+       "Deductive",
+       "From the general to the particular"
+      ]
+     ]
+    },
+    {
+     "topic": "Is or ought?",
+     "question": "\"The government should lower taxes.\" Positive or normative?",
+     "answer": "Normative",
+     "text": "The word \"should\" gives an opinion. Fair, must and good are other such words."
+    },
+    {
+     "topic": "Is or ought?",
+     "question": "\"Bread costs 1 Birr in Ethiopia.\" Is this a positive statement?",
+     "answer": "Yes, although it is false",
+     "text": "Positive means that facts can test it. It does not mean that it is true."
+    },
+    {
+     "topic": "Who decides?",
+     "question": "What does each want most: households, firms, government?",
+     "answer": "Satisfaction; profit; welfare of the people",
+     "text": "Households also own the factors that firms use."
+    },
+    {
+     "topic": "Who decides?",
+     "question": "Which three units decide in an economy, and which can be added as a fourth?",
+     "answer": "Households, firms, government; the rest of the world",
+     "text": "The fourth enters through exports and imports."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "The Basic Economic Problems and Economic Systems",
-   "asked": 0
+   "asked": 0,
+   "card_count": 11
   },
   {
    "unit": 3,
    "title": "Economic Resources and Markets",
-   "asked": 0
+   "asked": 0,
+   "card_count": 13
   },
   {
    "unit": 4,
    "title": "Introduction to Demand and Supply",
-   "asked": 0
+   "asked": 0,
+   "card_count": 11
   },
   {
    "unit": 5,
    "title": "Introduction to Production and Cost",
-   "asked": 0
+   "asked": 0,
+   "card_count": 12
   },
   {
    "unit": 6,
    "title": "Introduction to Money",
-   "asked": 0
+   "asked": 0,
+   "card_count": 12
   },
   {
    "unit": 7,
    "title": "Introduction to Macroeconomics",
-   "asked": 0
+   "asked": 0,
+   "card_count": 13
   },
   {
    "unit": 8,
    "title": "Basic Entrepreneurship",
-   "asked": 0
+   "asked": 0,
+   "card_count": 12
   }
  ]
 }

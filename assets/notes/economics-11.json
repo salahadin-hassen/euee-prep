@@ -535,37 +535,173 @@
      ],
      "text": "Income or price."
     }
+   ],
+   "card_count": 21,
+   "cards": [
+    {
+     "topic": "Two approaches",
+     "question": "Marshall counted utility, Hicks and Allen ranked it. Name the two approaches.",
+     "answer": "Cardinal; ordinal",
+     "text": "Cardinal uses utils. Ordinal uses indifference curves."
+    },
+    {
+     "topic": "Two approaches",
+     "question": "Do two people get the same utility from the same good?",
+     "answer": "No, utility differs from person to person",
+     "text": "It also has nothing to do with being useful or healthy."
+    },
+    {
+     "topic": "Marginal utility",
+     "question": "Total utility goes from 50 to 56 with the fourth unit. Find its marginal utility.",
+     "answer": "6",
+     "text": "It is the extra satisfaction from one more unit."
+    },
+    {
+     "topic": "Marginal utility",
+     "question": "Good A: MU 60, price 20. Good B: MU 40, price 10. Of which should you buy more?",
+     "answer": "B",
+     "text": "60 ÷ 20 = 3, but 40 ÷ 10 = 4. The Birr works harder in B."
+    },
+    {
+     "topic": "Marginal utility",
+     "question": "Total utility is at its top. What is marginal utility there?",
+     "answer": "Zero",
+     "text": "One more unit would lower total utility."
+    },
+    {
+     "topic": "Indifference curves",
+     "question": "Name four properties of indifference curves.",
+     "answer": "They fall, bow inward, never cross, and further out is better",
+     "text": "Many curves together are an indifference map."
+    },
+    {
+     "topic": "Indifference curves",
+     "question": "Why can two indifference curves never cross?",
+     "answer": "One basket would then have two levels of satisfaction",
+     "text": "That is impossible for the same person."
+    },
+    {
+     "topic": "Indifference curves",
+     "question": "What does the marginal rate of substitution tell you?",
+     "answer": "How much Y you give up for one more X",
+     "text": "It falls as you get more X. So the curve is bowed."
+    },
+    {
+     "topic": "Indifference curves",
+     "question": "What does the indifference curve look like for two brands of salt, and for left and right shoes?",
+     "answer": "A straight line; an L",
+     "text": "Perfect substitutes; perfect complements."
+    },
+    {
+     "topic": "The budget line",
+     "question": "What does every point on the budget line have in common?",
+     "answer": "It uses up the whole income",
+     "text": "Points inside leave money over. Points outside cannot be paid for."
+    },
+    {
+     "topic": "The budget line",
+     "question": "Price of X: 15 Birr, price of Y: 5 Birr. How steep is the budget line?",
+     "answer": "−3",
+     "text": "Price of X ÷ price of Y, with a minus sign.",
+     "careful": "Do not put Y on top, and do not lose the minus."
+    },
+    {
+     "topic": "The budget line",
+     "question": "Income is 240 Birr, X costs 12 and Y costs 8. Where does the budget line end on each axis?",
+     "answer": "20 of X; 30 of Y",
+     "text": "Income ÷ price for each good."
+    },
+    {
+     "topic": "The budget line",
+     "question": "Income rises, prices stay. What happens to the budget line?",
+     "answer": "It moves outward, parallel",
+     "text": "The slope depends only on the prices."
+    },
+    {
+     "topic": "The budget line",
+     "question": "Only X becomes dearer. What happens to the budget line?",
+     "answer": "Its end on the X axis moves inward",
+     "text": "The end for Y stays, so the line becomes steeper."
+    },
+    {
+     "topic": "The budget line",
+     "question": "Write the budget line for income 600, X at 20 and Y at 30.",
+     "answer": "20X + 30Y = 600",
+     "text": "Price × amount for each good, together equal to income."
+    },
+    {
+     "topic": "The best choice",
+     "question": "Where is the consumer's best choice in the diagram?",
+     "answer": "Where the budget line just touches an indifference curve",
+     "text": "There MRS = price of X ÷ price of Y."
+    },
+    {
+     "topic": "The best choice",
+     "question": "U = X × Y, income 120, X costs 6 and Y costs 10. Find the best basket.",
+     "answer": "10 of X and 6 of Y",
+     "text": "Half of the income goes to each good: 60 ÷ 6 and 60 ÷ 10."
+    },
+    {
+     "topic": "When things change",
+     "question": "Income rises and you buy fewer second-hand shoes. What kind of good are they?",
+     "answer": "Inferior",
+     "text": "Of a normal good you buy more."
+    },
+    {
+     "topic": "When things change",
+     "question": "Which two effects make up the effect of a price change?",
+     "answer": "Substitution effect and income effect",
+     "text": "The good is cheaper than others, and your money buys more."
+    },
+    {
+     "topic": "When things change",
+     "question": "What is a Giffen good?",
+     "answer": "A rare good of which people buy more when its price rises",
+     "text": "It is inferior, and the income effect is stronger than the substitution effect."
+    },
+    {
+     "topic": "When things change",
+     "question": "What does an Engel curve link?",
+     "answer": "Income and the amount bought of one good",
+     "text": "Do not mix it with the demand curve, which links price and amount."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Market Structure and the Decision of Firms",
-   "asked": 5
+   "asked": 5,
+   "card_count": 21
   },
   {
    "unit": 3,
    "title": "National Income Accounting",
-   "asked": 6
+   "asked": 6,
+   "card_count": 18
   },
   {
    "unit": 4,
    "title": "Consumption, Saving and Investment",
-   "asked": 3
+   "asked": 3,
+   "card_count": 15
   },
   {
    "unit": 5,
    "title": "Trade and Finance",
-   "asked": 3
+   "asked": 3,
+   "card_count": 16
   },
   {
    "unit": 6,
    "title": "Economic Development",
-   "asked": 5
+   "asked": 5,
+   "card_count": 16
   },
   {
    "unit": 7,
    "title": "Main Sectors, Sectorial Policies and Strategies of Ethiopia",
-   "asked": 2
+   "asked": 2,
+   "card_count": 14
   }
  ]
 }
