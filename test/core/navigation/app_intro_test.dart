@@ -33,12 +33,32 @@ void main() {
     (w) => w is CustomPaint && w.painter is IntroPainter,
   );
 
+  /// Frame by frame: one frame moves the intro on by 34 ms at most.
+  Future<void> play(WidgetTester tester, int milliseconds) async {
+    for (var t = 0; t < milliseconds; t += 20) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+  }
+
+  testWidgets('a frame that takes long holds the intro, not skips it',
+      (tester) async {
+    await open(tester, isFirst: true);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(intro, findsOneWidget);
+    // The app is built once the logo stands, out of the way of the animation.
+    expect(find.text('Home'), findsNothing);
+    await play(tester, 2200);
+    expect(intro, findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
   testWidgets('the first opening plays the long intro, then the app',
       (tester) async {
     await open(tester, isFirst: true);
-    await tester.pump(const Duration(milliseconds: 2100));
+    await play(tester, 2700);
     expect(intro, findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 300));
+    await play(tester, 300);
     await tester.pump();
     expect(intro, findsNothing);
     expect(find.text('Home'), findsOneWidget);
@@ -47,17 +67,17 @@ void main() {
   testWidgets('later openings take one second', (tester) async {
     await open(tester, isFirst: false);
     expect(intro, findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 950));
+    await play(tester, 960);
     await tester.pump();
     expect(intro, findsNothing);
   });
 
   testWidgets('a tap skips to the app', (tester) async {
     await open(tester, isFirst: true);
-    await tester.pump(const Duration(milliseconds: 300));
+    await play(tester, 300);
     await tester.tapAt(const Offset(100, 100));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 550));
+    await play(tester, 560);
     await tester.pump();
     expect(intro, findsNothing);
   });

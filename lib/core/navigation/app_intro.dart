@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,18 +87,28 @@ class AppIntro extends ConsumerStatefulWidget {
 
 class _AppIntroState extends ConsumerState<AppIntro>
     with SingleTickerProviderStateMixin {
-  static const _long = Duration(milliseconds: 2350);
-  static const _short = Duration(milliseconds: 900);
+  static const _long = 2900;
+  static const _short = 900;
 
   /// How long the lift takes, at the end of either.
   static const _lift = 480;
 
-  late final _controller = AnimationController(vsync: this)
-    ..addStatusListener((status) {
-      if (status == AnimationStatus.completed) setState(() => _isDone = true);
-    });
+  /// The long intro has drawn everything by now and holds still, so the work of
+  /// building the app under it does not show.
+  static const _drawn = 2120;
+
+  /// The most that one frame moves the intro on. A slow frame, common while an
+  /// app starts, then holds it for a moment instead of skipping a part of it.
+  static const _maxStep = 34.0;
+
+  late final Ticker _ticker = createTicker(_tick);
+  final _time = ValueNotifier<double>(0);
+  Duration _last = Duration.zero;
   bool _isLong = false;
+  bool _hasChild = false;
   bool _isDone = false;
+
+  int get _total => _isLong ? _long : _short;
 
   @override
   void initState() {
@@ -114,24 +125,37 @@ class _AppIntroState extends ConsumerState<AppIntro>
     }
     if (!mounted) return;
     if (MediaQuery.disableAnimationsOf(context)) {
-      setState(() => _isDone = true);
+      setState(() => _isDone = _hasChild = true);
       return;
     }
-    setState(() => _isLong = isLong);
-    _controller.duration = isLong ? _long : _short;
-    unawaited(_controller.forward());
+    setState(() {
+      _isLong = isLong;
+      _hasChild = !isLong;
+    });
+    unawaited(_ticker.start());
+  }
+
+  void _tick(Duration elapsed) {
+    final step = (elapsed - _last).inMicroseconds / 1000;
+    _last = elapsed;
+    _time.value += min(step, _maxStep);
+    if (!_hasChild && _time.value >= _drawn) setState(() => _hasChild = true);
+    if (_time.value >= _total) {
+      _ticker.stop();
+      setState(() => _isDone = true);
+    }
   }
 
   void _skip() {
-    final total = _controller.duration?.inMilliseconds;
-    if (total == null) return;
-    final lift = 1 - _lift / total;
-    if (_controller.value < lift) unawaited(_controller.forward(from: lift));
+    if (!_ticker.isActive) return;
+    final lift = (_total - _lift).toDouble();
+    if (_time.value < lift) _time.value = lift;
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ticker.dispose();
+    _time.dispose();
     super.dispose();
   }
 
@@ -141,7 +165,12 @@ class _AppIntroState extends ConsumerState<AppIntro>
       fit: StackFit.expand,
       children: [
         // Stays in the same place, so the app under it keeps its state.
-        ExcludeSemantics(excluding: !_isDone, child: widget.child),
+        if (_hasChild)
+          ExcludeSemantics(
+            key: const ValueKey('app'),
+            excluding: !_isDone,
+            child: widget.child,
+          ),
         if (!_isDone)
           AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle.light,
@@ -155,12 +184,9 @@ class _AppIntroState extends ConsumerState<AppIntro>
                     size: Size.infinite,
                     painter: IntroPainter(
                       art: widget.art,
-                      progress: _controller,
+                      time: _time,
                       isLong: _isLong,
-                      milliseconds: () =>
-                          _controller.value *
-                          (_isLong ? _long : _short).inMilliseconds,
-                      liftAt: (_isLong ? _long : _short).inMilliseconds - _lift,
+                      liftAt: _total - _lift,
                     ),
                   ),
                 ),
@@ -175,19 +201,23 @@ class _AppIntroState extends ConsumerState<AppIntro>
 class IntroPainter extends CustomPainter {
   IntroPainter({
     required this.art,
-    required Listenable progress,
+    required this.time,
     required this.isLong,
-    required this.milliseconds,
     required this.liftAt,
-  }) : super(repaint: progress);
+  }) : super(repaint: time);
 
   final IntroArt art;
   final bool isLong;
-  final double Function() milliseconds;
+
+  /// Milliseconds since the start.
+  final ValueListenable<double> time;
   final int liftAt;
 
   /// The gold dot of `launch_dot.xml`, from which the intro goes on.
   static const launchDot = 18.0;
+
+  /// The times of the long intro below are written for a faster one.
+  static const _pace = 0.8;
 
   _Sheet? _sheet;
 
@@ -202,7 +232,7 @@ class IntroPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = milliseconds();
+    var t = time.value;
     final lift =
         _part(t, liftAt.toDouble(), liftAt + 480, Curves.easeInOutCubic);
     if (lift >= 1) return;
@@ -238,6 +268,7 @@ class IntroPainter extends CustomPainter {
     final fade = 1 - _part(lift, 0.35, 0.8);
 
     if (isLong) {
+      t *= _pace;
       _paintSheet(canvas, size, logo, t);
       _paintLogo(canvas, logo, _part(t, 1080, 1350, Curves.easeOut) * fade, 1);
       _paintName(canvas, size, logo, _part(t, 1230, 1680), fade);

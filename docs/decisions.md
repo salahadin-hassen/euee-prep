@@ -1213,6 +1213,6 @@ Status: implemented and tested locally. Three listed papers are not published ye
 
 # Decision 054 (NEW)
 
-The app opens with an intro of its own (`AppIntro`): one right answer on a bubble sheet spreads into the ibex, and the navy lifts to become the header. It takes 2.4 seconds until a stream is chosen, and 0.9 at every start after that. The app loads under it, a tap skips it, and reduced motion leaves it out. The Android launch screen already shows the first answer, a gold dot on navy, and the intro goes on from it.
+The app opens with an intro of its own (`AppIntro`): one right answer on a bubble sheet spreads into the ibex, and the navy lifts to become the header. It takes 2.9 seconds until a stream is chosen, and 0.9 at every start after that. A slow frame holds it instead of skipping a part, and in the long one the app is built only once the logo stands. The app loads under it, a tap skips it, and reduced motion leaves it out. The Android launch screen already shows the first answer, a gold dot on navy, and the intro goes on from it.
 
 Status: implemented and tested locally.
