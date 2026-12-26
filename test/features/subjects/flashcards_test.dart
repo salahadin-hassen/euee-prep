@@ -296,6 +296,6 @@ void main() {
         );
       }
     }
-    expect(units, greaterThanOrEqualTo(24));
+    expect(units, greaterThanOrEqualTo(46));
   });
 }

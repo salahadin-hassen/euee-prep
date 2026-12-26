@@ -3,32 +3,38 @@
   {
    "unit": 1,
    "title": "Chemical Reactions and Stoichiometry",
-   "asked": 21
+   "asked": 21,
+   "card_count": 22
   },
   {
    "unit": 2,
    "title": "Solutions",
-   "asked": 12
+   "asked": 12,
+   "card_count": 20
   },
   {
    "unit": 3,
    "title": "Important Inorganic Compounds",
-   "asked": 20
+   "asked": 20,
+   "card_count": 27
   },
   {
    "unit": 4,
    "title": "Energy Changes and Electrochemistry",
-   "asked": 18
+   "asked": 18,
+   "card_count": 22
   },
   {
    "unit": 5,
    "title": "Metals and Nonmetals",
-   "asked": 10
+   "asked": 10,
+   "card_count": 19
   },
   {
    "unit": 6,
    "title": "Hydrocarbons and Their Natural Sources",
-   "asked": 22
+   "asked": 22,
+   "card_count": 27
   }
  ]
 }

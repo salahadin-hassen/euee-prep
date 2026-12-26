@@ -3,27 +3,32 @@
   {
    "unit": 1,
    "title": "Chemistry and Its Importance",
-   "asked": 1
+   "asked": 1,
+   "card_count": 7
   },
   {
    "unit": 2,
    "title": "Measurements and Scientific Methods",
-   "asked": 8
+   "asked": 8,
+   "card_count": 18
   },
   {
    "unit": 3,
    "title": "Structure of the Atom",
-   "asked": 16
+   "asked": 16,
+   "card_count": 17
   },
   {
    "unit": 4,
    "title": "Periodic Classification of Elements",
-   "asked": 7
+   "asked": 7,
+   "card_count": 10
   },
   {
    "unit": 5,
    "title": "Chemical Bonding",
-   "asked": 18
+   "asked": 18,
+   "card_count": 22
   }
  ]
 }
