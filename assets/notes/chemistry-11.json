@@ -2,27 +2,33 @@
  "units": [
   {
    "unit": 1,
-   "title": "Atomic Structure and Periodic Properties of the Elements"
+   "title": "Atomic Structure and Periodic Properties of the Elements",
+   "asked": 24
   },
   {
    "unit": 2,
-   "title": "Chemical Bonding"
+   "title": "Chemical Bonding",
+   "asked": 28
   },
   {
    "unit": 3,
-   "title": "Physical States of Matter"
+   "title": "Physical States of Matter",
+   "asked": 26
   },
   {
    "unit": 4,
-   "title": "Chemical Kinetics"
+   "title": "Chemical Kinetics",
+   "asked": 18
   },
   {
    "unit": 5,
-   "title": "Chemical Equilibrium"
+   "title": "Chemical Equilibrium",
+   "asked": 16
   },
   {
    "unit": 6,
-   "title": "Some Important Oxygen-Containing Organic Compounds"
+   "title": "Some Important Oxygen-Containing Organic Compounds",
+   "asked": 15
   }
  ]
 }

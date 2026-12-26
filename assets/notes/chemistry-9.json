@@ -2,23 +2,28 @@
  "units": [
   {
    "unit": 1,
-   "title": "Chemistry and Its Importance"
+   "title": "Chemistry and Its Importance",
+   "asked": 1
   },
   {
    "unit": 2,
-   "title": "Measurements and Scientific Methods"
+   "title": "Measurements and Scientific Methods",
+   "asked": 8
   },
   {
    "unit": 3,
-   "title": "Structure of the Atom"
+   "title": "Structure of the Atom",
+   "asked": 16
   },
   {
    "unit": 4,
-   "title": "Periodic Classification of Elements"
+   "title": "Periodic Classification of Elements",
+   "asked": 7
   },
   {
    "unit": 5,
-   "title": "Chemical Bonding"
+   "title": "Chemical Bonding",
+   "asked": 18
   }
  ]
 }
