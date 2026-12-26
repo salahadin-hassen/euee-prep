@@ -1176,7 +1176,7 @@ class _PaperStartSheet extends StatelessWidget {
                         : Icons.edit_outlined,
                   ),
                   title: paper.isStarted ? 'Start again' : 'Start practice',
-                  subtitle: 'The answer and explanation after each question',
+                  subtitle: 'Check each answer, open the explanation if you want',
                   onTap: () => onChoose(
                     paper.isStarted
                         ? _StartChoice.startAgain
