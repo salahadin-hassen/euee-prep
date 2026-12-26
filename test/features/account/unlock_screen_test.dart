@@ -211,6 +211,37 @@ void main() {
     expect(find.text('Every paper and note is unlocked'), findsNothing);
   });
 
+  testWidgets('a CBE receipt link is sent as pasted, capitals and all',
+      (tester) async {
+    tall(tester);
+    await tester.pumpWidget(screen(
+        offer: const ProductOffer(
+      productId: 'all_papers_lifetime',
+      title: 'All papers',
+      available: true,
+      priceMinor: 1000,
+      currency: 'TST',
+      paymentMethods: [
+        PaymentMethod(
+            id: 'cbe',
+            displayName: 'CBE',
+            accountName: 'Test Account',
+            accountNumber: '0000000000000'),
+      ],
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('unlock-start')));
+    await tester.pumpAndSettle();
+    const link = 'https://mbreciept.cbe.com.et/v2-aBcDeFgHiJkLmNoP';
+    await tester.enterText(find.byKey(const Key('unlock-reference')), link);
+    await tester.enterText(find.byKey(const Key('unlock-amount')), '10');
+    final submit = find.byKey(const Key('unlock-submit'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(purchases.reports.single.transactionReference, link);
+  });
+
   testWidgets('cancelling an order asks first', (tester) async {
     tall(tester);
     await tester.pumpWidget(screen());

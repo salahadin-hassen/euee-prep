@@ -66,6 +66,7 @@ jobs:
         run: |
           grep -q 'all database access checks passed' ../db-test.log
           grep -q 'all content source checks passed' ../db-test.log
+          grep -q 'all payment checker checks passed' ../db-test.log
           grep -q 'all privilege checks passed' ../db-test.log
           grep -q 'all concurrency checks passed' ../db-test.log
           ! grep -E 'ERROR|not ok' ../db-test.log

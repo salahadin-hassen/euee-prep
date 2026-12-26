@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Database access tests: builds a throwaway local PostgreSQL, applies every
 # migration in ../migrations on top of supabase-shim.sql, then runs
-# access.sql, content_source.sql and privileges.sql. Touches no real Supabase project and leaves nothing behind.
+# access.sql, content_source.sql, payment_checker.sql and privileges.sql. Touches no real Supabase project and leaves nothing behind.
 #
 #   bash content-studio/supabase/tests/run.sh
 #
@@ -35,7 +35,7 @@ for f in "$MIGRATIONS"/*.sql; do
 done
 echo "applied $count migrations"
 
-for t in access.sql content_source.sql privileges.sql; do
+for t in access.sql content_source.sql payment_checker.sql privileges.sql; do
   "${PSQL[@]}" -d studio -f "$HERE/$t" 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /passed/p; /ERROR/p'
 done
 

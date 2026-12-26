@@ -7,14 +7,16 @@
  *     sends only an idempotency key to create an order.
  *   - The student reports a transfer (method, reference, amount, date, payer
  *     name). That moves the order to "submitted" and grants nothing.
- *   - Only a signed-in administrator, after checking the real account
- *     statement, approves an order (approve_payment, checked in the database).
- *     No endpoint here can approve.
+ *   - An order is approved by a signed-in administrator who found the money in
+ *     the real account, or by the payment checker from the bank's own receipt
+ *     (docs/payment-checker.md). Both are decided in the database. No endpoint
+ *     here can approve.
  *   - Every POST refuses on read-only (preview) deployments.
  */
 
 import { bearerToken, LIFETIME_PRODUCT_ID, type VerifiedUser } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
+import { referenceFromInput } from "./payment-checker/receipts.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -230,7 +232,7 @@ const SUBMIT_ERRORS: Record<string, [number, string]> = {
 
 /**
  * POST /api/purchases/{id}/submit: the student reports their transfer. The
- * order becomes "submitted"; an administrator checks it. Never grants access.
+ * order becomes "submitted" and is checked. Never grants access.
  * Asks for no passwords, PINs or codes, and accepts none.
  */
 export async function handleSubmitPayment(
@@ -253,7 +255,7 @@ export async function handleSubmitPayment(
   const paidAt = b.paid_at;
   const payer = b.payer_name;
   if (typeof method !== "string" || !METHOD.test(method)) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_method[1] } };
-  if (typeof reference !== "string" || reference.length > 60) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_reference[1] } };
+  if (typeof reference !== "string" || reference.length > 200) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_reference[1] } };
   if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_amount[1] } };
   if (typeof paidAt !== "string" || Number.isNaN(Date.parse(paidAt))) return { status: 400, body: { error: SUBMIT_ERRORS.invalid_date[1] } };
   if (payer !== undefined && payer !== null && (typeof payer !== "string" || payer.length > 80)) {
@@ -263,7 +265,7 @@ export async function handleSubmitPayment(
 
   const result = await deps.submitPayment(user.id, orderId, {
     method,
-    transactionReference: reference,
+    transactionReference: referenceFromInput(method, reference),
     declaredAmountMinor: amount,
     paidAt: new Date(paidAt).toISOString(),
     payerName: typeof payer === "string" && payer.trim() ? payer.trim() : null,
