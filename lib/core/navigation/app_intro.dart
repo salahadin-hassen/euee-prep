@@ -70,15 +70,24 @@ class IntroArt {
   }
 }
 
-/// Covers [child] while it loads: a sheet of answer bubbles on which one right
-/// answer spreads into the ibex. Then the navy lifts and becomes the header.
+/// Covers [child] while it loads: a sheet of answer bubbles that fill in
+/// from the middle and become the ibex. Then the app comes in from the side.
 ///
-/// After the first time only the logo and the lift are shown. A tap skips it,
+/// After the first time only the logo and that entrance are shown. A tap skips it,
 /// and phones set to reduce motion never see it.
 class AppIntro extends ConsumerStatefulWidget {
-  const AppIntro({super.key, required this.art, required this.child});
+  const AppIntro({
+    super.key,
+    required this.art,
+    required this.child,
+    this.content,
+  });
 
   final IntroArt art;
+
+  /// What [child] shows first. The app comes in once this is loaded, or could
+  /// not be, so that nothing changes on it as it moves.
+  final ProviderListenable<AsyncValue<void>>? content;
   final Widget child;
 
   @override
@@ -87,15 +96,15 @@ class AppIntro extends ConsumerStatefulWidget {
 
 class _AppIntroState extends ConsumerState<AppIntro>
     with SingleTickerProviderStateMixin {
-  static const _long = 2900;
-  static const _short = 900;
+  static const _long = 2170 + _enter;
+  static const _short = 420 + _enter;
 
-  /// How long the lift takes, at the end of either.
-  static const _lift = 480;
+  /// How long the app takes to come in, at the end of either.
+  static const _enter = 600;
 
   /// The long intro has drawn everything by now and holds still, so the work of
   /// building the app under it does not show.
-  static const _drawn = 2120;
+  static const _drawn = 1870;
 
   /// The most that one frame moves the intro on. A slow frame, common while an
   /// app starts, then holds it for a moment instead of skipping a part of it.
@@ -104,11 +113,18 @@ class _AppIntroState extends ConsumerState<AppIntro>
   late final Ticker _ticker = createTicker(_tick);
   final _time = ValueNotifier<double>(0);
   Duration _last = Duration.zero;
+  /// It waits this long for the content, then comes in without it.
+  static const _patience = Duration(seconds: 2);
+  Duration? _waitingSince;
+  ProviderSubscription<AsyncValue<void>>? _content;
+
   bool _isLong = false;
   bool _hasChild = false;
+  bool _isEntering = false;
   bool _isDone = false;
 
   int get _total => _isLong ? _long : _short;
+  int get _enterAt => _total - _enter;
 
   @override
   void initState() {
@@ -128,18 +144,37 @@ class _AppIntroState extends ConsumerState<AppIntro>
       setState(() => _isDone = _hasChild = true);
       return;
     }
-    setState(() {
-      _isLong = isLong;
-      _hasChild = !isLong;
-    });
+    setState(() => _isLong = isLong);
+    if (!isLong) _addChild();
     unawaited(_ticker.start());
+  }
+
+  void _addChild() {
+    if (_hasChild) return;
+    if (widget.content case final content?) {
+      _content = ref.listenManual(content, (_, __) {});
+    }
+    setState(() => _hasChild = true);
+  }
+
+  bool _isWaiting(Duration now) {
+    if (!(_content?.read().isLoading ?? false)) return false;
+    return now - (_waitingSince ??= now) < _patience;
   }
 
   void _tick(Duration elapsed) {
     final step = (elapsed - _last).inMicroseconds / 1000;
     _last = elapsed;
-    _time.value += min(step, _maxStep);
-    if (!_hasChild && _time.value >= _drawn) setState(() => _hasChild = true);
+    var time = _time.value + min(step, _maxStep);
+    if (time >= (_isLong ? _drawn : 0)) _addChild();
+    if (!_isEntering && time >= _enterAt) {
+      if (_isWaiting(elapsed)) {
+        time = _enterAt.toDouble();
+      } else {
+        setState(() => _isEntering = true);
+      }
+    }
+    _time.value = time;
     if (_time.value >= _total) {
       _ticker.stop();
       setState(() => _isDone = true);
@@ -148,12 +183,12 @@ class _AppIntroState extends ConsumerState<AppIntro>
 
   void _skip() {
     if (!_ticker.isActive) return;
-    final lift = (_total - _lift).toDouble();
-    if (_time.value < lift) _time.value = lift;
+    if (_time.value < _enterAt) _time.value = _enterAt.toDouble();
   }
 
   @override
   void dispose() {
+    _content?.close();
     _ticker.dispose();
     _time.dispose();
     super.dispose();
@@ -161,39 +196,101 @@ class _AppIntroState extends ConsumerState<AppIntro>
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // Stays in the same place, so the app under it keeps its state.
-        if (_hasChild)
-          ExcludeSemantics(
-            key: const ValueKey('app'),
-            excluding: !_isDone,
-            child: widget.child,
-          ),
-        if (!_isDone)
-          AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.light,
-            child: Semantics(
-              label: 'EUEE Prep',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _skip,
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: IntroPainter(
-                      art: widget.art,
-                      time: _time,
-                      isLong: _isLong,
-                      liftAt: _total - _lift,
-                    ),
-                  ),
-                ),
+    final intro = AnnotatedRegion<SystemUiOverlayStyle>(
+      key: const ValueKey('intro'),
+      value: SystemUiOverlayStyle.light,
+      child: Semantics(
+        label: 'EUEE Prep',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _skip,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: IntroPainter(
+                art: widget.art,
+                time: _time,
+                isLong: _isLong,
+                enterAt: _enterAt,
               ),
             ),
           ),
+        ),
+      ),
+    );
+    // The key keeps the app's state as it moves from under the intro to the
+    // top. It waits under it, drawn already, so that it comes in smoothly.
+    final app = IgnorePointer(
+      key: const ValueKey('app'),
+      ignoring: !_isDone,
+      child: ExcludeSemantics(
+        excluding: !_isDone,
+        child: _Entrance(
+          time: _time,
+          enterAt: _enterAt,
+          isMoving: _isEntering && !_isDone,
+          child: widget.child,
+        ),
+      ),
+    );
+    final isOnTop = _isEntering || _isDone;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_hasChild && !isOnTop) app,
+        if (!_isDone) intro,
+        if (isOnTop) app,
       ],
+    );
+  }
+}
+
+/// Fast off the edge, then a long, soft stop.
+double _entered(double time, int enterAt) => Curves.fastEaseInToSlowEaseOut
+    .transform(((time - enterAt) / _AppIntroState._enter).clamp(0, 1));
+
+/// Brings the app in from the right, as a page over the intro.
+class _Entrance extends StatelessWidget {
+  const _Entrance({
+    required this.time,
+    required this.enterAt,
+    required this.isMoving,
+    required this.child,
+  });
+
+  final ValueListenable<double> time;
+  final int enterAt;
+  final bool isMoving;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final pixels = MediaQuery.devicePixelRatioOf(context);
+    return AnimatedBuilder(
+      animation: time,
+      // Moved as one picture, not drawn again for every frame.
+      child: RepaintBoundary(child: child),
+      builder: (context, page) {
+        final left = isMoving ? 1 - _entered(time.value, enterAt) : 0.0;
+        // The same widgets at rest too, so the app keeps its state.
+        return Transform.translate(
+          // On whole pixels, or the pale page shows as a line beside its header.
+          offset: Offset((width * left * pixels).round() / pixels, 0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              boxShadow: [
+                if (left > 0)
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28 * min(1, left * 4)),
+                    blurRadius: 32,
+                  ),
+              ],
+            ),
+            child: page,
+          ),
+        );
+      },
     );
   }
 }
@@ -203,7 +300,7 @@ class IntroPainter extends CustomPainter {
     required this.art,
     required this.time,
     required this.isLong,
-    required this.liftAt,
+    required this.enterAt,
   }) : super(repaint: time);
 
   final IntroArt art;
@@ -211,13 +308,12 @@ class IntroPainter extends CustomPainter {
 
   /// Milliseconds since the start.
   final ValueListenable<double> time;
-  final int liftAt;
+  final int enterAt;
 
-  /// The gold dot of `launch_dot.xml`, from which the intro goes on.
-  static const launchDot = 18.0;
-
-  /// The times of the long intro below are written for a faster one.
+  /// The times of the long intro below are written for a faster one, and it
+  /// starts a little way in: the sheet is there on the first frame.
   static const _pace = 0.8;
+  static const _from = 200;
 
   _Sheet? _sheet;
 
@@ -233,27 +329,14 @@ class IntroPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     var t = time.value;
-    final lift =
-        _part(t, liftAt.toDouble(), liftAt + 480, Curves.easeInOutCubic);
-    if (lift >= 1) return;
+    final entered = _entered(t, enterAt);
+    if (entered >= 1) return;
 
-    // The navy rises like a sheet being lifted, a little ahead of the logo.
-    final bottom = size.height * (1 - lift);
-    final corner = Radius.circular(36 * min(1, lift * 6));
+    // The app passes in front, so what is behind it moves the same way, less.
     canvas
       ..save()
-      ..clipRRect(
-        RRect.fromLTRBAndCorners(
-          0,
-          -1,
-          size.width,
-          bottom,
-          bottomLeft: corner,
-          bottomRight: corner,
-        ),
-      )
       ..drawPaint(Paint()..color = AppColors.colorPrimary)
-      ..translate(0, -size.height * 0.42 * lift);
+      ..translate(-size.width * 0.3 * entered, 0);
 
     final width = min(size.shortestSide * 0.56, 260.0);
     final height = width * art.logo.height / art.logo.width;
@@ -265,23 +348,15 @@ class IntroPainter extends CustomPainter {
       width: width,
       height: height,
     );
-    final fade = 1 - _part(lift, 0.35, 0.8);
+    final fade = 1 - _part(entered, 0.1, 0.8);
 
     if (isLong) {
-      t *= _pace;
+      t = _from + t * _pace;
       _paintSheet(canvas, size, logo, t);
       _paintLogo(canvas, logo, _part(t, 1080, 1350, Curves.easeOut) * fade, 1);
       _paintName(canvas, size, logo, _part(t, 1230, 1680), fade);
     } else {
       final arrival = _part(t, 0, 320, Curves.easeOutCubic);
-      if (arrival < 1) {
-        canvas.drawCircle(
-          size.center(Offset.zero),
-          launchDot / 2 * (1 + 2 * arrival),
-          Paint()
-            ..color = AppColors.colorAccent.withValues(alpha: 1 - arrival),
-        );
-      }
       _paintLogo(canvas, logo, arrival * fade, 0.94 + 0.06 * arrival);
       _paintName(canvas, size, logo, _part(t, 40, 400), fade);
     }
@@ -372,10 +447,9 @@ class IntroPainter extends CustomPainter {
 
     for (var i = 0; i < sheet.length; i++) {
       final distance = sheet.distance[i];
-      // The wave leaves the first answer at 260 ms and slows as it spreads.
-      final reached = 260 + 720 * pow(distance, 0.8);
+      // The wave leaves its start at 200 ms and slows as it spreads.
+      final reached = 200 + 780 * pow(distance, 0.8);
       final color = sheet.colors[i];
-      final isFirst = i == sheet.first;
       final appear = _part(t, 140 * distance, 140 * distance + 140);
       final passed = _part(t, reached.toDouble(), reached + 240);
       if (color == null) {
@@ -392,9 +466,8 @@ class IntroPainter extends CustomPainter {
         }
         continue;
       }
-      final fill = isFirst
-          ? 1.0
-          : _part(t, reached.toDouble(), reached + 280, Curves.easeOutBack);
+      final fill =
+          _part(t, reached.toDouble(), reached + 280, Curves.easeOutBack);
       if (fill < 1) {
         put(
           i,
@@ -406,17 +479,10 @@ class IntroPainter extends CustomPainter {
       if (fill > 0) {
         // The bubbles swell until they touch, and the drawn logo takes over.
         final join = _part(t, 970, 1260, Curves.easeInOut);
-        // The first one is already there, on Android's launch screen, larger.
-        final beat = isFirst
-            ? (launchDot / sheet.cell * 16 / 15 - 0.74) *
-                (1 + 0.35 * sin(pi * _part(t, 0, 260))) *
-                (1 - _part(t, 260, 520, Curves.easeInOut))
-            : 0.0;
         put(
           i,
-          (0.74 + 0.5 * join + beat) * fill,
-          (isFirst && t < 970 ? AppColors.colorAccent : color)
-              .withValues(alpha: leave),
+          (0.74 + 0.5 * join) * fill,
+          color.withValues(alpha: leave),
           filled: true,
         );
       }
@@ -441,7 +507,7 @@ class IntroPainter extends CustomPainter {
 class _Sheet {
   static double cellOf(double logoWidth) => logoWidth / 25;
 
-  /// The first answer is this far under the middle of the logo, on its neck.
+  /// The wave starts this far under the middle of the logo, on its neck.
   static const firstRow = 3;
 
   factory _Sheet(IntroArt art, Size size, Rect logo) {
@@ -450,8 +516,6 @@ class _Sheet {
     final start = logo.center + Offset(0, firstRow * cell);
     final x = <double>[], y = <double>[], distance = <double>[];
     final colors = <Color?>[];
-    var first = 0;
-    var nearest = double.infinity;
     final columns = (reach / cell).ceil();
     for (var row = -columns; row <= columns; row++) {
       for (var column = -columns; column <= columns; column++) {
@@ -463,17 +527,13 @@ class _Sheet {
           (at.dx - logo.left) / logo.width,
           (at.dy - logo.top) / logo.height,
         );
-        if (color != null && d < nearest) {
-          nearest = d;
-          first = x.length;
-        }
         x.add(at.dx);
         y.add(at.dy);
         distance.add(d / reach);
         colors.add(color);
       }
     }
-    return _Sheet._(cell, x, y, distance, colors, first);
+    return _Sheet._(cell, x, y, distance, colors);
   }
 
   _Sheet._(
@@ -482,7 +542,6 @@ class _Sheet {
     this.y,
     this.distance,
     this.colors,
-    this.first,
   )   : transforms = Float32List(x.length * 8),
         sources = Float32List(x.length * 8),
         tints = Int32List(x.length * 2);
@@ -491,10 +550,9 @@ class _Sheet {
   final List<double> x;
   final List<double> y;
 
-  /// From the first answer, 1 at the edge of the sheet.
+  /// From the start of the wave, 1 at the edge of the sheet.
   final List<double> distance;
   final List<Color?> colors;
-  final int first;
 
   final Float32List transforms;
   final Float32List sources;

@@ -40,7 +40,11 @@ class EueePrepApp extends StatelessWidget {
       theme: buildAppTheme(),
       home: switch (intro) {
         null => const _AppHome(),
-        final art => AppIntro(art: art, child: const _AppHome()),
+        final art => AppIntro(
+            art: art,
+            content: _firstScreenProvider,
+            child: const _AppHome(),
+          ),
       },
     );
   }
@@ -62,6 +66,18 @@ final _seedStreamsProvider = FutureProvider<void>((ref) async {
     streamRepo,
     ref.read(subjectRepositoryProvider),
   );
+});
+
+/// Loaded once the first screen has all it shows.
+final _firstScreenProvider = FutureProvider.autoDispose<void>((ref) async {
+  await ref.watch(_seedStreamsProvider.future);
+  final streamId = await ref.watch(preferredStreamIdProvider.future);
+  if (streamId == null) return;
+  await (
+    ref.watch(studyOverviewProvider(streamId).future),
+    ref.watch(examDraftProvider.future),
+    ref.watch(streamAccessProvider(streamId).future),
+  ).wait;
 });
 
 /// Onboarding until a Preferred Stream is chosen, then the tabs.
