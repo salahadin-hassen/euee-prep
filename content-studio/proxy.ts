@@ -33,10 +33,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
-  const isProtected =
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/reviewer") ||
-    pathname.startsWith("/projects");
+  const isProtected = pathname === "/papers" || pathname.startsWith("/papers/");
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone();
@@ -47,7 +44,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (user && pathname === "/login") {
-    return redirectKeepingSession(new URL("/projects", request.url), response);
+    return redirectKeepingSession(new URL("/papers", request.url), response);
   }
 
   return response;

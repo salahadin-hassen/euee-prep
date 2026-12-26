@@ -16,7 +16,7 @@ import { buildContentPack, createPackZip, packZipFilename, type ExportProject, t
 import { computeChecksum } from "../checksum.ts";
 import { FIRST_PACK_VERSION, nextPackVersion, packContentFingerprint } from "../pack-versioning.ts";
 import type { SourceSnapshot } from "../content-source/snapshot.ts";
-import { loadSourcePaper, type SourcePaper } from "../content-source/paper.ts";
+import { loadSourcePaper, type SourcePaper, type SourceQuestion } from "../content-source/paper.ts";
 import { sha256Hex } from "../content-source/snapshot.ts";
 import { checkSourcePaper, type QualityReport } from "./quality.ts";
 import { distributionEligibility, type Eligibility } from "./rights.ts";
@@ -72,7 +72,7 @@ export interface BuiltPaper {
 }
 
 /** The exporter's rows for a source paper, in file order (as tools/pack.ts did for the live packs). */
-export function sourceRows(paper: SourcePaper): { project: ExportProject; questions: ExportQuestion[]; images: Map<string, string> } {
+export function sourceRows(paper: { key: string; catalog: Pick<SourcePaper["catalog"], "title" | "year" | "subject_title" | "stream">; questions: SourceQuestion[]; round?: number }): { project: ExportProject; questions: ExportQuestion[]; images: Map<string, string> } {
   const images = new Map<string, string>();
   const questions: ExportQuestion[] = paper.questions.map((q, i) => {
     const id = `q${i + 1}`;
@@ -101,6 +101,7 @@ export function sourceRows(paper: SourcePaper): { project: ExportProject; questi
     subject: paper.catalog.subject_title,
     stream: paper.catalog.stream,
     status: "approved",
+    exam_round: paper.round ?? 1,
   };
   return { project, questions, images };
 }

@@ -21,16 +21,16 @@ export default async function Students({ searchParams }: { searchParams: Promise
       <section>
         <Tabs path="/students" views={VIEWS} query={query} />
         {rows.length === 0 ? <p className="empty">{query.q ? `Nobody here matches “${query.q}”.` : "Nobody yet."}</p> : (
-          <table className="stack">
+          <table className="list">
             <thead><tr><th>Email</th><th>Phone</th><th>Joined</th><th>Last signed in</th><th>Access</th></tr></thead>
             <tbody>
               {rows.map((s) => (
                 <tr key={s.user_id} className="link">
-                  <td className="wide"><Link className="cover" href={`/students/${s.user_id}`}>{s.email}</Link></td>
-                  <td className="num">{s.phone}</td>
-                  <td className="num" data-label="Joined">{day(s.created_at)}</td>
-                  <td data-label="Last signed in">{ago(s.last_sign_in_at)}</td>
-                  <td>{s.access === "none" ? <span className="tag">None</span> : <span className="tag good">{s.access === "paid" ? "Paid" : "Given free"}</span>}</td>
+                  <td className="main"><Link className="cover" href={`/students/${s.user_id}`}>{s.email}</Link></td>
+                  <td className="num sub">{s.phone}<span className="phone">, joined {day(s.created_at)}</span></td>
+                  <td className="num desk">{day(s.created_at)}</td>
+                  <td className="desk">{ago(s.last_sign_in_at)}</td>
+                  <td className="end">{s.access === "none" ? <span className="tag">None</span> : <span className="tag good">{s.access === "paid" ? "Paid" : "Given free"}</span>}</td>
                 </tr>
               ))}
             </tbody>

@@ -46,13 +46,13 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       <section>
         <h2>Payments</h2>
         {s.orders.length === 0 ? <p className="soft">None.</p> : (
-          <table className="stack">
+          <table className="list">
             <thead><tr><th>Order</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
             <tbody>
               {s.orders.map((o) => (
                 <tr key={o.id} className="link">
-                  <td className="wide"><Link className="cover num" href={`/payments/${o.id}`}>{o.reference}</Link></td>
-                  <td className="num">{money(o.amount_minor)}</td><td className="num">{when(o.submitted_at ?? o.created_at)}</td><td><StatusTag status={o.status} /></td>
+                  <td className="main"><Link className="cover num" href={`/payments/${o.id}`}>{o.reference}</Link></td>
+                  <td className="num desk">{money(o.amount_minor)}</td><td className="num sub"><span className="phone">{money(o.amount_minor)}, </span>{when(o.submitted_at ?? o.created_at)}</td><td className="end"><StatusTag status={o.status} /></td>
                 </tr>
               ))}
             </tbody>

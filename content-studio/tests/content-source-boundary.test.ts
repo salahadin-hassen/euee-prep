@@ -23,7 +23,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const SOURCE = [...walk("app"), ...walk("lib"), ...walk("components")];
-const CREDENTIAL_VARS = ["GITHUB_APP_PRIVATE_KEY", "GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "CONTENT_SOURCE_TOKEN", "CONTENT_SOURCE_LOCAL_PATH"];
+const CREDENTIAL_VARS = ["GITHUB_APP_PRIVATE_KEY", "GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "CONTENT_SOURCE_TOKEN"];
 
 describe("content source boundary", () => {
   it("no client component imports the content source or the import pipeline", () => {
@@ -34,27 +34,20 @@ describe("content source boundary", () => {
 
   it("only server modules and server actions import the content source", () => {
     for (const file of SOURCE.filter((f) => /lib\/content-(source|pipeline)\//.test(read(f)))) {
-      const ok = file.startsWith("lib/") || /^["']use server["'];/m.test(read(file)) || /\/(page|source-panel)\.tsx$/.test(file);
+      const ok = file.startsWith("lib/") || /^["']use server["'];/m.test(read(file)) || /\/page\.tsx$/.test(file);
       assert.ok(ok, `${file} imports the content source but is not a server module`);
       assert.doesNotMatch(read(file), /^["']use client["'];/m);
     }
   });
 
-  it("credentials are read in one place and never as NEXT_PUBLIC_", () => {
+  it("the site holds no credential for the private repository, under any name", () => {
     for (const file of SOURCE) {
       const source = read(file);
       assert.doesNotMatch(source, /NEXT_PUBLIC_[A-Z_]*(GITHUB|CONTENT_SOURCE|TOKEN|PRIVATE_KEY)/, `${file} exposes a credential to the browser`);
-      if (file === "lib/content-source/config.ts") continue;
       for (const name of CREDENTIAL_VARS) {
-        assert.ok(!source.includes(`env.${name}`) && !source.includes(`env["${name}"]`), `${file} reads ${name}; only config.ts may`);
+        assert.ok(!source.includes(`env.${name}`) && !source.includes(`env["${name}"]`), `${file} reads ${name}; the studio does not connect to the repository`);
       }
     }
-  });
-
-  it("the status shown to admins carries no credential", () => {
-    const config = read("lib/content-source/config.ts");
-    const status = config.slice(config.indexOf("export function contentSourceStatus"), config.indexOf("export interface SourceOverrides"));
-    assert.match(status, /return \{ mode, repository: [^}]*, credential \};/);
   });
 
   it("next.config exposes no content source variable", () => {

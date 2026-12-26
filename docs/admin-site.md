@@ -1,6 +1,6 @@
 # The admin site
 
-`admin/` is where the founder runs EUEE Prep: payments, students, content, health, settings and the history of every change (Decision 056). It replaces the studio's payments, notes and operations pages. The studio (`content-studio/`) stays for two things: it is the server the app talks to, and it is where a new paper is imported, reviewed and published.
+`admin/` is where the founder runs EUEE Prep: payments, students, content, health, settings and the history of every change (Decision 056). It replaces the studio's payments, notes and operations pages. The studio (`content-studio/`) stays for two things: it is the server the app talks to, and it is where a paper is read, added or corrected (Decision 058).
 
 Live since 26 December 2026 at https://euee-prep-admin.vercel.app (Vercel project `euee-prep-admin`), with every migration up to `20261229000000_studio_fixes.sql` applied.
 

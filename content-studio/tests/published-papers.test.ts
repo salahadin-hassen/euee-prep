@@ -23,15 +23,10 @@ const routeSource = readFileSync(
   resolve(process.cwd(), "app/api/published-papers/route.ts"),
   "utf8",
 );
-// The action checks the role; lib/publish-pack.ts does the upload and upsert.
+// The action checks the role; lib/publish-pack.ts does the upload.
 const publishActionSource =
-  readFileSync(resolve(process.cwd(), "app/(studio)/projects/[id]/_actions/publish.ts"), "utf8") +
+  readFileSync(resolve(process.cwd(), "app/(studio)/papers/actions.ts"), "utf8") +
   readFileSync(resolve(process.cwd(), "lib/publish-pack.ts"), "utf8");
-const pageSource = readFileSync(
-  resolve(process.cwd(), "app/(studio)/projects/[id]/page.tsx"),
-  "utf8",
-);
-
 const samplePack = buildContentPack(sampleProject, sampleQuestions, SAMPLE_GENERATED_AT);
 
 describe("published paper catalog row", () => {
@@ -178,15 +173,7 @@ describe("published papers transport contract", () => {
   });
 
   it("publishing checks for an administrator before it reads or writes a paper", () => {
-    const check = publishActionSource.indexOf('requireAdmin(supabase, "publish")');
-    assert.ok(check > 0 && check < publishActionSource.indexOf("return publishApprovedProject("));
-  });
-
-  it("exposes publishing in the approved-paper admin UI", () => {
-    assert.match(pageSource, /PublishButton/);
-    assert.ok(
-      pageSource.includes('typed.status === "approved"') && pageSource.includes("PublishButton"),
-      "publish button must only appear for approved papers",
-    );
+    const check = publishActionSource.indexOf('requireAdmin(supabase, "publish a paper")');
+    assert.ok(check > 0 && check < publishActionSource.indexOf("await publishPaper("));
   });
 });

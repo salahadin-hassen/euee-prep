@@ -21,17 +21,18 @@ export default async function Content() {
       {years.map((year) => (
         <section key={year}>
           <h2>{year} E.C.</h2>
-          <table className="stack even">
+          <table className="list even">
             <thead><tr><th>Paper</th><th>Questions</th><th>Downloads, 30 days</th><th>Published</th><th></th></tr></thead>
             <tbody>
               {papers.filter((p) => p.year === year).map((p) => (
                 <tr key={p.id}>
-                  <td className="wide">{p.subject} <span className="soft">{p.stream === "natural_science" ? "Natural" : "Social"}</span> {p.free && <span className="tag good">Free</span>} {p.hidden && <span className="tag bad">Hidden</span>}</td>
-                  <td className="num" data-label="Questions">{p.questions}</td>
-                  <td className="num" data-label="Downloads, 30 days">{p.downloads_30d}</td>
-                  <td className="num wide">{day(p.published_at)}, version {p.version}</td>
-                  <td className="wide">
-                    <details className="more"><summary>Change</summary>
+                  <td className="main">{p.subject} <span className="soft">{p.stream === "natural_science" ? "Natural" : "Social"}</span> {p.free && <span className="tag good">Free</span>} {p.hidden && <span className="tag bad">Hidden</span>}</td>
+                  <td className="num desk">{p.questions}</td>
+                  <td className="num desk">{p.downloads_30d}</td>
+                  <td className="num desk">{day(p.published_at)}, version {p.version}</td>
+                  <td className="fold">
+                    <details className="more"><summary aria-label={`Change ${p.subject} ${p.year}`}>Change</summary>
+                      <p className="phone soft">{count(p.questions, "question")}, {count(p.downloads_30d, "download")} in 30 days. Version {p.version}, {day(p.published_at)}.</p>
                       <ActionForm action={setFree} button={p.free ? "Make it paid" : "Make it free"} tone="plain">
                         <input type="hidden" name="id" value={p.id} /><input type="hidden" name="free" value={p.free ? "no" : "yes"} />
                       </ActionForm>
@@ -47,15 +48,15 @@ export default async function Content() {
       <section>
         <h2>Notes</h2>
         {notes.length === 0 ? <p className="soft">No subject&apos;s full notes are published yet.</p> : (
-          <table className="stack even">
+          <table className="list even">
             <thead><tr><th>Subject</th><th>Units</th><th>Downloads, 30 days</th><th>Published</th><th></th></tr></thead>
             <tbody>
               {notes.map((n) => (
                 <tr key={n.id}>
-                  <td className="wide" style={{ textTransform: "capitalize" }}>{n.subject.replaceAll("-", " ")} {n.hidden && <span className="tag bad">Hidden</span>}</td>
-                  <td className="num" data-label="Units">{n.units}</td><td className="num" data-label="Downloads, 30 days">{n.downloads_30d}</td>
-                  <td className="num wide">{day(n.published_at)}, version {n.version}, {size(n.size_bytes)}</td>
-                  <td className="wide"><details className="more"><summary>Change</summary><Hide item={n} /></details></td>
+                  <td className="main" style={{ textTransform: "capitalize" }}>{n.subject.replaceAll("-", " ")} {n.hidden && <span className="tag bad">Hidden</span>}</td>
+                  <td className="num desk">{n.units}</td><td className="num desk">{n.downloads_30d}</td>
+                  <td className="num desk">{day(n.published_at)}, version {n.version}, {size(n.size_bytes)}</td>
+                  <td className="fold"><details className="more"><summary aria-label={`Change ${n.subject} notes`}>Change</summary><p className="phone soft">{count(n.units, "unit")}, {count(n.downloads_30d, "download")} in 30 days. Version {n.version}, {day(n.published_at)}, {size(n.size_bytes)}.</p><Hide item={n} /></details></td>
                 </tr>
               ))}
             </tbody>

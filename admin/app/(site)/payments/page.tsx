@@ -20,16 +20,16 @@ export default async function Payments({ searchParams }: { searchParams: Promise
       <section>
         <Tabs path="/payments" views={VIEWS} query={query} />
         {rows.length === 0 ? <p className="empty">{query.q ? `Nothing here matches “${query.q}”.` : query.view === "waiting" ? "No payment is waiting." : "None yet."}</p> : (
-          <table className="stack">
+          <table className="list">
             <thead><tr><th>Student</th><th>Amount</th><th>How</th><th>{query.view === "waiting" ? "Reported" : "Date"}</th><th>{query.view === "waiting" ? "Automatic check" : "Status"}</th></tr></thead>
             <tbody>
               {rows.map((o) => (
                 <tr key={o.id} className="link">
-                  <td className="wide"><Link className="cover" href={`/payments/${o.id}`}>{o.email ?? o.reference}</Link><br /><span className="soft small num">{o.reference}</span></td>
-                  <td className="num">{money(o.amount_minor)}</td>
-                  <td>{o.method ? (METHOD[o.method] ?? o.method) : "–"}</td>
-                  <td className="num">{when(o.decided_at ?? o.submitted_at ?? o.created_at)}</td>
-                  <td className="wide">{query.view === "waiting" ? checkSummary(o.check) : <StatusTag status={o.status} />}{query.view === "all" && isWaiting(o) && ` ${checkSummary(o.check)}`}</td>
+                  <td className="main"><Link className="cover" href={`/payments/${o.id}`}>{o.email ?? o.reference}</Link><span className="soft small num desk"><br />{o.reference}</span></td>
+                  <td className="num end">{money(o.amount_minor)}</td>
+                  <td className="desk">{o.method ? (METHOD[o.method] ?? o.method) : "–"}</td>
+                  <td className="num sub">{o.method && <span className="phone">{METHOD[o.method] ?? o.method}, </span>}{when(o.decided_at ?? o.submitted_at ?? o.created_at)}</td>
+                  <td className="line">{query.view === "waiting" ? checkSummary(o.check) : <StatusTag status={o.status} />}{query.view === "all" && isWaiting(o) && ` ${checkSummary(o.check)}`}</td>
                 </tr>
               ))}
             </tbody>

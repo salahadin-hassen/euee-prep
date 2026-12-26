@@ -3,8 +3,8 @@
  * file and figures, each read through the manifest check.
  *
  * Question identity is the booklet number: `<year>/<folder>#<number>`. The
- * array order of the question file is kept as the import order, exactly as
- * the existing "Import questions" upload does.
+ * array order of the question file is kept as the import order, and an
+ * uploaded paper file (lib/paper-files.ts) is read the same way.
  */
 import { ContentSourceError } from "./errors.ts";
 import { sha256Hex, type CatalogPaper, type PaperProvenance, type SourceSnapshot } from "./snapshot.ts";
@@ -52,13 +52,35 @@ export interface SourcePaper {
 
 const PAPER_KEY = /^[0-9]{4}\/[a-z0-9]+(-[a-z0-9]+)*$/;
 const QUESTION_KEYS = new Set(["number", "prompt", "choices", "correct_choice_index", "explanation", "source_page"]);
-const FIGURE = /^q([0-9]{1,3})\.png$/;
+/** A figure's file name: q07.png belongs to question 7. */
+export const FIGURE = /^q([0-9]{1,3})\.png$/;
 
 export function assertPaperKey(key: string): string {
   if (typeof key !== "string" || !PAPER_KEY.test(key)) {
     throw new ContentSourceError("invalid_request", "A paper is named <year>/<folder>, e.g. 2016/physics.");
   }
   return key;
+}
+
+/** The questions of a paper file, each with the figure that carries its booklet number. */
+export function parseQuestions(list: readonly Record<string, unknown>[], figures: ReadonlyMap<number, SourceFigure>, paperKey: string): SourceQuestion[] {
+  return list.map((q, position) => {
+    const number = typeof q?.number === "number" && Number.isInteger(q.number) ? q.number : -1;
+    const choices = Array.isArray(q?.choices) ? q.choices.map((c: unknown) => (typeof c === "string" ? c : "")) : [];
+    const answer = q?.correct_choice_index;
+    return {
+      sourceKey: `${paperKey}#${number}`,
+      number,
+      position,
+      prompt: typeof q?.prompt === "string" ? q.prompt : "",
+      choices,
+      correctChoiceIndex: typeof answer === "number" && Number.isInteger(answer) ? answer : null,
+      explanation: typeof q?.explanation === "string" ? q.explanation : "",
+      sourcePage: typeof q?.source_page === "number" && Number.isInteger(q.source_page) ? q.source_page : null,
+      figure: figures.get(number) ?? null,
+      extraKeys: q && typeof q === "object" ? Object.keys(q).filter((k) => !QUESTION_KEYS.has(k)) : [],
+    };
+  });
 }
 
 export async function loadSourcePaper(snapshot: SourceSnapshot, paperKey: string): Promise<SourcePaper> {
@@ -98,23 +120,7 @@ export async function loadSourcePaper(snapshot: SourceSnapshot, paperKey: string
     });
   }
 
-  const questions: SourceQuestion[] = list.map((q: Record<string, unknown>, position: number) => {
-    const number = typeof q?.number === "number" && Number.isInteger(q.number) ? q.number : -1;
-    const choices = Array.isArray(q?.choices) ? q.choices.map((c: unknown) => (typeof c === "string" ? c : "")) : [];
-    const answer = q?.correct_choice_index;
-    return {
-      sourceKey: `${paperKey}#${number}`,
-      number,
-      position,
-      prompt: typeof q?.prompt === "string" ? q.prompt : "",
-      choices,
-      correctChoiceIndex: typeof answer === "number" && Number.isInteger(answer) ? answer : null,
-      explanation: typeof q?.explanation === "string" ? q.explanation : "",
-      sourcePage: typeof q?.source_page === "number" && Number.isInteger(q.source_page) ? q.source_page : null,
-      figure: figures.get(number) ?? null,
-      extraKeys: q && typeof q === "object" ? Object.keys(q).filter((k) => !QUESTION_KEYS.has(k)) : [],
-    };
-  });
+  const questions = parseQuestions(list, figures, paperKey);
   const used = new Set(questions.map((q) => q.number));
   const orphanFigures = [...figures.values()].filter((f) => !used.has(f.number));
 
