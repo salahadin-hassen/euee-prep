@@ -2,6 +2,10 @@
 
 Decision 050. Status: implemented and tested locally. The migration is not applied and the server code is not deployed, so no student can download notes yet. The free units work without either.
 
+## Guides
+
+English and SAT follow no textbook, so each has one skill guide instead of a note per grade. It is stored as grade 0 (`SubjectNotes.guide`) and its units are shown as parts. Part 1 is free. The exam guide (`exam-0.json`) is stored the same way, is free as a whole, and needs no download. Its facts carry the month they were checked: **check them again before each exam year.**
+
 ## Where things are
 
 | What | Where |

@@ -60,7 +60,11 @@ void main() {
   });
   tearDown(() => database.close());
 
-  Future<void> open(WidgetTester tester, {required bool hasAccess}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    required bool hasAccess,
+    Map<String, SubjectNotes> guides = const {},
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -77,6 +81,7 @@ void main() {
           ),
           sampleNotesProvider.overrideWith(
             (ref) => {
+              ...guides,
               'chemistry': SubjectNotes({
                 11: [_unit(1, 'Atoms')],
                 12: [
@@ -113,6 +118,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Grades 11 and 12'), findsOneWidget);
+    if (guides.isNotEmpty) return;
     expect(find.text('No notes yet'), findsOneWidget);
     await tester.tap(find.text('Chemistry'));
     await tester.pumpAndSettle();
@@ -174,6 +180,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Grade 12'), findsOneWidget);
   });
+
+  final guides = {
+    'exam': SubjectNotes({
+      SubjectNotes.guide: [_unit(1, 'At a glance'), _unit(2, 'The marks')],
+    }),
+    'english': SubjectNotes({
+      SubjectNotes.guide: [
+        _unit(1, 'Know the paper'),
+        const UnitNote(number: 2, title: 'Tenses'),
+      ],
+    }),
+  };
+
+  testWidgets('a guide has parts, no grades, and part of it is paid',
+      (tester) async {
+    await open(tester, hasAccess: false, guides: guides);
+    expect(find.text('Skill guide'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start with the free part'), findsOneWidget);
+    expect(find.textContaining('Grade'), findsNothing);
+
+    await tester.tap(find.text('Know the paper'));
+    await tester.pumpAndSettle();
+    expect(find.text('English, Part 1'), findsOneWidget);
+    expect(find.text('Next: Part 2'), findsOneWidget);
+  });
+
+  for (final hasAccess in [false, true]) {
+    testWidgets('the exam guide is free for everyone, unlock: $hasAccess',
+        (tester) async {
+      await open(tester, hasAccess: hasAccess, guides: guides);
+      await tester.tap(find.text('Exam guide'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unlock papers and notes'), findsNothing);
+      expect(find.textContaining('Get all'), findsNothing);
+
+      await tester.tap(find.text('At a glance'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next: Part 2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Text of The marks'), findsOneWidget);
+    });
+  }
 
   testWidgets('the text size is kept', (tester) async {
     await open(tester, hasAccess: false);

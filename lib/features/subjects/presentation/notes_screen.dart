@@ -20,7 +20,15 @@ import '../domain/models/subject.dart';
 import '../domain/models/unit_note.dart';
 import 'note_screen.dart';
 
-/// More, Notes: every subject with how many units have a note.
+const _examGuide = Subject(
+  id: 0,
+  streamId: 0,
+  slug: SubjectNotes.examSlug,
+  title: 'Exam guide',
+);
+
+/// More, Notes: the exam guide, then every subject with the grades that have a
+/// note.
 class NotesScreen extends ConsumerWidget {
   const NotesScreen({super.key, required this.overview});
 
@@ -41,9 +49,32 @@ class NotesScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(sampleNotesProvider),
           loading: const CardListSkeleton(),
           data: (notes) {
+            void open(Subject subject) => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SubjectNotesScreen(
+                      subject: subject,
+                      overview: overview,
+                    ),
+                  ),
+                );
             return ListView(
               padding: _padding,
               children: [
+                if (notes.containsKey(SubjectNotes.examSlug)) ...[
+                  AppListCard(
+                    rows: [
+                      AppListRow(
+                        leading: const SubjectIconTile(
+                          slug: SubjectNotes.examSlug,
+                        ),
+                        title: _examGuide.title,
+                        subtitle: 'How the exam works and how to prepare',
+                        onTap: () => open(_examGuide),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMd),
+                ],
                 AppListCard(
                   rows: [
                     for (final subject in overview.subjects)
@@ -51,14 +82,7 @@ class NotesScreen extends ConsumerWidget {
                         subject: subject,
                         grades: notes[subject.slug]?.grades.keys.toList() ??
                             const [],
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => SubjectNotesScreen(
-                              subject: subject,
-                              overview: overview,
-                            ),
-                          ),
-                        ),
+                        onTap: () => open(subject),
                       ),
                   ],
                 ),
@@ -96,6 +120,7 @@ class _SubjectRow extends StatelessWidget {
       title: subject.title,
       subtitle: switch ([...grades]..sort()) {
         [] => 'No notes yet',
+        [SubjectNotes.guide] => 'Skill guide',
         [final grade] => 'Grade $grade',
         [...final most, final last] => 'Grades ${most.join(', ')} and $last',
       },
@@ -105,7 +130,7 @@ class _SubjectRow extends StatelessWidget {
 }
 
 /// The notes of one subject, Grade 12 first: each grade is one note with its
-/// units as chapters.
+/// units as chapters. A guide is one list of parts.
 class SubjectNotesScreen extends ConsumerWidget {
   const SubjectNotesScreen({
     super.key,
@@ -147,17 +172,27 @@ class SubjectNotesScreen extends ConsumerWidget {
             padding: _padding,
             children: [
               if (!hasAccess && notes.hasLocked)
-                const _UnlockCard()
-              else if (hasAccess)
+                _UnlockCard(isGuide: notes.isGuide)
+              // A guide that is all free has nothing to download.
+              else if (hasAccess && (notes.hasLocked || notes.version != null))
                 _DownloadCard(subject: subject, notes: notes, pack: pack),
               for (final grade in notes.grades.keys.toList()
                 ..sort((a, b) => b - a)) ...[
-                SectionTitle(title: 'Grade $grade'),
+                SectionTitle(
+                  title: grade != SubjectNotes.guide
+                      ? 'Grade $grade'
+                      : subject.slug == SubjectNotes.examSlug
+                          ? 'About the exam'
+                          : 'Skill guide',
+                ),
                 AppListCard(
                   rows: [
                     for (final unit in notes.grades[grade]!)
                       AppListRow(
-                        leading: _UnitNumber(unit.number),
+                        leading: _UnitNumber(
+                          unit.number,
+                          isPart: grade == SubjectNotes.guide,
+                        ),
                         title: unit.title,
                         subtitle: !hasAccess && !unit.isLocked ? 'Free' : null,
                         trailing: unit.isLocked
@@ -270,9 +305,12 @@ Future<void> openUnitNote(
 }
 
 class _UnitNumber extends StatelessWidget {
-  const _UnitNumber(this.number);
+  const _UnitNumber(this.number, {required this.isPart});
 
   final int number;
+
+  /// Of a guide, not a textbook unit.
+  final bool isPart;
 
   @override
   Widget build(BuildContext context) {
@@ -280,7 +318,7 @@ class _UnitNumber extends StatelessWidget {
       width: 32,
       child: Text(
         '$number',
-        semanticsLabel: 'Unit $number',
+        semanticsLabel: isPart ? 'Part $number' : 'Unit $number',
         textAlign: TextAlign.center,
         style: AppTypography.typeHeading2
             .copyWith(color: AppColors.colorSecondary),
@@ -290,7 +328,9 @@ class _UnitNumber extends StatelessWidget {
 }
 
 class _UnlockCard extends StatelessWidget {
-  const _UnlockCard();
+  const _UnlockCard({required this.isGuide});
+
+  final bool isGuide;
 
   @override
   Widget build(BuildContext context) {
@@ -298,14 +338,14 @@ class _UnlockCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Start with the free unit',
+          Text(
+            isGuide ? 'Start with the free part' : 'Start with the free unit',
             style: AppTypography.typeHeading3,
           ),
           const SizedBox(height: AppSpacing.spaceXs),
-          const Text(
-            'The other units come with the full unlock: one payment for all '
-            'exam papers and all notes.',
+          Text(
+            'The other ${isGuide ? 'parts' : 'units'} come with the full '
+            'unlock: one payment for all exam papers and all notes.',
             style: AppTypography.typeBody,
           ),
           const SizedBox(height: AppSpacing.spaceMd),

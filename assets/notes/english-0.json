@@ -1,0 +1,250 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Know the English paper",
+   "intro": [
+    {
+     "exam": "Eleven English papers from 2013 to 2018 were counted for this guide. They all ask the same kinds of question, in almost the same amounts. If you know the kinds, no question on the day will look new."
+    },
+    {
+     "text": "English is not a subject to learn by heart. It is a set of skills, and each skill has its own method. This guide teaches one skill in each part. Every example here was written for this guide, so you can still use the real papers as fresh practice."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What is in the paper",
+     "blocks": [
+      {
+       "text": "Since 2016 the paper has **100 questions in 2 hours**. Before that it had about 120. This is the usual share of each kind:"
+      },
+      {
+       "table": [
+        [
+         "Kind of question",
+         "How many in 100",
+         "Part"
+        ],
+        [
+         "Grammar in a sentence",
+         "about 30",
+         "2 to 6"
+        ],
+        [
+         "Conversation",
+         "15 to 20",
+         "8"
+        ],
+        [
+         "Reading passages",
+         "about 18",
+         "9"
+        ],
+        [
+         "Vocabulary",
+         "about 15",
+         "7"
+        ],
+        [
+         "Writing: order, punctuation, spelling, letters",
+         "about 15",
+         "10"
+        ],
+        [
+         "Same meaning",
+         "2 or 3",
+         "6"
+        ]
+       ]
+      },
+      {
+       "text": "**What this tells you:**"
+      },
+      {
+       "bullets": [
+        "**Conversation is the cheapest 20 marks in the exam.** There are few rules, and you can learn them in a week.",
+        "**Reading needs no memory.** The answers are printed on the page. Practice makes you fast.",
+        "**Grammar is the biggest part**, but the same 15 or so points come back every year."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "A plan for 2 hours",
+     "blocks": [
+      {
+       "text": "You have 120 minutes for 100 questions. That is a little more than **1 minute each**. Passages take longer, so the short questions must be quick."
+      },
+      {
+       "table": [
+        [
+         "Work",
+         "Time"
+        ],
+        [
+         "Conversation (20)",
+         "15 min"
+        ],
+        [
+         "Grammar and vocabulary (45)",
+         "35 min"
+        ],
+        [
+         "Writing (15)",
+         "20 min"
+        ],
+        [
+         "Two passages (18 to 20)",
+         "30 min"
+        ],
+        [
+         "Hard ones you marked, then a last check",
+         "20 min"
+        ]
+       ]
+      },
+      {
+       "text": "You don't have to start at question 1. In many papers the passages come first, and slow readers lose half an hour there. Start with what you do best, and keep the passages for a time when you are calm."
+      },
+      {
+       "careful": "If you answer in a different order on a paper test, check that the number on the answer sheet is the number of the question. One slip moves all the answers after it."
+      }
+     ]
+    },
+    {
+     "title": "The method for every gap",
+     "blocks": [
+      {
+       "text": "Most questions are a sentence with a gap. Use these four steps in this order."
+      },
+      {
+       "steps": [
+        "**Read the whole sentence**, also the part after the gap. The signal is often at the end.",
+        "**Find the signal**: a time word, a preposition, a linker, a plural noun.",
+        "**Say your own answer** before you look at the choices.",
+        "**Take out wrong choices.** Two can usually go for grammar. Then decide between the last two by meaning."
+       ]
+      },
+      {
+       "example": "using the signal",
+       "blocks": [
+        {
+         "text": "By the time we reached the bus station, the last bus … . (A) leaves (B) has left (C) had left (D) will leave"
+        },
+        {
+         "steps": [
+          "Signal: \"By the time\" + \"reached\", which is past.",
+          "The bus left before another past action, so we need the past before the past.",
+          "A and D are not past. B connects to now, not to a past moment."
+         ]
+        }
+       ],
+       "answer": "(C) had left"
+      }
+     ]
+    },
+    {
+     "title": "How to choose when two answers look right",
+     "blocks": [
+      {
+       "bullets": [
+        "**Same meaning, so both are wrong.** If two choices mean the same, neither can be the only right answer. Look at the others.",
+        "**Trust the whole sentence.** A choice can be good English and still not fit the meaning.",
+        "**Prefer the plain answer.** In conversation and writing questions, the polite and simple one is usually right.",
+        "**Don't change an answer without a reason.** Change it when you see a signal that you missed, not because you feel unsure."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Six real skills that raise the mark",
+     "blocks": [
+      {
+       "steps": [
+        "Read English for 15 minutes a day: news, a story, a textbook page. This helps with every kind of question.",
+        "Keep a **word notebook**: the word, a short meaning, and your own sentence. Ten new words a day is 300 a month.",
+        "Learn verbs **with** their preposition: rely **on**, consist **of**, apologise **for**.",
+        "After each past paper, write down **why** each wrong answer was wrong.",
+        "Do one passage with a clock every two days.",
+        "Say sentences aloud. After enough practice, wrong grammar begins to sound wrong."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "100 questions in 2 hours: a little more than 1 minute each",
+        "Grammar is about 30 questions, conversation up to 20, reading about 18",
+        "Read past the gap: the signal is often at the end",
+        "Say your own answer first, then look at the choices"
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which part gives many marks for few rules?",
+         "Conversation, with 15 to 20 questions."
+        ],
+        [
+         "What do you look for before you look at the choices?",
+         "The signal: a time word, preposition, linker or noun that decides the grammar."
+        ],
+        [
+         "Two choices have exactly the same meaning. What does this tell you?",
+         "Both are probably wrong, because only one answer can be right."
+        ],
+        [
+         "\"She has taught here … 2012.\" What is the signal, and what is the answer?",
+         "2012 is the point where it started, so \"since\"."
+        ],
+        [
+         "You are slow at reading. Where in the 2 hours should the passages go?",
+         "After the quick questions, with about 30 minutes kept for them."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Tenses: follow the time signal"
+  },
+  {
+   "unit": 3,
+   "title": "Conditionals, wishes and modals"
+  },
+  {
+   "unit": 4,
+   "title": "Passive, reported speech and verb patterns"
+  },
+  {
+   "unit": 5,
+   "title": "Building a correct sentence"
+  },
+  {
+   "unit": 6,
+   "title": "Joining ideas and saying it another way"
+  },
+  {
+   "unit": 7,
+   "title": "Vocabulary"
+  },
+  {
+   "unit": 8,
+   "title": "Conversation"
+  },
+  {
+   "unit": 9,
+   "title": "Reading"
+  },
+  {
+   "unit": 10,
+   "title": "Writing questions"
+  }
+ ]
+}

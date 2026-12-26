@@ -1,0 +1,279 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "title": "Know the SAT paper",
+   "intro": [
+    {
+     "exam": "The aptitude paper has 60 questions in 2 hours: about 35 on words and logic, then about 25 on numbers. This guide is built on nine real papers from 2014 to 2018. The same 12 or so kinds of question come every year."
+    },
+    {
+     "text": "The Scholastic Aptitude Test (SAT) does not belong to a textbook. Many students say \"you can't prepare for it\" and lose easy marks. That is wrong. The **kinds** of question repeat, and each kind has a method that you can practise."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What is in the paper",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Words and logic (about 35)",
+         "Questions",
+         "Part"
+        ],
+        [
+         "Word pairs (analogies)",
+         "4 or 5",
+         "2"
+        ],
+        [
+         "Odd one out",
+         "4 or 5, in most papers",
+         "2"
+        ],
+        [
+         "Similar meaning",
+         "3 to 7",
+         "3"
+        ],
+        [
+         "Opposite meaning",
+         "3 or 4",
+         "3"
+        ],
+        [
+         "Gaps or correct sentences",
+         "4 to 8",
+         "3"
+        ],
+        [
+         "Reading",
+         "7 to 10",
+         "4"
+        ],
+        [
+         "Logic and puzzles",
+         "6 to 8",
+         "5"
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Numbers (about 25)",
+         "Part"
+        ],
+        [
+         "Numbers, percent, ratio",
+         "6"
+        ],
+        [
+         "Word problems",
+         "7"
+        ],
+        [
+         "Algebra, functions, sequences",
+         "8"
+        ],
+        [
+         "Counting, chance, data tables",
+         "9"
+        ],
+        [
+         "Shapes, and comparing two quantities",
+         "10"
+        ]
+       ]
+      },
+      {
+       "text": "**Reading and logic together** are almost half of the word section. They need no memory, only care."
+      }
+     ]
+    },
+    {
+     "title": "One SAT question is worth a lot",
+     "blocks": [
+      {
+       "text": "Each subject is marked out of 100. If the 60 questions carry equal marks, **one SAT question is worth about 1.7 marks**. In Biology, with 100 questions, one is worth 1. So three more correct answers here add **5 marks** to your total."
+      },
+      {
+       "text": "The SAT also counts exactly as much as Mathematics or Physics, and most students give it the least time."
+      }
+     ]
+    },
+    {
+     "title": "A plan for 2 hours",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Work",
+         "Time"
+        ],
+        [
+         "Word questions without a passage (about 20)",
+         "15 min"
+        ],
+        [
+         "Logic (6 to 8)",
+         "15 min"
+        ],
+        [
+         "Reading (7 to 10)",
+         "20 min"
+        ],
+        [
+         "Number questions, easy ones first",
+         "50 min"
+        ],
+        [
+         "Marked questions and last check",
+         "20 min"
+        ]
+       ]
+      },
+      {
+       "text": "Go through the number section **twice**. First do every question that you can finish in under 2 minutes. Then come back to the long ones. The last question is worth no more than the first."
+      },
+      {
+       "careful": "One hard question can eat ten minutes. When two minutes pass and you have no path, mark it, choose your best guess, and move on."
+      }
+     ]
+    },
+    {
+     "title": "Four tools that work everywhere",
+     "blocks": [
+      {
+       "steps": [
+        "**Eliminate.** Cross out what is surely wrong. With two choices left, a guess is right half of the time.",
+        "**Try the choices.** In number questions, put a choice into the problem. Begin with a middle value.",
+        "**Use easy numbers.** If a question speaks about \"a price\" or \"a class\" without a number, call it 100.",
+        "**Draw it.** Order, seats, days and families become clear in a small picture."
+       ]
+      },
+      {
+       "example": "try the choices",
+       "blocks": [
+        {
+         "text": "A number is doubled, then 9 is added. The result is 41. What is the number? (A) 14 (B) 16 (C) 18 (D) 25"
+        },
+        {
+         "steps": [
+          "Start with C: 2 × 18 + 9 = 45. Too big.",
+          "Try B: 2 × 16 + 9 = 41. It fits, so stop."
+         ]
+        }
+       ],
+       "answer": "(B) 16"
+      },
+      {
+       "example": "call it 100",
+       "blocks": [
+        {
+         "text": "A price goes up by 20% and then down by 20%. What is the change in all?"
+        },
+        {
+         "steps": [
+          "Call the price 100. After +20% it is 120.",
+          "20% of 120 is 24, so it goes down to 96."
+         ]
+        }
+       ],
+       "answer": "It is 4% lower than at the start, not the same"
+      }
+     ]
+    },
+    {
+     "title": "Work without a calculator",
+     "blocks": [
+      {
+       "text": "Practise by hand, because the numbers are chosen to come out clean. If your work gives an ugly number, look for a mistake first. Learn these:"
+      },
+      {
+       "bullets": [
+        "squares to 20, cubes to 6, powers of 2 to 2^{10} = 1024",
+        "1/8 = 12.5%, 1/6 ≈ 16.7%, 1/3 ≈ 33.3%, 2/3 ≈ 66.7%, 3/8 = 37.5%",
+        "√2 ≈ 1.41, √3 ≈ 1.73, π ≈ 3.14"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "60 questions, 2 hours, so 2 minutes each on average",
+        "About 35 on words and logic, about 25 on numbers",
+        "Easy ones first, in two rounds",
+        "Try the choices, use 100, draw a picture"
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Why is one SAT question worth more than one Biology question?",
+         "Both papers count 100 marks, but the SAT has only 60 questions."
+        ],
+        [
+         "How long should you stay on a question with no idea?",
+         "About 2 minutes. Then guess, mark it, and go on."
+        ],
+        [
+         "A class loses 10% of its students and later gains 10%. Is it the same size as before?",
+         "No. 100 becomes 90, and then 99."
+        ],
+        [
+         "Which two kinds make up almost half of the word section?",
+         "Reading and logic."
+        ],
+        [
+         "You try choice C and the result is too small. What next?",
+         "Try a bigger choice."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Word pairs and odd one out"
+  },
+  {
+   "unit": 3,
+   "title": "Word power and correct sentences"
+  },
+  {
+   "unit": 4,
+   "title": "Reading in the SAT"
+  },
+  {
+   "unit": 5,
+   "title": "Logic and puzzles"
+  },
+  {
+   "unit": 6,
+   "title": "Numbers, percent and ratio"
+  },
+  {
+   "unit": 7,
+   "title": "Word problems"
+  },
+  {
+   "unit": 8,
+   "title": "Algebra, functions and sequences"
+  },
+  {
+   "unit": 9,
+   "title": "Counting, chance and data"
+  },
+  {
+   "unit": 10,
+   "title": "Shapes and comparing two quantities"
+  }
+ ]
+}
