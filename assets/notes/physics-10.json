@@ -451,32 +451,100 @@
      ],
      "text": "Split a slanted vector into two that are easy to add."
     }
+   ],
+   "card_count": 10,
+   "cards": [
+    {
+     "topic": "Scalars and vectors",
+     "question": "Sort these: force, energy, velocity, time, momentum, distance.",
+     "answer": "Vectors: force, velocity, momentum. Scalars: energy, time, distance",
+     "text": "A vector needs a size, a unit and a **direction**."
+    },
+    {
+     "topic": "Scalars and vectors",
+     "question": "Electric current has an arrow in a diagram. Is it a vector?",
+     "answer": "No, it is a scalar",
+     "text": "Currents add like plain numbers at a junction, whatever the angle of the wires."
+    },
+    {
+     "topic": "Scalars and vectors",
+     "question": "Which one is a vector in each pair: mass or weight, speed or velocity?",
+     "answer": "Weight and velocity",
+     "text": "Weight is a force and points down. Mass and speed have no direction."
+    },
+    {
+     "topic": "Adding two vectors",
+     "question": "Forces of 5 N and 12 N act at right angles. What is the resultant?",
+     "answer": "13 N",
+     "text": "√(25 + 144) = √169. Learn 3–4–5 and 5–12–13."
+    },
+    {
+     "topic": "Adding two vectors",
+     "question": "Two forces are 6 N and 10 N. Can their resultant be 3 N?",
+     "answer": "No",
+     "text": "It must lie between 10 − 6 = 4 N and 10 + 6 = 16 N."
+    },
+    {
+     "topic": "Adding two vectors",
+     "question": "At which angle is the resultant of two forces largest, and at which smallest?",
+     "answer": "Largest at 0°, smallest at 180°",
+     "text": "Same direction: add. Opposite: subtract."
+    },
+    {
+     "topic": "Adding two vectors",
+     "question": "On a drawing 1 cm means 20 N. Forces of 30 N and 40 N act at 90°. How long is the resultant arrow?",
+     "answer": "2.5 cm",
+     "text": "The resultant is 50 N, and 50/20 = 2.5."
+    },
+    {
+     "topic": "Adding two vectors",
+     "question": "You join three vectors head to tail and end at the start. What is the resultant?",
+     "answer": "Zero",
+     "text": "The resultant goes from the first tail to the last head. Here they are the same point."
+    },
+    {
+     "topic": "Components",
+     "question": "A 50 N force is 37° above the horizontal. What are its two parts?",
+     "answer": "Horizontal 40 N, vertical 30 N",
+     "text": "The part next to the angle takes cos: 50 × 0.8. The other takes sin: 50 × 0.6."
+    },
+    {
+     "topic": "Components",
+     "question": "How do you find a direction \"20° south of west\"?",
+     "answer": "Face west, then turn 20° to the south",
+     "text": "Start from the **last** word."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Uniformly Accelerated Motion",
-   "asked": 11
+   "asked": 11,
+   "card_count": 13
   },
   {
    "unit": 3,
    "title": "Elasticity and Static Equilibrium of Rigid Body",
-   "asked": 7
+   "asked": 7,
+   "card_count": 15
   },
   {
    "unit": 4,
    "title": "Static and Current Electricity",
-   "asked": 13
+   "asked": 13,
+   "card_count": 24
   },
   {
    "unit": 5,
    "title": "Magnetism",
-   "asked": 5
+   "asked": 5,
+   "card_count": 14
   },
   {
    "unit": 6,
    "title": "Electromagnetic Waves and Geometrical Optics",
-   "asked": 12
+   "asked": 12,
+   "card_count": 20
   }
  ]
 }

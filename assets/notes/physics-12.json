@@ -409,27 +409,104 @@
      ],
      "text": "The pairs to match: machine and principle."
     }
+   ],
+   "card_count": 9,
+   "cards": [
+    {
+     "topic": "Physics and engineering",
+     "question": "Which engineer needs the pressure of water and soil most?",
+     "answer": "A civil engineer",
+     "text": "A dam wall must hold back the push of the water.",
+     "mixups": [
+      [
+       "Mechanical engineer",
+       "This one works with engines, so with motion and heat."
+      ],
+      [
+       "Electrical engineer",
+       "This one works with currents, fields and electronics."
+      ]
+     ]
+    },
+    {
+     "topic": "Physics and engineering",
+     "question": "Which subject uses physics to study the inside of the Earth?",
+     "answer": "Geophysics",
+     "text": "The first part of the name tells what is studied. Astrophysics is about stars, biophysics about life."
+    },
+    {
+     "topic": "Medical physics",
+     "question": "Why is ultrasound chosen for an unborn baby, and not X-rays?",
+     "answer": "It has no ionizing radiation",
+     "text": "It uses the echoes of sound."
+    },
+    {
+     "topic": "Medical physics",
+     "question": "On an ultrasound picture, what is black, and what is white?",
+     "answer": "Black: clear fluid. White: bone",
+     "text": "Fluid gives no echo (**an**echoic). Bone gives a strong one (hyperechoic)."
+    },
+    {
+     "topic": "Medical physics",
+     "question": "Which machine uses a strong magnet and radio waves?",
+     "answer": "MRI",
+     "text": "It is best for the brain and joints.",
+     "mixups": [
+      [
+       "CT",
+       "It joins many X-ray pictures into slices."
+      ]
+     ]
+    },
+    {
+     "topic": "Medical physics",
+     "question": "An echo in the body returns after 0.0001 s. How deep is the organ? (v = 1500 m/s)",
+     "answer": "7.5 cm",
+     "text": "1500 × 0.0001/2. Halve it, because the sound goes there and back."
+    },
+    {
+     "topic": "Defence and communication",
+     "question": "Why does a submarine use sonar and not radar?",
+     "answer": "Water absorbs radio waves",
+     "text": "Sonar uses sound, which travels well in water."
+    },
+    {
+     "topic": "Defence and communication",
+     "question": "Which principle keeps light inside an optical fibre?",
+     "answer": "Total internal reflection",
+     "text": "So the light follows the bends of the fibre."
+    },
+    {
+     "topic": "Defence and communication",
+     "question": "How can a soldier see a person in the dark without a lamp?",
+     "answer": "With an infrared device",
+     "text": "It finds the heat that warm bodies give out."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Two-Dimensional Motion",
-   "asked": 25
+   "asked": 25,
+   "card_count": 34
   },
   {
    "unit": 3,
    "title": "Fluid Mechanics",
-   "asked": 20
+   "asked": 20,
+   "card_count": 24
   },
   {
    "unit": 4,
    "title": "Electromagnetism",
-   "asked": 17
+   "asked": 17,
+   "card_count": 21
   },
   {
    "unit": 5,
    "title": "Basics of Electronics",
-   "asked": 12
+   "asked": 12,
+   "card_count": 21
   }
  ]
 }

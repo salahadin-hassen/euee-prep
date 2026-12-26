@@ -258,37 +258,77 @@
      ],
      "text": "Ideas are tested against nature."
     }
+   ],
+   "card_count": 5,
+   "cards": [
+    {
+     "topic": "Physics and technology",
+     "question": "The electron microscope let biologists and physicists see single atoms. Who helped whom?",
+     "answer": "Technology helped science",
+     "text": "A new tool came first, then a discovery. Ask who **gains** in the example."
+    },
+    {
+     "topic": "Physics and technology",
+     "question": "X-rays were discovered, and then doctors used them to see bones. Which way is this?",
+     "answer": "Physics helped technology",
+     "text": "The discovery came first, and then a device for daily life.",
+     "careful": "A medical use belongs to this direction, not the other."
+    },
+    {
+     "topic": "How knowledge is made",
+     "question": "\"Everything happens because of luck.\" Why is this not a scientific hypothesis?",
+     "answer": "No test could show it wrong",
+     "text": "A hypothesis must be testable."
+    },
+    {
+     "topic": "How knowledge is made",
+     "question": "Are Newton's laws wrong because of relativity?",
+     "answer": "No, they are right for everyday speeds",
+     "text": "Near the speed of light we need relativity, and inside atoms quantum mechanics."
+    },
+    {
+     "topic": "How knowledge is made",
+     "question": "What is peer review?",
+     "answer": "Other experts check the work before it is published",
+     "text": "It removes many mistakes."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Vectors",
-   "asked": 10
+   "asked": 10,
+   "card_count": 14
   },
   {
    "unit": 3,
    "title": "Motion in One and Two Dimensions",
-   "asked": 4
+   "asked": 4,
+   "card_count": 12
   },
   {
    "unit": 4,
    "title": "Dynamics",
-   "asked": 28
+   "asked": 28,
+   "card_count": 31
   },
   {
    "unit": 5,
    "title": "Heat Conduction and Calorimetry",
-   "asked": 14
+   "asked": 14,
+   "card_count": 20
   },
   {
    "unit": 6,
    "title": "Electrostatics and Electric Circuit",
-   "asked": 16
+   "asked": 16,
+   "card_count": 22
   },
   {
    "unit": 7,
    "title": "Nuclear Physics",
-   "asked": 4
+   "asked": 4,
+   "card_count": 15
   }
  ]
 }

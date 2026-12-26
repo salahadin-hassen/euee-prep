@@ -284,37 +284,100 @@
      ],
      "text": "Two questions came from this unit, and both are here."
     }
+   ],
+   "card_count": 7,
+   "cards": [
+    {
+     "topic": "What physics is",
+     "question": "A beautiful idea does not agree with a careful experiment. What happens to the idea?",
+     "answer": "It is dropped or changed",
+     "text": "Physics is an **experimental** science, so nature decides."
+    },
+    {
+     "topic": "What physics is",
+     "question": "Around which year did modern physics begin, and what does it study?",
+     "answer": "Around 1900; atoms and very high speeds",
+     "text": "Classical physics is about everyday sizes and speeds."
+    },
+    {
+     "topic": "The branches",
+     "question": "Which branch studies each: an echo, a camera lens, a car engine's heat?",
+     "answer": "Acoustics, optics, thermodynamics",
+     "text": "Match the **thing studied**: sound, light, heat.",
+     "mixups": [
+      [
+       "Mechanics",
+       "It studies motion, force and energy."
+      ]
+     ]
+    },
+    {
+     "topic": "The branches",
+     "question": "Is radioactivity a part of atomic physics or of nuclear physics?",
+     "answer": "Nuclear physics",
+     "text": "It comes from the nucleus. Atomic physics is about the atom and its electrons."
+    },
+    {
+     "topic": "Neighbours and people",
+     "question": "\"Physics and biology have the same main concern.\" Is this right?",
+     "answer": "No",
+     "text": "They are related and help each other, but biology studies living things and physics studies general laws."
+    },
+    {
+     "topic": "Neighbours and people",
+     "question": "What is the main aim of the Ethiopian Physical Society?",
+     "answer": "To help the teaching and research of physics",
+     "text": "It is a society of physicists, not a business or a political group."
+    },
+    {
+     "topic": "Neighbours and people",
+     "question": "Who discovered each: electromagnetic induction, light as an electromagnetic wave, gravitation?",
+     "answer": "Faraday, Maxwell, Newton",
+     "text": "Learn each name with **one** idea.",
+     "mixups": [
+      [
+       "Marie Curie",
+       "She is known for radioactivity."
+      ]
+     ]
+    }
    ]
   },
   {
    "unit": 2,
    "title": "Physical Quantities",
-   "asked": 3
+   "asked": 3,
+   "card_count": 13
   },
   {
    "unit": 3,
    "title": "Motion in a Straight Line",
-   "asked": 3
+   "asked": 3,
+   "card_count": 10
   },
   {
    "unit": 4,
    "title": "Force, Work, Energy and Power",
-   "asked": 7
+   "asked": 7,
+   "card_count": 17
   },
   {
    "unit": 5,
    "title": "Simple Machines",
-   "asked": 8
+   "asked": 8,
+   "card_count": 14
   },
   {
    "unit": 6,
    "title": "Mechanical Oscillation and Sound Wave",
-   "asked": 14
+   "asked": 14,
+   "card_count": 22
   },
   {
    "unit": 7,
    "title": "Temperature and Thermometry",
-   "asked": 2
+   "asked": 2,
+   "card_count": 10
   }
  ]
 }
