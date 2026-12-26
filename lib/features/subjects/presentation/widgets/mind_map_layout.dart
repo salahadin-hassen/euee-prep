@@ -153,7 +153,7 @@ class MindMapLayout {
   static const _rowGap = 12.0;
   static const padding = EdgeInsets.symmetric(horizontal: 12, vertical: 10);
 
-  /// Room for the widest word at each depth, on a small phone.
+  /// The usual limit at each depth, on a small phone.
   static const _maxWidth = [112.0, 146.0, 146.0, 214.0];
   static const _minWidth = 100.0;
 
@@ -167,8 +167,14 @@ class MindMapLayout {
       text: labelOf(node),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
-    )..layout(
-        maxWidth: scaler.scale(_maxWidth[node.depth]) - padding.horizontal);
+    )..layout();
+    // Wider for a long word, which would be cut in two otherwise.
+    text.layout(
+      maxWidth: max(
+        scaler.scale(_maxWidth[node.depth]) - padding.horizontal,
+        text.minIntrinsicWidth.ceilToDouble() + 1,
+      ),
+    );
     final size = Size(
       // One more, so that rounding never moves a word to a new line.
       max(text.width.ceilToDouble() + 1 + padding.horizontal, _minWidth),

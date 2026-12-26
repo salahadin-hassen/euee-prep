@@ -2,35 +2,43 @@
  "units": [
   {
    "unit": 1,
-   "title": "Relations and Functions"
+   "title": "Relations and Functions",
+   "asked": 18
   },
   {
    "unit": 2,
-   "title": "Rational Expressions and Rational Functions"
+   "title": "Rational Expressions and Rational Functions",
+   "asked": 17
   },
   {
    "unit": 3,
-   "title": "Matrices"
+   "title": "Matrices",
+   "asked": 16
   },
   {
    "unit": 4,
-   "title": "Determinants and Their Properties"
+   "title": "Determinants and Their Properties",
+   "asked": 16
   },
   {
    "unit": 5,
-   "title": "Vectors"
+   "title": "Vectors",
+   "asked": 17
   },
   {
    "unit": 6,
-   "title": "Transformations of the Plane"
+   "title": "Transformations of the Plane",
+   "asked": 3
   },
   {
    "unit": 7,
-   "title": "Statistics"
+   "title": "Statistics",
+   "asked": 25
   },
   {
    "unit": 8,
-   "title": "Probability"
+   "title": "Probability",
+   "asked": 17
   }
  ]
 }
