@@ -1296,3 +1296,18 @@ Before the first release, the app must never lose a student's work or access to 
 - Every request gives up after 30 seconds of silence.
 
 Status: app only, no change to the database schema on the phone or the server. The privacy policy now says that downloads send the installation ID; its web page needs a Studio deploy.
+
+---
+
+# Decision 060 (NEW)
+
+The free trial is two whole subjects to try in each stream, not a little of everything, and locked things look locked.
+
+- Free: Mathematics 2016 in both streams, Physics 2016 (natural) and Geography 2016 (social), with all of Grade 12 in the notes, mind maps and flashcards of those subjects. The first unit of each grade stays free everywhere, and so does the exam guide.
+- Free is full colour. Locked is grey with one solid lock, the same mark on subjects, papers, units, cards and maps. There is no "Free" tag.
+- What is free comes first under "Free to try", then the one offer, then what is locked. A locked subject still opens, to show what is in it.
+- Nothing is called locked until the app knows what is offered and whether the student has paid. With the unlock, or while the server has every paper open, the lists look as before.
+
+Tradeoff: the Grade 12 text of three subjects ships in the app and becomes public with this repository. The trial papers are only free on the server once `seed/trial_papers.sql` is applied.
+
+Status: app and seed file changed locally. Nothing applied to production.

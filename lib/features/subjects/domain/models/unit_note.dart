@@ -47,6 +47,15 @@ class SubjectNotes {
   bool get hasLocked =>
       grades.values.any((units) => units.any((unit) => unit.isLocked));
 
+  /// Units, or parts of a guide.
+  Iterable<UnitNote> get units => grades.values.expand((units) => units);
+
+  /// Whether a whole grade can be read as it is.
+  bool get hasFreeGrade => grades.values.any(isFree);
+
+  static bool isFree(List<UnitNote> units) =>
+      units.every((unit) => !unit.isLocked);
+
   bool get isGuide => grades.keys.every((grade) => grade == guide);
 
   UnitNote? unit(int grade, int number) =>

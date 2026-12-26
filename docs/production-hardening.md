@@ -339,7 +339,7 @@ Then run, in a browser, and record each result with a screenshot:
 3. **Before merging:** back up the production database; turn off public sign-up (H-1); confirm the applied migration list, and rerun `upgrade-rehearsal.sh` with the matching base if it is not exactly `origin/master`'s 28.
 4. **Migrations, in order, one at a time:** `20261222000000` … `20261225000002`, following [security-migrations.md](security-migrations.md) for the first two. Each new one is privilege-only or replaces a function. Run its verification query each time.
 5. **Merge to `master`:** Vercel deploys. Leave `PAPER_ACCESS_MODE` unset (all papers open, as today) until payments are ready. Run the canary. Check Operations. Run `account-audit.sql` and remove accounts you don't recognise (H-1b).
-6. **Paid launch:** SMTP (H-4), staging run (§7), device run. Apply the approved `seed/trial_papers.sql` (TIER-1), check that the catalog shows 3 free papers, then set `PAPER_ACCESS_MODE=tiered`.
+6. **Paid launch:** SMTP (H-4), staging run (§7), device run. Apply the approved `seed/trial_papers.sql` (TIER-1), check that the catalog shows 4 free papers, then set `PAPER_ACCESS_MODE=tiered`.
 
 ### Rollback SQL
 

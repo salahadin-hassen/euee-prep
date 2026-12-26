@@ -116,10 +116,17 @@ void main() {
       expect([for (final unit in notes) unit.number],
           List.generate(notes.length, (i) => i + 1));
       // Paid text must never ship in the app or in this public repository.
-      // The exam guide is the one that is free as a whole.
+      // The exam guide is free as a whole, and Grade 12 of the trial subjects
+      // (Decision 060).
       expect(
         notes.where((unit) => !unit.isLocked),
-        hasLength(slug == SubjectNotes.examSlug ? notes.length : 1),
+        hasLength(
+          slug == SubjectNotes.examSlug ||
+                  const {'mathematics-12', 'physics-12', 'geography-12'}
+                      .contains(key)
+              ? notes.length
+              : 1,
+        ),
       );
     });
 

@@ -195,11 +195,11 @@ void main() {
       );
 
   group('paper list', () {
-    testWidgets('a free paper is marked Free and downloads without an account',
+    testWidgets('a free paper is offered to try and downloads without an account',
         (tester) async {
       await tester.pumpWidget(detail([_paper(2016, PaperAccess.trial)]));
       await tester.pumpAndSettle();
-      expect(find.text('Free'), findsOneWidget);
+      expect(find.text('Free to try'), findsOneWidget);
       await tester.tap(find.text('Download paper'));
       await tester.pumpAndSettle();
       expect(downloads.requested, ['bio-2016']);
@@ -213,7 +213,7 @@ void main() {
       expect(find.text('Download paper'), findsNothing);
       expect(find.text('1 paper is locked'), findsOneWidget);
 
-      await tester.tap(find.text('Unlock every paper'));
+      await tester.tap(find.text('Unlock everything'));
       await tester.pumpAndSettle();
       expect(find.byType(UnlockScreen), findsOneWidget);
       expect(find.text('Buying is not open yet'), findsNothing,

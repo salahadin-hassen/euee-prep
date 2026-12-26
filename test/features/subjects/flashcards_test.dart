@@ -176,7 +176,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No flashcards yet'), findsOneWidget);
     // The locked cards count too.
-    expect(find.text('9 cards'), findsOneWidget);
+    expect(find.text('2 of 9 cards free'), findsOneWidget);
+    await tester.ensureVisible(find.text('Biology'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Biology'));
     await tester.pumpAndSettle();
   }
@@ -281,7 +283,7 @@ void main() {
     await open(tester, notes: _guide);
     expect(find.textContaining('Grade'), findsNothing);
     expect(find.text('From your mistakes'), findsNothing);
-    expect(find.text('Start with the free part'), findsOneWidget);
+    expect(find.text('1 part is locked'), findsOneWidget);
     await tap(tester, '1. Gaps');
     expect(find.text('Signals'), findsOneWidget);
     await tap(tester, 'Turn the card');

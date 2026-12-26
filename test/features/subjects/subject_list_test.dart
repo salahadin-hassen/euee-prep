@@ -419,7 +419,7 @@ void main() {
 
       // The first AccessPolicy.freeSampleLimit subjects (slug order) stay
       // open; only the fourth row is drawn locked.
-      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
       expect(find.text('Physics'), findsOneWidget);
     });
 
@@ -461,7 +461,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // No lock icon when entitled
-      expect(find.byIcon(Icons.lock_outline), findsNothing);
+      expect(find.byIcon(Icons.lock_rounded), findsNothing);
       // Subject name is visible
       expect(find.text('Physics'), findsOneWidget);
     });

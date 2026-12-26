@@ -73,7 +73,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Start with a past paper'), findsOneWidget);
+    expect(find.text('Try a whole paper free'), findsOneWidget);
     final below = tester.getRect(find.byType(AppHeader)).bottom.round() + 3;
 
     Future<Color> underHeader() async {
@@ -93,6 +93,9 @@ void main() {
     expect(await underHeader(), AppColors.colorPrimary);
     await tester.tap(find.bySemanticsLabel('Subjects').last);
     await tester.pumpAndSettle();
+    // The trial comes before what is locked.
+    expect(find.text('Free to try').hitTestable(), findsOneWidget);
+    expect(find.text('Unlock everything').hitTestable(), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Home').last);
     for (var frame = 0; frame < 5; frame++) {
       await tester.pump(const Duration(milliseconds: 16));

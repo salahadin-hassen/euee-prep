@@ -6,6 +6,10 @@ Decision 050. Status: implemented and tested locally. The migration is not appli
 
 English and SAT follow no textbook, so each has one skill guide instead of a note per grade. It is stored as grade 0 (`SubjectNotes.guide`) and its units are shown as parts. Part 1 is free. The exam guide (`exam-0.json`) is stored the same way, is free as a whole, and needs no download. Its facts carry the month they were checked: **check them again before each exam year.**
 
+## What is free
+
+The first unit of each grade in every subject, part 1 of a guide, the exam guide, and all of Grade 12 in Mathematics, Physics and Geography (Decision 060). The list is `free` in the private repository's `notes/catalog.json`; after changing it run `tools/notes.py sample`. The text of a free unit is public from then on.
+
 ## Mind maps
 
 Decision 051. A subject's mind maps travel inside its notes: each unit may hold `map` (topics with their facts) and `asked` (its past questions). The format number stays 1, because an app that knows no maps ignores both. So maps share the notes' download, unlock, version and free units, and the server needs no change. A unit that is locked shows only its title and count.

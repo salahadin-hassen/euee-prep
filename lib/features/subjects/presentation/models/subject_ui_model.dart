@@ -6,6 +6,7 @@ class SubjectUiModel {
     required this.detail,
     required this.isOpen,
     this.progress,
+    this.isLocked = false,
   });
 
   /// The subject's slug.
@@ -21,4 +22,8 @@ class SubjectUiModel {
 
   /// Share of the downloaded questions answered, 0.0–1.0.
   final double? progress;
+
+  /// Before the unlock: all its papers are locked. It still opens, to show
+  /// what is in it.
+  final bool isLocked;
 }
