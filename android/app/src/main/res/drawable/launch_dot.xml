@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One filled answer, 18dp wide, in the middle of the launch screen. AppIntro
+     goes on from it: keep the size and color as IntroPainter.launchDot. The
+     canvas is the 288dp that Android 12 and up give a splash icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <path android:fillColor="#E5A33B" android:pathData="M144,135a9,9 0 1,1 0,18a9,9 0 1,1 0,-18z" />
+</vector>

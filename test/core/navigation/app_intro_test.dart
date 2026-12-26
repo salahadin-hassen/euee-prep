@@ -36,9 +36,9 @@ void main() {
   testWidgets('the first opening plays the long intro, then the app',
       (tester) async {
     await open(tester, isFirst: true);
-    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump(const Duration(milliseconds: 2100));
     expect(intro, findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
     expect(intro, findsNothing);
     expect(find.text('Home'), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
   testWidgets('later openings take one second', (tester) async {
     await open(tester, isFirst: false);
     expect(intro, findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1050));
+    await tester.pump(const Duration(milliseconds: 950));
     await tester.pump();
     expect(intro, findsNothing);
   });
