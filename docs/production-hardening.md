@@ -316,7 +316,7 @@ Then run, in a browser, and record each result with a screenshot:
 
 | # | Step | Expected |
 |---|---|---|
-| 1 | Sign in as admin | Studio opens; Operations page loads |
+| 1 | Sign in as admin | Studio opens; the admin site's Health page shows every line working |
 | 2 | Content repository → commit `cd339ef` (full SHA) | Manifest verified, 53 papers listed |
 | 3 | Open `2014/physics` | Provenance, issues, figures for q1/q8/q9 |
 | 4 | Database dry run | Counts, no writes |

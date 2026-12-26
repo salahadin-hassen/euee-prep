@@ -22,6 +22,7 @@
 import { createHmac } from "node:crypto";
 import { authorizePaper, paperAccessMode, supabaseAccessDeps, type AccessDeps } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
+import { hiddenContent } from "./hidden-content.ts";
 import { PUBLISHED_PAPERS_BUCKET, publishedPaperStoragePath } from "./published-papers.ts";
 
 type Env = Record<string, string | undefined>;
@@ -207,8 +208,9 @@ export function supabaseDownloadDeps(supabase: any): DownloadDeps {
         .eq("pack_id", packId)
         .eq("pack_version", version)
         .maybeSingle();
-      if (error) return { found: false, error: true };
-      return { found: Boolean(data) };
+      const hidden = await hiddenContent(supabase);
+      if (error || !hidden) return { found: false, error: true };
+      return { found: Boolean(data) && !hidden.has(packId) };
     },
     async recordDownload({ packId, version, clientHash, installHash }) {
       const { data, error } = await supabase.rpc("record_paper_download", {

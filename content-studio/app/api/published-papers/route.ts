@@ -6,6 +6,7 @@ import {
   parsePublishedPaperQuery,
   type PublishedPaperRow,
 } from "@/lib/published-papers";
+import { hiddenContent } from "@/lib/hidden-content";
 import { latestPerPack } from "@/lib/pack-versioning";
 import { catalogEntries, catalogLinkKind } from "@/lib/catalog";
 import { paperAccessMode, type PaperTier } from "@/lib/access-control";
@@ -36,13 +37,14 @@ export async function GET(request: NextRequest) {
     if (query.subjectSlug) builder = builder.eq("subject_slug", query.subjectSlug);
     if (query.year) builder = builder.eq("year", query.year);
 
-    const { data, error } = await builder;
-    if (error) {
+    const [{ data, error }, hidden] = await Promise.all([builder, hiddenContent(supabase)]);
+    if (error || !hidden) {
       return NextResponse.json({ error: "Could not load published papers" }, { status: 502 });
     }
 
     // Older versions stay stored for the record; students only get the newest.
-    const rows = latestPerPack((data ?? []) as unknown as PublishedPaperRow[]);
+    const rows = latestPerPack((data ?? []) as unknown as PublishedPaperRow[])
+      .filter((row) => !hidden.has(row.pack_id));
     if (rows.length === 0) {
       return NextResponse.json(
         { papers: [] },

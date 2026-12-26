@@ -16,6 +16,8 @@ export const FORBIDDEN_TYPES =
 const IMAGE = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
 const IMAGE_FOLDERS = [
   /^assets\/subjects\/[a-z]+\.webp$/, // the subject icons
+  /^assets\/brand\/ibex(-gold)?\.webp$/, // the logo
+  /^admin\/app\/icon\.svg$/, // the admin site's tab icon
   /^android\/app\/src\/main\/res\//,
   /^ios\/Runner\/Assets\.xcassets\//,
   /^macos\/Runner\/Assets\.xcassets\//,

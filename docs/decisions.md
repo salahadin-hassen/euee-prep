@@ -1216,3 +1216,33 @@ Status: implemented and tested locally. Three listed papers are not published ye
 The app opens with an intro of its own (`AppIntro`): the bubbles of an answer sheet fill in from the middle and become the ibex, and the app comes in from the right over it. It takes 2.8 seconds until a stream is chosen, and 1 at every start after that. A slow frame holds it instead of skipping a part, and in the long one the app is built only once the logo stands. It comes in when its first screen has its content, or after 2 seconds. The app loads under it, a tap skips it, and reduced motion leaves it out. The Android launch screen is plain navy, so nothing flashes before it.
 
 Status: implemented and tested locally.
+
+---
+
+# Decision 055 (NEW)
+
+A program may approve a transfer after reading the bank's own public receipt (`docs/payment-checker.md`). This replaces two statements of Decision 047: that only an administrator approves, and that a leaked service key cannot lead to an approval.
+
+- The database decides, in one transaction, and only approves when every rule passes. It never rejects a student.
+- One transfer pays once, whoever approved it. `settled_transfers` holds the bank's number of every transfer that unlocked an order, refunded ones included.
+- Off until the founder switches it on, with a trial mode, a daily limit, and the order number required in the transfer's note.
+- Our own small checker, not a service. The open-source services we looked at accept failed or pending receipts, or skip certificate checks, or are down.
+
+Tradeoff: it depends on public pages the banks can change, and on a computer in Ethiopia. When either fails, payments wait for the founder as before.
+
+Status: implemented and tested locally with made-up receipts. No real receipt has been read. Not applied, not deployed.
+
+---
+
+# Decision 056 (NEW)
+
+A separate admin site (`admin/`, `docs/admin-site.md`) for running the product. The studio keeps importing, reviewing and publishing papers, and remains the app's server.
+
+- Each button calls a database function as the signed-in administrator. The site holds no secret key.
+- Money, students, prices and access need a second sign-in step, checked in the database.
+- The app reports where it broke, without any text (`docs/admin-site.md`, "Error reports"). This is the app's only telemetry.
+- A paper can be hidden without being deleted.
+
+Tradeoff: two sites to deploy instead of one. The app's server and the money pages no longer share a deployment, so a fault in one leaves the other working.
+
+Status: implemented and tested locally with made-up data. Not applied, not deployed.

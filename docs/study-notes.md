@@ -41,7 +41,7 @@ All nine subjects have flashcards. English and SAT are guides without mind maps,
 
 - `GET /api/notes` lists the newest version of each subject with its size. It holds no links and no text.
 - `GET /api/notes/{subject}/{version}/download` needs a bearer token of an account with `all_papers_lifetime`: 401 without a sign-in, 403 without the unlock, otherwise a 302 to a 60-second signed URL. It uses the download log and limits of the papers, as `notes-<subject>`.
-- `/admin/notes` publishes a ZIP. It refuses a version that is not newer than the last, a file the app could not show, and the free sample. A published version cannot be edited.
+- The admin site (Content) publishes a ZIP. It refuses a version that is not newer than the last, a file the app could not show, and the free sample. A published version cannot be edited.
 
 ## App
 
@@ -53,4 +53,4 @@ All nine subjects have flashcards. English and SAT are guides without mind maps,
 
 1. A subject teacher checks the notes.
 2. The founder approves applying the migration and deploying the studio.
-3. An administrator uploads the ZIP at `/admin/notes`.
+3. An administrator uploads the ZIP on the admin site, under Content.

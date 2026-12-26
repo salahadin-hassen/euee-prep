@@ -28,6 +28,12 @@ class PrivacyScreen extends StatelessWidget {
           'technical logs. We do not use it to identify you.',
     ),
     (
+      'When something breaks',
+      'If the app runs into an error, it tells us the kind of error, where in '
+          'the app\'s code it happened and the app version, so we can fix it. '
+          'It sends no question, answer, name or phone model.',
+    ),
+    (
       'If you unlock every paper',
       'Free papers need no account. Unlocking every paper needs an email '
           'address and a phone number, so the unlock can come back on a new '

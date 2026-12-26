@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { safeNextPath } from "../lib/safe-next.ts";
 
 describe("safeNextPath (SEC-1)", () => {
-  for (const ok of ["/projects", "/admin/payments?view=approved", "/projects/abc#source"]) {
+  for (const ok of ["/projects", "/admin/content-source?view=approved", "/projects/abc#source"]) {
     it(`keeps ${ok}`, () => assert.equal(safeNextPath(ok), ok));
   }
   for (const bad of [

@@ -28,6 +28,7 @@ trap cleanup EXIT
 
 "$PG_BIN/initdb" -D "$WORK/data" -U postgres -A trust >/dev/null
 "$PG_BIN/pg_ctl" -D "$WORK/data" -o "-p $PORT -k $WORK -c listen_addresses=''" -l "$WORK/log" start >/dev/null
+export PGOPTIONS='-c request.jwt.claim.aal=aal2'
 PSQL=(psql -h "$WORK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -c "create database studio" >/dev/null
 "${PSQL[@]}" -d studio -f "$TESTS/supabase-shim.sql" >/dev/null
@@ -87,7 +88,7 @@ fi
 
 # 6. Behaviour after the upgrade.
 "${PSQL[@]}" -d studio -f "$HERE/post-upgrade.sql" 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /passed/p; /ERROR/p'
-for t in access.sql content_source.sql privileges.sql; do
+for t in access.sql content_source.sql payment_checker.sql admin_site.sql privileges.sql; do
   "${PSQL[@]}" -d studio -f "$TESTS/$t" 2>&1 | sed -n '/passed/p; /ERROR/p'
 done
 TMPDIR_CONC="$WORK" bash "$TESTS/concurrency.sh" "${PSQL[@]}" | sed -n '/passed/p; /FAILED/p'

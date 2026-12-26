@@ -3,16 +3,15 @@
  *
  * The free units ship inside the app. The full notes of a subject are a ZIP
  * holding `notes.json`, built in the private content repository and uploaded
- * by an admin. `GET /api/notes` lists the newest version of each subject;
+ * on the admin site (admin/lib/notes-upload.ts). `GET /api/notes` lists the newest version of each subject;
  * `GET /api/notes/{subject}/{version}/download` checks the lifetime
  * entitlement and redirects to a 60-second signed URL, like paid papers.
  *
  * Notes are always paid, whatever PAPER_ACCESS_MODE says.
  */
-import JSZip from "jszip";
 import { authorizePaid, type AccessDeps } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
-import { comparePackVersions, latestPackVersion } from "./pack-versioning.ts";
+import { comparePackVersions } from "./pack-versioning.ts";
 import {
   DOWNLOAD_REDIRECT_TTL_SECONDS,
   clientIp,
@@ -21,7 +20,7 @@ import {
   type DownloadDeps,
   type DownloadResponse,
 } from "./paper-download.ts";
-import { PUBLISHED_PAPERS_BUCKET } from "./published-papers.ts";
+import { hiddenContent } from "./hidden-content.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -34,7 +33,6 @@ export interface NotePackRow {
 
 const SUBJECT = /^[a-z0-9][a-z0-9-]{0,59}$/;
 const VERSION = /^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$/;
-export const MAX_NOTES_ZIP_BYTES = 900 * 1024;
 
 export function notesStoragePath(subject: string, version: string): string {
   return `notes/${subject}/${version}.zip`;
@@ -111,70 +109,8 @@ export function supabaseFindNotes(supabase: any): NotesDownloadDeps["findNotes"]
       .eq("subject_slug", subject)
       .eq("version", version)
       .maybeSingle();
-    return error ? { found: false, error: true } : { found: Boolean(data) };
+    const hidden = await hiddenContent(supabase);
+    if (error || !hidden) return { found: false, error: true };
+    return { found: Boolean(data) && !hidden.has(`notes-${subject}`) };
   };
-}
-
-/** Reads an uploaded ZIP. Throws a message for the admin when the app could not show it. */
-export async function readNotesZip(bytes: Uint8Array): Promise<NotePackRow> {
-  if (bytes.byteLength > MAX_NOTES_ZIP_BYTES) throw new Error("The file is too large for a subject's notes.");
-  let doc: Record<string, unknown>;
-  try {
-    const entry = (await JSZip.loadAsync(bytes)).file("notes.json");
-    if (!entry) throw new Error("missing");
-    doc = JSON.parse(await entry.async("string"));
-  } catch {
-    throw new Error("This is not a notes file. Build it with tools/notes.py bundle.");
-  }
-  if (doc.format !== 1) throw new Error("The app does not know this notes format.");
-  if (typeof doc.subject !== "string" || !SUBJECT.test(doc.subject)) throw new Error("The file names no valid subject.");
-  if (typeof doc.version !== "string" || !VERSION.test(doc.version)) throw new Error("The file has no valid version.");
-  const units = (Array.isArray(doc.grades) ? doc.grades : []).flatMap((g: { units?: unknown }) =>
-    Array.isArray(g?.units) ? g.units : [],
-  );
-  if (units.length === 0) throw new Error("The file has no units.");
-  if (units.some((u: { sections?: unknown }) => !Array.isArray(u?.sections) || u.sections.length === 0)) {
-    throw new Error("A unit has no text. This looks like the free sample, not the full notes.");
-  }
-  return { subject_slug: doc.subject, version: doc.version, size_bytes: bytes.byteLength, unit_count: units.length };
-}
-
-/**
- * Uploads and lists one version, as the signed-in admin (row-level security
- * checks the role again). A listed version never changes: phones that have it
- * would not fetch it again.
- */
-export async function publishNotes(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  supabase: any,
-  bytes: Uint8Array,
-  env: Env = process.env,
-): Promise<{ error: string } | { published: NotePackRow }> {
-  const blocked = writeBlockedMessage(env);
-  if (blocked) return { error: blocked };
-  let row: NotePackRow;
-  try {
-    row = await readNotesZip(bytes);
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
-
-  const { data: existing, error: readError } = await supabase
-    .from("note_packs")
-    .select("version")
-    .eq("subject_slug", row.subject_slug);
-  if (readError) return { error: "Could not read the published notes." };
-  const latest = latestPackVersion((existing ?? []).map((r: { version: string }) => r.version));
-  if (latest && comparePackVersions(row.version, latest) <= 0) {
-    return { error: `Version ${latest} is already published. Raise the version in notes/catalog.json and build again.` };
-  }
-
-  // upsert: a file left by an attempt that failed before it was listed.
-  const { error: uploadError } = await supabase.storage
-    .from(PUBLISHED_PAPERS_BUCKET)
-    .upload(notesStoragePath(row.subject_slug, row.version), bytes, { contentType: "application/zip", upsert: true });
-  if (uploadError) return { error: "Could not upload the notes." };
-  const { error: insertError } = await supabase.from("note_packs").insert(row);
-  if (insertError) return { error: "The file was uploaded but could not be listed. Try again." };
-  return { published: row };
 }

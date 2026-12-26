@@ -1,13 +1,13 @@
-# Payments: manual Telebirr and CBE transfer, checked by hand
+# Payments: manual Telebirr and CBE transfer
 
-Decision 047, which replaces the payment part of Decision 046. There is no payment gateway and no webhook. A student sends money to the founder's Telebirr or CBE account and reports the transfer. An administrator checks it against the real account statement, then approves or rejects it in the studio.
+Decision 047, which replaces the payment part of Decision 046. There is no payment gateway and no webhook. A student sends money to the founder's Telebirr or CBE account and reports the transfer. An administrator checks it against the real account statement, then approves or rejects it on the [admin site](admin-site.md). The [payment checker](payment-checker.md) can do the first look, and approve when it is switched on (Decision 055).
 
 Nothing is live. The migrations are not applied, buying stays closed until the founder sets a price and an account, and no real transaction has been made.
 
 ## Rules
 
 1. **A report is not a payment.** Submitting a transfer moves the order to `submitted`. It grants nothing.
-2. **Only an administrator approves,** with their own studio sign-in. The database checks the role again (`require_payment_admin`), so the studio UI is not the guard. An administrator cannot approve their own order.
+2. **An administrator approves,** with their own two-step sign-in, or the payment checker does when it is on and every rule passes. The database checks (`require_payment_admin`, `settle_payment_check`), so the site is not the guard. An administrator cannot approve their own order.
 3. **The server owns every commercial detail:** product, price, currency, account name and number, available methods and order status. The app sends an idempotency key to create an order, and the transfer details to report one. The server ignores any amount, product or status the app sends.
 4. **Nothing secret is collected.** There are no fields for a PIN, password, OTP or card. The app tells the student that nobody will ask for them.
 5. **Every decision is recorded:** who decided, when, the amount they saw arrive, and the reason for a rejection or revocation. Every status change, and every change to the price or accounts, is written to `content_audit_log`.
@@ -50,27 +50,23 @@ awaiting_payment ──student reports──▶ submitted ──admin opens─�
    - Approved: the app syncs entitlements, and papers unlock from the entitlement list only.
    - Rejected: the student sees the reason and can start a new order.
 
-## Administrator flow (studio, `/admin/payments`)
+## Administrator flow (admin site, Payments)
 
-Owners and admins only. The nav link and page are hidden from other roles, and every function checks again in the database.
+Owners and admins only, after both sign-in steps. The database checks again on every click.
 
-- **To check:** shows submitted and under-review orders, with:
-  - the student's email and phone;
-  - price, method, transaction reference, declared amount, transfer time and sender name;
-  - the student's other orders;
-  - flags: declared amount differs, transfer dated before the order, student already has access.
-- **I am checking this:** marks the order `under_review`, so two admins don't work on the same transfer.
-- **Approve and unlock:** needs the amount that actually arrived and a tick for "I found this transfer in the account records". An internal note is optional.
-- **Reject:** needs a reason for the student. An internal note is optional.
-- **Approved, then Revoke access:** needs a reason and a confirmation.
-- **History:** shows each order's audit trail.
-- **Price and accounts:** sets the price and currency, and for each method the account name, number, extra instructions and enabled. A method can't be enabled without a name and number.
+- **Waiting** lists reported payments, oldest first, each with what the automatic check found.
+- **One payment** shows what it should be, what the student says and what the bank says, and marks the line that does not match. It names any other order that quotes the same transfer.
+- **Approve and unlock** needs the amount that arrived and a tick for "I found this transfer in the account".
+- **Reject** needs a reason, which the student reads.
+- **Record a refund** needs a reason and a tick. It removes access. Send the money back first.
+- **Search** covers every payment ever made. **Save for your books** downloads sales and refunds as a spreadsheet.
+- **Settings** holds the price and the accounts. A method cannot be switched on without a name and a number of the right form.
 
 ## Reconciling (daily)
 
 See `docs/operations-checklist.md`. In short:
 1. Open the Telebirr and CBE statements for the period.
-2. For each order under "To check", find the transfer by transaction reference, then confirm amount, time and order reference.
+2. For each order under Waiting, find the transfer by transaction reference, then confirm amount, time and order reference.
 3. Approve only what you found. Reject what you can't find after a reasonable wait, with a reason that tells the student what to check.
 4. Once a week, compare the "Approved" list with the statements.
 
@@ -97,14 +93,14 @@ Functions:
 | `revoke_payment` | administrator sign-in | Revoke after a refund, chargeback or fraud. |
 | `payment_review_list` | administrator sign-in | The review queue. |
 
-The student functions are executable only by `service_role`, which the server holds. The admin functions are executable by `authenticated`, and each checks `is_admin_or_owner()` on `auth.uid()`. The service role cannot call them, so a leaked service key still can't approve a payment through them.
+The student functions are executable only by `service_role`, which the server holds. The admin functions are executable by `authenticated`, and each checks the role and the second sign-in step. The service role cannot call them. It can call the payment checker's functions, so a leaked service key can lead to an approval while the checker is **on**, up to its daily limit; it cannot switch the checker on.
 
 Tests: `supabase/tests/access.sql` (run with `npm run test:db`), `tests/lifetime-unlock.test.ts`, and the app's `test/features/account/`.
 
 ## Not built, on purpose
 
 - **Receipt upload.** A screenshot carries more personal data (balance, other transactions, phone number) than the reference and amount, and reconciliation works from the statement anyway. If disputes show it is needed, add it as a private bucket with short retention and admin-only read.
-- **Automatic confirmation.** Telebirr and CBE offer no merchant API we have access to. If one becomes available, it can fill `verified_amount_minor` and still leave approval to the same function.
+- **A merchant API.** Telebirr and CBE offer none we have access to. The payment checker reads their public receipts instead.
 - **Partial payments and top-ups.** Reject with a reason. The student starts a new order for the full amount, and the founder refunds the partial transfer outside the app.
 
 ## Founder decisions still open

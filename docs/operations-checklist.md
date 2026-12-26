@@ -1,14 +1,14 @@
 # Operations checklist
 
-For the founder, and anyone else who runs EUEE Prep day to day. Each item takes minutes. Nothing here needs paid monitoring: the studio, the Supabase dashboard and the Vercel dashboard are enough at this size.
+For the founder, and anyone else who runs EUEE Prep day to day. Each item takes minutes. Nothing here needs paid monitoring: the [admin site](admin-site.md), the Supabase dashboard and the Vercel dashboard are enough at this size.
 
 ## Every day (once payments are open)
 
-1. **Payments to check.** In the studio, go to Payments → To check. For each order:
+1. **What needs you.** Open the admin site. Home lists it, most urgent first. For each payment under Payments, Waiting:
    - Open the Telebirr or CBE statement and find the transaction reference.
    - Check the amount equals the price, and the time is after the order was made.
-   - Look at the flags: amount differs, dated before the order, already has access.
-   - Found it: click "I am checking this", then "Approve and unlock" with the amount that arrived, and tick the box.
+   - Look for a red line: something does not match.
+   - Found it: "Approve and unlock" with the amount that arrived, and tick the box.
    - Not found yet: leave it for up to one working day. Still not found: reject it, with a reason the student can act on, for example "We could not find a transfer with this reference. Check the reference on your receipt and send it again."
    - Never approve from a screenshot, a phone call or a message alone. Only the statement counts.
    - Nobody needs a student's PIN, password or code. If someone offers one, don't take it, and tell them to change it.
@@ -19,14 +19,9 @@ For the founder, and anyone else who runs EUEE Prep day to day. Each item takes 
 
 ## Every week
 
-1. **Reconcile.** Compare the Approved list for the week with the statements: same count, same total. A transfer in the statement with no order belongs to a student who didn't report it; contact them by the phone number. An approval with no transfer means stop, then revoke it with a reason.
+1. **Reconcile.** On the admin site, under Payments, download the week's spreadsheet and compare it with the statements: same count, same total. Do this even when the automatic check is on. A transfer in the statement with no order belongs to a student who didn't report it; contact them by the phone number. An approval with no transfer means stop, then revoke it with a reason.
 2. **Studio accounts.** In Supabase, open the `profiles` table. Check that every owner, admin, reviewer and uploader is someone you know, and that no one is waiting as `pending` without a reason.
-3. **Audit log.** Look over `content_audit_log` for:
-   - `profile.role_changed`;
-   - `products.update` and `payment_methods.update` (price and account changes);
-   - `purchase_order.revoked`.
-
-   Each one should be a change you know about.
+3. **History.** On the admin site, look for changed prices, payment accounts and staff roles, and refunds. Each one should be a change you know about.
 4. **Usage limits.** Check the Supabase and Vercel usage pages, to stay on the free plans or see a bill coming.
 
 ## Every month
