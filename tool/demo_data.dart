@@ -32,6 +32,18 @@ import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // How the start went on this phone, for `adb logcat -s flutter`.
+  final clock = Stopwatch()..start();
+  WidgetsBinding.instance.addTimingsCallback((frames) {
+    if (clock.elapsed > const Duration(seconds: 8)) return;
+    for (final f in frames) {
+      final ms = f.totalSpan.inMilliseconds;
+      // ignore: avoid_print
+      if (ms > 34) print('slow frame $ms ms at ${clock.elapsedMilliseconds}');
+    }
+    // ignore: avoid_print
+    print('${frames.length} frames by ${clock.elapsedMilliseconds}');
+  });
   final (database, intro) = await (_openDemo(), IntroArt.load()).wait;
   runApp(
     ProviderScope(
