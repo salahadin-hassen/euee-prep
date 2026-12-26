@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:euee_prep/core/database/app_database.dart' as db;
 import 'package:euee_prep/core/network/network_client.dart';
-import 'package:euee_prep/core/providers.dart' show recordPackAccess;
+import 'package:euee_prep/core/providers.dart';
 import 'package:euee_prep/core/security/content_cipher.dart';
 import 'package:euee_prep/core/security/content_protection.dart';
 import 'package:euee_prep/features/content/data/local_data_sources/content_pack_local_data_source.dart';
@@ -223,6 +224,27 @@ void main() {
       expect(await legacy.questions.sealExisting(), 0, reason: 'runs once');
     });
 
+    test('opening Home reads no protected content, however many papers',
+        () async {
+      await build().service.download(paper(PaperAccess.paid));
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(database),
+          contentProtectionProvider
+              .overrideWithValue(_NoOpening(database, wrapper)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final repository = container.read(questionRepositoryProvider);
+      final stream = (await database.select(database.streams).get()).single.id;
+
+      final overview =
+          await container.read(studyOverviewProvider(stream).future);
+      expect(overview.papers, hasLength(1));
+      expect(await repository.getPackLocalIds(), isNotEmpty);
+      await expectLater(repository.getAll(), throwsStateError);
+    });
+
     test('without a Keystore, papers are stored as before and still open',
         () async {
       wrapper.available = false;
@@ -286,4 +308,12 @@ void main() {
       expect(await database.select(database.packAccessTiers).get(), isEmpty);
     });
   });
+}
+
+class _NoOpening extends ContentProtection {
+  _NoOpening(super.db, super.wrapper);
+
+  @override
+  Future<ContentCipher?> cipher() =>
+      throw StateError('protected content was opened');
 }

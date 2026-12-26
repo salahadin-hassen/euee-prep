@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 
 import '../../../content/domain/models/exam.dart';
-import '../../../content/domain/models/question.dart';
 import '../../../subjects/domain/models/subject.dart';
 import 'attempt.dart';
 
@@ -296,14 +295,14 @@ class VersionAliases {
 
   static const none = VersionAliases._({}, {});
 
-  factory VersionAliases.from(List<Exam> exams, List<Question> questions) {
+  /// [localIdOf] has the pack-local id of every question, by question id.
+  factory VersionAliases.from(List<Exam> exams, Map<int, String> localIdOf) {
     final groups = <String, List<Exam>>{};
     for (final exam in exams) {
       final key =
           '${packIdOf(exam.sourcePackId) ?? exam.sourcePackId}/${exam.packLocalId}';
       groups.putIfAbsent(key, () => []).add(exam);
     }
-    final localIdOf = {for (final q in questions) q.id: q.packLocalId};
     final questionAliases = <int, int>{};
     final examAliases = <int, int>{};
     for (final group in groups.values) {

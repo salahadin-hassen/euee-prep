@@ -126,7 +126,7 @@ final versionAliasesProvider = FutureProvider<VersionAliases>((ref) async {
   ref.watch(studyRevisionProvider);
   return VersionAliases.from(
     await ref.watch(examRepositoryProvider).getAll(),
-    await ref.watch(questionRepositoryProvider).getAll(),
+    await ref.watch(questionRepositoryProvider).getPackLocalIds(),
   );
 });
 
