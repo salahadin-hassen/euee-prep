@@ -333,39 +333,269 @@
       }
      ]
     }
+   ],
+   "asked": 12,
+   "map": [
+    {
+     "title": "Writing a set",
+     "section": 1,
+     "asked": {
+      "mathematics-2016-social_science": [
+       40
+      ],
+      "mathematics-2017-social_science": [
+       52
+      ]
+     },
+     "facts": [
+      {
+       "cue": "When is it a set?",
+       "fact": "you can always decide what belongs",
+       "text": "\"The tall students\" is not a set, because people disagree."
+      },
+      {
+       "cue": "Order and repeats",
+       "fact": "do not matter",
+       "text": "{1, 2, 2} is the same set as {2, 1}."
+      },
+      {
+       "cue": "ℕ and ℤ",
+       "fact": "1, 2, 3, …; also 0 and the negatives",
+       "text": "ℕ is inside ℤ, ℤ inside ℚ, and ℚ inside ℝ."
+      },
+      {
+       "cue": "Letter after ∈",
+       "fact": "tells which numbers are allowed",
+       "text": "x ≤ 2 is a short list in ℕ, but an endless interval in ℝ.",
+       "careful": "Read this letter before anything else."
+      },
+      {
+       "cue": "\"Not in (a, ∞)\", for real x",
+       "fact": "x ≤ a",
+       "text": "The number a itself is not in the open interval, so it stays in the set."
+      }
+     ],
+     "text": "Three ways to write the same thing: in words, as a list, or with a rule."
+    },
+    {
+     "title": "Kinds of sets",
+     "section": 2,
+     "asked": {
+      "mathematics-2016-social_science": [
+       48
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Empty set",
+       "fact": "no elements at all; written ∅",
+       "text": "! {∅} and {0} each have one element. They are not empty."
+      },
+      {
+       "cue": "Finite or infinite?",
+       "fact": "the counting ends; it never ends",
+       "text": "{1, 2, …, 500} is finite, however long."
+      },
+      {
+       "cue": "Equal sets",
+       "fact": "exactly the same elements",
+       "text": "Order does not matter."
+      },
+      {
+       "cue": "Equivalent sets",
+       "fact": "the same number of elements",
+       "text": "{1, 2} and {a, b} are equivalent, not equal."
+      },
+      {
+       "cue": "Universal set",
+       "fact": "holds every element of the problem",
+       "text": "If one element is a fraction, then ℕ and ℤ are too small."
+      }
+     ],
+     "text": "Look at the elements first: how many are there, and what kind of number?"
+    },
+    {
+     "title": "Subsets and the power set",
+     "section": 3,
+     "asked": {
+      "mathematics-2015-social_science": [
+       5
+      ],
+      "mathematics-2018-natural_science": [
+       29
+      ]
+     },
+     "facts": [
+      {
+       "cue": "A ⊆ B",
+       "fact": "every element of A is also in B",
+       "text": "∅ is a subset of every set, and every set is a subset of itself."
+      },
+      {
+       "cue": "Subsets of n elements",
+       "fact": "2ⁿ",
+       "text": "Each element is either in or out: 2 choices, n times."
+      },
+      {
+       "cue": "Proper subsets of n elements",
+       "fact": "2ⁿ − 1",
+       "text": "Leave out the set itself."
+      },
+      {
+       "cue": "Power set",
+       "fact": "the set of all subsets",
+       "text": "Count your answer: 2 elements give 4 subsets, 3 give 8."
+      },
+      {
+       "cue": "Element that is itself a set",
+       "fact": "gets one more pair of braces",
+       "text": "If {5} is an element, then the subset holding it is {{5}}.",
+       "careful": "With ∅ as an element, both ∅ and {∅} are in the power set."
+      }
+     ],
+     "text": "A power set is a set of sets. The braces decide the answer."
+    },
+    {
+     "title": "Operations",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       27
+      ],
+      "mathematics-2016-natural_science": [
+       19
+      ],
+      "mathematics-2016-social_science": [
+       60
+      ],
+      "mathematics-2017-natural_science": [
+       7
+      ],
+      "mathematics-2018-natural_science": [
+       28
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Union A ∪ B",
+       "fact": "in A or in B, or in both",
+       "text": "Write shared elements once."
+      },
+      {
+       "cue": "Intersection A ∩ B",
+       "fact": "in both",
+       "text": "If it is ∅, the sets are **disjoint**."
+      },
+      {
+       "cue": "Difference A \\ B",
+       "fact": "in A but not in B",
+       "text": "If all of A is in B, nothing is left: ∅."
+      },
+      {
+       "cue": "Relative complement of A in B",
+       "fact": "B \\ A",
+       "text": "\"With respect to B\" means: start from B.",
+       "careful": "Many students take away the wrong way round."
+      },
+      {
+       "cue": "Symmetric difference A Δ B",
+       "fact": "in exactly one of the two",
+       "text": "The union without the shared part."
+      },
+      {
+       "cue": "(A ∪ B)′",
+       "fact": "A′ ∩ B′",
+       "text": "De Morgan: the sign turns over. In the same way (A ∩ B)′ = A′ ∪ B′."
+      },
+      {
+       "cue": "If A ⊆ B",
+       "fact": "A ∪ B = B and A ∩ B = A",
+       "text": "The union is the bigger one. This is not true for just any two sets."
+      }
+     ],
+     "text": "Ask of each element: is it in A, in B, or in both?"
+    },
+    {
+     "title": "Counting",
+     "section": 5,
+     "asked": {
+      "mathematics-2016-natural_science": [
+       55
+      ],
+      "mathematics-2017-natural_science": [
+       6
+      ]
+     },
+     "facts": [
+      {
+       "cue": "n(A ∪ B)",
+       "fact": "n(A) + n(B) − n(A ∩ B)",
+       "text": "12 and 9 with 5 shared: 12 + 9 − 5 = 16."
+      },
+      {
+       "cue": "n(A \\ B)",
+       "fact": "n(A) − n(A ∩ B)",
+       "text": "\"Only football\" leaves out those who like both."
+      },
+      {
+       "cue": "Neither one",
+       "fact": "all − n(A ∪ B)",
+       "text": "In a class of 40 with 35 in the union, 5 like neither."
+      },
+      {
+       "cue": "Venn diagram: where to start",
+       "fact": "in the middle, with \"both\"",
+       "text": "Then fill the parts outside it by subtracting."
+      },
+      {
+       "cue": "Sets given by a rule",
+       "fact": "list them first, then count",
+       "text": "! With an inequality such as 2^{x} ≤ 3x + 1, test 1, 2, 3, 4 one by one."
+      }
+     ],
+     "text": "Shared elements are counted twice when you add, so take them away once."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "The Number System"
+   "title": "The Number System",
+   "asked": 24
   },
   {
    "unit": 3,
-   "title": "Solving Equations"
+   "title": "Solving Equations",
+   "asked": 15
   },
   {
    "unit": 4,
-   "title": "Solving Inequalities"
+   "title": "Solving Inequalities",
+   "asked": 7
   },
   {
    "unit": 5,
-   "title": "Introduction to Trigonometry"
+   "title": "Introduction to Trigonometry",
+   "asked": 8
   },
   {
    "unit": 6,
-   "title": "Regular Polygons"
+   "title": "Regular Polygons",
+   "asked": 10
   },
   {
    "unit": 7,
-   "title": "Congruency and Similarity"
+   "title": "Congruency and Similarity",
+   "asked": 11
   },
   {
    "unit": 8,
-   "title": "Vectors in Two Dimensions"
+   "title": "Vectors in Two Dimensions",
+   "asked": 6
   },
   {
    "unit": 9,
-   "title": "Statistics and Probability"
+   "title": "Statistics and Probability",
+   "asked": 5
   }
  ]
 }

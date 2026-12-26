@@ -270,31 +270,308 @@
       }
      ]
     }
+   ],
+   "asked": 15,
+   "map": [
+    {
+     "title": "Product of two sets",
+     "section": 1,
+     "asked": {
+      "mathematics-2015-natural_science": [
+       14
+      ],
+      "mathematics-2017-social_science": [
+       46
+      ]
+     },
+     "facts": [
+      {
+       "cue": "A × B",
+       "fact": "all pairs (a, b), a from A and b from B",
+       "text": "! In B × A the first number comes from B."
+      },
+      {
+       "cue": "Number of pairs",
+       "fact": "m × n",
+       "text": "4 members and 5 members: 20 pairs. Count the pairs in each choice first."
+      },
+      {
+       "cue": "A × B and B × A",
+       "fact": "usually different",
+       "text": "(2, 1) is not (1, 2)."
+      },
+      {
+       "cue": "A × A",
+       "fact": "also holds (1, 2) and (2, 1)",
+       "text": "Not only the pairs with equal numbers."
+      }
+     ],
+     "text": "All pairs, with the first number from the first set."
+    },
+    {
+     "title": "Relations",
+     "section": 1,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       23
+      ],
+      "mathematics-2016-natural_science": [
+       13
+      ],
+      "mathematics-2016-social_science": [
+       54
+      ],
+      "mathematics-2017-natural_science": [
+       8
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Relation from A to B",
+       "fact": "any subset of A × B",
+       "text": "It does not need a rule, and it does not need to use every element."
+      },
+      {
+       "cue": "When is it not from A to B?",
+       "fact": "a first number is not in A, or a second not in B",
+       "text": "Check each pair."
+      },
+      {
+       "cue": "Domain",
+       "fact": "all the first numbers",
+       "text": "On a picture: how far left and right."
+      },
+      {
+       "cue": "Range",
+       "fact": "all the second numbers",
+       "text": "On a picture: how far down and up."
+      },
+      {
+       "cue": "Shaded region without an end",
+       "fact": "goes on to ∞ on that side",
+       "text": "Left of a vertical line, all heights: the range is ℝ.",
+       "careful": "A full line belongs to the region, a broken one does not."
+      }
+     ],
+     "text": "Any set of pairs taken from the product."
+    },
+    {
+     "title": "Functions",
+     "section": 2,
+     "asked": {
+      "mathematics-2015-social_science": [
+       4
+      ],
+      "mathematics-2018-natural_science": [
+       4
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Function",
+       "fact": "each x has exactly one y",
+       "text": "Two different x may share the same y. That is allowed."
+      },
+      {
+       "cue": "Vertical line test",
+       "fact": "no vertical line meets the graph twice",
+       "text": "x = y^{2} fails: x = 4 gives 2 and −2."
+      },
+      {
+       "cue": "Inside a square root",
+       "fact": "must be 0 or more",
+       "text": "In the bottom of a fraction it must be more than 0."
+      },
+      {
+       "cue": "Bottom of a fraction",
+       "fact": "must not be 0",
+       "text": "Leave those x out of the domain."
+      },
+      {
+       "cue": "Range of 1 over a root",
+       "fact": "only positive numbers",
+       "text": "The fraction can never be 0."
+      }
+     ],
+     "text": "One x, one y."
+    },
+    {
+     "title": "Combining functions",
+     "section": 3,
+     "asked": {
+      "mathematics-2014-social_science": [
+       18
+      ],
+      "mathematics-2016-natural_science": [
+       1
+      ]
+     },
+     "facts": [
+      {
+       "cue": "(f + g)(3)",
+       "fact": "f(3) + g(3)",
+       "text": "The same way for − and ×. No need to multiply out the formulas."
+      },
+      {
+       "cue": "Domain of f + g",
+       "fact": "where both are defined",
+       "text": "The common part of the two domains."
+      },
+      {
+       "cue": "Domain of f ÷ g",
+       "fact": "the common part, without zeros of g",
+       "text": "You cannot divide by 0."
+      },
+      {
+       "cue": "f(−2) for f(x) = x² − x",
+       "fact": "4 + 2 = 6",
+       "text": "! Put a negative number in brackets: (−2)^{2} − (−2)."
+      }
+     ],
+     "text": "Work out the two numbers first, then combine them."
+    },
+    {
+     "title": "Linear functions",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "f(x) = ax + b",
+       "fact": "slope a, y-intercept b",
+       "text": "The line goes through (0, b)."
+      },
+      {
+       "cue": "a > 0, a < 0, a = 0",
+       "fact": "goes up, goes down, flat",
+       "text": "Flat means a constant function."
+      },
+      {
+       "cue": "x-intercept",
+       "fact": "put f(x) = 0",
+       "text": "For 2x − 6 it is 3."
+      }
+     ],
+     "text": "A straight line."
+    },
+    {
+     "title": "Vertex of a parabola",
+     "section": 5,
+     "asked": {
+      "mathematics-2015-natural_science": [
+       8
+      ],
+      "mathematics-2016-social_science": [
+       31
+      ],
+      "mathematics-2017-natural_science": [
+       9
+      ]
+     },
+     "facts": [
+      {
+       "cue": "x of the vertex",
+       "fact": "−b ÷ 2a",
+       "text": "x^{2} − 8x + 3: 8/2 = 4."
+      },
+      {
+       "cue": "y of the vertex",
+       "fact": "put that x into f",
+       "text": "This is the least or the greatest value."
+      },
+      {
+       "cue": "a > 0",
+       "fact": "opens upward, the vertex is lowest",
+       "text": "Range: from k up to ∞."
+      },
+      {
+       "cue": "a < 0",
+       "fact": "opens downward, the vertex is highest",
+       "text": "Range: from −∞ up to k."
+      },
+      {
+       "cue": "f(x) = a(x − h)² + k",
+       "fact": "vertex (h, k)",
+       "text": "The axis of symmetry is x = h."
+      },
+      {
+       "cue": "Formula from a graph",
+       "fact": "put the vertex in, then one more point for a",
+       "text": "! Terms may be out of order in the choices. Expand and compare."
+      }
+     ],
+     "text": "Find the vertex and you can answer almost anything."
+    },
+    {
+     "title": "Moving the graph of x²",
+     "section": 5,
+     "asked": {
+      "mathematics-2017-social_science": [
+       25
+      ],
+      "mathematics-2018-natural_science": [
+       8
+      ]
+     },
+     "facts": [
+      {
+       "cue": "x² + c",
+       "fact": "up by c",
+       "text": "With −c it goes down."
+      },
+      {
+       "cue": "(x − h)²",
+       "fact": "right by h",
+       "text": "! Not left. The vertex is where the bracket is 0."
+      },
+      {
+       "cue": "(x + h)²",
+       "fact": "left by h",
+       "text": "x = −h makes the bracket 0."
+      },
+      {
+       "cue": "−x²",
+       "fact": "turned upside down",
+       "text": "Adding c afterwards still moves it up."
+      },
+      {
+       "cue": "ax² with a > 1",
+       "fact": "narrower",
+       "text": "Between 0 and 1 it is wider."
+      }
+     ],
+     "text": "Outside the bracket: up and down. Inside: left and right, the other way round."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Polynomial Functions"
+   "title": "Polynomial Functions",
+   "asked": 15
   },
   {
    "unit": 3,
-   "title": "Exponential and Logarithmic Functions"
+   "title": "Exponential and Logarithmic Functions",
+   "asked": 29
   },
   {
    "unit": 4,
-   "title": "Trigonometric Functions"
+   "title": "Trigonometric Functions",
+   "asked": 24
   },
   {
    "unit": 5,
-   "title": "Circles"
+   "title": "Circles",
+   "asked": 9
   },
   {
    "unit": 6,
-   "title": "Solid Figures"
+   "title": "Solid Figures",
+   "asked": 21
   },
   {
    "unit": 7,
-   "title": "Coordinate Geometry"
+   "title": "Coordinate Geometry",
+   "asked": 23
   }
  ]
 }

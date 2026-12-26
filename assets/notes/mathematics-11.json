@@ -384,35 +384,327 @@
       }
      ]
     }
+   ],
+   "asked": 18,
+   "map": [
+    {
+     "title": "Inverse of a relation",
+     "section": 1,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       11
+      ]
+     },
+     "facts": [
+      {
+       "cue": "To make the inverse",
+       "fact": "swap x and y everywhere",
+       "text": "In pairs, in formulas and in inequalities.",
+       "careful": "Swap them in **every** condition."
+      },
+      {
+       "cue": "Domain of the inverse",
+       "fact": "the range of R",
+       "text": "And its range is the domain of R."
+      },
+      {
+       "cue": "Its graph",
+       "fact": "mirror image in the line y = x",
+       "text": "(2, 5) goes to (5, 2)."
+      }
+     ],
+     "text": "Swap the two numbers in every pair."
+    },
+    {
+     "title": "Domain and range",
+     "section": 2,
+     "asked": {
+      "mathematics-2015-natural_science": [
+       16
+      ],
+      "mathematics-2016-social_science": [
+       28
+      ],
+      "mathematics-2017-social_science": [
+       38
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Even root",
+       "fact": "the inside is 0 or more",
+       "text": "√(16 − x^{2}) needs x from −4 to 4."
+      },
+      {
+       "cue": "Odd root",
+       "fact": "no condition",
+       "text": "x^{2/3} is the cube root of x^{2}, so every real x is allowed.",
+       "careful": "A fraction in the exponent does not always mean x ≥ 0."
+      },
+      {
+       "cue": "Fraction, logarithm",
+       "fact": "bottom not 0, inside more than 0",
+       "text": "A root in the bottom: inside **more** than 0."
+      },
+      {
+       "cue": "Range with an absolute value",
+       "fact": "start from \"0 or more\"",
+       "text": "Then do to it what the formula does: 3|x + 2| − 4 is −4 or more."
+      },
+      {
+       "cue": "With a minus before it",
+       "fact": "the range goes down",
+       "text": "5 − |x| is 5 or less."
+      }
+     ],
+     "text": "For the domain, ask what could go wrong."
+    },
+    {
+     "title": "Power functions",
+     "section": 3,
+     "asked": {
+      "mathematics-2017-natural_science": [
+       31
+      ],
+      "mathematics-2018-natural_science": [
+       13
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Power function",
+       "fact": "axʳ with a fixed exponent r",
+       "text": "x^{3}, 5x^{2/3} and x^{−1}."
+      },
+      {
+       "cue": "Exponential function",
+       "fact": "the variable is in the exponent",
+       "text": "! A root around the number, or a fraction such as x/3 above, changes nothing: it is still exponential."
+      },
+      {
+       "cue": "Even power",
+       "fact": "cup, the same on both sides",
+       "text": "x^{2}, x^{4}: never negative."
+      },
+      {
+       "cue": "Odd power",
+       "fact": "from bottom left to top right",
+       "text": "Its range is ℝ."
+      }
+     ],
+     "text": "The variable is in the base."
+    },
+    {
+     "title": "Steps and signs",
+     "section": 3,
+     "asked": {
+      "mathematics-2014-social_science": [
+       5
+      ],
+      "mathematics-2017-natural_science": [
+       32
+      ],
+      "mathematics-2017-social_science": [
+       8
+      ],
+      "mathematics-2018-natural_science": [
+       3
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Signum of x",
+       "fact": "1, 0 or −1: the sign of x",
+       "text": "At 0 it is 0."
+      },
+      {
+       "cue": "Range of a + b·sgn x",
+       "fact": "only three numbers",
+       "text": "4 − 3 sgn x gives 1, 4, 7.",
+       "careful": "It is not an interval."
+      },
+      {
+       "cue": "Floor of x",
+       "fact": "greatest integer not above x",
+       "text": "\"Less than **or equal to**\": the floor of 5 is 5."
+      },
+      {
+       "cue": "Floor of −2.1",
+       "fact": "−3",
+       "text": "! Go down. Do not cut off the decimals."
+      },
+      {
+       "cue": "Domain, range of the floor",
+       "fact": "ℝ, ℤ",
+       "text": "Also when x is moved, as in x + 4."
+      },
+      {
+       "cue": "√(x²)",
+       "fact": "absolute value of x",
+       "text": "Not x. For −3 it gives 3."
+      }
+     ],
+     "text": "Special functions take every real x. Only their values are special."
+    },
+    {
+     "title": "One-to-one and onto",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       53
+      ],
+      "mathematics-2015-natural_science": [
+       31
+      ],
+      "mathematics-2016-natural_science": [
+       40
+      ]
+     },
+     "facts": [
+      {
+       "cue": "One-to-one",
+       "fact": "different x always give different y",
+       "text": "No horizontal line meets the graph twice."
+      },
+      {
+       "cue": "Onto",
+       "fact": "every number of the target set is reached",
+       "text": "So the range equals the target set."
+      },
+      {
+       "cue": "ax + b and x³, from ℝ to ℝ",
+       "fact": "both one-to-one and onto",
+       "text": "So is any cubic of the form ax^{3} + b."
+      },
+      {
+       "cue": "x², from ℝ to ℝ",
+       "fact": "neither",
+       "text": "2 and −2 give 4, and −1 is never reached."
+      },
+      {
+       "cue": "Cutting the domain",
+       "fact": "can make it one-to-one",
+       "text": "x^{2} for x ≥ 0 only goes up.",
+       "careful": "The formula alone does not decide."
+      }
+     ],
+     "text": "Always read the two sets first."
+    },
+    {
+     "title": "Composition",
+     "section": 5,
+     "asked": {
+      "mathematics-2015-social_science": [
+       24
+      ]
+     },
+     "facts": [
+      {
+       "cue": "(f∘g)(x)",
+       "fact": "f(g(x)): first g, then f",
+       "text": "! The letter on the right works first."
+      },
+      {
+       "cue": "f∘g and g∘f",
+       "fact": "usually different",
+       "text": "Order matters."
+      },
+      {
+       "cue": "Domain of f∘g",
+       "fact": "x is allowed in g, and g(x) in f",
+       "text": "Two conditions, not one."
+      },
+      {
+       "cue": "Range of f∘g",
+       "fact": "range of g first, then put it into f",
+       "text": "m ≥ 2 and 3^{m}: 9 or more."
+      }
+     ],
+     "text": "Work from the inside out."
+    },
+    {
+     "title": "Inverse functions",
+     "section": 6,
+     "asked": {
+      "mathematics-2014-social_science": [
+       28
+      ],
+      "mathematics-2015-social_science": [
+       26
+      ],
+      "mathematics-2016-natural_science": [
+       52
+      ],
+      "mathematics-2016-social_science": [
+       10
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Steps",
+       "fact": "y = f(x), swap x and y, solve for y",
+       "text": "To get y out of a fraction, collect all y on one side and factor."
+      },
+      {
+       "cue": "(ax + b) over (cx + d)",
+       "fact": "(dx − b) over (−cx + a)",
+       "text": "a and d change places; b and c change sign."
+      },
+      {
+       "cue": "Inverse of a square root",
+       "fact": "a square, with a condition on x",
+       "text": "√(x + 2) gives x^{2} − 2 for x ≥ 0.",
+       "careful": "Without the condition it is wrong."
+      },
+      {
+       "cue": "Domain of the inverse",
+       "fact": "the range of f",
+       "text": "The condition comes from here."
+      },
+      {
+       "cue": "Fast check of a pair",
+       "fact": "put a number through both",
+       "text": "1 goes to 5, and 5 must come back to 1."
+      }
+     ],
+     "text": "Swap, then solve for y."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Rational Expressions and Rational Functions"
+   "title": "Rational Expressions and Rational Functions",
+   "asked": 17
   },
   {
    "unit": 3,
-   "title": "Matrices"
+   "title": "Matrices",
+   "asked": 16
   },
   {
    "unit": 4,
-   "title": "Determinants and Their Properties"
+   "title": "Determinants and Their Properties",
+   "asked": 16
   },
   {
    "unit": 5,
-   "title": "Vectors"
+   "title": "Vectors",
+   "asked": 17
   },
   {
    "unit": 6,
-   "title": "Transformations of the Plane"
+   "title": "Transformations of the Plane",
+   "asked": 3
   },
   {
    "unit": 7,
-   "title": "Statistics"
+   "title": "Statistics",
+   "asked": 25
   },
   {
    "unit": 8,
-   "title": "Probability"
+   "title": "Probability",
+   "asked": 17
   }
  ]
 }

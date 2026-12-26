@@ -251,6 +251,16 @@ void main() {
     );
   });
 
+  test('a long word widens its box and is not cut', () {
+    Size box(String title) => MindMapLayout.of(
+          MapNode.grade(title, const []),
+          open: const {},
+          textScaler: TextScaler.noScaling,
+        ).rects['']!.size;
+    expect(box('Mathematics').height, box('Maths').height);
+    expect(box('Mathematics').width, greaterThan(112));
+  });
+
   test('no two boxes of a full map overlap', () {
     final root = MapNode.grade('Biology', _notes.grades[12]!);
     final layout = MindMapLayout.of(
@@ -307,6 +317,6 @@ void main() {
         }
       }
     }
-    expect(maps, greaterThanOrEqualTo(71));
+    expect(maps, greaterThanOrEqualTo(100));
   });
 }

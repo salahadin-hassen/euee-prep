@@ -389,23 +389,305 @@
       }
      ]
     }
+   ],
+   "asked": 24,
+   "map": [
+    {
+     "title": "Terms of a sequence",
+     "section": 1,
+     "asked": {
+      "mathematics-2015-natural_science": [
+       39
+      ],
+      "mathematics-2016-social_science": [
+       44
+      ]
+     },
+     "facts": [
+      {
+       "cue": "General term",
+       "fact": "gives the term number n",
+       "text": "3n − 2 gives 1, 4, 7."
+      },
+      {
+       "cue": "n starts at 0",
+       "fact": "the fifth term belongs to n = 4",
+       "text": "! Always look where n starts."
+      },
+      {
+       "cue": "Next term of a list",
+       "fact": "write the differences",
+       "text": "5, 7, 11, 17: differences 2, 4, 6, so 8 comes next."
+      },
+      {
+       "cue": "Recursion",
+       "fact": "each term is made from the one before",
+       "text": "Start 2, then × 3: 2, 6, 18."
+      }
+     ],
+     "text": "A list in a fixed order, made by a rule."
+    },
+    {
+     "title": "Bounded and convergent",
+     "section": 2,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       34
+      ],
+      "mathematics-2014-social_science": [
+       55,
+       56
+      ],
+      "mathematics-2015-natural_science": [
+       41,
+       42
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Upper bound",
+       "fact": "no term is above it",
+       "text": "Every larger number is an upper bound too.",
+       "careful": "It need not be a term, nor the smallest bound."
+      },
+      {
+       "cue": "Bounded",
+       "fact": "has an upper and a lower bound",
+       "text": "1, −1, 1, −1 is bounded."
+      },
+      {
+       "cue": "Monotone",
+       "fact": "always up, or always down",
+       "text": "(−1)^{n} makes a sequence jump, so it is often not monotone."
+      },
+      {
+       "cue": "Bounded and monotone",
+       "fact": "converges, always",
+       "text": "Only bounded is not enough: 1, −1, 1, −1."
+      },
+      {
+       "cue": "Limit of a fraction in n",
+       "fact": "divide by the highest power below",
+       "text": "(6n − 1)/(2n + 5) goes to 3."
+      },
+      {
+       "cue": "Limits of a + b, a − b, ab",
+       "fact": "the same done with the limits",
+       "text": "For a ÷ b the limit of b must not be 0."
+      }
+     ],
+     "text": "Does the list stay inside limits, and does it come close to one number?"
+    },
+    {
+     "title": "Arithmetic sequences",
+     "section": 3,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       38
+      ],
+      "mathematics-2015-natural_science": [
+       40
+      ],
+      "mathematics-2016-social_science": [
+       56
+      ],
+      "mathematics-2018-natural_science": [
+       48
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Term number n",
+       "fact": "A₁ + (n − 1)d",
+       "text": "! n − 1 steps, not n."
+      },
+      {
+       "cue": "d from two terms",
+       "fact": "difference of terms ÷ difference of places",
+       "text": "4th is 13, 9th is 33: 20/5 = 4."
+      },
+      {
+       "cue": "From any term",
+       "fact": "go the missing steps",
+       "text": "10th from the 4th: add 6d. No need for the first term."
+      },
+      {
+       "cue": "Sum of n terms",
+       "fact": "(n ÷ 2)(first + last)",
+       "text": "Or (n/2)(2A_{1} + (n − 1)d)."
+      },
+      {
+       "cue": "Negative d",
+       "fact": "the sum can become negative",
+       "text": "Keep the signs in every step."
+      }
+     ],
+     "text": "The same number is added each time."
+    },
+    {
+     "title": "Geometric sequences",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       40
+      ],
+      "mathematics-2016-natural_science": [
+       59
+      ],
+      "mathematics-2017-natural_science": [
+       46,
+       47
+      ],
+      "mathematics-2018-natural_science": [
+       49
+      ]
+     },
+     "facts": [
+      {
+       "cue": "What makes it geometric",
+       "fact": "term ÷ term before is constant, not 0",
+       "text": "! A constant **difference** is arithmetic."
+      },
+      {
+       "cue": "Term number n",
+       "fact": "G₁ rⁿ⁻¹",
+       "text": "2, 6, 18: r = 3."
+      },
+      {
+       "cue": "r from two terms",
+       "fact": "divide them; that is r to the number of steps",
+       "text": "2nd is 6, 5th is 162: r^{3} = 27."
+      },
+      {
+       "cue": "Equal steps",
+       "fact": "the same multiplier acts again",
+       "text": "G_{1} = 3, G_{4} = 12, so G_{7} = 48. No r is needed."
+      },
+      {
+       "cue": "Even power of r",
+       "fact": "r may be positive or negative",
+       "text": "The question must say which."
+      },
+      {
+       "cue": "Sum of n terms",
+       "fact": "G₁(1 − rⁿ) ÷ (1 − r)",
+       "text": "5, 10, 20, … six terms: 5 × 63 = 315."
+      }
+     ],
+     "text": "The same number multiplies each time."
+    },
+    {
+     "title": "Sigma notation",
+     "section": 5,
+     "asked": {
+      "mathematics-2015-social_science": [
+       42
+      ],
+      "mathematics-2016-natural_science": [
+       17,
+       23
+      ],
+      "mathematics-2017-social_science": [
+       50
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Few terms",
+       "fact": "write them all and add",
+       "text": "! Faster and safer than any formula."
+      },
+      {
+       "cue": "From a list to Σ",
+       "fact": "check the first term and the second",
+       "text": "Start 0 or start 1 changes the formula inside."
+      },
+      {
+       "cue": "1 + 2 + … + n",
+       "fact": "n(n + 1) ÷ 2",
+       "text": "The squares: n(n + 1)(2n + 1)/6."
+      },
+      {
+       "cue": "A constant factor",
+       "fact": "may stand in front of Σ",
+       "text": "The sum of a constant c, n times, is nc."
+      },
+      {
+       "cue": "Exponent goes down with k",
+       "fact": "geometric, with r below 1",
+       "text": "See 3^{1−k} as (1/3)^{k−1}."
+      }
+     ],
+     "text": "Σ says: put the numbers in and add."
+    },
+    {
+     "title": "Infinite series",
+     "section": 6,
+     "asked": {
+      "mathematics-2015-social_science": [
+       44
+      ],
+      "mathematics-2016-social_science": [
+       50
+      ],
+      "mathematics-2017-natural_science": [
+       48
+      ],
+      "mathematics-2017-social_science": [
+       45
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Geometric series converges",
+       "fact": "exactly when r is between −1 and 1",
+       "text": "2^{n} and (−2)^{n} diverge.",
+       "careful": "r = 1 and r = −1 diverge too."
+      },
+      {
+       "cue": "Its sum",
+       "fact": "first term ÷ (1 − r)",
+       "text": "12 + 4 + 4/3 + …: 12 ÷ (2/3) = 18."
+      },
+      {
+       "cue": "Ratio with letters",
+       "fact": "size of the top less than size of the bottom",
+       "text": "x/5 needs x between −5 and 5."
+      },
+      {
+       "cue": "Two repeating digits",
+       "fact": "r = 0.01",
+       "text": "0.4747…: first term 0.47. One digit: r = 0.1."
+      },
+      {
+       "cue": "Terms do not go to 0",
+       "fact": "it diverges",
+       "text": "But terms going to 0 is not enough: 1 + 1/2 + 1/3 + …"
+      }
+     ],
+     "text": "Only a small ratio gives a finite sum."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Introduction to Calculus"
+   "title": "Introduction to Calculus",
+   "asked": 72
   },
   {
    "unit": 3,
-   "title": "Statistics"
+   "title": "Statistics",
+   "asked": 27
   },
   {
    "unit": 4,
-   "title": "Introduction to Linear Programming"
+   "title": "Introduction to Linear Programming",
+   "asked": 15
   },
   {
    "unit": 5,
-   "title": "Mathematical Applications in Business"
+   "title": "Mathematical Applications in Business",
+   "asked": 18
   }
  ]
 }
