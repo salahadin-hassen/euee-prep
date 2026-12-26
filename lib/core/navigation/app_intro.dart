@@ -86,8 +86,8 @@ class AppIntro extends ConsumerStatefulWidget {
 
 class _AppIntroState extends ConsumerState<AppIntro>
     with SingleTickerProviderStateMixin {
-  static const _long = Duration(milliseconds: 2900);
-  static const _short = Duration(milliseconds: 1000);
+  static const _long = Duration(milliseconds: 2350);
+  static const _short = Duration(milliseconds: 900);
 
   /// How long the lift takes, at the end of either.
   static const _lift = 480;
@@ -186,6 +186,9 @@ class IntroPainter extends CustomPainter {
   final double Function() milliseconds;
   final int liftAt;
 
+  /// The gold dot of `launch_dot.xml`, from which the intro goes on.
+  static const launchDot = 18.0;
+
   _Sheet? _sheet;
 
   /// 0 before [from], 1 after [to], in milliseconds.
@@ -225,7 +228,10 @@ class IntroPainter extends CustomPainter {
     final width = min(size.shortestSide * 0.56, 260.0);
     final height = width * art.logo.height / art.logo.width;
     final logo = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height * 0.45),
+      center: Offset(
+        size.width / 2,
+        size.height / 2 - _Sheet.firstRow * _Sheet.cellOf(width),
+      ),
       width: width,
       height: height,
     );
@@ -233,12 +239,20 @@ class IntroPainter extends CustomPainter {
 
     if (isLong) {
       _paintSheet(canvas, size, logo, t);
-      _paintLogo(canvas, logo, _part(t, 1500, 1800, Curves.easeOut) * fade, 1);
-      _paintName(canvas, size, logo, _part(t, 1720, 2200), fade);
+      _paintLogo(canvas, logo, _part(t, 1080, 1350, Curves.easeOut) * fade, 1);
+      _paintName(canvas, size, logo, _part(t, 1230, 1680), fade);
     } else {
-      final arrival = _part(t, 0, 380, Curves.easeOutCubic);
+      final arrival = _part(t, 0, 320, Curves.easeOutCubic);
+      if (arrival < 1) {
+        canvas.drawCircle(
+          size.center(Offset.zero),
+          launchDot / 2 * (1 + 2 * arrival),
+          Paint()
+            ..color = AppColors.colorAccent.withValues(alpha: 1 - arrival),
+        );
+      }
       _paintLogo(canvas, logo, arrival * fade, 0.94 + 0.06 * arrival);
-      _paintName(canvas, size, logo, _part(t, 60, 460), fade);
+      _paintName(canvas, size, logo, _part(t, 40, 400), fade);
     }
     canvas.restore();
   }
@@ -303,9 +317,9 @@ class IntroPainter extends CustomPainter {
       )..layout();
 
   void _paintSheet(Canvas canvas, Size size, Rect logo, double t) {
-    if (t > 1850) return;
+    if (t > 1400) return;
     final sheet = _sheet ??= _Sheet(art, size, logo);
-    final leave = 1 - _part(t, 1620, 1850);
+    final leave = 1 - _part(t, 1200, 1400);
     var n = 0;
 
     void put(int i, double scale, Color color, {required bool filled}) {
@@ -327,11 +341,11 @@ class IntroPainter extends CustomPainter {
 
     for (var i = 0; i < sheet.length; i++) {
       final distance = sheet.distance[i];
-      // The wave leaves the first answer at 620 ms and slows as it spreads.
-      final reached = 620 + 780 * pow(distance, 0.8);
+      // The wave leaves the first answer at 260 ms and slows as it spreads.
+      final reached = 260 + 720 * pow(distance, 0.8);
       final color = sheet.colors[i];
       final isFirst = i == sheet.first;
-      final appear = _part(t, 200 * distance, 200 * distance + 220);
+      final appear = _part(t, 140 * distance, 140 * distance + 140);
       final passed = _part(t, reached.toDouble(), reached + 240);
       if (color == null) {
         // Lights up as the wave passes, then goes.
@@ -348,7 +362,7 @@ class IntroPainter extends CustomPainter {
         continue;
       }
       final fill = isFirst
-          ? _part(t, 330, 600, Curves.easeOutBack)
+          ? 1.0
           : _part(t, reached.toDouble(), reached + 280, Curves.easeOutBack);
       if (fill < 1) {
         put(
@@ -360,12 +374,17 @@ class IntroPainter extends CustomPainter {
       }
       if (fill > 0) {
         // The bubbles swell until they touch, and the drawn logo takes over.
-        final join = _part(t, 1380, 1700, Curves.easeInOut);
-        final beat = isFirst ? 1.5 * (1 - _part(t, 620, 900)) : 0.0;
+        final join = _part(t, 970, 1260, Curves.easeInOut);
+        // The first one is already there, on Android's launch screen, larger.
+        final beat = isFirst
+            ? (launchDot / sheet.cell * 16 / 15 - 0.74) *
+                (1 + 0.35 * sin(pi * _part(t, 0, 260))) *
+                (1 - _part(t, 260, 520, Curves.easeInOut))
+            : 0.0;
         put(
           i,
           (0.74 + 0.5 * join + beat) * fill,
-          (isFirst && t < 1380 ? AppColors.colorAccent : color)
+          (isFirst && t < 970 ? AppColors.colorAccent : color)
               .withValues(alpha: leave),
           filled: true,
         );
@@ -389,11 +408,15 @@ class IntroPainter extends CustomPainter {
 
 /// The bubbles around and inside the logo, measured once.
 class _Sheet {
+  static double cellOf(double logoWidth) => logoWidth / 25;
+
+  /// The first answer is this far under the middle of the logo, on its neck.
+  static const firstRow = 3;
+
   factory _Sheet(IntroArt art, Size size, Rect logo) {
-    final cell = logo.width / 25;
+    final cell = cellOf(logo.width);
     final reach = logo.width * 1.05;
-    // The first answer is on the ibex's cheek, near the middle of it.
-    final start = logo.topLeft + Offset(logo.width * 0.58, logo.height * 0.56);
+    final start = logo.center + Offset(0, firstRow * cell);
     final x = <double>[], y = <double>[], distance = <double>[];
     final colors = <Color?>[];
     var first = 0;

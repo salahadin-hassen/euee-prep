@@ -3,7 +3,7 @@
 // paper and then "I already paid: check my access". Opening it again locks it.
 //
 //
-//   flutter build apk --debug -t tool/demo_data.dart
+//   flutter build apk --profile -t tool/demo_data.dart
 //
 // Everything lives in memory: the phone's own progress is neither read nor
 // changed, and an ordinary build shows it again. Nothing in lib/ uses this
@@ -32,9 +32,7 @@ import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final packs = await _packsOnPhone();
-  final database = await demoDatabase(packs: packs);
-  await _signIn(database);
+  final (database, intro) = await (_openDemo(), IntroArt.load()).wait;
   runApp(
     ProviderScope(
       overrides: [
@@ -43,10 +41,42 @@ Future<void> main() async {
         isFirstOpenProvider.overrideWith((ref) => true),
         networkClientProvider.overrideWithValue(_DemoNetwork()),
       ],
-      child: EueePrepApp(intro: await IntroArt.load()),
+      child: EueePrepApp(intro: intro),
     ),
   );
 }
+
+/// The made-up student, prepared once a day: later starts open a copy of the
+/// file at once, instead of reading seven papers first.
+Future<AppDatabase> _openDemo() async {
+  final folder = await getApplicationSupportDirectory();
+  final day = DateTime.now().toIso8601String().substring(0, 10);
+  final ready = File('${folder.path}/demo-$_seedVersion-$day.sqlite');
+  if (!await ready.exists()) {
+    await for (final file in folder.list()) {
+      if (file is File && file.uri.pathSegments.last.startsWith('demo-')) {
+        await file.delete();
+      }
+    }
+    final seed = await demoDatabase(packs: await _packsOnPhone());
+    await _signIn(seed);
+    final part = File('${ready.path}.part');
+    await seed.customStatement('VACUUM INTO ?', [part.path]);
+    await seed.close();
+    await part.rename(ready.path);
+  }
+  // Used for one run only, so every start is the same.
+  final run = await ready.copy('${folder.path}/demo-run.sqlite');
+  for (final end in ['-wal', '-shm', '-journal']) {
+    final old = File('${run.path}$end');
+    if (await old.exists()) await old.delete();
+  }
+  // ignore: invalid_use_of_visible_for_testing_member
+  return AppDatabase.forTesting(NativeDatabase.createInBackground(run));
+}
+
+/// Raise it when the sample student changes.
+const _seedVersion = 1;
 
 Future<Directory> _papersFolder() async =>
     Directory('${(await getApplicationSupportDirectory()).path}/demo-papers');
