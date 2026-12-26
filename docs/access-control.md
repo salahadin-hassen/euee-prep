@@ -77,13 +77,14 @@ Every way into a paper's questions goes through `practice_launcher.dart`: practi
 - **Trial list:** `content-studio/supabase/seed/trial_papers.sql`. Not a migration. The list was approved on 2026-12-24; applying it to production still needs its own approval.
 - **App:** Drift schema 13 → 14 adds `pack_access_tiers`, `account_sessions`, `account_entitlements` and `device_keys`. The migration only creates tables; existing rows are untouched.
 
-## Trial allocation (approved 2026-12-24)
+## Trial allocation (Decision 060)
 
-Three of the 52 published papers are free: Mathematics 2016 (natural science), Physics 2016 (natural science) and Geography 2016 (social science). Every other paper needs the unlock.
+Four of the 52 published papers are free, two subjects for each stream: Mathematics 2016 (both streams), Physics 2016 (natural science) and Geography 2016 (social science). Every other paper needs the unlock. Mathematics for social science is new and still needs the founder's yes; the other three were approved on 2026-12-24.
 
-- All three have every question, an explanation for each, and figures. The build scripts recalculate 37 of the 60 mathematics answers and 22 of the 60 physics answers.
-- Geography has no such check. No official answer key was available for any of them, so a person should check all 220 answers before launch.
-- A social science student gets one free paper; a natural science student gets two.
+The same three subjects have all of Grade 12 free in notes, mind maps and flashcards. Every subject keeps its first unit of each grade free, and the exam guide is free as a whole.
+
+- All four have every question, an explanation for each, and figures. The build scripts recalculate 37 of the 60 mathematics answers and 22 of the 60 physics answers.
+- Geography and Mathematics for social science have no such record. No official answer key was available for any of them, so a person should check all 280 answers before launch.
 - Not yet applied to production. The seed refuses to finish if any other paper is already free.
 
 ## Restore

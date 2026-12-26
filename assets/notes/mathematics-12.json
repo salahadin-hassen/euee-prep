@@ -827,26 +827,4096 @@
   {
    "unit": 2,
    "title": "Introduction to Calculus",
+   "intro": [
+    {
+     "exam": "This is the biggest unit of the whole Mathematics exam: 72 questions from 2014 to 2018, about three times as many as most other units. Learn it in this order: limits and continuity, the derivative rules, tangent lines and rates, maximum and minimum, then integrals and areas. Most questions need only two or three lines."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Limits",
+     "blocks": [
+      {
+       "text": "lim_{x→a} f(x) = L means f(x) gets as close as we like to L when x gets close to a. The value **at** a does not matter."
+      },
+      {
+       "text": "**Step 1: put a into the formula.** If you get a normal number, that is the limit. If you get 0/0, do more work:"
+      },
+      {
+       "table": [
+        [
+         "You see",
+         "Do this"
+        ],
+        [
+         "polynomials giving 0/0",
+         "factor and cancel"
+        ],
+        [
+         "a square root giving 0/0",
+         "multiply by the conjugate"
+        ],
+        [
+         "number/0",
+         "no finite limit; look at each side"
+        ],
+        [
+         "x → ∞",
+         "divide by the highest power of x"
+        ]
+       ]
+      },
+      {
+       "example": "Factor and cancel",
+       "blocks": [
+        {
+         "text": "Find lim_{x→3} (x^{2} − 9)/(x − 3)."
+        },
+        {
+         "steps": [
+          "Putting in 3 gives 0/0.",
+          "(x − 3)(x + 3)/(x − 3) = x + 3",
+          "Now put in 3: 3 + 3 = 6"
+         ]
+        }
+       ],
+       "answer": "6"
+      },
+      {
+       "example": "A square root",
+       "blocks": [
+        {
+         "text": "Find lim_{x→0} (√(x + 4) − 2)/x."
+        },
+        {
+         "steps": [
+          "Multiply top and bottom by √(x + 4) + 2.",
+          "The top becomes (x + 4) − 4 = x.",
+          "x cancels, leaving 1/(√(x + 4) + 2)."
+         ]
+        }
+       ],
+       "answer": "1/4"
+      },
+      {
+       "text": "If f has limit 5 and g has limit −2, then 3f + g has limit 13 and f/g has limit −5/2. Limits go through +, −, × and ÷, as long as the bottom does not go to 0."
+      },
+      {
+       "text": "The limit exists only if the **left and right limits are equal**."
+      },
+      {
+       "formula": [
+        "lim_{x→0} (sin x)/x = 1",
+        "lim_{x→∞} (1 + 1/x)^{x} = e"
+       ],
+       "label": "Two limits to know"
+      }
+     ]
+    },
+    {
+     "title": "Continuity",
+     "blocks": [
+      {
+       "text": "f is continuous at a if all three are true:"
+      },
+      {
+       "steps": [
+        "f(a) exists.",
+        "lim_{x→a} f(x) exists.",
+        "The two are equal."
+       ]
+      },
+      {
+       "text": "In a picture: you can draw the graph through a without lifting your pen."
+      },
+      {
+       "bullets": [
+        "Polynomials, sin x, cos x and e^{x} are continuous everywhere.",
+        "Rational functions are continuous except where the bottom is 0.",
+        "Sums and products of continuous functions are continuous. **f/g may fail**, where g = 0.",
+        "**Differentiable implies continuous.** The reverse is false: |x| is continuous at 0 but has a corner there, so it has no derivative."
+       ]
+      },
+      {
+       "example": "Finding a constant",
+       "blocks": [
+        {
+         "text": "f(x) = kx + 5 for x ≥ 2 and f(x) = x^{2} + 3 for x < 2. Which k makes f continuous at 2?"
+        },
+        {
+         "steps": [
+          "From the right: 2k + 5",
+          "From the left: 4 + 3 = 7",
+          "2k + 5 = 7, so k = 1"
+         ]
+        }
+       ],
+       "answer": "k = 1"
+      }
+     ]
+    },
+    {
+     "title": "What the derivative means",
+     "blocks": [
+      {
+       "formula": [
+        "average rate on [a, b]: (f(b) − f(a))/(b − a)",
+        "derivative: f′(a) = lim_{h→0} (f(a + h) − f(a))/h"
+       ],
+       "label": "Rates of change"
+      },
+      {
+       "text": "The derivative at a is three things at once: the **slope (gradient) of the tangent** at a, the **instantaneous rate of change**, and, for a distance function, the **velocity**."
+      },
+      {
+       "careful": "The derivative is **not** an area. Areas come from integrals. This mix-up is a favourite wrong choice."
+      },
+      {
+       "example": "Average rate of change",
+       "blocks": [
+        {
+         "text": "Find the average rate of change of f(x) = x^{2} + 3x on [1, 4]."
+        },
+        {
+         "steps": [
+          "f(4) = 28 and f(1) = 4",
+          "(28 − 4)/(4 − 1) = 8"
+         ]
+        }
+       ],
+       "answer": "8"
+      }
+     ]
+    },
+    {
+     "title": "Rules for derivatives",
+     "blocks": [
+      {
+       "table": [
+        [
+         "f(x)",
+         "f′(x)"
+        ],
+        [
+         "c",
+         "0"
+        ],
+        [
+         "x^{n}",
+         "n x^{n−1}"
+        ],
+        [
+         "e^{x}",
+         "e^{x}"
+        ],
+        [
+         "a^{x}",
+         "a^{x} ln a"
+        ],
+        [
+         "ln x",
+         "1/x"
+        ],
+        [
+         "sin x",
+         "cos x"
+        ],
+        [
+         "cos x",
+         "−sin x"
+        ],
+        [
+         "tan x",
+         "sec^{2} x"
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "(f + g)′ = f′ + g′",
+        "(cf)′ = c f′",
+        "(fg)′ = f′g + fg′",
+        "(f/g)′ = (f′g − fg′)/g^{2}",
+        "chain rule: [f(g(x))]′ = f′(g(x)) · g′(x)"
+       ],
+       "label": "Combining functions"
+      },
+      {
+       "text": "Write roots and fractions as powers first: √x = x^{1/2}, 1/x^{3} = x^{−3}, ∛x = x^{1/3}."
+      },
+      {
+       "example": "Powers",
+       "blocks": [
+        {
+         "text": "Find the derivative of f(x) = 6√x + 2/x^{2}."
+        },
+        {
+         "steps": [
+          "f(x) = 6x^{1/2} + 2x^{−2}",
+          "f′(x) = 3x^{−1/2} − 4x^{−3}"
+         ]
+        }
+       ],
+       "answer": "3/√x − 4/x^{3}"
+      },
+      {
+       "example": "Product rule",
+       "blocks": [
+        {
+         "text": "Find f′(0) for f(x) = (x^{2} + 5)e^{x}."
+        },
+        {
+         "steps": [
+          "f′(x) = 2x e^{x} + (x^{2} + 5)e^{x}",
+          "At 0: 0 + 5 × 1 = 5"
+         ]
+        }
+       ],
+       "answer": "5"
+      },
+      {
+       "example": "Chain rule",
+       "blocks": [
+        {
+         "text": "Find the derivative of (4x + 1)^{3/2}."
+        },
+        {
+         "steps": [
+          "Outside: (3/2)(4x + 1)^{1/2}",
+          "Inside: 4",
+          "Multiply: 6(4x + 1)^{1/2}"
+         ]
+        }
+       ],
+       "answer": "6√(4x + 1)"
+      },
+      {
+       "example": "Chain rule without a formula",
+       "blocks": [
+        {
+         "text": "h(x) = f(5x − 1), and f′(4) = 7. Find h′(1)."
+        },
+        {
+         "steps": [
+          "h′(x) = f′(5x − 1) × 5",
+          "At x = 1 the inside is 4: 7 × 5 = 35"
+         ]
+        }
+       ],
+       "answer": "35"
+      },
+      {
+       "text": "**Higher derivatives.** f″ is the derivative of f′. For g(x) = f(ax + b), each derivative brings out one more a, so g″(x) = a^{2} f″(ax + b). For f(x) = e^{kx}, the n-th derivative is k^{n} e^{kx}."
+      },
+      {
+       "careful": "Never forget the inside derivative. The derivative of e^{−3x} is −3e^{−3x}, not e^{−3x}."
+      }
+     ]
+    },
+    {
+     "title": "Tangent lines",
+     "blocks": [
+      {
+       "formula": [
+        "y − f(a) = f′(a)(x − a)"
+       ],
+       "label": "Tangent at x = a"
+      },
+      {
+       "example": "Tangent line",
+       "blocks": [
+        {
+         "text": "Find the tangent to f(x) = x^{3} − 2x at x = 2."
+        },
+        {
+         "steps": [
+          "Point: f(2) = 8 − 4 = 4",
+          "Slope: f′(x) = 3x^{2} − 2, so f′(2) = 10",
+          "y − 4 = 10(x − 2)"
+         ]
+        }
+       ],
+       "answer": "y = 10x − 16"
+      },
+      {
+       "bullets": [
+        "A horizontal tangent means f′(x) = 0.",
+        "Parallel tangents mean equal derivatives.",
+        "The **normal** is at right angles to the tangent: slope −1/f′(a)."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Increasing, decreasing, maximum and minimum",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Sign",
+         "The graph"
+        ],
+        [
+         "f′ > 0",
+         "goes up"
+        ],
+        [
+         "f′ < 0",
+         "goes down"
+        ],
+        [
+         "f″ > 0",
+         "bends upward (like a cup)"
+        ],
+        [
+         "f″ < 0",
+         "bends downward"
+        ]
+       ]
+      },
+      {
+       "text": "A **critical number** is a point of the domain where f′ = 0 or f′ does not exist."
+      },
+      {
+       "points": [
+        [
+         "First derivative test",
+         "f′ changes from + to − : local maximum. From − to + : local minimum. No change: neither."
+        ],
+        [
+         "Second derivative test",
+         "At f′(c) = 0, f″(c) < 0 means local maximum and f″(c) > 0 means local minimum."
+        ]
+       ]
+      },
+      {
+       "example": "Local maximum and minimum",
+       "blocks": [
+        {
+         "text": "Find the local extreme points of f(x) = x^{3} − 12x + 1."
+        },
+        {
+         "steps": [
+          "f′(x) = 3x^{2} − 12 = 0 gives x = 2 and x = −2",
+          "f″(x) = 6x: f″(2) = 12 > 0, f″(−2) = −12 < 0",
+          "f(2) = 8 − 24 + 1 = −15 and f(−2) = −8 + 24 + 1 = 17"
+         ]
+        }
+       ],
+       "answer": "Local minimum (2, −15), local maximum (−2, 17)"
+      },
+      {
+       "text": "**On a closed interval [a, b],** the greatest and least values are at critical points **or at the ends**. Work out f at all of them and compare."
+      },
+      {
+       "text": "**Two theorems.** Both need f continuous on [a, b] and differentiable on (a, b)."
+      },
+      {
+       "points": [
+        [
+         "Rolle's theorem",
+         "If f(a) = f(b), some c between them has f′(c) = 0."
+        ],
+        [
+         "Mean value theorem",
+         "Some c between them has f′(c) = (f(b) − f(a))/(b − a)."
+        ]
+       ]
+      },
+      {
+       "example": "Mean value theorem",
+       "blocks": [
+        {
+         "text": "Find c for f(x) = x^{2} + 4x on [0, 6]."
+        },
+        {
+         "steps": [
+          "Average slope: (60 − 0)/6 = 10",
+          "2c + 4 = 10, so c = 3"
+         ]
+        }
+       ],
+       "answer": "c = 3. For a quadratic, c is always the middle of the interval."
+      }
+     ]
+    },
+    {
+     "title": "Optimization and related rates",
+     "blocks": [
+      {
+       "text": "**Optimization steps**"
+      },
+      {
+       "steps": [
+        "Write what you want to make largest or smallest.",
+        "Use the given condition to leave only one variable.",
+        "Set the derivative equal to 0 and solve.",
+        "Check that it is the kind you want, and answer the question asked."
+       ]
+      },
+      {
+       "example": "A fence by a wall",
+       "blocks": [
+        {
+         "text": "A farmer has 80 m of fence for a rectangular field. One long side is a wall and needs no fence. Find the largest area."
+        },
+        {
+         "steps": [
+          "Two sides x and one side 80 − 2x",
+          "A = x(80 − 2x) = 80x − 2x^{2}",
+          "A′ = 80 − 4x = 0, so x = 20 and the long side is 40"
+         ]
+        }
+       ],
+       "answer": "20 × 40 = 800 m^{2}"
+      },
+      {
+       "text": "Known results save time: for a fixed perimeter, the rectangle of largest area is a **square**. For a fixed area, the rectangle of smallest perimeter is a **square**. For a fixed surface, the closed box of largest volume is a **cube**."
+      },
+      {
+       "text": "**Related rates.** Two quantities change with time. Write a formula that links them, differentiate with respect to t, and only then put in the numbers."
+      },
+      {
+       "example": "A growing circle",
+       "blocks": [
+        {
+         "text": "The radius of an oil patch grows at 0.5 m/s. How fast does its area grow when r = 4 m?"
+        },
+        {
+         "steps": [
+          "A = πr^{2}, so dA/dt = 2πr · dr/dt",
+          "2π × 4 × 0.5 = 4π"
+         ]
+        }
+       ],
+       "answer": "4π m^{2}/s"
+      },
+      {
+       "example": "A cone filling with water",
+       "blocks": [
+        {
+         "text": "A cone points down. Its height is 12 cm and its top radius is 4 cm. Water flows in at 3π cm^{3}/s. How fast does the level rise when the water is 6 cm deep?"
+        },
+        {
+         "steps": [
+          "Similar triangles: r/h = 4/12, so r = h/3",
+          "V = ⅓πr^{2} h = πh^{3}/27",
+          "dV/dt = (πh^{2}/9) · dh/dt",
+          "3π = (36π/9) · dh/dt, so dh/dt = 3/4"
+         ]
+        }
+       ],
+       "answer": "0.75 cm/s"
+      },
+      {
+       "text": "For a cylinder the base does not change, so dh/dt = (dV/dt)/(πr^{2}) at every depth."
+      }
+     ]
+    },
+    {
+     "title": "Antiderivatives",
+     "blocks": [
+      {
+       "text": "F is an **antiderivative** of f if F′ = f. Integration undoes differentiation. All antiderivatives differ only by a constant, so we add **c**."
+      },
+      {
+       "table": [
+        [
+         "f(x)",
+         "∫ f(x) dx"
+        ],
+        [
+         "x^{n}, n ≠ −1",
+         "x^{n+1}/(n + 1) + c"
+        ],
+        [
+         "1/x",
+         "ln|x| + c"
+        ],
+        [
+         "e^{kx}",
+         "e^{kx}/k + c"
+        ],
+        [
+         "a^{x}",
+         "a^{x}/ln a + c"
+        ],
+        [
+         "cos kx",
+         "(sin kx)/k + c"
+        ],
+        [
+         "sin kx",
+         "−(cos kx)/k + c"
+        ],
+        [
+         "sec^{2} x",
+         "tan x + c"
+        ]
+       ]
+      },
+      {
+       "example": "Term by term",
+       "blocks": [
+        {
+         "text": "Find ∫ (6x^{2} − 4/x + e^{2x}) dx."
+        },
+        {
+         "steps": [
+          "6x^{2} gives 2x^{3}.",
+          "4/x gives 4 ln|x|.",
+          "e^{2x} gives e^{2x}/2."
+         ]
+        }
+       ],
+       "answer": "2x^{3} − 4 ln|x| + ½e^{2x} + c"
+      },
+      {
+       "careful": "Check an integral by differentiating it. It takes five seconds and shows at once which choice is right."
+      },
+      {
+       "text": "**Substitution.** Use it when one part is the derivative of another part (up to a number)."
+      },
+      {
+       "example": "Substitution",
+       "blocks": [
+        {
+         "text": "Find ∫ 6x(x^{2} + 1)^{2} dx."
+        },
+        {
+         "steps": [
+          "Let u = x^{2} + 1, so du = 2x dx and 6x dx = 3 du.",
+          "∫ 3u^{2} du = u^{3}"
+         ]
+        }
+       ],
+       "answer": "(x^{2} + 1)^{3} + c"
+      },
+      {
+       "text": "**By parts:** ∫ u dv = uv − ∫ v du. Use it for x times e^{x}, sin x or ln x. For example, ∫ x cos x dx = x sin x + cos x + c."
+      },
+      {
+       "text": "**Partial fractions.** Split a fraction whose bottom factors."
+      },
+      {
+       "example": "Partial fractions",
+       "blocks": [
+        {
+         "text": "Find ∫ 5/((x − 1)(x + 4)) dx."
+        },
+        {
+         "steps": [
+          "Write 5/((x − 1)(x + 4)) = A/(x − 1) + B/(x + 4).",
+          "At x = 1: 5 = 5A, so A = 1. At x = −4: 5 = −5B, so B = −1."
+         ]
+        }
+       ],
+       "answer": "ln|x − 1| − ln|x + 4| + c"
+      },
+      {
+       "text": "If the top has a power as high as the bottom, divide first."
+      }
+     ]
+    },
+    {
+     "title": "Definite integrals and area",
+     "blocks": [
+      {
+       "formula": [
+        "∫_{a}^{b} f(x) dx = F(b) − F(a), where F′ = f"
+       ],
+       "label": "Fundamental theorem of calculus"
+      },
+      {
+       "table": [
+        [
+         "Property",
+         ""
+        ],
+        [
+         "Same limits",
+         "∫_{a}^{a} f dx = 0"
+        ],
+        [
+         "Swapped limits",
+         "∫_{b}^{a} f dx = −∫_{a}^{b} f dx"
+        ],
+        [
+         "Split at c",
+         "∫_{a}^{b} = ∫_{a}^{c} + ∫_{c}^{b}"
+        ],
+        [
+         "Sum",
+         "∫(f + g) dx = ∫f dx + ∫g dx"
+        ]
+       ]
+      },
+      {
+       "example": "A definite integral",
+       "blocks": [
+        {
+         "text": "Find ∫_{1}^{3} (2x + 1) dx."
+        },
+        {
+         "steps": [
+          "F(x) = x^{2} + x",
+          "F(3) − F(1) = 12 − 2 = 10"
+         ]
+        }
+       ],
+       "answer": "10"
+      },
+      {
+       "text": "With substitution, change the limits too. For ∫_{0}^{2} 3x^{2} (x^{3} + 1) dx, take u = x^{3} + 1: the limits become 1 and 9, and the answer is (81 − 1)/2 = 40."
+      },
+      {
+       "text": "**Area under a curve.** An integral counts area below the x-axis as **negative**. So first find where f is zero, integrate each piece, and add the sizes."
+      },
+      {
+       "example": "Area with a sign change",
+       "blocks": [
+        {
+         "text": "Find the area between f(x) = x^{2} − 1 and the x-axis from x = 0 to x = 2."
+        },
+        {
+         "steps": [
+          "f is zero at x = 1. It is below the axis before 1 and above after.",
+          "First piece: ∫_{0}^{1} (x^{2} − 1) dx = 1/3 − 1 = −2/3, size 2/3",
+          "Second piece: ∫_{1}^{2} (x^{2} − 1) dx = (8/3 − 2) − (1/3 − 1) = 4/3"
+         ]
+        }
+       ],
+       "answer": "2/3 + 4/3 = 2 square units"
+      },
+      {
+       "formula": [
+        "A = ∫_{a}^{b} (upper − lower) dx"
+       ],
+       "label": "Area between two curves"
+      },
+      {
+       "example": "Between a line and a parabola",
+       "blocks": [
+        {
+         "text": "Find the area between y = 2x and y = x^{2}."
+        },
+        {
+         "steps": [
+          "They meet when x^{2} = 2x: x = 0 and x = 2.",
+          "Between them the line is above: ∫_{0}^{2} (2x − x^{2}) dx",
+          "4 − 8/3 = 4/3"
+         ]
+        }
+       ],
+       "answer": "4/3 square units"
+      },
+      {
+       "careful": "\"Find the integral\" and \"find the area\" are different questions when the curve crosses the axis. For x^{3} from −1 to 1 the integral is 0, but the area is ½."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Differentiable implies continuous; not the other way round.",
+        "(fg)′ = f′g + fg′; (f/g)′ = (f′g − fg′)/g^{2}; chain rule: outside × inside.",
+        "Tangent: y − f(a) = f′(a)(x − a).",
+        "f′ from + to −: maximum. From − to +: minimum.",
+        "∫_{a}^{b} f(x) dx = F(b) − F(a).",
+        "Area: split where the curve crosses the axis."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Find lim_{x→2} (x^{2} − 5x + 6)/(x − 2).",
+         "(x − 3) at 2 gives −1."
+        ],
+        [
+         "Differentiate x sin x.",
+         "sin x + x cos x."
+        ],
+        [
+         "Differentiate (3x)/(x + 1).",
+         "3/(x + 1)^{2}."
+        ],
+        [
+         "Where does f(x) = x^{2} − 8x + 3 have its least value?",
+         "f′ = 2x − 8 = 0, so x = 4, and the value is −13."
+        ],
+        [
+         "Find ∫_{0}^{1} 6x^{2} dx.",
+         "2."
+        ],
+        [
+         "F′ = f, F(2) = 9 and F(0) = 4. What is ∫_{0}^{2} f(x) dx?",
+         "9 − 4 = 5."
+        ],
+        [
+         "A ball's height is h(t) = 20t − 5t^{2}. When is its velocity zero?",
+         "h′ = 20 − 10t = 0, so t = 2."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 72,
-   "card_count": 66
+   "map": [
+    {
+     "title": "Limits",
+     "section": 1,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       30
+      ],
+      "mathematics-2014-social_science": [
+       57
+      ],
+      "mathematics-2015-natural_science": [
+       36
+      ],
+      "mathematics-2015-social_science": [
+       47,
+       48
+      ]
+     },
+     "facts": [
+      {
+       "cue": "A normal number comes out",
+       "fact": "that is the limit",
+       "text": "0 over a number is 0.",
+       "careful": "Do not think that every 0 is a problem."
+      },
+      {
+       "cue": "0 over 0, polynomials",
+       "fact": "factor and cancel",
+       "text": "(x^{2} − 9)/(x − 3) at 3: x + 3 = 6."
+      },
+      {
+       "cue": "0 over 0, with a root",
+       "fact": "multiply by the conjugate",
+       "text": "Then the root turns into a plain number."
+      },
+      {
+       "cue": "Limits are given",
+       "fact": "combine the numbers",
+       "text": "f → 5, g → −2: 3f + g → 13."
+      },
+      {
+       "cue": "When does it exist?",
+       "fact": "left and right limits are equal",
+       "text": "The value at the point does not matter."
+      },
+      {
+       "cue": "sin x over x, x → 0",
+       "fact": "1",
+       "text": "And (1 + 1/x)^{x} → e for x → ∞."
+      }
+     ],
+     "text": "Put the number in first. Then see."
+    },
+    {
+     "title": "Continuity",
+     "section": 2,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       31,
+       32,
+       36
+      ],
+      "mathematics-2014-social_science": [
+       40
+      ],
+      "mathematics-2015-natural_science": [
+       37
+      ],
+      "mathematics-2015-social_science": [
+       46,
+       49
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Continuous at a",
+       "fact": "limit at a = f(a)",
+       "text": "Both must exist."
+      },
+      {
+       "cue": "f + g, f − g, f · g",
+       "fact": "continuous if f and g are",
+       "text": "So is a number times f."
+      },
+      {
+       "cue": "f ÷ g",
+       "fact": "may fail where g = 0",
+       "text": "! The usual answer to \"which may not be continuous\"."
+      },
+      {
+       "cue": "Two formulas meet at a",
+       "fact": "set them equal at a",
+       "text": "kx + 5 and x^{2} + 3 at 2: 2k + 5 = 7."
+      },
+      {
+       "cue": "Differentiable",
+       "fact": "then also continuous",
+       "text": "The reverse is false: |x| has a corner at 0."
+      },
+      {
+       "cue": "On an interval with an end point",
+       "fact": "one-sided limit at the end",
+       "text": "At a in [a, ∞): only from the right."
+      }
+     ],
+     "text": "The graph can be drawn without lifting the pen."
+    },
+    {
+     "title": "What the derivative means",
+     "section": 3,
+     "asked": {
+      "mathematics-2015-natural_science": [
+       64
+      ],
+      "mathematics-2015-social_science": [
+       50
+      ],
+      "mathematics-2016-natural_science": [
+       3
+      ],
+      "mathematics-2017-social_science": [
+       1
+      ]
+     },
+     "facts": [
+      {
+       "cue": "For the graph",
+       "fact": "gradient of the tangent at that point",
+       "text": "\"Gradient\" and \"slope\" are the same word here."
+      },
+      {
+       "cue": "For a moving thing",
+       "fact": "rate of change at one moment",
+       "text": "The derivative of distance is velocity."
+      },
+      {
+       "cue": "Definition",
+       "fact": "limit of (f(a + h) − f(a)) ÷ h, h → 0",
+       "text": "The slope of a chord that becomes shorter and shorter."
+      },
+      {
+       "cue": "Not the derivative",
+       "fact": "an area",
+       "text": "! Area belongs to the integral. This is a favourite wrong choice."
+      }
+     ],
+     "text": "Three meanings, one number."
+    },
+    {
+     "title": "Average rate of change",
+     "section": 3,
+     "asked": {
+      "mathematics-2015-social_science": [
+       51
+      ],
+      "mathematics-2016-social_science": [
+       35
+      ],
+      "mathematics-2017-natural_science": [
+       49
+      ],
+      "mathematics-2018-natural_science": [
+       6
+      ]
+     },
+     "facts": [
+      {
+       "cue": "From a to b",
+       "fact": "(f(b) − f(a)) ÷ (b − a)",
+       "text": "x^{2} + 3x from 1 to 4: 24/3 = 8."
+      },
+      {
+       "cue": "From a table",
+       "fact": "change ÷ time for each step, then compare",
+       "text": "The largest change in one hour wins."
+      },
+      {
+       "cue": "Average or instantaneous?",
+       "fact": "two points; one point",
+       "text": "! \"Over the interval\" means average. \"At x = 2\" means the derivative."
+      }
+     ],
+     "text": "No derivative is needed."
+    },
+    {
+     "title": "Basic rules",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       15
+      ],
+      "mathematics-2014-social_science": [
+       42
+      ],
+      "mathematics-2015-natural_science": [
+       62
+      ],
+      "mathematics-2017-natural_science": [
+       50
+      ],
+      "mathematics-2017-social_science": [
+       58
+      ],
+      "mathematics-2018-natural_science": [
+       27
+      ]
+     },
+     "facts": [
+      {
+       "cue": "xⁿ",
+       "fact": "n xⁿ⁻¹",
+       "text": "1/x^{3} = x^{−3} gives −3x^{−4}.",
+       "careful": "−3 − 1 is −4, not −2."
+      },
+      {
+       "cue": "√x",
+       "fact": "1 ÷ (2√x)",
+       "text": "From ½x^{−1/2}."
+      },
+      {
+       "cue": "eˣ, aˣ, ln x",
+       "fact": "eˣ, aˣ ln a, 1 ÷ x",
+       "text": "Do not treat a^{x} as a power of x."
+      },
+      {
+       "cue": "sin x, cos x, tan x",
+       "fact": "cos x, −sin x, sec² x",
+       "text": "Only cos brings a minus."
+      },
+      {
+       "cue": "Sum, number in front",
+       "fact": "term by term; the number stays",
+       "text": "A constant alone gives 0."
+      },
+      {
+       "cue": "Value at 0",
+       "fact": "sin 0 = 0, cos 0 = 1, e⁰ = 1",
+       "text": "Differentiate first, then put 0 in."
+      }
+     ],
+     "text": "Write every root and fraction as a power first."
+    },
+    {
+     "title": "Product and quotient",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       33
+      ],
+      "mathematics-2015-social_science": [
+       55
+      ]
+     },
+     "facts": [
+      {
+       "cue": "(fg)′",
+       "fact": "f′g + fg′",
+       "text": "x sin x: sin x + x cos x."
+      },
+      {
+       "cue": "(f ÷ g)′",
+       "fact": "(f′g − fg′) ÷ g²",
+       "text": "! The order on top matters. f′ comes first."
+      },
+      {
+       "cue": "Value at one point only",
+       "fact": "put the number in early",
+       "text": "Many parts become 0 at x = 0."
+      }
+     ],
+     "text": "Not simply one by one."
+    },
+    {
+     "title": "Chain rule",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-social_science": [
+       41
+      ],
+      "mathematics-2015-natural_science": [
+       63
+      ],
+      "mathematics-2017-natural_science": [
+       51
+      ]
+     },
+     "facts": [
+      {
+       "cue": "f(g(x))′",
+       "fact": "f′(g(x)) · g′(x)",
+       "text": "(4x + 1)^{3/2}: (3/2)(4x + 1)^{1/2} · 4."
+      },
+      {
+       "cue": "e to the power kx",
+       "fact": "k times itself",
+       "text": "! The factor k is what students forget."
+      },
+      {
+       "cue": "√ of something",
+       "fact": "its derivative ÷ (2 × the root)",
+       "text": "√(x^{2} + 1): x/√(x^{2} + 1)."
+      },
+      {
+       "cue": "Only values are given",
+       "fact": "write the rule, then find the inside",
+       "text": "h = f(5x − 1) at x = 1: the inside is 4, so f′(4) · 5."
+      },
+      {
+       "cue": "Three functions, one in another",
+       "fact": "multiply three derivatives",
+       "text": "Each one taken at its own inside."
+      },
+      {
+       "cue": "Where is a root differentiable?",
+       "fact": "where the inside is more than 0",
+       "text": "Not at 0: there the tangent is vertical."
+      }
+     ],
+     "text": "Outside first, then times the inside."
+    },
+    {
+     "title": "Higher derivatives",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       35
+      ],
+      "mathematics-2014-social_science": [
+       58
+      ],
+      "mathematics-2015-social_science": [
+       52
+      ]
+     },
+     "facts": [
+      {
+       "cue": "e to the power kx, n times",
+       "fact": "× kⁿ",
+       "text": "k negative: the sign changes at each step."
+      },
+      {
+       "cue": "Polynomial of degree n",
+       "fact": "the derivative number n + 1 is 0",
+       "text": "Number n is a constant."
+      },
+      {
+       "cue": "f(ax + b), twice",
+       "fact": "× a²",
+       "text": "! One factor a for each time."
+      }
+     ],
+     "text": "Differentiate again and look for a pattern."
+    },
+    {
+     "title": "Tangent lines",
+     "section": 5,
+     "asked": {
+      "mathematics-2014-social_science": [
+       43
+      ],
+      "mathematics-2015-natural_science": [
+       60
+      ],
+      "mathematics-2015-social_science": [
+       56
+      ],
+      "mathematics-2017-social_science": [
+       10
+      ],
+      "mathematics-2018-natural_science": [
+       25
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Equation at x = a",
+       "fact": "y − f(a) = f′(a)(x − a)",
+       "text": "Work out f(a) and f′(a) first.",
+       "careful": "The slope is a number, with no x left in it."
+      },
+      {
+       "cue": "Quick check of the choices",
+       "fact": "the point must fit",
+       "text": "Put it in. Then compare the slopes."
+      },
+      {
+       "cue": "Horizontal tangent",
+       "fact": "f′ = 0",
+       "text": "At a top, a bottom, or a flat step."
+      },
+      {
+       "cue": "Two graphs, same slope",
+       "fact": "f′(x) = g′(x)",
+       "text": "Not f(x) = g(x). That is where they meet."
+      },
+      {
+       "cue": "Normal line",
+       "fact": "slope −1 ÷ f′(a)",
+       "text": "At right angles to the tangent."
+      }
+     ],
+     "text": "A point and a slope."
+    },
+    {
+     "title": "Highest and lowest points",
+     "section": 6,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       37
+      ],
+      "mathematics-2017-natural_science": [
+       52
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Critical number",
+       "fact": "f′ is 0 or does not exist there",
+       "text": "It must be in the domain."
+      },
+      {
+       "cue": "f′ from + to −",
+       "fact": "local maximum",
+       "text": "From − to +: local minimum. No change: neither."
+      },
+      {
+       "cue": "Second test, f′ = 0",
+       "fact": "f″ below 0: maximum; above 0: minimum",
+       "text": "A cup holds a minimum."
+      },
+      {
+       "cue": "On a closed interval",
+       "fact": "compare critical points and both ends",
+       "text": "! The ends are often forgotten."
+      },
+      {
+       "cue": "f′ > 0, f″ > 0",
+       "fact": "goes up, bends upward",
+       "text": "f′ tells the direction, f″ the bend."
+      }
+     ],
+     "text": "Where can the graph turn?"
+    },
+    {
+     "title": "Two theorems",
+     "section": 6,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       41
+      ],
+      "mathematics-2014-social_science": [
+       59
+      ],
+      "mathematics-2015-natural_science": [
+       61
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Both need",
+       "fact": "continuous on the closed, differentiable on the open interval",
+       "text": "Without this, nothing is promised."
+      },
+      {
+       "cue": "Rolle: f(a) = f(b)",
+       "fact": "f′(c) = 0 for some c between",
+       "text": "The graph must turn somewhere."
+      },
+      {
+       "cue": "Mean value theorem",
+       "fact": "f′(c) = average rate from a to b",
+       "text": "Set the two equal and solve for c."
+      },
+      {
+       "cue": "For any quadratic",
+       "fact": "c is the middle of the interval",
+       "text": "x^{2} + 4x on 0 to 6: c = 3. No work at all."
+      }
+     ],
+     "text": "Somewhere in between there is a tangent like the chord."
+    },
+    {
+     "title": "Largest and smallest",
+     "section": 7,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       39
+      ],
+      "mathematics-2014-social_science": [
+       60
+      ],
+      "mathematics-2015-social_science": [
+       53
+      ],
+      "mathematics-2016-social_science": [
+       23
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Steps",
+       "fact": "formula, condition, one variable, derivative 0",
+       "text": "Then answer what is asked: the length, or the area?"
+      },
+      {
+       "cue": "Fixed perimeter, largest area",
+       "fact": "a square",
+       "text": "So each side is the perimeter ÷ 4."
+      },
+      {
+       "cue": "Fixed area, smallest perimeter",
+       "fact": "a square",
+       "text": "Each side is √area."
+      },
+      {
+       "cue": "Fixed surface, largest box",
+       "fact": "a cube",
+       "text": "Closed box, six equal faces: edge = √(surface ÷ 6)."
+      },
+      {
+       "cue": "Least value of a formula",
+       "fact": "derivative 0, then put x back in f",
+       "text": "! x is where it happens. The least value is f(x)."
+      }
+     ],
+     "text": "Optimization: one variable, derivative 0."
+    },
+    {
+     "title": "Related rates",
+     "section": 7,
+     "asked": {
+      "mathematics-2014-social_science": [
+       44
+      ],
+      "mathematics-2015-natural_science": [
+       58
+      ],
+      "mathematics-2017-social_science": [
+       26
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Steps",
+       "fact": "formula, differentiate by t, then the numbers",
+       "text": "! Put the numbers in last."
+      },
+      {
+       "cue": "Circle",
+       "fact": "dA∕dt = 2πr · dr∕dt",
+       "text": "r = 4 and 0.5 a second: 4π."
+      },
+      {
+       "cue": "Tank with straight walls",
+       "fact": "dh∕dt = flow ÷ base area",
+       "text": "The depth does not matter."
+      },
+      {
+       "cue": "Cone",
+       "fact": "first write r with h, by similar triangles",
+       "text": "Then V has only h in it."
+      },
+      {
+       "cue": "Length after t seconds",
+       "fact": "start + rate × t",
+       "text": "If only the value is asked, no derivative is needed."
+      }
+     ],
+     "text": "Two things change with time, and a formula joins them."
+    },
+    {
+     "title": "Antiderivatives",
+     "section": 8,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       22
+      ],
+      "mathematics-2014-social_science": [
+       45
+      ],
+      "mathematics-2015-natural_science": [
+       45,
+       59
+      ],
+      "mathematics-2015-social_science": [
+       57,
+       59
+      ],
+      "mathematics-2016-natural_science": [
+       11
+      ],
+      "mathematics-2016-social_science": [
+       18
+      ],
+      "mathematics-2018-natural_science": [
+       51
+      ]
+     },
+     "facts": [
+      {
+       "cue": "∫ f(x) dx",
+       "fact": "all antiderivatives of f, so + c",
+       "text": "Integration is the reverse of differentiation.",
+       "careful": "F′ = f, not f′ = F."
+      },
+      {
+       "cue": "xⁿ",
+       "fact": "xⁿ⁺¹ ÷ (n + 1)",
+       "text": "Not for n = −1. 1/√x = x^{−1/2} gives 2√x."
+      },
+      {
+       "cue": "1 ÷ x",
+       "fact": "ln of the absolute value of x",
+       "text": "But 1/x^{2} gives −1/x."
+      },
+      {
+       "cue": "e to the power kx",
+       "fact": "the same ÷ k",
+       "text": "With k = −2: −½e^{−2x}."
+      },
+      {
+       "cue": "cos kx, sin kx",
+       "fact": "sin kx ÷ k, −cos kx ÷ k",
+       "text": "Here it is sin that brings the minus."
+      },
+      {
+       "cue": "Sums, numbers in front",
+       "fact": "term by term; the number comes out",
+       "text": "! There is no such rule for products."
+      },
+      {
+       "cue": "To check any choice",
+       "fact": "differentiate it",
+       "text": "Five seconds, and you know."
+      }
+     ],
+     "text": "The way back from the derivative."
+    },
+    {
+     "title": "Harder integrals",
+     "section": 8,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       25,
+       61
+      ],
+      "mathematics-2014-social_science": [
+       47
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Substitution: when?",
+       "fact": "one part is the derivative of the inside",
+       "text": "∫ 6x(x^{2} + 1)^{2} dx: u = x^{2} + 1."
+      },
+      {
+       "cue": "Substitution with limits",
+       "fact": "change the limits too",
+       "text": "! Or go back to x before you put them in."
+      },
+      {
+       "cue": "By parts: when?",
+       "fact": "x times eˣ, sin x or ln x",
+       "text": "∫ u dv = uv − ∫ v du, with u = x for e^{x} and sin x."
+      },
+      {
+       "cue": "Bottom factors",
+       "fact": "partial fractions, then ln",
+       "text": "1/(x − 1) gives ln|x − 1|."
+      },
+      {
+       "cue": "Top degree as high as the bottom",
+       "fact": "divide first",
+       "text": "The quotient is easy to integrate."
+      }
+     ],
+     "text": "Three methods, each with its sign."
+    },
+    {
+     "title": "Definite integrals",
+     "section": 9,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       24
+      ],
+      "mathematics-2014-social_science": [
+       46
+      ],
+      "mathematics-2015-natural_science": [
+       47
+      ],
+      "mathematics-2018-natural_science": [
+       20
+      ]
+     },
+     "facts": [
+      {
+       "cue": "From a to b",
+       "fact": "F(b) − F(a)",
+       "text": "! Top limit first. The order gives the sign."
+      },
+      {
+       "cue": "Swapped limits",
+       "fact": "the sign changes",
+       "text": "And from a to a it is 0."
+      },
+      {
+       "cue": "Split at c",
+       "fact": "a to c, plus c to b",
+       "text": "Not minus."
+      },
+      {
+       "cue": "Sum of two functions",
+       "fact": "sum of the two integrals",
+       "text": "For a product this is false."
+      }
+     ],
+     "text": "A number, not a function."
+    },
+    {
+     "title": "Area",
+     "section": 9,
+     "asked": {
+      "mathematics-2014-social_science": [
+       61
+      ],
+      "mathematics-2015-natural_science": [
+       46
+      ],
+      "mathematics-2015-social_science": [
+       61,
+       62
+      ],
+      "mathematics-2016-natural_science": [
+       30
+      ]
+     },
+     "facts": [
+      {
+       "cue": "First step",
+       "fact": "find where the graph crosses the axis",
+       "text": "Split there. Then add the sizes."
+      },
+      {
+       "cue": "Under the axis",
+       "fact": "the integral is negative; take its size",
+       "text": "! For x^{3} from −1 to 1 the integral is 0, but the area is ½."
+      },
+      {
+       "cue": "No limits are given",
+       "fact": "the zeros of f are the limits",
+       "text": "Solve f(x) = 0 first."
+      },
+      {
+       "cue": "Between two graphs",
+       "fact": "∫ (upper − lower) dx",
+       "text": "They meet where the formulas are equal."
+      },
+      {
+       "cue": "Straight lines only",
+       "fact": "triangles are faster",
+       "text": "½ × base × height, no integral."
+      }
+     ],
+     "text": "An integral can be negative. An area cannot."
+    }
+   ],
+   "card_count": 66,
+   "cards": [
+    {
+     "topic": "Limits",
+     "question": "What is the limit of (x^{2} − 4)/(x − 2) for x → 2?",
+     "answer": "4",
+     "text": "0 over 0: factor and cancel. x + 2 is left."
+    },
+    {
+     "topic": "Limits",
+     "question": "What is the limit of (√x − 3)/(x − 9) for x → 9?",
+     "answer": "1/6",
+     "text": "Multiply by √x + 3. Then 1/(√x + 3) is left."
+    },
+    {
+     "topic": "Limits",
+     "question": "What is the limit of (x − 1)/(x + 4) for x → 1?",
+     "answer": "0",
+     "text": "0 over 5 is a normal number.",
+     "careful": "Only 0 over 0 needs more work."
+    },
+    {
+     "topic": "Limits",
+     "question": "What is the limit of sin 3x/x for x → 0?",
+     "answer": "3",
+     "text": "sin u/u goes to 1, with u = 3x."
+    },
+    {
+     "topic": "Limits",
+     "question": "The left limit at 2 is 5, the right limit is 5, and f(2) = 7. Is there a limit?",
+     "answer": "Yes, 5",
+     "text": "The value at the point does not matter for the limit."
+    },
+    {
+     "topic": "Continuity",
+     "question": "The limit of f at 2 is 5, but f(2) = 7. Is f continuous at 2?",
+     "answer": "No",
+     "text": "Limit and value must be equal."
+    },
+    {
+     "topic": "Continuity",
+     "question": "f(x) = kx + 1 for x < 3 and x^{2} + 1 for x ≥ 3. Which k makes it continuous?",
+     "answer": "k = 3",
+     "text": "Set them equal at 3: 3k + 1 = 10."
+    },
+    {
+     "topic": "Continuity",
+     "question": "f and g are continuous. Which one may fail: f + g, f · g or f/g?",
+     "answer": "f/g",
+     "text": "It fails where g is 0."
+    },
+    {
+     "topic": "Continuity",
+     "question": "Is every continuous function differentiable?",
+     "answer": "No",
+     "text": "The graph of |x| has a corner at 0. The other direction is true."
+    },
+    {
+     "topic": "Continuity",
+     "question": "Where is (x + 1)/(x^{2} − 9) not continuous?",
+     "answer": "At 3 and −3",
+     "text": "There the bottom is 0."
+    },
+    {
+     "topic": "What the derivative means",
+     "question": "What does f′(2) = 5 tell you about the graph?",
+     "answer": "The tangent at x = 2 has the slope 5",
+     "text": "For a moving body it is the rate at that moment."
+    },
+    {
+     "topic": "What the derivative means",
+     "question": "s(t) is the distance of a car. What is s′(t)?",
+     "answer": "Its velocity",
+     "text": "The derivative of velocity is the acceleration."
+    },
+    {
+     "topic": "What the derivative means",
+     "question": "Which does **not** describe f′(a): slope of the tangent, area under the graph, rate at a moment?",
+     "answer": "The area",
+     "text": "Area belongs to the integral."
+    },
+    {
+     "topic": "What the derivative means",
+     "question": "What is the limit of (f(3 + h) − f(3))/h for h → 0?",
+     "answer": "f′(3)",
+     "text": "This is the definition of the derivative."
+    },
+    {
+     "topic": "Average rate of change",
+     "question": "How fast does x^{2} change on average between 1 and 5?",
+     "answer": "6",
+     "text": "(25 − 1)/(5 − 1).",
+     "careful": "No derivative is needed for an average."
+    },
+    {
+     "topic": "Average rate of change",
+     "question": "\"At t = 2\" and \"from t = 0 to t = 2\": which one needs the derivative?",
+     "answer": "\"At t = 2\"",
+     "text": "One point is instantaneous. Two points give an average."
+    },
+    {
+     "topic": "Basic rules",
+     "question": "What is the derivative of 1/x^{2}?",
+     "answer": "−2/x^{3}",
+     "text": "Write x^{−2}. The new exponent is −3.",
+     "careful": "It is not −1."
+    },
+    {
+     "topic": "Basic rules",
+     "question": "What is the derivative of 3x^{4} − 5x + 9?",
+     "answer": "12x^{3} − 5",
+     "text": "Term by term. A constant alone gives 0."
+    },
+    {
+     "topic": "Basic rules",
+     "question": "What is the derivative of 2^{x}?",
+     "answer": "2^{x} ln 2",
+     "text": "Do not treat it like a power of x."
+    },
+    {
+     "topic": "Basic rules",
+     "question": "What are the derivatives of sin x, cos x and ln x?",
+     "answer": "cos x, −sin x, 1/x",
+     "text": "Only cos brings a minus."
+    },
+    {
+     "topic": "Basic rules",
+     "question": "f(x) = 6√x. What is f′(9)?",
+     "answer": "1",
+     "text": "f′(x) = 3/√x."
+    },
+    {
+     "topic": "Product and quotient",
+     "question": "What is the derivative of x e^{x}?",
+     "answer": "e^{x} + x e^{x}",
+     "text": "f′g + fg′. It is not simply e^{x}."
+    },
+    {
+     "topic": "Product and quotient",
+     "question": "f(1) = 2, f′(1) = 3, g(1) = 4, g′(1) = 5. What is (f/g)′(1)?",
+     "answer": "1/8",
+     "text": "(3 × 4 − 2 × 5)/16. f′ comes first on top."
+    },
+    {
+     "topic": "Product and quotient",
+     "question": "With the same numbers f = 2, f′ = 3, g = 4, g′ = 5: what is (fg)′?",
+     "answer": "22",
+     "text": "3 × 4 + 2 × 5."
+    },
+    {
+     "topic": "Chain rule",
+     "question": "What is the derivative of (3x + 1)^{5}?",
+     "answer": "15(3x + 1)^{4}",
+     "text": "Outside first: 5( )^{4}. Then times 3."
+    },
+    {
+     "topic": "Chain rule",
+     "question": "What is the derivative of e^{−4x}?",
+     "answer": "−4e^{−4x}",
+     "text": "k times itself. The factor k is easily forgotten."
+    },
+    {
+     "topic": "Chain rule",
+     "question": "h(x) = f(2x + 1) and f′(5) = 3. What is h′(2)?",
+     "answer": "6",
+     "text": "The inside is 5, so f′(5) × 2."
+    },
+    {
+     "topic": "Chain rule",
+     "question": "What is the derivative of ln (x^{2} + 1)?",
+     "answer": "2x/(x^{2} + 1)",
+     "text": "1 over the inside, times the derivative of the inside."
+    },
+    {
+     "topic": "Higher derivatives",
+     "question": "What is the 4th derivative of e^{2x}?",
+     "answer": "16e^{2x}",
+     "text": "Each time × 2: 2^{4}."
+    },
+    {
+     "topic": "Higher derivatives",
+     "question": "What is the 6th derivative of x^{5} + 3x^{2}?",
+     "answer": "0",
+     "text": "Degree 5: the 5th derivative is a constant, and the next one is 0."
+    },
+    {
+     "topic": "Higher derivatives",
+     "question": "What is the second derivative of sin 3x?",
+     "answer": "−9 sin 3x",
+     "text": "3 for each time, and cos turns into −sin."
+    },
+    {
+     "topic": "Tangent lines",
+     "question": "Find the tangent to y = x^{2} at x = 3.",
+     "answer": "y = 6x − 9",
+     "text": "Point (3, 9) and slope 6.",
+     "chain": [
+      "f(a)",
+      "f′(a)",
+      "y − f(a) = f′(a)(x − a)"
+     ]
+    },
+    {
+     "topic": "Tangent lines",
+     "question": "Where has y = x^{3} − 12x a horizontal tangent?",
+     "answer": "At x = 2 and x = −2",
+     "text": "3x^{2} − 12 = 0."
+    },
+    {
+     "topic": "Tangent lines",
+     "question": "What is the slope of the normal to y = x^{2} at x = 1?",
+     "answer": "−1/2",
+     "text": "The tangent has the slope 2. The normal is at right angles to it."
+    },
+    {
+     "topic": "Tangent lines",
+     "question": "At which x have x^{2} and 6x + 1 parallel tangents?",
+     "answer": "x = 3",
+     "text": "Equal **derivatives**: 2x = 6. Equal values would give the meeting points."
+    },
+    {
+     "topic": "Highest and lowest points",
+     "question": "f′ changes from + to − at x = 4. What is there?",
+     "answer": "A local maximum",
+     "text": "The graph goes up and then down."
+    },
+    {
+     "topic": "Highest and lowest points",
+     "question": "f′(1) = 0 and f″(1) = 6. Maximum or minimum?",
+     "answer": "Minimum",
+     "text": "f″ > 0 bends upward like a cup, and a cup holds a minimum."
+    },
+    {
+     "topic": "Highest and lowest points",
+     "question": "What are the largest and smallest values of x^{2} − 2x on [0, 4]?",
+     "answer": "8 and −1",
+     "text": "Compare f(1) = −1 with the ends f(0) = 0 and f(4) = 8.",
+     "careful": "Do not forget the ends."
+    },
+    {
+     "topic": "Highest and lowest points",
+     "question": "What are the critical numbers of |x|?",
+     "answer": "0",
+     "text": "The derivative does not exist there. That counts too."
+    },
+    {
+     "topic": "Two theorems",
+     "question": "Which two conditions do Rolle's and the mean value theorem need?",
+     "answer": "Continuous on [a, b], differentiable on (a, b)",
+     "text": "Rolle also needs f(a) = f(b)."
+    },
+    {
+     "topic": "Two theorems",
+     "question": "Find c of the mean value theorem for x^{2} on [1, 5].",
+     "answer": "c = 3",
+     "text": "For any quadratic it is the middle of the interval."
+    },
+    {
+     "topic": "Two theorems",
+     "question": "f(2) = 1, f(6) = 13, and f is smooth. Which slope does some tangent between have?",
+     "answer": "3",
+     "text": "12/4, the slope of the chord."
+    },
+    {
+     "topic": "Largest and smallest",
+     "question": "40 m of fence go round a rectangle. What is the largest area?",
+     "answer": "100 m^{2}",
+     "text": "A square with side 10."
+    },
+    {
+     "topic": "Largest and smallest",
+     "question": "Two positive numbers have the sum 12. When is their product largest, and how large?",
+     "answer": "6 and 6, product 36",
+     "text": "x(12 − x) has the derivative 12 − 2x = 0."
+    },
+    {
+     "topic": "Largest and smallest",
+     "question": "What is the least value of x^{2} − 6x + 11?",
+     "answer": "2",
+     "text": "The derivative is 0 at x = 3, and f(3) = 2.",
+     "careful": "3 is where it happens, not the least value."
+    },
+    {
+     "topic": "Largest and smallest",
+     "question": "You have 60 m of fence and one side is a wall. Which sides give the largest area?",
+     "answer": "15 m and 30 m",
+     "text": "Area x(60 − 2x), so x = 15."
+    },
+    {
+     "topic": "Related rates",
+     "question": "The side of a square grows by 2 cm/s. How fast does its area grow when the side is 5 cm?",
+     "answer": "20 cm^{2}/s",
+     "text": "dA/dt = 2s · ds/dt.",
+     "chain": [
+      "Formula",
+      "Differentiate by t",
+      "Put numbers in"
+     ]
+    },
+    {
+     "topic": "Related rates",
+     "question": "Water flows at 6 m^{3}/min into a tank with a flat base of 12 m^{2} and straight walls. How fast does it rise?",
+     "answer": "0.5 m/min",
+     "text": "Flow ÷ base area."
+    },
+    {
+     "topic": "Related rates",
+     "question": "The radius of a balloon grows by 1 cm/s. How fast does V grow when r = 3 cm?",
+     "answer": "36π cm^{3}/s",
+     "text": "dV/dt = 4πr^{2} · dr/dt."
+    },
+    {
+     "topic": "Antiderivatives",
+     "question": "What is ∫ x^{3} dx?",
+     "answer": "x^{4}/4 + c",
+     "text": "Add 1 to the exponent and divide by the new one. Never forget c."
+    },
+    {
+     "topic": "Antiderivatives",
+     "question": "What is ∫ 1/x dx, and what is ∫ 1/x^{2} dx?",
+     "answer": "ln|x| + c, and −1/x + c",
+     "text": "Only the exponent −1 gives a logarithm."
+    },
+    {
+     "topic": "Antiderivatives",
+     "question": "What is ∫ e^{5x} dx?",
+     "answer": "e^{5x}/5 + c",
+     "text": "Integrating **divides** by k. Differentiating multiplies."
+    },
+    {
+     "topic": "Antiderivatives",
+     "question": "What is ∫ sin 2x dx?",
+     "answer": "−½ cos 2x + c",
+     "text": "Here sin brings the minus. Check by differentiating."
+    },
+    {
+     "topic": "Antiderivatives",
+     "question": "F′(x) = 2x and F(1) = 5. What is F(x)?",
+     "answer": "x^{2} + 4",
+     "text": "F = x^{2} + c, and 1 + c = 5."
+    },
+    {
+     "topic": "Antiderivatives",
+     "question": "Is ∫ f · g dx equal to ∫ f dx · ∫ g dx?",
+     "answer": "No",
+     "text": "It works for sums and for a number in front, not for products."
+    },
+    {
+     "topic": "Harder integrals",
+     "question": "Which u do you choose for ∫ 2x(x^{2} + 3)^{4} dx, and what is the result?",
+     "answer": "u = x^{2} + 3; (x^{2} + 3)^{5}/5 + c",
+     "text": "2x is the derivative of the inside."
+    },
+    {
+     "topic": "Harder integrals",
+     "question": "Which method do you use for ∫ x e^{x} dx, and what is the result?",
+     "answer": "By parts: x e^{x} − e^{x} + c",
+     "text": "u = x becomes simple when you differentiate it."
+    },
+    {
+     "topic": "Harder integrals",
+     "question": "How do you start ∫ 1/((x − 1)(x + 2)) dx?",
+     "answer": "Partial fractions",
+     "text": "Then each part gives a logarithm."
+    },
+    {
+     "topic": "Definite integrals",
+     "question": "What is ∫ 3x^{2} dx from 1 to 2?",
+     "answer": "7",
+     "text": "F = x^{3}, and F(2) − F(1) = 8 − 1."
+    },
+    {
+     "topic": "Definite integrals",
+     "question": "The integral of f from 1 to 5 is 9, and from 1 to 3 it is 4. What is it from 3 to 5?",
+     "answer": "5",
+     "text": "The parts add up to the whole."
+    },
+    {
+     "topic": "Definite integrals",
+     "question": "The integral of f from 2 to 6 is 7. What is it from 6 to 2?",
+     "answer": "−7",
+     "text": "Swapped limits change the sign."
+    },
+    {
+     "topic": "Definite integrals",
+     "question": "What is ∫ e^{2x} dx from 0 to 1?",
+     "answer": "(e^{2} − 1)/2",
+     "text": "F = e^{2x}/2, and e^{0} = 1.",
+     "careful": "F(0) is ½, not 0."
+    },
+    {
+     "topic": "Area",
+     "question": "What is the area between y = x^{2} − 4 and the x-axis?",
+     "answer": "32/3",
+     "text": "Zeros are −2 and 2. The integral is −32/3, and an area is positive."
+    },
+    {
+     "topic": "Area",
+     "question": "The integral of sin x from 0 to 2π is 0. What is the area between the graph and the axis?",
+     "answer": "4",
+     "text": "2 above and 2 below. Split where the graph crosses the axis."
+    },
+    {
+     "topic": "Area",
+     "question": "What is the area between y = x and y = x^{2}?",
+     "answer": "1/6",
+     "text": "They meet at 0 and 1. ∫ (x − x^{2}) dx = 1/2 − 1/3."
+    },
+    {
+     "topic": "Area",
+     "question": "How do you find the area under y = 2x from 0 to 3 without an integral?",
+     "answer": "Triangle: ½ × 3 × 6 = 9",
+     "text": "For straight lines a triangle is faster."
+    }
+   ]
   },
   {
    "unit": 3,
    "title": "Statistics",
+   "intro": [
+    {
+     "exam": "27 questions came from this unit in the 2014 to 2018 papers. They ask for range, mean deviation, variance, standard deviation and quartile deviation, for the coefficient that goes with each, and for the name of a sampling method. Practise making a small table; it prevents most mistakes."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What dispersion tells you",
+     "blocks": [
+      {
+       "text": "Two classes can have the same mean and still be very different. **Dispersion** (variation) tells how far the values are scattered around the middle. A small dispersion means the values are close together: the data are **consistent** or uniform."
+      },
+      {
+       "table": [
+        [
+         "Absolute measures (have a unit)",
+         "Relative measures (no unit)"
+        ],
+        [
+         "range",
+         "coefficient of range"
+        ],
+        [
+         "quartile deviation",
+         "coefficient of quartile deviation"
+        ],
+        [
+         "mean deviation",
+         "coefficient of mean deviation"
+        ],
+        [
+         "variance, standard deviation",
+         "coefficient of variation"
+        ]
+       ]
+      },
+      {
+       "text": "Use a **relative** measure to compare data with different units or very different means."
+      }
+     ]
+    },
+    {
+     "title": "Range and quartiles",
+     "blocks": [
+      {
+       "formula": [
+        "R = max − min",
+        "coefficient of range = (max − min)/(max + min)"
+       ],
+       "label": "Range"
+      },
+      {
+       "text": "For grouped data, use the lower boundary of the first class and the upper boundary of the last class."
+      },
+      {
+       "text": "**Quartiles** cut ordered data into four equal parts: Q_{1} (25%), Q_{2} (the median) and Q_{3} (75%)."
+      },
+      {
+       "formula": [
+        "Q_{k} is the k(n + 1)/4-th value of the ordered data",
+        "interquartile range: IQR = Q_{3} − Q_{1}",
+        "quartile deviation: QD = (Q_{3} − Q_{1})/2",
+        "coefficient of QD = (Q_{3} − Q_{1})/(Q_{3} + Q_{1})"
+       ],
+       "label": "Quartile deviation"
+      },
+      {
+       "example": "Quartiles",
+       "blocks": [
+        {
+         "text": "Find the coefficient of quartile deviation of 4, 18, 9, 12, 6, 25, 15."
+        },
+        {
+         "steps": [
+          "Put in order: 4, 6, 9, 12, 15, 18, 25. Here n = 7.",
+          "Q_{1} is the 2nd value, 6. Q_{3} is the 6th value, 18.",
+          "(18 − 6)/(18 + 6) = 0.5"
+         ]
+        }
+       ],
+       "answer": "0.5"
+      },
+      {
+       "careful": "Always put the data **in order** before you look for the median or a quartile. The paper gives them mixed up on purpose."
+      },
+      {
+       "text": "If the position is not whole, go part of the way. Position 2.75 means the 2nd value plus 0.75 of the gap to the 3rd."
+      }
+     ]
+    },
+    {
+     "title": "Mean deviation",
+     "blocks": [
+      {
+       "text": "It is the average distance of the values from a centre: the mean, the median or the mode. Distances are always positive."
+      },
+      {
+       "formula": [
+        "MD = Σ|x − A|/n",
+        "with frequencies: MD = Σf|x − A|/Σf",
+        "coefficient of MD = MD/A"
+       ],
+       "label": "Mean deviation"
+      },
+      {
+       "text": "A is the mean, the median or the mode, whichever the question names."
+      },
+      {
+       "example": "Mean deviation about the median",
+       "blocks": [
+        {
+         "text": "Find the mean deviation about the median of 3, 5, 8, 10, 14, and its coefficient."
+        },
+        {
+         "steps": [
+          "Median = 8",
+          "Distances: 5, 3, 0, 2, 6. Their sum is 16.",
+          "MD = 16/5 = 3.2",
+          "Coefficient: 3.2/8 = 0.4"
+         ]
+        }
+       ],
+       "answer": "3.2 and 0.4"
+      },
+      {
+       "text": "The mean deviation is smallest when it is taken about the **median**."
+      },
+      {
+       "careful": "Read the words \"about the mean\", \"about the median\" or \"about the mode\" carefully. Using the wrong centre gives one of the wrong choices."
+      }
+     ]
+    },
+    {
+     "title": "Variance and standard deviation",
+     "blocks": [
+      {
+       "formula": [
+        "variance: σ^{2} = Σ(x − μ)^{2}/n",
+        "shortcut: σ^{2} = Σx^{2}/n − μ^{2}",
+        "with frequencies: σ^{2} = Σf(x − μ)^{2}/Σf",
+        "standard deviation: σ = √(variance)"
+       ],
+       "label": "Variance and standard deviation"
+      },
+      {
+       "text": "Here μ is the mean. The standard deviation has the same unit as the data. The variance has the square of that unit."
+      },
+      {
+       "example": "A short list",
+       "blocks": [
+        {
+         "text": "Find the variance and standard deviation of 4, 6, 8, 10, 12."
+        },
+        {
+         "steps": [
+          "Mean: 40/5 = 8",
+          "Squared distances: 16, 4, 0, 4, 16. Their sum is 40.",
+          "Variance: 40/5 = 8"
+         ]
+        }
+       ],
+       "answer": "Variance 8, standard deviation √8 = 2.83"
+      },
+      {
+       "example": "Grouped data",
+       "blocks": [
+        {
+         "text": "Find the variance: 0–4 (2 values), 5–9 (3 values), 10–14 (5 values)."
+        },
+        {
+         "steps": [
+          "Class marks: 2, 7, 12",
+          "Mean: (2 × 2 + 3 × 7 + 5 × 12)/10 = 85/10 = 8.5",
+          "Σf(x − 8.5)^{2} = 2 × 42.25 + 3 × 2.25 + 5 × 12.25 = 152.5",
+          "Variance: 152.5/10 = 15.25"
+         ]
+        }
+       ],
+       "answer": "15.25"
+      },
+      {
+       "text": "**What happens when every value changes the same way**"
+      },
+      {
+       "table": [
+        [
+         "Change",
+         "Mean",
+         "Standard deviation",
+         "Variance"
+        ],
+        [
+         "add c",
+         "+ c",
+         "no change",
+         "no change"
+        ],
+        [
+         "multiply by c",
+         "× c",
+         "× |c|",
+         "× c^{2}"
+        ]
+       ]
+      },
+      {
+       "text": "If all values are equal, the standard deviation is 0. It is never negative."
+      }
+     ]
+    },
+    {
+     "title": "Coefficient of variation",
+     "blocks": [
+      {
+       "formula": [
+        "CV = (σ/μ) × 100%"
+       ],
+       "label": "Coefficient of variation"
+      },
+      {
+       "text": "The data with the **smaller CV** are more consistent. If the means are equal, just compare the standard deviations."
+      },
+      {
+       "example": "Who is more consistent?",
+       "blocks": [
+        {
+         "text": "Player A has mean 40 and σ = 6. Player B has mean 25 and σ = 5. Who is more consistent?"
+        },
+        {
+         "steps": [
+          "A: 6/40 = 15%",
+          "B: 5/25 = 20%"
+         ]
+        }
+       ],
+       "answer": "Player A, although A has the larger standard deviation."
+      },
+      {
+       "careful": "A larger standard deviation does not always mean more variation. When the means differ, compare the CV."
+      }
+     ]
+    },
+    {
+     "title": "Frequency curves",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Shape",
+         "Tail",
+         "Order"
+        ],
+        [
+         "Symmetric (bell)",
+         "equal both sides",
+         "mean = median = mode"
+        ],
+        [
+         "Skewed right (positive)",
+         "long to the right",
+         "mode < median < mean"
+        ],
+        [
+         "Skewed left (negative)",
+         "long to the left",
+         "mean < median < mode"
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "3(mean − median)/σ"
+       ],
+       "label": "Pearson's coefficient of skewness"
+      },
+      {
+       "text": "Positive means skewed right, negative means skewed left, and 0 means symmetric. The mean is pulled toward the long tail."
+      }
+     ]
+    },
+    {
+     "title": "Sampling",
+     "blocks": [
+      {
+       "text": "The **population** is the whole group you want to know about. A **sample** is the part you study. We take a sample because it saves time and money, and because some tests destroy the item."
+      },
+      {
+       "text": "**Probability (random) methods.** Every member has a known chance of being chosen."
+      },
+      {
+       "points": [
+        [
+         "Simple random",
+         "All members have the same chance: a lottery or a table of random numbers."
+        ],
+        [
+         "Systematic",
+         "Take every k-th member from a list, with k = population/sample and a random start."
+        ],
+        [
+         "Stratified",
+         "Divide the population into groups that are **alike inside** (such as men and women, or grades), then choose at random **from every group**."
+        ],
+        [
+         "Cluster",
+         "Divide into groups that are each like the whole (such as villages), choose **some groups** at random and study everyone in them."
+        ]
+       ]
+      },
+      {
+       "text": "**Non-probability methods:** convenience (whoever is near), judgement (whom the researcher thinks best), quota (fixed numbers from each kind) and snowball (one person leads to the next)."
+      },
+      {
+       "example": "Systematic sampling",
+       "blocks": [
+        {
+         "text": "From a list of 1200 students you want 60. Which students do you take?"
+        },
+        {
+         "steps": [
+          "k = 1200/60 = 20",
+          "Choose a random start from 1 to 20, for example 7."
+         ]
+        }
+       ],
+       "answer": "7, 27, 47, 67, …"
+      },
+      {
+       "careful": "**Stratified** takes a few members from **all** groups. **Cluster** takes all members from a **few** groups."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Coefficient of range = (max − min)/(max + min).",
+        "QD = (Q_{3} − Q_{1})/2; its coefficient is (Q_{3} − Q_{1})/(Q_{3} + Q_{1}).",
+        "MD = Σ|x − A|/n; coefficient = MD/A.",
+        "σ^{2} = Σ(x − μ)^{2}/n; CV = σ/μ × 100%.",
+        "Smaller CV = more consistent.",
+        "Stratified: some from every group. Systematic: every k-th."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "The least value is 12 and the range is 30. What is the largest value?",
+         "42."
+        ],
+        [
+         "Find the coefficient of range of 5, 20, 8, 15.",
+         "15/25 = 0.6."
+        ],
+        [
+         "All marks are raised by 5. What happens to the variance?",
+         "Nothing."
+        ],
+        [
+         "All marks are doubled and the old variance was 9. What is the new one?",
+         "4 × 9 = 36."
+        ],
+        [
+         "A researcher picks 10 students at random from each of Grades 9, 10, 11 and 12. Which method is this?",
+         "Stratified sampling."
+        ],
+        [
+         "In a data set the mean is 52 and the median is 47. Which way is it skewed?",
+         "To the right (positive)."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 27,
-   "card_count": 24
+   "map": [
+    {
+     "title": "What dispersion is",
+     "section": 1,
+     "asked": {
+      "mathematics-2017-natural_science": [
+       53
+      ],
+      "mathematics-2017-social_science": [
+       15
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Dispersion",
+       "fact": "how far the values spread around the middle",
+       "text": "! It is not the middle itself. Mean, median and mode are something else."
+      },
+      {
+       "cue": "Small dispersion",
+       "fact": "consistent, uniform data",
+       "text": "The values lie close together."
+      },
+      {
+       "cue": "Absolute measures",
+       "fact": "range, quartile, mean, standard deviation",
+       "text": "They have the unit of the data (the variance: its square)."
+      },
+      {
+       "cue": "Relative measures",
+       "fact": "the coefficients, without a unit",
+       "text": "For comparing data with other units or other means."
+      }
+     ],
+     "text": "How far the data are scattered."
+    },
+    {
+     "title": "Range",
+     "section": 2,
+     "asked": {
+      "mathematics-2016-natural_science": [
+       36,
+       42
+      ],
+      "mathematics-2016-social_science": [
+       12
+      ],
+      "mathematics-2017-social_science": [
+       19
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Range",
+       "fact": "largest − smallest",
+       "text": "! Look through the whole list. It is not in order."
+      },
+      {
+       "cue": "Coefficient of range",
+       "fact": "(max − min) ÷ (max + min)",
+       "text": "20 and 5: 15/25 = 0.6."
+      },
+      {
+       "cue": "An unknown value, range known",
+       "fact": "try it as largest, then as smallest",
+       "text": "Least 12, range 30: 42."
+      },
+      {
+       "cue": "Same range, two data sets",
+       "fact": "compare the coefficients",
+       "text": "The larger one is more scattered."
+      },
+      {
+       "cue": "Range and IQR",
+       "fact": "both measure spread",
+       "text": "The range is pulled by extreme values, the IQR is not."
+      }
+     ],
+     "text": "The quickest measure: only two values."
+    },
+    {
+     "title": "Quartile deviation",
+     "section": 2,
+     "asked": {
+      "mathematics-2015-social_science": [
+       63
+      ],
+      "mathematics-2017-natural_science": [
+       55
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Place of quartile number k",
+       "fact": "k(n + 1) ÷ 4, in ordered data",
+       "text": "n = 7: the 2nd and the 6th value."
+      },
+      {
+       "cue": "Interquartile range",
+       "fact": "Q₃ − Q₁",
+       "text": "Half of the data lie in it."
+      },
+      {
+       "cue": "Quartile deviation",
+       "fact": "(Q₃ − Q₁) ÷ 2",
+       "text": "! Do not forget the half."
+      },
+      {
+       "cue": "Its coefficient",
+       "fact": "(Q₃ − Q₁) ÷ (Q₃ + Q₁)",
+       "text": "6 and 18: 12/24 = 0.5. No half here: it cancels."
+      }
+     ],
+     "text": "The spread of the middle half."
+    },
+    {
+     "title": "Mean deviation",
+     "section": 3,
+     "asked": {
+      "mathematics-2014-social_science": [
+       37
+      ],
+      "mathematics-2015-social_science": [
+       64
+      ],
+      "mathematics-2016-social_science": [
+       37
+      ],
+      "mathematics-2017-natural_science": [
+       54,
+       56
+      ],
+      "mathematics-2018-natural_science": [
+       1
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Steps",
+       "fact": "centre, distances, add, divide by n",
+       "text": "All distances are positive. Two times the same value counts twice."
+      },
+      {
+       "cue": "About what?",
+       "fact": "mean, median or mode: read it",
+       "text": "! The wrong centre gives one of the wrong choices."
+      },
+      {
+       "cue": "With a frequency table",
+       "fact": "Σ f × distance ÷ Σ f",
+       "text": "Multiply each distance by its f."
+      },
+      {
+       "cue": "Its coefficient",
+       "fact": "mean deviation ÷ that centre",
+       "text": "3.2 about the median 8: 0.4."
+      },
+      {
+       "cue": "Smallest about",
+       "fact": "the median",
+       "text": "The median lies in the middle of all the steps."
+      }
+     ],
+     "text": "The average distance from a centre."
+    },
+    {
+     "title": "Variance and standard deviation",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       28
+      ],
+      "mathematics-2014-social_science": [
+       52
+      ],
+      "mathematics-2016-natural_science": [
+       44
+      ],
+      "mathematics-2016-social_science": [
+       30
+      ],
+      "mathematics-2017-social_science": [
+       18
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Variance",
+       "fact": "mean of the squared distances from the mean",
+       "text": "4, 6, 8, 10, 12: 40/5 = 8."
+      },
+      {
+       "cue": "Short way",
+       "fact": "mean of the squares − square of the mean",
+       "text": "Good when the mean is not a whole number."
+      },
+      {
+       "cue": "Standard deviation",
+       "fact": "square root of the variance",
+       "text": "! Read which of the two is asked. Both are among the choices."
+      },
+      {
+       "cue": "Grouped data",
+       "fact": "use the class marks and multiply by f",
+       "text": "Divide by Σf, not by the number of classes."
+      },
+      {
+       "cue": "All values + c",
+       "fact": "no change in the spread",
+       "text": "The mean goes up by c."
+      },
+      {
+       "cue": "All values × c",
+       "fact": "deviation × size of c, variance × c²",
+       "text": "Doubled marks: variance × 4."
+      }
+     ],
+     "text": "Distances from the mean, squared."
+    },
+    {
+     "title": "Which is more consistent?",
+     "section": 5,
+     "asked": {
+      "mathematics-2014-social_science": [
+       38
+      ],
+      "mathematics-2015-social_science": [
+       60
+      ],
+      "mathematics-2017-social_science": [
+       36
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Equal means",
+       "fact": "the smaller standard deviation wins",
+       "text": "No calculation is needed."
+      },
+      {
+       "cue": "Different means",
+       "fact": "compare the CV",
+       "text": "! A larger standard deviation may still be the smaller variation."
+      },
+      {
+       "cue": "Coefficient of variation",
+       "fact": "(standard deviation ÷ mean) × 100%",
+       "text": "6 of 40 is 15%, 5 of 25 is 20%."
+      },
+      {
+       "cue": "Its unit",
+       "fact": "none",
+       "text": "So you can compare kilograms with birr."
+      }
+     ],
+     "text": "Small spread means consistent."
+    },
+    {
+     "title": "Shapes",
+     "section": 6,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Symmetric",
+       "fact": "mean = median = mode",
+       "text": "The bell curve."
+      },
+      {
+       "cue": "Tail to the right",
+       "fact": "mode < median < mean",
+       "text": "Positively skewed. The mean is pulled toward the tail."
+      },
+      {
+       "cue": "Tail to the left",
+       "fact": "mean < median < mode",
+       "text": "Negatively skewed."
+      },
+      {
+       "cue": "Pearson's coefficient",
+       "fact": "3(mean − median) ÷ standard deviation",
+       "text": "Its sign tells the side of the tail."
+      }
+     ],
+     "text": "Where is the long tail?"
+    },
+    {
+     "title": "Sampling",
+     "section": 7,
+     "asked": {
+      "mathematics-2014-social_science": [
+       36
+      ],
+      "mathematics-2016-natural_science": [
+       54
+      ],
+      "mathematics-2016-social_science": [
+       6
+      ],
+      "mathematics-2017-social_science": [
+       54
+      ],
+      "mathematics-2018-natural_science": [
+       37
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Simple random",
+       "fact": "everybody has the same chance",
+       "text": "A lottery, or random numbers.",
+       "careful": "It needs a full list and care. Not just \"whoever is near\"."
+      },
+      {
+       "cue": "Systematic",
+       "fact": "every k-th from a list",
+       "text": "k = population ÷ sample, with a random start."
+      },
+      {
+       "cue": "Stratified",
+       "fact": "groups alike inside, some from every group",
+       "text": "By sex, by grade."
+      },
+      {
+       "cue": "Cluster",
+       "fact": "mixed groups, all from a few groups",
+       "text": "By village, by school."
+      },
+      {
+       "cue": "Without chance",
+       "fact": "convenience, judgement, quota, snowball",
+       "text": "These do not give everybody a known chance."
+      },
+      {
+       "cue": "Why take a sample?",
+       "fact": "saves time and money",
+       "text": "And some tests destroy the thing tested."
+      }
+     ],
+     "text": "Match the story with the name."
+    }
+   ],
+   "card_count": 24,
+   "cards": [
+    {
+     "topic": "What dispersion is",
+     "question": "Two classes have a mean of 60. In one all marks are near 60, in the other not. What is different?",
+     "answer": "The dispersion",
+     "text": "It tells how far the values spread around the middle."
+    },
+    {
+     "topic": "What dispersion is",
+     "question": "Which are measures of dispersion: median, range, mode, standard deviation?",
+     "answer": "Range and standard deviation",
+     "text": "Mean, median and mode measure the middle."
+    },
+    {
+     "topic": "Range",
+     "question": "Find the range and the coefficient of range of 12, 7, 28, 15.",
+     "answer": "21 and 0.6",
+     "text": "28 − 7, and 21/35."
+    },
+    {
+     "topic": "Range",
+     "question": "The smallest value is 9 and the range is 25. What is the largest value?",
+     "answer": "34",
+     "text": "9 + 25."
+    },
+    {
+     "topic": "Range",
+     "question": "Which is changed more by one extreme value: the range or the interquartile range?",
+     "answer": "The range",
+     "text": "It uses only the two ends. The IQR looks at the middle half."
+    },
+    {
+     "topic": "Quartile deviation",
+     "question": "Q_{1} = 14 and Q_{3} = 26. What are the IQR, the quartile deviation and its coefficient?",
+     "answer": "12, 6 and 0.3",
+     "text": "12/40 for the coefficient.",
+     "careful": "The quartile deviation is **half** of the IQR."
+    },
+    {
+     "topic": "Quartile deviation",
+     "question": "Find Q_{1} and Q_{3} of 2, 4, 5, 8, 9, 11, 16.",
+     "answer": "4 and 11",
+     "text": "n = 7: value number 2 and value number 6."
+    },
+    {
+     "topic": "Mean deviation",
+     "question": "Find the mean deviation of 2, 4, 9 about the mean.",
+     "answer": "8/3, about 2.67",
+     "text": "The mean is 5. The distances are 3, 1 and 4."
+    },
+    {
+     "topic": "Mean deviation",
+     "question": "About which centre is the mean deviation smallest?",
+     "answer": "About the median",
+     "text": "The median lies in the middle of all the steps."
+    },
+    {
+     "topic": "Mean deviation",
+     "question": "Mean deviation about the median is 4 and the median is 20. What is its coefficient?",
+     "answer": "0.2",
+     "text": "Divide by the centre that was used."
+    },
+    {
+     "topic": "Mean deviation",
+     "question": "In a table the value 6 has frequency 5. How often do you count its distance?",
+     "answer": "5 times",
+     "text": "Σ f × distance ÷ Σ f."
+    },
+    {
+     "topic": "Variance and standard deviation",
+     "question": "Find the variance and the standard deviation of 1, 5, 6, 8.",
+     "answer": "6.5, and about 2.55",
+     "text": "The mean is 5. Squares: 16, 0, 1, 9, together 26, and 26/4."
+    },
+    {
+     "topic": "Variance and standard deviation",
+     "question": "The mean of the squares is 41 and the mean is 5. What is the standard deviation?",
+     "answer": "4",
+     "text": "41 − 25 = 16 is the variance."
+    },
+    {
+     "topic": "Variance and standard deviation",
+     "question": "You add 10 to every mark. What happens to the mean and the standard deviation?",
+     "answer": "The mean rises by 10, the deviation stays",
+     "text": "The distances between the values do not change."
+    },
+    {
+     "topic": "Variance and standard deviation",
+     "question": "You multiply every value by 3. What happens to the standard deviation and the variance?",
+     "answer": "× 3 and × 9",
+     "text": "The variance has squares in it."
+    },
+    {
+     "topic": "Which is more consistent?",
+     "question": "A: mean 50, deviation 5. B: mean 20, deviation 4. Which one is more consistent?",
+     "answer": "A",
+     "text": "CV: 10% and 20%.",
+     "careful": "B has the smaller deviation, but its mean is small too."
+    },
+    {
+     "topic": "Which is more consistent?",
+     "question": "Two players have the same mean of goals. How do you see who is more consistent?",
+     "answer": "The one with the smaller standard deviation",
+     "text": "With equal means no CV is needed."
+    },
+    {
+     "topic": "Which is more consistent?",
+     "question": "What is the unit of the coefficient of variation?",
+     "answer": "None",
+     "text": "So you can compare kilograms with birr."
+    },
+    {
+     "topic": "Shapes",
+     "question": "Mean 60, median 55, mode 50. Which way is the tail?",
+     "answer": "To the right",
+     "text": "The mean is pulled toward the tail. This is positive skewness."
+    },
+    {
+     "topic": "Shapes",
+     "question": "Mean 40, median 43, standard deviation 6. What is Pearson's coefficient?",
+     "answer": "−1.5",
+     "text": "3(40 − 43)/6. Negative: the tail is on the left."
+    },
+    {
+     "topic": "Sampling",
+     "question": "You take every 10th name from a list. Which method is this?",
+     "answer": "Systematic sampling",
+     "text": "k = population ÷ sample, with a random start."
+    },
+    {
+     "topic": "Sampling",
+     "question": "You take some students from **every** grade. Which method is this?",
+     "answer": "Stratified sampling",
+     "text": "Groups are alike inside, and all groups are used.",
+     "mixups": [
+      [
+       "Cluster sampling",
+       "You take **all** from a few groups, such as whole schools."
+      ]
+     ]
+    },
+    {
+     "topic": "Sampling",
+     "question": "You ask the first 20 people you meet. Is this a random sample?",
+     "answer": "No, a convenience sample",
+     "text": "Not everybody had the same chance."
+    },
+    {
+     "topic": "Sampling",
+     "question": "Why do we take a sample and not ask everybody?",
+     "answer": "It saves time and money",
+     "text": "And some tests destroy the thing that is tested, like a match."
+    }
+   ]
   },
   {
    "unit": 4,
    "title": "Introduction to Linear Programming",
+   "intro": [
+    {
+     "exam": "15 questions came from this unit in the 2014 to 2018 papers. There are only two kinds. One gives inequalities and asks for the maximum or minimum value. The other tells a story and asks which set of inequalities describes it. Both can be done step by step with no guessing."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Graphing a linear inequality",
+     "blocks": [
+      {
+       "text": "To draw ax + by ≤ c:"
+      },
+      {
+       "steps": [
+        "Draw the line ax + by = c. Use a full line for ≤ or ≥, and a broken line for < or >.",
+        "Test one point that is not on the line. (0, 0) is easiest.",
+        "If the point makes the inequality true, shade its side. If not, shade the other side."
+       ]
+      },
+      {
+       "text": "**A line from its intercepts:** put x = 0 to find where it meets the y-axis, and y = 0 for the x-axis."
+      },
+      {
+       "example": "Which side?",
+       "blocks": [
+        {
+         "text": "Which side of 3x − 2y = 6 is 3x − 2y ≤ 6?"
+        },
+        {
+         "steps": [
+          "Intercepts: (2, 0) and (0, −3)",
+          "Test (0, 0): 0 ≤ 6 is true."
+         ]
+        }
+       ],
+       "answer": "The side that contains the origin."
+      },
+      {
+       "text": "For a system of inequalities, the solution is the region where **all** the shadings overlap. This is the **feasible region**. The conditions x ≥ 0 and y ≥ 0 keep you in the first quadrant."
+      },
+      {
+       "careful": "From a picture to inequalities: find the equation of each line from its intercepts, then test a point **inside** the shaded region to choose ≤ or ≥."
+      },
+      {
+       "example": "From a picture",
+       "blocks": [
+        {
+         "text": "The shaded region touches the origin and lies under the line through (4, 0) and (0, 8). Which inequality is this?"
+        },
+        {
+         "steps": [
+          "The line is x/4 + y/8 = 1, that is 2x + y = 8.",
+          "At (0, 0): 0 is less than 8."
+         ]
+        }
+       ],
+       "answer": "2x + y ≤ 8"
+      }
+     ]
+    },
+    {
+     "title": "Maximum and minimum values",
+     "blocks": [
+      {
+       "text": "The function to be made largest or smallest, Z = ax + by, is the **objective function**. The inequalities are the **constraints**."
+      },
+      {
+       "text": "**The key fact:** if there is a maximum or minimum, it happens at a **corner (vertex)** of the feasible region. So:"
+      },
+      {
+       "steps": [
+        "Draw the constraints and find the region.",
+        "Find every corner by solving pairs of equations.",
+        "Put each corner into Z.",
+        "Take the largest or the smallest value."
+       ]
+      },
+      {
+       "example": "A full example",
+       "blocks": [
+        {
+         "text": "Find the maximum and minimum of Z = 4x + 3y subject to x + y ≤ 7, 2x + y ≤ 10, x ≥ 0, y ≥ 0."
+        },
+        {
+         "steps": [
+          "Lines x + y = 7 and 2x + y = 10 meet at x = 3, y = 4.",
+          "Corners: (0, 0), (5, 0), (3, 4), (0, 7)",
+          "Z values: 0, 20, 24, 21"
+         ]
+        }
+       ],
+       "answer": "Maximum 24 at (3, 4); minimum 0 at (0, 0)."
+      },
+      {
+       "careful": "A crossing point of two lines is a corner **only if it satisfies all the other constraints**. For example, (7, 0) lies on x + y = 7, but 2 × 7 = 14 is more than 10, so it is outside the region. Check each point before you use it."
+      },
+      {
+       "text": "**Bounded and unbounded regions**"
+      },
+      {
+       "table": [
+        [
+         "Region",
+         "Maximum",
+         "Minimum"
+        ],
+        [
+         "Bounded (closed on all sides)",
+         "always exists",
+         "always exists"
+        ],
+        [
+         "Unbounded in the first quadrant, a, b > 0",
+         "does not exist",
+         "exists"
+        ],
+        [
+         "Empty (no point fits)",
+         "none",
+         "none"
+        ]
+       ]
+      },
+      {
+       "text": "If two neighbouring corners give the same best value, every point on the edge between them gives it too."
+      },
+      {
+       "example": "A minimum on an unbounded region",
+       "blocks": [
+        {
+         "text": "Minimize Z = 5x + 2y subject to x + y ≥ 6, x ≥ 1, y ≥ 2."
+        },
+        {
+         "steps": [
+          "Corners: x = 1 with x + y = 6 gives (1, 5). y = 2 with x + y = 6 gives (4, 2).",
+          "Z = 5 + 10 = 15 at (1, 5). Z = 20 + 4 = 24 at (4, 2)."
+         ]
+        }
+       ],
+       "answer": "Minimum 15 at (1, 5)"
+      }
+     ]
+    },
+    {
+     "title": "From a story to inequalities",
+     "blocks": [
+      {
+       "steps": [
+        "Name the unknowns: x and y are the **numbers you may choose**.",
+        "Put the facts into a table: one row for each limited thing (money, time, material).",
+        "Each row gives one inequality.",
+        "Write the objective function: profit to be made largest, or cost to be made smallest.",
+        "Add x ≥ 0 and y ≥ 0."
+       ]
+      },
+      {
+       "table": [
+        [
+         "Words",
+         "Sign"
+        ],
+        [
+         "at most, no more than, maximum, up to",
+         "≤"
+        ],
+        [
+         "at least, no less than, minimum",
+         "≥"
+        ],
+        [
+         "has available, capacity",
+         "≤"
+        ],
+        [
+         "requires, needs",
+         "≥"
+        ]
+       ]
+      },
+      {
+       "example": "A bakery",
+       "blocks": [
+        {
+         "text": "A bakery makes bread and cakes. One bread needs 200 g of flour and 10 minutes. One cake needs 300 g of flour and 30 minutes. It has 12 kg of flour and 15 hours. Profit is Birr 8 on a bread and Birr 20 on a cake. Write the problem and solve it."
+        },
+        {
+         "steps": [
+          "Let x = breads, y = cakes. Same units: 12 kg = 12,000 g and 15 h = 900 min.",
+          "Flour: 200x + 300y ≤ 12,000, so 2x + 3y ≤ 120",
+          "Time: 10x + 30y ≤ 900, so x + 3y ≤ 90",
+          "The lines meet at x = 30, y = 20. Corners: (0, 0), (60, 0), (30, 20), (0, 30)",
+          "Z = 8x + 20y gives 0, 480, 640, 600"
+         ]
+        }
+       ],
+       "answer": "Greatest profit Birr 640, with 30 breads and 20 cakes."
+      },
+      {
+       "careful": "Two traps in stories. First, units: change hours to minutes and kg to g before writing the inequality. Second, \"at least\" means ≥, though the word \"least\" sounds like \"less\"."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "The best value is always at a corner of the feasible region.",
+        "Check that every corner satisfies all constraints.",
+        "At most: ≤. At least: ≥.",
+        "Full line for ≤ and ≥; broken line for < and >.",
+        "An unbounded region may have a minimum but no maximum."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which side of x + 2y ≥ 4 is shaded, the side with the origin or the other?",
+         "The other, because 0 ≥ 4 is false."
+        ],
+        [
+         "Corners are (0, 3), (2, 2) and (4, 0). Find the maximum of Z = x + 5y.",
+         "15, 12, 4: the maximum is 15 at (0, 3)."
+        ],
+        [
+         "Find the corner where x + y = 9 and x − y = 1 meet.",
+         "(5, 4)."
+        ],
+        [
+         "\"A bus carries at most 45 people; adults are x and children y.\" Write the inequality.",
+         "x + y ≤ 45."
+        ],
+        [
+         "A machine needs 2 hours for each chair and 5 for each table and works 40 hours. Write the constraint.",
+         "2x + 5y ≤ 40."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 15,
-   "card_count": 12
+   "map": [
+    {
+     "title": "Drawing the region",
+     "section": 1,
+     "asked": {
+      "mathematics-2014-social_science": [
+       12
+      ],
+      "mathematics-2015-social_science": [
+       41
+      ],
+      "mathematics-2016-natural_science": [
+       60
+      ],
+      "mathematics-2016-social_science": [
+       43
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Which side?",
+       "fact": "test (0, 0)",
+       "text": "True: shade its side. If the line passes through it, take another point."
+      },
+      {
+       "cue": "≤ and ≥; < and >",
+       "fact": "full line; broken line",
+       "text": "The points on a full line belong."
+      },
+      {
+       "cue": "Intercepts of a line",
+       "fact": "put x = 0, then y = 0",
+       "text": "2x + y = 8 meets the axes at 8 and 4."
+      },
+      {
+       "cue": "From a picture to inequalities",
+       "fact": "equation of each line, then a point inside",
+       "text": "! Test the point in **every** inequality of the choice."
+      },
+      {
+       "cue": "A minus on both sides",
+       "fact": "turn the sign round",
+       "text": "−x − y ≤ −5 is x + y ≥ 5."
+      },
+      {
+       "cue": "Feasible region",
+       "fact": "where all the shadings overlap",
+       "text": "x ≥ 0 and y ≥ 0: the first quadrant."
+      }
+     ],
+     "text": "A line, and one test point."
+    },
+    {
+     "title": "Largest and smallest value",
+     "section": 2,
+     "asked": {
+      "mathematics-2015-social_science": [
+       43
+      ],
+      "mathematics-2016-natural_science": [
+       24
+      ],
+      "mathematics-2016-social_science": [
+       55
+      ],
+      "mathematics-2017-natural_science": [
+       57
+      ],
+      "mathematics-2017-social_science": [
+       44
+      ],
+      "mathematics-2018-natural_science": [
+       14
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Where is the best value?",
+       "fact": "at a corner of the region",
+       "text": "So you never test points in the middle."
+      },
+      {
+       "cue": "To find the corners",
+       "fact": "solve the lines two by two",
+       "text": "Then test each point in all the other constraints.",
+       "careful": "This removes the false corners."
+      },
+      {
+       "cue": "Then",
+       "fact": "put each corner into Z",
+       "text": "Write a small table: corner, Z."
+      },
+      {
+       "cue": "Z has a minus, as in 4x − 3y",
+       "fact": "the least value is not at (0, 0)",
+       "text": "Large y makes Z small."
+      },
+      {
+       "cue": "Closed region",
+       "fact": "both a maximum and a minimum",
+       "text": "An open one may have only one of them."
+      },
+      {
+       "cue": "Two corners with the same best Z",
+       "fact": "the whole edge between them is best",
+       "text": "The value is still one number."
+      }
+     ],
+     "text": "Only the corners count."
+    },
+    {
+     "title": "From a story to inequalities",
+     "section": 3,
+     "asked": {
+      "mathematics-2016-natural_science": [
+       18
+      ],
+      "mathematics-2016-social_science": [
+       49
+      ],
+      "mathematics-2017-natural_science": [
+       58
+      ],
+      "mathematics-2017-social_science": [
+       39
+      ],
+      "mathematics-2018-natural_science": [
+       57
+      ]
+     },
+     "facts": [
+      {
+       "cue": "x and y are",
+       "fact": "the numbers you may choose",
+       "text": "Not the profit and not the hours."
+      },
+      {
+       "cue": "At most, up to, has available",
+       "fact": "≤",
+       "text": "Money, space, time and material that you have."
+      },
+      {
+       "cue": "At least, requires",
+       "fact": "≥",
+       "text": "! \"Least\" sounds like \"less\", but it means ≥."
+      },
+      {
+       "cue": "One row for each limit",
+       "fact": "(needed for one) × (how many), added up",
+       "text": "Never mix two limits in one row."
+      },
+      {
+       "cue": "Objective function Z",
+       "fact": "profit or cost: price × number, added up",
+       "text": "It has no ≤ or ≥."
+      },
+      {
+       "cue": "Always add",
+       "fact": "x ≥ 0 and y ≥ 0",
+       "text": "And change the units first: hours to minutes, kg to g."
+      }
+     ],
+     "text": "One inequality for each thing that is limited."
+    }
+   ],
+   "card_count": 12,
+   "cards": [
+    {
+     "topic": "Drawing the region",
+     "question": "Which side of x + 2y ≤ 8 do you shade, and is the line full or broken?",
+     "answer": "The side with (0, 0); full",
+     "text": "0 ≤ 8 is true. ≤ and ≥ have a full line."
+    },
+    {
+     "topic": "Drawing the region",
+     "question": "Where does 3x + 4y = 24 meet the axes?",
+     "answer": "At (8, 0) and (0, 6)",
+     "text": "Put y = 0, then x = 0."
+    },
+    {
+     "topic": "Drawing the region",
+     "question": "The line y = 2x passes through (0, 0). How do you find the side of y ≥ 2x?",
+     "answer": "Test another point, such as (0, 1)",
+     "text": "1 ≥ 0 is true, so shade the side with (0, 1)."
+    },
+    {
+     "topic": "Drawing the region",
+     "question": "You see a shaded region and four systems. How do you choose?",
+     "answer": "Test a point inside it in **every** inequality",
+     "text": "And check which lines are the edges."
+    },
+    {
+     "topic": "Largest and smallest value",
+     "question": "Where is the largest value of Z = 3x + 2y on a region with corners?",
+     "answer": "At a corner",
+     "text": "So test only the corners, never points in the middle."
+    },
+    {
+     "topic": "Largest and smallest value",
+     "question": "Corners are (0, 0), (4, 0), (3, 2) and (0, 3). What is the maximum of Z = 2x + 5y?",
+     "answer": "16, at (3, 2)",
+     "text": "Values: 0, 8, 16, 15."
+    },
+    {
+     "topic": "Largest and smallest value",
+     "question": "With the same corners (0, 0), (4, 0), (3, 2), (0, 3), what is the minimum of Z = x − 3y?",
+     "answer": "−9, at (0, 3)",
+     "text": "Values: 0, 4, −3, −9.",
+     "careful": "With a minus in Z, the minimum is not at (0, 0)."
+    },
+    {
+     "topic": "Largest and smallest value",
+     "question": "Two corners give the same best Z. What does it mean?",
+     "answer": "The whole edge between them is best",
+     "text": "There are endless best points but only one best value."
+    },
+    {
+     "topic": "From a story to inequalities",
+     "question": "A table needs 3 hours and a chair 1 hour. There are 40 hours. Write the inequality.",
+     "answer": "3x + y ≤ 40",
+     "text": "What you **have** is a limit: ≤."
+    },
+    {
+     "topic": "From a story to inequalities",
+     "question": "A diet needs at least 50 g of protein. Which sign do you use?",
+     "answer": "≥",
+     "text": "\"Least\" sounds like \"less\", but it means that much or more."
+    },
+    {
+     "topic": "From a story to inequalities",
+     "question": "A table gives a profit of 200 birr and a chair 80. What is the objective function?",
+     "answer": "Z = 200x + 80y",
+     "text": "It has no ≤ or ≥."
+    },
+    {
+     "topic": "From a story to inequalities",
+     "question": "What do x ≥ 0 and y ≥ 0 say in a story problem?",
+     "answer": "You cannot make a negative number of things",
+     "text": "Always add these two."
+    }
+   ]
   },
   {
    "unit": 5,
    "title": "Mathematical Applications in Business",
+   "intro": [
+    {
+     "exam": "18 questions came from this unit in the 2014 to 2018 papers. Percent problems (discount, tax, markup, percent change) and compound interest gave most of them. A few ask for reasons to save, sources of loans, or income tax worked out by brackets. The arithmetic is simple; reading carefully is the real test."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Ratio, rate and proportion",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Ratio",
+         "Compares two quantities of the same kind: 12 girls to 18 boys is 2 : 3."
+        ],
+        [
+         "Rate",
+         "Compares different kinds: Birr 90 for 3 kg is Birr 30 per kg."
+        ],
+        [
+         "Proportion",
+         "Two equal ratios: a/b = c/d, so ad = bc."
+        ]
+       ]
+      },
+      {
+       "example": "Sharing in a ratio",
+       "blocks": [
+        {
+         "text": "Share Birr 4,500 between two brothers in the ratio 4 : 5."
+        },
+        {
+         "steps": [
+          "Parts: 4 + 5 = 9, and 4500/9 = 500",
+          "4 × 500 = 2000 and 5 × 500 = 2500"
+         ]
+        }
+       ],
+       "answer": "Birr 2,000 and Birr 2,500"
+      },
+      {
+       "careful": "\"The ratio of girls to boys is 2 : 3\" is not the same as \"the ratio of girls to **all** students is 2 : 3\". In the second case boys are only 1 part of 3."
+      },
+      {
+       "text": "To compare prices, find the **unit price**. If 4 kg cost Birr 220 (55 each) and 7 kg cost Birr 371 (53 each), the larger pack is cheaper per kg."
+      }
+     ]
+    },
+    {
+     "title": "Percent",
+     "blocks": [
+      {
+       "formula": [
+        "part = percent × whole",
+        "percent change = (new − old)/old × 100%",
+        "after an increase of r%: new = old × (1 + r/100)",
+        "after a decrease of r%: new = old × (1 − r/100)"
+       ],
+       "label": "Percent"
+      },
+      {
+       "example": "Going backward",
+       "blocks": [
+        {
+         "text": "After a 30% discount, a jacket costs Birr 840. What was the first price?"
+        },
+        {
+         "steps": [
+          "840 is 70% of the first price.",
+          "840/0.7 = 1200"
+         ]
+        }
+       ],
+       "answer": "Birr 1,200"
+      },
+      {
+       "example": "From the tax to the price",
+       "blocks": [
+        {
+         "text": "A 15% tax on a phone came to Birr 1,800. What was the price before tax?"
+        },
+        {
+         "steps": [
+          "1800/0.15 = 12,000"
+         ]
+        }
+       ],
+       "answer": "Birr 12,000"
+      },
+      {
+       "careful": "To go back to the old value, **divide**. Do not add 30% to 840: that gives 1092, which is wrong, because 30% was taken from the larger number."
+      }
+     ]
+    },
+    {
+     "title": "Markup and profit",
+     "blocks": [
+      {
+       "formula": [
+        "selling price = cost + markup",
+        "based on cost: rate = markup/cost",
+        "based on selling price: rate = markup/selling price"
+       ],
+       "label": "Markup"
+      },
+      {
+       "example": "Two ways to mark up",
+       "blocks": [
+        {
+         "text": "A shop buys a bag for Birr 600. Find the selling price with a 20% markup (a) on cost, (b) on selling price."
+        },
+        {
+         "steps": [
+          "(a) 600 × 1.2 = 720",
+          "(b) Cost is 80% of the selling price: 600/0.8 = 750"
+         ]
+        }
+       ],
+       "answer": "(a) Birr 720, (b) Birr 750"
+      }
+     ]
+    },
+    {
+     "title": "Simple and compound interest",
+     "blocks": [
+      {
+       "formula": [
+        "simple: I = Prt, A = P(1 + rt)",
+        "compound: A = P(1 + r/m)^{mt}",
+        "interest earned: I = A − P"
+       ],
+       "label": "Interest"
+      },
+      {
+       "text": "P is the principal, r the yearly rate as a decimal, t the years, and m how many times a year interest is added."
+      },
+      {
+       "table": [
+        [
+         "Added",
+         "m"
+        ],
+        [
+         "annually",
+         "1"
+        ],
+        [
+         "semi-annually",
+         "2"
+        ],
+        [
+         "quarterly",
+         "4"
+        ],
+        [
+         "monthly",
+         "12"
+        ]
+       ]
+      },
+      {
+       "example": "Compound interest",
+       "blocks": [
+        {
+         "text": "Birr 10,000 is saved for 2 years at 8% compounded quarterly. Find the amount."
+        },
+        {
+         "steps": [
+          "Rate for each quarter: 0.08/4 = 0.02",
+          "Number of quarters: 4 × 2 = 8",
+          "10,000 × 1.02^{8} = 11,716.6"
+         ]
+        }
+       ],
+       "answer": "About Birr 11,717. The interest is Birr 1,717."
+      },
+      {
+       "text": "**Time to double.** Solve (1 + r/m)^{mt} = 2 with logarithms: t = log 2 / (m log(1 + r/m))."
+      },
+      {
+       "example": "How long to double?",
+       "blocks": [
+        {
+         "text": "Money grows at 10% compounded annually. When does it double?"
+        },
+        {
+         "steps": [
+          "1.1^{t} = 2",
+          "t = log 2/log 1.1 = 0.3010/0.0414"
+         ]
+        }
+       ],
+       "answer": "About 7.3 years"
+      },
+      {
+       "text": "A quick check is the **rule of 72**: 72 divided by the percent rate gives the doubling time, here 72/10 = 7.2 years."
+      },
+      {
+       "careful": "Divide the rate by m **and** multiply the years by m. Doing only one of these is the usual mistake."
+      },
+      {
+       "text": "**Equal deposits (annuity).** If you pay R each period at rate i per period:"
+      },
+      {
+       "formula": [
+        "at the end of each period: S = R[(1 + i)^{n} − 1]/i",
+        "at the start of each period: multiply this by (1 + i)"
+       ],
+       "label": "Amount of n equal deposits"
+      },
+      {
+       "text": "For only two or three deposits, follow each one alone and add. For example, Birr 1,000 paid now, after 1 year and after 2 years at 10% is worth 1210 + 1100 + 1000 = Birr 3,310 on the day of the third payment."
+      }
+     ]
+    },
+    {
+     "title": "Paying back a loan",
+     "blocks": [
+      {
+       "text": "If each month you pay the same part of the loan plus interest on what you still owe, the interest falls every month and forms an arithmetic sequence."
+      },
+      {
+       "example": "A loan with a falling balance",
+       "blocks": [
+        {
+         "text": "A loan of Birr 12,000 is paid back at Birr 1,000 a month plus 2% interest on the balance. Find the total interest."
+        },
+        {
+         "steps": [
+          "First month: 12,000 × 0.02 = 240. Last month: 1000 × 0.02 = 20.",
+          "12 terms: (12/2) × (240 + 20) = 1560"
+         ]
+        }
+       ],
+       "answer": "Birr 1,560"
+      }
+     ]
+    },
+    {
+     "title": "Saving, investing and borrowing",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Saving",
+         "Money kept safe for later, with low risk and low return."
+        ],
+        [
+         "Investing",
+         "Money put to work to earn more, with higher risk."
+        ],
+        [
+         "Borrowing",
+         "Using someone else's money now. You must repay the **principal and the interest**."
+        ]
+       ]
+      },
+      {
+       "text": "**Good reasons to save:** emergencies, school, a house, old age, starting a business, special events. Betting and gambling are not good reasons."
+      },
+      {
+       "text": "**Where people save:** banks, microfinance institutions, credit and saving associations (cooperatives), and traditional groups such as **equb**. An **iddir** helps members in time of death or illness."
+      },
+      {
+       "text": "**Where people borrow:** banks, credit associations, microfinance, equb, family and private lenders. Banks usually ask for **collateral**, something valuable they can keep if you do not repay."
+      }
+     ]
+    },
+    {
+     "title": "Taxes",
+     "blocks": [
+      {
+       "text": "Tax is money paid to the government for roads, schools, health and defence."
+      },
+      {
+       "table": [
+        [
+         "Type",
+         "Paid on",
+         "Kind"
+        ],
+        [
+         "Income tax",
+         "salary, rent, business profit",
+         "direct"
+        ],
+        [
+         "Value added tax (VAT)",
+         "most goods and services, 15% in Ethiopia",
+         "indirect"
+        ],
+        [
+         "Turnover tax (TOT)",
+         "sales of small businesses that do not charge VAT",
+         "indirect"
+        ],
+        [
+         "Excise tax",
+         "luxury or harmful goods",
+         "indirect"
+        ],
+        [
+         "Customs duty",
+         "goods from abroad",
+         "indirect"
+        ]
+       ]
+      },
+      {
+       "text": "**Tax by brackets (progressive tax).** Each part of the income is taxed at its own rate. Only the part inside a bracket pays that bracket's rate."
+      },
+      {
+       "example": "Tax by brackets",
+       "blocks": [
+        {
+         "text": "A country taxes yearly rent like this: the first 5,000 is free, the next 10,000 pays 10%, and the rest pays 20%. Find the tax on 18,000."
+        },
+        {
+         "steps": [
+          "First 5,000: 0",
+          "Next 10,000: 1000",
+          "Last 3,000: 600"
+         ]
+        }
+       ],
+       "answer": "1,600"
+      },
+      {
+       "careful": "Do not multiply the whole income by the highest rate. Cut the income into pieces, one for each bracket. The real brackets change from time to time, so the question gives you the table."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Old value = new value ÷ (1 ± rate).",
+        "Markup on cost: multiply. Markup on selling price: divide by (1 − rate).",
+        "A = P(1 + r/m)^{mt}.",
+        "Progressive tax: tax each slice at its own rate.",
+        "VAT in Ethiopia is 15%."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "A price rises from Birr 80 to Birr 100. What is the percent increase?",
+         "20/80 = 25%."
+        ],
+        [
+         "The number of visitors fell by 20% to 640. How many came before?",
+         "640/0.8 = 800."
+        ],
+        [
+         "Find the simple interest on Birr 5,000 at 9% for 4 years.",
+         "Birr 1,800."
+        ],
+        [
+         "Birr 2,000 is saved at 10% compounded annually for 2 years. Find the amount.",
+         "2000 × 1.21 = Birr 2,420."
+        ],
+        [
+         "A shop buys at Birr 450 and wants a 25% markup on the selling price. Find the price.",
+         "450/0.75 = Birr 600."
+        ],
+        [
+         "Does a price that rises 10% and then falls 10% come back to where it was?",
+         "No. 1.1 × 0.9 = 0.99, so it ends 1% lower."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 18,
-   "card_count": 21
+   "map": [
+    {
+     "title": "Ratio and unit price",
+     "section": 1,
+     "asked": {
+      "mathematics-2014-social_science": [
+       62
+      ],
+      "mathematics-2015-social_science": [
+       58
+      ],
+      "mathematics-2017-social_science": [
+       27
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Share in the ratio 4 : 5",
+       "fact": "9 equal parts",
+       "text": "4500: 500 for each part."
+      },
+      {
+       "cue": "Part to part or part to all?",
+       "fact": "read what stands after the colon",
+       "text": "! Girls to **all** 3 : 5 leaves 2 parts of boys."
+      },
+      {
+       "cue": "Which pack is cheaper?",
+       "fact": "price ÷ amount for each",
+       "text": "220 for 4 kg is 55, 371 for 7 kg is 53."
+      },
+      {
+       "cue": "Proportion a : b = c : d",
+       "fact": "ad = bc",
+       "text": "Cross multiply."
+      },
+      {
+       "cue": "Total price",
+       "fact": "price of one × number",
+       "text": "A statement with numbers is tested by working it out."
+      }
+     ],
+     "text": "Compare the same thing with the same thing."
+    },
+    {
+     "title": "Percent",
+     "section": 2,
+     "asked": {
+      "mathematics-2014-social_science": [
+       13,
+       14
+      ],
+      "mathematics-2017-natural_science": [
+       59
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Part of a whole",
+       "fact": "percent × whole",
+       "text": "15% of 200 is 0.15 × 200 = 30."
+      },
+      {
+       "cue": "Percent change",
+       "fact": "(new − old) ÷ old",
+       "text": "! Divide by the **old** value."
+      },
+      {
+       "cue": "Back to the old value",
+       "fact": "new ÷ (1 − r) after a fall",
+       "text": "840 after 30% off: 840/0.7 = 1200. Do not add 30% to 840."
+      },
+      {
+       "cue": "Whole from the tax",
+       "fact": "tax ÷ rate",
+       "text": "1800 at 15%: 12,000."
+      },
+      {
+       "cue": "Up 10%, then down 10%",
+       "fact": "1% lower than before",
+       "text": "1.1 × 0.9 = 0.99."
+      }
+     ],
+     "text": "Percent of what? Ask this every time."
+    },
+    {
+     "title": "Markup",
+     "section": 3,
+     "asked": {
+      "mathematics-2014-social_science": [
+       39
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Selling price",
+       "fact": "cost + markup",
+       "text": "The markup pays for the shop and the profit."
+      },
+      {
+       "cue": "Rate on cost",
+       "fact": "cost × (1 + rate)",
+       "text": "600 at 20%: 720."
+      },
+      {
+       "cue": "Rate on selling price",
+       "fact": "cost ÷ (1 − rate)",
+       "text": "600 at 20%: 600/0.8 = 750.",
+       "careful": "Both results are among the choices."
+      }
+     ],
+     "text": "On cost or on selling price? That is the whole question."
+    },
+    {
+     "title": "Interest",
+     "section": 4,
+     "asked": {
+      "mathematics-2014-natural_science": [
+       55
+      ],
+      "mathematics-2015-social_science": [
+       40
+      ],
+      "mathematics-2016-social_science": [
+       36
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Simple interest",
+       "fact": "I = Prt",
+       "text": "The same amount every year."
+      },
+      {
+       "cue": "Compound: amount",
+       "fact": "A = P(1 + r ÷ m) to the power mt",
+       "text": "m: how many times a year interest is added."
+      },
+      {
+       "cue": "Half-yearly, quarterly, monthly",
+       "fact": "m = 2, 4, 12",
+       "text": "! Divide the rate by m **and** multiply the years by m."
+      },
+      {
+       "cue": "Interest earned",
+       "fact": "A − P",
+       "text": "Read it: the amount or the interest?"
+      },
+      {
+       "cue": "Time to double",
+       "fact": "log 2 ÷ (m log(1 + r ÷ m))",
+       "text": "Quick check: 72 ÷ percent. At 10%, about 7.2 years."
+      },
+      {
+       "cue": "Equal deposits each year",
+       "fact": "follow each one alone, then add",
+       "text": "1000 now, after 1 and after 2 years at 10%: 1210 + 1100 + 1000."
+      }
+     ],
+     "text": "Interest on interest."
+    },
+    {
+     "title": "Loans and salaries in steps",
+     "section": 5,
+     "asked": {
+      "mathematics-2015-social_science": [
+       45
+      ],
+      "mathematics-2017-natural_science": [
+       60
+      ],
+      "mathematics-2017-social_science": [
+       40
+      ]
+     },
+     "facts": [
+      {
+       "cue": "First subtract",
+       "fact": "the down payment",
+       "text": "Only the rest is paid in parts, or carries interest."
+      },
+      {
+       "cue": "No interest",
+       "fact": "months = rest ÷ monthly payment",
+       "text": "Round up when it is not whole."
+      },
+      {
+       "cue": "Interest on what is still owed",
+       "fact": "falls by the same step each month",
+       "text": "Add it with (n/2)(first + last)."
+      },
+      {
+       "cue": "Total paid for a loan",
+       "fact": "loan + all the interest",
+       "text": "! And the down payment, if everything paid is asked."
+      },
+      {
+       "cue": "Pay per month, raise per year",
+       "fact": "add the monthly values, then × 12",
+       "text": "The last year has n − 1 raises, not n."
+      }
+     ],
+     "text": "Equal steps make an arithmetic sequence."
+    },
+    {
+     "title": "Saving and borrowing",
+     "section": 6,
+     "asked": {
+      "mathematics-2016-natural_science": [
+       12
+      ],
+      "mathematics-2017-social_science": [
+       55
+      ],
+      "mathematics-2018-natural_science": [
+       5,
+       24
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Good reasons to save",
+       "fact": "emergency, school, house, old age, business",
+       "text": "! Betting is not one, and saving is not lending for profit."
+      },
+      {
+       "cue": "Saving or investing?",
+       "fact": "low risk, low return; higher risk, higher return",
+       "text": "Investing puts the money to work."
+      },
+      {
+       "cue": "Borrowing means",
+       "fact": "you repay the principal and the interest",
+       "text": "The principal is the amount you received."
+      },
+      {
+       "cue": "Where to borrow",
+       "fact": "bank, microfinance, credit association, equb, family",
+       "text": "A group whose purpose is something else does not lend."
+      },
+      {
+       "cue": "Collateral",
+       "fact": "something valuable that the bank can keep",
+       "text": "If you do not repay."
+      },
+      {
+       "cue": "Equb, iddir",
+       "fact": "saving in turns; help in death or illness",
+       "text": "Two traditional groups with different aims."
+      }
+     ],
+     "text": "Questions of common sense, with a few words to know."
+    },
+    {
+     "title": "Taxes",
+     "section": 7,
+     "asked": {
+      "mathematics-2016-social_science": [
+       24
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Tax by brackets",
+       "fact": "cut the income into slices, one rate each",
+       "text": "! Never the highest rate on the whole income."
+      },
+      {
+       "cue": "Yearly table, monthly rent",
+       "fact": "first find the income of the year",
+       "text": "Monthly × the number of months rented."
+      },
+      {
+       "cue": "Size of a slice",
+       "fact": "upper end − end of the slice before",
+       "text": "5,000 to 15,000 is a slice of 10,000."
+      },
+      {
+       "cue": "Direct tax",
+       "fact": "on income: salary, rent, profit",
+       "text": "You pay it yourself."
+      },
+      {
+       "cue": "Indirect tax",
+       "fact": "on goods: VAT, turnover, excise, customs",
+       "text": "It is inside the price. VAT is 15% in Ethiopia."
+      }
+     ],
+     "text": "Each slice of the income has its own rate."
+    }
+   ],
+   "card_count": 21,
+   "cards": [
+    {
+     "topic": "Ratio and unit price",
+     "question": "Share 3500 birr in the ratio 2 : 5.",
+     "answer": "1000 and 2500",
+     "text": "7 equal parts of 500."
+    },
+    {
+     "topic": "Ratio and unit price",
+     "question": "The ratio of boys to **all** students is 4 : 7. What is the ratio of boys to girls?",
+     "answer": "4 : 3",
+     "text": "7 − 4 = 3 parts are girls."
+    },
+    {
+     "topic": "Ratio and unit price",
+     "question": "5 kg cost 210 birr, 8 kg cost 320 birr. Which is cheaper?",
+     "answer": "8 kg",
+     "text": "40 birr for each kg against 42."
+    },
+    {
+     "topic": "Percent",
+     "question": "A price rises from 400 to 460. What is the percent change?",
+     "answer": "15%",
+     "text": "60/400.",
+     "careful": "Divide by the **old** value."
+    },
+    {
+     "topic": "Percent",
+     "question": "After 20% off a coat costs 960 birr. What was the old price?",
+     "answer": "1200 birr",
+     "text": "960/0.8.",
+     "careful": "Do not add 20% to 960."
+    },
+    {
+     "topic": "Percent",
+     "question": "A price goes up by 20% and then down by 20%. What is the change in the end?",
+     "answer": "4% lower",
+     "text": "1.2 × 0.8 = 0.96."
+    },
+    {
+     "topic": "Markup",
+     "question": "A shop buys for 400 birr. What is the selling price with 25% markup on **cost**?",
+     "answer": "500 birr",
+     "text": "400 × 1.25."
+    },
+    {
+     "topic": "Markup",
+     "question": "A shop buys for 400 birr. What is the selling price with 20% markup on **selling price**?",
+     "answer": "500 birr",
+     "text": "400/(1 − 0.2).",
+     "careful": "400 × 1.2 = 480 would be markup on cost."
+    },
+    {
+     "topic": "Interest",
+     "question": "5000 birr at 8% simple interest for 3 years: how much interest?",
+     "answer": "1200 birr",
+     "text": "I = Prt."
+    },
+    {
+     "topic": "Interest",
+     "question": "1000 birr at 10% compound interest for 3 years: what is the amount?",
+     "answer": "1331 birr",
+     "text": "1000 × 1.1^{3}."
+    },
+    {
+     "topic": "Interest",
+     "question": "12% a year, added monthly, for 2 years. Which r/m and which number of steps?",
+     "answer": "1% and 24",
+     "text": "Divide the rate by 12 **and** multiply the years by 12."
+    },
+    {
+     "topic": "Interest",
+     "question": "How do you get the compound interest from the amount A?",
+     "answer": "A − P",
+     "text": "Read whether the amount or the interest is asked."
+    },
+    {
+     "topic": "Loans and salaries in steps",
+     "question": "A 20,000 birr phone: 5,000 down, the rest at 1,500 a month without interest. How many months?",
+     "answer": "10",
+     "text": "First subtract the down payment: 15,000/1,500."
+    },
+    {
+     "topic": "Loans and salaries in steps",
+     "question": "A salary is 6000 birr a month and rises by 500 a month every year. How much do you earn in 3 years?",
+     "answer": "234,000 birr",
+     "text": "(6000 + 6500 + 7000) × 12.",
+     "careful": "The third year has only 2 raises."
+    },
+    {
+     "topic": "Saving and borrowing",
+     "question": "What is the difference between equb and iddir?",
+     "answer": "Equb: saving in turns. Iddir: help in death or illness",
+     "text": "Both are traditional groups, but only equb is for saving."
+    },
+    {
+     "topic": "Saving and borrowing",
+     "question": "Which has a higher risk: saving or investing? And a higher return?",
+     "answer": "Investing, for both",
+     "text": "Saving is safe but grows slowly."
+    },
+    {
+     "topic": "Saving and borrowing",
+     "question": "What do you pay back when you borrow?",
+     "answer": "The principal and the interest",
+     "text": "The principal is the amount that you received."
+    },
+    {
+     "topic": "Saving and borrowing",
+     "question": "What is collateral?",
+     "answer": "Something valuable that the bank can keep",
+     "text": "It does so when you do not repay the loan."
+    },
+    {
+     "topic": "Taxes",
+     "question": "The first 2,000 is tax free, the rest up to 4,000 is taxed at 15%. What is the tax on 3,000?",
+     "answer": "150 birr",
+     "text": "Only the slice of 1,000 above 2,000 is taxed.",
+     "careful": "Never use the rate on the whole income."
+    },
+    {
+     "topic": "Taxes",
+     "question": "Is VAT a direct or an indirect tax?",
+     "answer": "Indirect",
+     "text": "It is inside the price of goods. Income tax is direct."
+    },
+    {
+     "topic": "Taxes",
+     "question": "A house is rented for 10,000 a month, and the tax table is yearly. What do you do first?",
+     "answer": "Multiply by the months rented",
+     "text": "12 months give 120,000 a year. Then use the slices."
+    }
+   ]
   }
  ]
 }

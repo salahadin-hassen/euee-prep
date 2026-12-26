@@ -627,7 +627,7 @@ class _Explanation extends StatelessWidget {
     const points = [
       'Pay once. There is no subscription and nothing to renew.',
       'Every paper in the app opens, including papers added later.',
-      'All study notes open too, for every grade.',
+      'All notes, mind maps and flashcards open too, for every grade.',
       'Lasts for as long as EUEE Prep is offered.',
       'Downloaded papers keep working without internet.',
       'Sign in on a new phone to get it back.',

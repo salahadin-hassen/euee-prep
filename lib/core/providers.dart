@@ -24,6 +24,7 @@ import '../features/entitlements/data/local_data_sources/entitlement_local_data_
 import '../features/entitlements/data/local_data_sources/install_identity_local_data_source.dart';
 import '../features/entitlements/data/repositories/entitlement_repository_impl.dart';
 import '../features/entitlements/data/repositories/install_identity_repository_impl.dart';
+import '../features/entitlements/domain/models/subject_access.dart';
 import '../features/entitlements/domain/models/entitlement.dart'
     as entitlement_domain;
 import '../features/entitlements/domain/repositories/entitlement_repository.dart';
@@ -452,10 +453,10 @@ final papersWithStatusProvider = FutureProvider.autoDispose
   },
 );
 
-/// Papers on offer in a stream, by subject slug: every published one, or the
-/// app's own list while the server can't be reached. Null while loading.
-final publishedPaperCountsProvider =
-    Provider.autoDispose.family<Map<String, int>?, int>((ref, streamId) {
+/// Papers on offer in a stream: every published one, or the app's own list
+/// while the server can't be reached. Null while loading.
+final _streamPapersProvider = Provider.autoDispose
+    .family<List<PublishedPaper>?, int>((ref, streamId) {
   final slug = ref
       .watch(allStreamsProvider)
       .valueOrNull
@@ -465,19 +466,55 @@ final publishedPaperCountsProvider =
   if (slug == null) return null;
   final published =
       ref.watch(publishedPapersProvider(PublishedPaperQuery(stream: slug)));
-  final papers = published.valueOrNull ??
+  return published.valueOrNull ??
       (published.hasError
           ? ref
               .watch(paperListProvider)
               .valueOrNull
               ?.where((paper) => paper.stream == slug)
+              .toList()
           : null);
+});
+
+/// How many papers are on offer, by subject slug. Null while loading.
+final publishedPaperCountsProvider =
+    Provider.autoDispose.family<Map<String, int>?, int>((ref, streamId) {
+  final papers = ref.watch(_streamPapersProvider(streamId));
   if (papers == null) return null;
   final counts = <String, int>{};
   for (final paper in papers) {
     counts[paper.subjectSlug] = (counts[paper.subjectSlug] ?? 0) + 1;
   }
   return counts;
+});
+
+/// How much of each subject this student can use, by subject slug. Null while
+/// it isn't known, when nothing should be called locked.
+final subjectAccessProvider = Provider.autoDispose
+    .family<Map<String, SubjectAccess>?, int>((ref, streamId) {
+  final papers = ref.watch(_streamPapersProvider(streamId));
+  final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull;
+  final tiers = ref.watch(installedPaperAccessProvider).valueOrNull;
+  final overview = ref.watch(studyOverviewProvider(streamId)).valueOrNull;
+  if (papers == null ||
+      hasAccess == null ||
+      tiers == null ||
+      overview == null) {
+    return null;
+  }
+  return SubjectAccess.bySubject(
+    papers,
+    installed: [
+      for (final paper in overview.papers)
+        if (packIdOf(paper.exam.sourcePackId) case final id)
+          (
+            subjectSlug: paper.subject.slug,
+            packId: id,
+            tier: tiers[id],
+          ),
+    ],
+    hasLifetimeAccess: hasAccess,
+  );
 });
 
 /// Download lifecycle state (Downloading with progress / Installed / Failed).

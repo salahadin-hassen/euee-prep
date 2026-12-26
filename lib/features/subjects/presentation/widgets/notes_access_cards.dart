@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/design/app_button.dart';
 import '../../../../core/design/tokens.dart';
+import '../../../../core/design/widgets/access_marks.dart';
 import '../../../../core/design/widgets/app_card.dart';
 import '../../../../core/utilities/semver.dart';
 import '../../../account/presentation/unlock_screen.dart';
@@ -11,36 +12,23 @@ import '../../data/unit_note_provider.dart';
 import '../../domain/models/subject.dart';
 import '../../domain/models/unit_note.dart';
 
-/// Offers the unlock above a list whose other units are locked.
+/// Offers the rest of a subject whose first units are free.
 class NotesUnlockCard extends StatelessWidget {
-  const NotesUnlockCard({super.key, required this.isGuide});
+  const NotesUnlockCard({super.key, required this.notes, this.grade});
 
-  final bool isGuide;
+  final SubjectNotes notes;
+
+  /// Counts the units of one grade only.
+  final int? grade;
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            isGuide ? 'Start with the free part' : 'Start with the free unit',
-            style: AppTypography.typeHeading3,
-          ),
-          const SizedBox(height: AppSpacing.spaceXs),
-          Text(
-            'The other ${isGuide ? 'parts' : 'units'} come with the full '
-            'unlock: one payment for all exam papers, notes, mind maps and '
-            'flashcards.',
-            style: AppTypography.typeBody,
-          ),
-          const SizedBox(height: AppSpacing.spaceMd),
-          AppButton(
-            label: 'Unlock papers and notes',
-            onPressed: () => openLifetimeUnlock(context),
-          ),
-        ],
-      ),
+    final units = grade == null ? notes.units : notes.grades[grade]!;
+    final count = units.where((unit) => unit.isLocked).length;
+    final name = notes.isGuide ? 'part' : 'unit';
+    return UnlockCard(
+      title: count == 1 ? '1 $name is locked' : '$count ${name}s are locked',
+      onUnlock: () => openLifetimeUnlock(context),
     );
   }
 }
@@ -63,7 +51,7 @@ class NotesDownloadCard extends ConsumerWidget {
 
   /// ", mind maps and flashcards included", as far as the subject has them.
   String get _extras {
-    final units = notes.grades.values.expand((units) => units);
+    final units = notes.units;
     final extras = [
       if (units.any((unit) => unit.asked != null)) 'mind maps',
       if (units.any((unit) => unit.cardCount > 0)) 'flashcards',

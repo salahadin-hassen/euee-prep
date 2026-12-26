@@ -8,7 +8,7 @@ void main() {
   final text = File('assets/papers/papers.json').readAsStringSync();
   final papers = parsePaperList(text);
 
-  test('the built-in list names every paper once, with the three free ones',
+  test('the built-in list names every paper once, with the four free ones',
       () {
     expect(papers, hasLength(55));
     expect({for (final p in papers) p.packId}, hasLength(55));
@@ -19,6 +19,7 @@ void main() {
       },
       {
         'mathematics-2016-natural_science',
+        'mathematics-2016-social_science',
         'physics-2016-natural_science',
         'geography-2016-social_science',
       },

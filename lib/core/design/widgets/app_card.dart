@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'access_marks.dart';
 
 /// The white surface every screen groups its content on.
 class AppCard extends StatelessWidget {
@@ -47,6 +48,7 @@ class AppListRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.isLocked = false,
   });
 
   final String title;
@@ -57,16 +59,21 @@ class AppListRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
+  /// Grey, with a lock: a tap offers the unlock, or shows what is in it.
+  final bool isLocked;
+
   @override
   Widget build(BuildContext context) {
     final end = trailing ??
-        (onTap == null
-            ? null
-            : const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.colorOutline,
-              ));
-    return InkWell(
+        (isLocked
+            ? const LockMark()
+            : onTap == null
+                ? null
+                : const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.colorOutline,
+                  ));
+    final row = InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -85,8 +92,10 @@ class AppListRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: AppTypography.typeBody
-                        .copyWith(fontWeight: FontWeight.w600),
+                    style: AppTypography.typeBody.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: isLocked ? AppColors.colorTextSecondary : null,
+                    ),
                   ),
                   if (subtitle != null)
                     Text(subtitle!, style: AppTypography.typeCaption),
@@ -101,6 +110,9 @@ class AppListRow extends StatelessWidget {
         ),
       ),
     );
+    return isLocked
+        ? Material(color: AppColors.colorSurfaceMuted, child: row)
+        : row;
   }
 }
 
@@ -134,6 +146,11 @@ class AppIconBadge extends StatelessWidget {
     this.color = AppColors.colorSecondary,
     this.tint = AppColors.colorTint,
   });
+
+  /// In front of a locked row.
+  const AppIconBadge.locked({super.key, required this.icon})
+      : color = AppColors.colorOutline,
+        tint = AppColors.colorBorder;
 
   final IconData icon;
   final Color color;

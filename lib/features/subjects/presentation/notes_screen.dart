@@ -17,6 +17,7 @@ import '../domain/models/subject.dart';
 import '../domain/models/unit_note.dart';
 import 'note_screen.dart';
 import 'widgets/notes_access_cards.dart';
+import 'widgets/notes_subject_list.dart';
 
 const _examGuide = Subject(
   id: 0,
@@ -58,9 +59,15 @@ class NotesScreen extends ConsumerWidget {
             return ListView(
               padding: _padding,
               children: [
-                if (notes.containsKey(SubjectNotes.examSlug)) ...[
-                  AppListCard(
-                    rows: [
+                NotesSubjectList(
+                  subjects: overview.subjects,
+                  notes: notes,
+                  emptyText: 'No notes yet',
+                  detailOf: _gradesText,
+                  freeTextOf: _freeText,
+                  onOpen: open,
+                  freeRows: [
+                    if (notes.containsKey(SubjectNotes.examSlug))
                       AppListRow(
                         leading: const SubjectIconTile(
                           slug: SubjectNotes.examSlug,
@@ -68,19 +75,6 @@ class NotesScreen extends ConsumerWidget {
                         title: _examGuide.title,
                         subtitle: 'How the exam works and how to prepare',
                         onTap: () => open(_examGuide),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.spaceMd),
-                ],
-                AppListCard(
-                  rows: [
-                    for (final subject in overview.subjects)
-                      _SubjectRow(
-                        subject: subject,
-                        grades: notes[subject.slug]?.grades.keys.toList() ??
-                            const [],
-                        onTap: () => open(subject),
                       ),
                   ],
                 ),
@@ -100,31 +94,18 @@ const _padding = EdgeInsets.fromLTRB(
   AppSpacing.spaceLg,
 );
 
-class _SubjectRow extends StatelessWidget {
-  const _SubjectRow({
-    required this.subject,
-    required this.grades,
-    required this.onTap,
-  });
+String _gradesText(SubjectNotes notes) =>
+    switch (notes.grades.keys.toList()..sort()) {
+      [SubjectNotes.guide] => 'Skill guide',
+      [final grade] => 'Grade $grade',
+      [...final most, final last] => 'Grades ${most.join(', ')} and $last',
+      [] => '',
+    };
 
-  final Subject subject;
-  final List<int> grades;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppListRow(
-      leading: SubjectIconTile(slug: subject.slug, locked: grades.isEmpty),
-      title: subject.title,
-      subtitle: switch ([...grades]..sort()) {
-        [] => 'No notes yet',
-        [SubjectNotes.guide] => 'Skill guide',
-        [final grade] => 'Grade $grade',
-        [...final most, final last] => 'Grades ${most.join(', ')} and $last',
-      },
-      onTap: grades.isEmpty ? null : onTap,
-    );
-  }
+String _freeText(SubjectNotes notes) {
+  final free = notes.units.where((unit) => !unit.isLocked).length;
+  return '$free of ${notes.units.length} ${notes.isGuide ? 'parts' : 'units'} '
+      'free';
 }
 
 /// The notes of one subject, Grade 12 first: each grade is one note with its
@@ -166,66 +147,71 @@ class SubjectNotesScreen extends ConsumerWidget {
           value: ref.watch(provider),
           onRetry: () => ref.invalidate(provider),
           loading: const CardListSkeleton(),
-          data: (notes) => ListView(
-            padding: _padding,
-            children: [
-              if (!hasAccess && notes.hasLocked)
-                NotesUnlockCard(isGuide: notes.isGuide)
-              // A guide that is all free has nothing to download.
-              else if (hasAccess && (notes.hasLocked || notes.version != null))
-                NotesDownloadCard(subject: subject, notes: notes, pack: pack),
-              for (final grade in notes.grades.keys.toList()
-                ..sort((a, b) => b - a)) ...[
-                SectionTitle(
-                  title: grade != SubjectNotes.guide
-                      ? 'Grade $grade'
-                      : subject.slug == SubjectNotes.examSlug
-                          ? 'About the exam'
-                          : 'Skill guide',
-                ),
-                AppListCard(
-                  rows: [
-                    for (final unit in notes.grades[grade]!)
-                      AppListRow(
-                        leading: _UnitNumber(
-                          unit.number,
-                          isPart: grade == SubjectNotes.guide,
+          data: (notes) {
+            final grades = notes.grades.keys.toList()..sort((a, b) => b - a);
+            final isLimited = !hasAccess && notes.hasLocked;
+            return ListView(
+              padding: _padding,
+              children: [
+                // A guide that is all free has nothing to download.
+                if (hasAccess && (notes.hasLocked || notes.version != null))
+                  NotesDownloadCard(subject: subject, notes: notes, pack: pack),
+                for (final grade in grades) ...[
+                  SectionTitle(
+                    title: grade != SubjectNotes.guide
+                        ? 'Grade $grade'
+                        : subject.slug == SubjectNotes.examSlug
+                            ? 'About the exam'
+                            : 'Skill guide',
+                  ),
+                  AppListCard(
+                    rows: [
+                      for (final unit in notes.grades[grade]!)
+                        AppListRow(
+                          leading: _UnitNumber(
+                            unit.number,
+                            isPart: grade == SubjectNotes.guide,
+                            isLocked: isLimited && unit.isLocked,
+                          ),
+                          title: unit.title,
+                          isLocked: isLimited && unit.isLocked,
+                          trailing: hasAccess && unit.isLocked
+                              ? const Icon(
+                                  Icons.download_rounded,
+                                  color: AppColors.colorOutline,
+                                )
+                              : null,
+                          onTap: () {
+                            if (!unit.isLocked) {
+                              openUnitNote(
+                                context,
+                                ref,
+                                overview: overview,
+                                subject: subject,
+                                grade: grade,
+                                unit: unit.number,
+                              );
+                            } else if (!hasAccess) {
+                              openLifetimeUnlock(context);
+                            } else if (pack != null) {
+                              ref
+                                  .read(noteDownloadProvider.notifier)
+                                  .download(pack);
+                            }
+                          },
                         ),
-                        title: unit.title,
-                        subtitle: !hasAccess && !unit.isLocked ? 'Free' : null,
-                        trailing: unit.isLocked
-                            ? Icon(
-                                hasAccess
-                                    ? Icons.download_rounded
-                                    : Icons.lock_outline_rounded,
-                                color: AppColors.colorOutline,
-                              )
-                            : null,
-                        onTap: () {
-                          if (!unit.isLocked) {
-                            openUnitNote(
-                              context,
-                              ref,
-                              overview: overview,
-                              subject: subject,
-                              grade: grade,
-                              unit: unit.number,
-                            );
-                          } else if (!hasAccess) {
-                            openLifetimeUnlock(context);
-                          } else if (pack != null) {
-                            ref
-                                .read(noteDownloadProvider.notifier)
-                                .download(pack);
-                          }
-                        },
-                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.spaceSm),
+                  if (isLimited && grade == grades.first) ...[
+                    const SizedBox(height: AppSpacing.spaceMd),
+                    NotesUnlockCard(notes: notes),
+                    const SizedBox(height: AppSpacing.spaceSm),
                   ],
-                ),
-                const SizedBox(height: AppSpacing.spaceSm),
+                ],
               ],
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -308,12 +294,17 @@ Future<void> openUnitNote(
 }
 
 class _UnitNumber extends StatelessWidget {
-  const _UnitNumber(this.number, {required this.isPart});
+  const _UnitNumber(
+    this.number, {
+    required this.isPart,
+    required this.isLocked,
+  });
 
   final int number;
 
   /// Of a guide, not a textbook unit.
   final bool isPart;
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -323,8 +314,9 @@ class _UnitNumber extends StatelessWidget {
         '$number',
         semanticsLabel: isPart ? 'Part $number' : 'Unit $number',
         textAlign: TextAlign.center,
-        style: AppTypography.typeHeading2
-            .copyWith(color: AppColors.colorSecondary),
+        style: AppTypography.typeHeading2.copyWith(
+          color: isLocked ? AppColors.colorOutline : AppColors.colorSecondary,
+        ),
       ),
     );
   }

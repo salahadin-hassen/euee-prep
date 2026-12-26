@@ -36,7 +36,7 @@
 {"id": "mathematics-2015-natural_science", "questions": 65, "size": 18658},
 {"id": "mathematics-2015-social_science", "questions": 64, "size": 27287},
 {"id": "mathematics-2016-natural_science", "questions": 60, "size": 37978, "free": true},
-{"id": "mathematics-2016-social_science", "questions": 60, "size": 24897},
+{"id": "mathematics-2016-social_science", "questions": 60, "size": 24897, "free": true},
 {"id": "mathematics-2017-natural_science", "questions": 60, "size": 24918},
 {"id": "mathematics-2017-social_science", "questions": 60, "size": 53337},
 {"id": "mathematics-2018-natural_science", "questions": 59, "size": 13624},

@@ -487,26 +487,3448 @@
   {
    "unit": 2,
    "title": "Two-Dimensional Motion",
+   "intro": [
+    {
+     "exam": "This is the biggest unit of Grade 12 Physics in the papers: 25 questions from 2014 to 2018. Rotation (torque, moment of inertia, angular speed) gave about half of them, projectiles about a quarter, and satellites and gravity the rest. Learn the formulas for range and height, the table comparing linear and rotational motion, and Kepler's laws."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Projectile motion",
+     "blocks": [
+      {
+       "text": "A projectile is anything thrown into the air and left to gravity alone. The key is to split the motion into two parts that do not affect each other."
+      },
+      {
+       "table": [
+        [
+         "",
+         "Horizontal",
+         "Vertical"
+        ],
+        [
+         "Acceleration",
+         "0",
+         "g, downward"
+        ],
+        [
+         "Velocity",
+         "constant",
+         "changes by g each second"
+        ],
+        [
+         "At the start",
+         "v_{0} cos θ",
+         "v_{0} sin θ"
+        ],
+        [
+         "After time t",
+         "v_{0} cos θ",
+         "v_{0} sin θ − gt"
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "time to the top: t = v_{0} sin θ / g",
+        "time of flight: T = 2v_{0} sin θ / g",
+        "maximum height: H = v_{0}^{2} sin^{2} θ / 2g",
+        "range: R = v_{0}^{2} sin 2θ / g"
+       ],
+       "label": "Projectile from level ground"
+      },
+      {
+       "text": "**At the top, the vertical velocity is zero but the ball is still moving.** Its speed there is v_{0} cos θ, and its acceleration is still g downward."
+      },
+      {
+       "example": "A kicked ball",
+       "blocks": [
+        {
+         "text": "A ball is kicked at 25 m/s at an angle whose sine is 0.6 and cosine is 0.8. Take g = 10 m/s^{2}. Find the height, the time of flight and the range."
+        },
+        {
+         "steps": [
+          "Vertical part: 25 × 0.6 = 15 m/s. Horizontal part: 25 × 0.8 = 20 m/s.",
+          "Height: 15^{2} / (2 × 10) = 11.25 m",
+          "Time of flight: 2 × 15 / 10 = 3 s",
+          "Range = horizontal speed × time: 20 × 3 = 60 m"
+         ]
+        }
+       ],
+       "answer": "H = 11.25 m, T = 3 s, R = 60 m."
+      },
+      {
+       "text": "**Links between height, range and angle**"
+      },
+      {
+       "bullets": [
+        "Dividing the two formulas gives **R = 4H / tan θ**. At 45° the range is four times the height.",
+        "The range is largest at **45°**.",
+        "Two angles that add up to 90° (such as 25° and 65°) give the **same range**. The larger angle goes higher and stays longer in the air.",
+        "Doubling the launch speed makes both the range and the height **four times** as large, because both depend on v_{0}^{2}. The time of flight only doubles."
+       ]
+      },
+      {
+       "text": "**Thrown horizontally from a height.** The starting vertical velocity is zero, so the time depends only on the height."
+      },
+      {
+       "formula": [
+        "t = √(2h/g)",
+        "x = v_{0} √(2h/g)"
+       ],
+       "label": "Horizontal throw from height h"
+      },
+      {
+       "careful": "A stone dropped and a stone thrown sideways from the same height **land at the same time**. The sideways speed has no effect on the falling."
+      }
+     ]
+    },
+    {
+     "title": "Describing rotation",
+     "blocks": [
+      {
+       "text": "When a wheel turns, every point turns through the same angle, but points far from the axis travel farther. So we describe rotation with angles, measured in **radians**. One full turn is 2π rad."
+      },
+      {
+       "table": [
+        [
+         "Linear",
+         "Rotational",
+         "Link"
+        ],
+        [
+         "distance s",
+         "angle θ",
+         "s = rθ"
+        ],
+        [
+         "speed v",
+         "angular speed ω",
+         "v = rω"
+        ],
+        [
+         "acceleration a",
+         "angular acceleration α",
+         "a_{t} = rα"
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "ω = ω_{0} + αt",
+        "θ = ω_{0} t + ½αt^{2}",
+        "ω^{2} = ω_{0}^{2} + 2αθ",
+        "θ = ½(ω_{0} + ω)t"
+       ],
+       "label": "Rotation with constant angular acceleration"
+      },
+      {
+       "text": "These are the equations of straight-line motion with new letters. If you know one set, you know both."
+      },
+      {
+       "points": [
+        [
+         "Period T",
+         "Time for one turn. ω = 2π/T."
+        ],
+        [
+         "Frequency f",
+         "Turns in one second. ω = 2πf."
+        ],
+        [
+         "rpm",
+         "Revolutions per minute. Multiply by 2π/60 to get rad/s."
+        ]
+       ]
+      },
+      {
+       "example": "A wheel that speeds up",
+       "blocks": [
+        {
+         "text": "A wheel starts from rest and reaches 24 rad/s in 6 s. Find its angular acceleration and the number of turns it makes."
+        },
+        {
+         "steps": [
+          "α = 24/6 = 4 rad/s^{2}",
+          "θ = ½ × 4 × 6^{2} = 72 rad",
+          "Turns = 72 / (2 × 3.14) = 11.5"
+         ]
+        }
+       ],
+       "answer": "α = 4 rad/s^{2}, about 11.5 turns."
+      },
+      {
+       "text": "**Rolling without slipping.** When a tyre rolls, the distance the car moves equals the length of rim laid on the road. So number of turns = distance / 2πr."
+      },
+      {
+       "text": "**Direction of ω.** Curl the fingers of your right hand the way the object turns. Your thumb points along ω, which is along the axis. If the object speeds up, α points the same way as ω. If it slows down, α points the opposite way."
+      },
+      {
+       "text": "**Uniform circular motion** means constant speed on a circle. The angular velocity is constant, but the velocity keeps changing direction, so there is still an acceleration toward the centre."
+      },
+      {
+       "formula": [
+        "a_{c} = v^{2}/r = ω^{2} r",
+        "F_{c} = mv^{2}/r = mω^{2} r"
+       ],
+       "label": "Centripetal acceleration and force"
+      },
+      {
+       "text": "**Vertical circle.** For a ball on a string, the net force toward the centre is mv^{2}/r at every point."
+      },
+      {
+       "table": [
+        [
+         "Point",
+         "Toward the centre"
+        ],
+        [
+         "Bottom",
+         "T − mg = mv^{2}/r (tension is largest)"
+        ],
+        [
+         "Top",
+         "T + mg = mv^{2}/r (tension is smallest)"
+        ],
+        [
+         "Level with centre",
+         "T = mv^{2}/r (weight points along the circle)"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Moment of inertia",
+     "blocks": [
+      {
+       "text": "Mass tells you how hard it is to change straight motion. **Moment of inertia (I)** tells you how hard it is to change rotation. It depends on the mass **and on how far the mass is from the axis**."
+      },
+      {
+       "formula": [
+        "point masses: I = m_{1} r_{1}^{2} + m_{2} r_{2}^{2} + …",
+        "unit: kg·m^{2}"
+       ],
+       "label": "Moment of inertia"
+      },
+      {
+       "table": [
+        [
+         "Object (axis through centre)",
+         "I"
+        ],
+        [
+         "Thin ring",
+         "mr^{2}"
+        ],
+        [
+         "Solid disk or cylinder",
+         "½mr^{2}"
+        ],
+        [
+         "Solid sphere",
+         "(2/5)mr^{2}"
+        ],
+        [
+         "Thin rod, axis at centre",
+         "mL^{2}/12"
+        ],
+        [
+         "Thin rod, axis at end",
+         "mL^{2}/3"
+        ]
+       ]
+      },
+      {
+       "text": "A ring is harder to spin than a disk of the same mass and radius because all of its mass is far from the axis."
+      },
+      {
+       "careful": "Moment of inertia depends on mass, shape and the axis. It does **not** depend on how fast the object is turning, or on the torque."
+      },
+      {
+       "text": "**Parallel axis theorem.** If you know I about the centre of mass, you can find it about any parallel axis a distance d away."
+      },
+      {
+       "formula": [
+        "I = I_{cm} + md^{2}"
+       ],
+       "label": "Parallel axis theorem"
+      },
+      {
+       "example": "Moving the axis",
+       "blocks": [
+        {
+         "text": "A 6 kg object has I = 10 kg·m^{2} about its centre of mass. Find I about a parallel axis 0.5 m away."
+        },
+        {
+         "steps": [
+          "md^{2} = 6 × 0.5^{2} = 1.5",
+          "I = 10 + 1.5 = 11.5"
+         ]
+        }
+       ],
+       "answer": "I = 11.5 kg·m^{2}"
+      },
+      {
+       "example": "Masses on a light rod",
+       "blocks": [
+        {
+         "text": "Masses of 2 kg and 3 kg sit at x = 3 m and x = −2 m on a light rod. Find I about the y-axis."
+        },
+        {
+         "steps": [
+          "Each mass is taken with the **square** of its distance, so the minus sign disappears.",
+          "I = 2 × 3^{2} + 3 × 2^{2} = 30"
+         ]
+        }
+       ],
+       "answer": "I = 30 kg·m^{2}"
+      }
+     ]
+    },
+    {
+     "title": "Torque, work and angular momentum",
+     "blocks": [
+      {
+       "text": "Torque is the turning effect of a force. You push a door at the handle, far from the hinge, because distance makes the torque bigger."
+      },
+      {
+       "formula": [
+        "τ = rF sin θ",
+        "τ = Iα",
+        "unit: N·m"
+       ],
+       "label": "Torque"
+      },
+      {
+       "text": "The torque is largest when the force is at 90° to the arm, and zero when the force points at the axis."
+      },
+      {
+       "text": "As a vector, **τ = r × F**. Use î × ĵ = k, ĵ × k = î, k × î = ĵ. Changing the order changes the sign."
+      },
+      {
+       "example": "Torque from vectors",
+       "blocks": [
+        {
+         "text": "A force F = 5ĵ N acts at r = 2î m from the pivot. Find the torque."
+        },
+        {
+         "steps": [
+          "τ = 2î × 5ĵ = 10(î × ĵ)",
+          "î × ĵ = k"
+         ]
+        }
+       ],
+       "answer": "τ = 10k N·m, pointing out of the page."
+      },
+      {
+       "text": "Every linear formula has a partner in rotation:"
+      },
+      {
+       "table": [
+        [
+         "Linear",
+         "Rotational"
+        ],
+        [
+         "F = ma",
+         "τ = Iα"
+        ],
+        [
+         "W = Fs",
+         "W = τθ"
+        ],
+        [
+         "KE = ½mv^{2}",
+         "KE = ½Iω^{2}"
+        ],
+        [
+         "P = Fv",
+         "P = τω"
+        ],
+        [
+         "p = mv",
+         "L = Iω"
+        ]
+       ]
+      },
+      {
+       "example": "Average torque",
+       "blocks": [
+        {
+         "text": "A grinding disk has I = 0.05 kg·m^{2}. It goes from rest to 120 rad/s in 4 s. Find the torque."
+        },
+        {
+         "steps": [
+          "α = 120/4 = 30 rad/s^{2}",
+          "τ = 0.05 × 30 = 1.5 N·m"
+         ]
+        }
+       ],
+       "answer": "τ = 1.5 N·m"
+      },
+      {
+       "text": "**Angular momentum is conserved when no outside torque acts.** So I_{1} ω_{1} = I_{2} ω_{2}. A spinning skater who pulls in the arms makes I smaller, so ω grows."
+      },
+      {
+       "careful": "In this kind of question the change of speed may be given in **revolutions per second**. Multiply by 2π before using τ = Iα."
+      }
+     ]
+    },
+    {
+     "title": "Kepler's laws and gravitation",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Law",
+         "What it says"
+        ],
+        [
+         "First (ellipses)",
+         "Each planet moves on an ellipse with the Sun at one focus."
+        ],
+        [
+         "Second (equal areas)",
+         "The line from the Sun to the planet covers equal areas in equal times."
+        ],
+        [
+         "Third (periods)",
+         "T^{2}/r^{3} is the same for every planet of the Sun."
+        ]
+       ]
+      },
+      {
+       "text": "The second law means a planet moves **fastest when it is nearest the Sun** (perihelion) and slowest when it is farthest (aphelion)."
+      },
+      {
+       "example": "Kepler's third law",
+       "blocks": [
+        {
+         "text": "A planet is 4 times as far from its star as another planet whose year is 1 year. How long is its year?"
+        },
+        {
+         "steps": [
+          "T^{2} grows as r^{3}, so T^{2} = 4^{3} = 64",
+          "T = √64 = 8"
+         ]
+        }
+       ],
+       "answer": "8 years"
+      },
+      {
+       "formula": [
+        "F = Gm_{1} m_{2} / r^{2}",
+        "G = 6.67 × 10^{−11} N·m^{2}/kg^{2}",
+        "g at distance r from the centre: g = GM/r^{2}"
+       ],
+       "label": "Newton's law of gravitation"
+      },
+      {
+       "text": "The force on each mass is the same size, even if one mass is much larger. If the distance doubles, the force falls to one quarter."
+      },
+      {
+       "text": "**Gravity high above the Earth.** Measure r from the **centre** of the Earth. At height h, r = R + h."
+      },
+      {
+       "example": "Gravity at a height",
+       "blocks": [
+        {
+         "text": "What is g at a height equal to the radius of the Earth?"
+        },
+        {
+         "steps": [
+          "r = R + R = 2R",
+          "g falls by 2^{2} = 4 times."
+         ]
+        }
+       ],
+       "answer": "g/4, about 2.5 m/s^{2}"
+      },
+      {
+       "careful": "\"At an altitude of 3R\" means 3R **above the surface**, so r = 4R and g becomes g/16. Forgetting to add R is the usual mistake."
+      }
+     ]
+    },
+    {
+     "title": "Satellites",
+     "blocks": [
+      {
+       "text": "A satellite falls toward the Earth all the time, but moves sideways so fast that it never reaches the ground. Gravity supplies the centripetal force: GMm/r^{2} = mv^{2}/r."
+      },
+      {
+       "formula": [
+        "v = √(GM/r)",
+        "T = 2πr/v",
+        "T^{2} = 4π^{2} r^{3} / GM"
+       ],
+       "label": "Circular orbit"
+      },
+      {
+       "bullets": [
+        "The mass of the satellite does **not** matter.",
+        "**A lower satellite moves faster** and has a shorter period.",
+        "A **geostationary** satellite takes 24 hours for one turn above the equator, so it stays over the same place. TV satellites are of this kind."
+       ]
+      },
+      {
+       "example": "Period from speed",
+       "blocks": [
+        {
+         "text": "A satellite moves at 7600 m/s in an orbit of radius 6.9 × 10^{6} m. Find its period."
+        },
+        {
+         "steps": [
+          "Path for one turn: 2 × 3.14 × 6.9 × 10^{6} = 4.33 × 10^{7} m",
+          "T = 4.33 × 10^{7} / 7600 = 5700 s"
+         ]
+        }
+       ],
+       "answer": "About 5700 s, or 95 minutes."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Range is largest at 45°; angles that add to 90° give equal ranges.",
+        "R = 4H / tan θ.",
+        "v = rω, τ = Iα, L = Iω, W = τθ.",
+        "I = I_{cm} + md^{2}.",
+        "T^{2}/r^{3} is constant for all planets of one star.",
+        "Orbital speed v = √(GM/r): lower orbit, higher speed."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "What is the acceleration of a ball at the top of its path?",
+         "g, downward. Only the vertical velocity is zero there."
+        ],
+        [
+         "A ring and a disk have the same mass and radius. The same torque acts on both. Which speeds up faster?",
+         "The disk. Its moment of inertia is half as large, so α = τ/I is twice as large."
+        ],
+        [
+         "A ball is thrown horizontally at 12 m/s from a height of 20 m. How far away does it land (g = 10 m/s^{2})?",
+         "t = √(2 × 20/10) = 2 s, so x = 12 × 2 = 24 m."
+        ],
+        [
+         "A disk turns at 300 rpm. What is ω in rad/s?",
+         "300 × 2π/60 = 10π, about 31.4 rad/s."
+        ],
+        [
+         "The distance between two masses becomes three times as large. What happens to the force?",
+         "It becomes one ninth."
+        ],
+        [
+         "Which quantities stay constant for a planet on an ellipse: speed, or area covered each second?",
+         "Area covered each second. The speed changes."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 25,
-   "card_count": 34
+   "map": [
+    {
+     "title": "Projectiles: the idea",
+     "section": 1,
+     "asked": {
+      "physics-2016-natural_science": [
+       44
+      ],
+      "physics-2017-natural_science": [
+       46
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Horizontal velocity",
+       "fact": "constant, v₀ cos θ",
+       "text": "There is no horizontal force, so no horizontal acceleration."
+      },
+      {
+       "cue": "Vertical velocity",
+       "fact": "starts at v₀ sin θ, changes by g",
+       "text": "The acceleration is g downward at every point."
+      },
+      {
+       "cue": "At the top",
+       "fact": "vertical velocity zero, still moving forward",
+       "text": "! The speed there is v_{0} cos θ, not zero."
+      },
+      {
+       "cue": "Dropped or thrown sideways",
+       "fact": "land at the same time",
+       "text": "Only the height decides the time: √(2h/g)."
+      }
+     ],
+     "text": "Two motions at once, and neither disturbs the other."
+    },
+    {
+     "title": "Height and range",
+     "section": 1,
+     "asked": {
+      "physics-2015-natural_science": [
+       46
+      ],
+      "physics-2016-natural_science": [
+       33,
+       56
+      ],
+      "physics-2017-natural_science": [
+       47
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Greatest height",
+       "fact": "v₀² sin²θ ÷ 2g",
+       "text": "Speed × 2 gives height × 4. It goes with the **square** of the speed."
+      },
+      {
+       "cue": "Range",
+       "fact": "v₀² sin 2θ ÷ g",
+       "text": "Only on level ground."
+      },
+      {
+       "cue": "Range from height",
+       "fact": "R tan θ = 4H",
+       "text": "Divide the two formulas and the speed disappears. At 45° the range is 4 times the height."
+      },
+      {
+       "cue": "Same range at two angles",
+       "fact": "when they add up to 90°",
+       "text": "25° and 65°. The larger angle goes higher and takes longer."
+      },
+      {
+       "cue": "Time of flight",
+       "fact": "2v₀ sin θ ÷ g",
+       "text": "Twice the time to the top."
+      }
+     ],
+     "text": "Range at 45° is the largest."
+    },
+    {
+     "title": "Describing rotation",
+     "section": 2,
+     "asked": {
+      "physics-2016-natural_science": [
+       34
+      ],
+      "physics-2017-natural_science": [
+       52
+      ],
+      "physics-2018-natural_science": [
+       10,
+       58
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Speed of a point",
+       "fact": "v = rω",
+       "text": "Farther from the axis is faster. ω is the same for the whole wheel. Diameter given? Halve it."
+      },
+      {
+       "cue": "ω from turns",
+       "fact": "one turn is 2π rad",
+       "text": "rpm × 2π/60 gives rad/s."
+      },
+      {
+       "cue": "Turns of a rolling wheel",
+       "fact": "distance ÷ 2πr",
+       "text": "Find the stopping distance first with v^{2} = 2as."
+      },
+      {
+       "cue": "Direction of ω and α",
+       "fact": "along the axis, by the right hand",
+       "text": "Same direction when it speeds up, and opposite when it slows down."
+      },
+      {
+       "cue": "Uniform circular motion",
+       "fact": "constant ω, changing velocity direction",
+       "text": "! The **velocity** is not constant. There is an acceleration v^{2}/r to the centre."
+      }
+     ],
+     "text": "The old equations with new letters."
+    },
+    {
+     "title": "Vertical circle",
+     "section": 2,
+     "asked": {
+      "physics-2016-natural_science": [
+       60
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Net force to the centre",
+       "fact": "mv² ÷ r at every point",
+       "text": "Add the forces that point to the centre and take away those that point out."
+      },
+      {
+       "cue": "At the bottom",
+       "fact": "tension − mg; tension is largest",
+       "text": "This is where a string breaks."
+      },
+      {
+       "cue": "At the top",
+       "fact": "tension + mg; tension is smallest",
+       "text": "Both point down, to the centre."
+      },
+      {
+       "cue": "Level with the centre",
+       "fact": "tension alone",
+       "text": "The weight points along the circle there."
+      }
+     ],
+     "text": "The tension changes round the circle."
+    },
+    {
+     "title": "Moment of inertia",
+     "section": 3,
+     "asked": {
+      "physics-2015-natural_science": [
+       14
+      ],
+      "physics-2016-natural_science": [
+       12
+      ],
+      "physics-2017-natural_science": [
+       48
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Depends on",
+       "fact": "mass, shape and the axis",
+       "text": "! Not on the torque and not on the speed of turning."
+      },
+      {
+       "cue": "Separate masses",
+       "fact": "add each m × r²",
+       "text": "r is the distance to the **axis**. A mass on the axis adds nothing. Minus signs disappear."
+      },
+      {
+       "cue": "Axis moved by d",
+       "fact": "centre value + md²",
+       "text": "The parallel axis theorem. The centre of mass has the smallest value."
+      },
+      {
+       "cue": "Ring, disk, sphere",
+       "fact": "mr², ½mr², ⅖mr²",
+       "text": "Mass far from the axis counts more."
+      }
+     ],
+     "text": "How hard it is to change a rotation."
+    },
+    {
+     "title": "Torque and angular momentum",
+     "section": 4,
+     "asked": {
+      "physics-2014-natural_science": [
+       22
+      ],
+      "physics-2015-natural_science": [
+       50
+      ],
+      "physics-2016-natural_science": [
+       35,
+       41,
+       59
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Torque",
+       "fact": "rF sin θ, or Iα",
+       "text": "To find it from a change of speed: α = change of ω ÷ time, then × I."
+      },
+      {
+       "cue": "Torque from vectors",
+       "fact": "r × F, in this order",
+       "text": "î × ĵ = k, ĵ × k = î, k × î = ĵ. Reversed, the sign changes: î × k = −ĵ."
+      },
+      {
+       "cue": "Work in rotation",
+       "fact": "torque × angle",
+       "text": "Like W = Fs. The angle is in radians."
+      },
+      {
+       "cue": "Angular momentum",
+       "fact": "L = Iω",
+       "text": "Like p = mv."
+      },
+      {
+       "cue": "Kinetic energy of rotation",
+       "fact": "½Iω²",
+       "text": "Like ½mv^{2}."
+      },
+      {
+       "cue": "Skater pulls in the arms",
+       "fact": "I falls, so ω rises",
+       "text": "L stays the same without outside torque."
+      },
+      {
+       "cue": "Change in rev per second",
+       "fact": "× 2π before using it",
+       "text": "! The formulas need rad/s."
+      }
+     ],
+     "text": "Every formula of straight motion has a partner."
+    },
+    {
+     "title": "Gravity and Kepler",
+     "section": 5,
+     "asked": {
+      "physics-2015-natural_science": [
+       6
+      ],
+      "physics-2017-natural_science": [
+       53
+      ],
+      "physics-2018-natural_science": [
+       28
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Law of gravitation",
+       "fact": "GMm ÷ r²",
+       "text": "Twice as far, a quarter of the force. Both bodies feel the same size of force."
+      },
+      {
+       "cue": "g at height h",
+       "fact": "falls with the square of R + h",
+       "text": "At h = 3R, r is 4R and g is g/16.",
+       "careful": "Add the radius of the Earth first."
+      },
+      {
+       "cue": "Kepler 1",
+       "fact": "ellipses, with the Sun at one focus",
+       "text": "Not at the centre."
+      },
+      {
+       "cue": "Kepler 2",
+       "fact": "equal areas in equal times",
+       "text": "So a planet is fastest when nearest the Sun."
+      },
+      {
+       "cue": "Kepler 3",
+       "fact": "T² ÷ r³ is the same for all",
+       "text": "4 times farther: T^{2} = 64, so 8 years."
+      }
+     ],
+     "text": "One law for apples and planets."
+    },
+    {
+     "title": "Satellites",
+     "section": 6,
+     "asked": {
+      "physics-2014-natural_science": [
+       7,
+       23
+      ],
+      "physics-2016-natural_science": [
+       48
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Orbital speed",
+       "fact": "√(GM ÷ r)",
+       "text": "The mass of the satellite does not matter."
+      },
+      {
+       "cue": "Lower satellite",
+       "fact": "faster, with a shorter period",
+       "text": "! Many expect the opposite."
+      },
+      {
+       "cue": "Period from speed",
+       "fact": "2πr ÷ v",
+       "text": "r is the radius of the Earth **plus** the height."
+      },
+      {
+       "cue": "Period from radius",
+       "fact": "T² = 4π²r³ ÷ GM",
+       "text": "Use it when no speed is given. Handle the powers of ten separately."
+      },
+      {
+       "cue": "Geostationary",
+       "fact": "24 hours, above the equator",
+       "text": "It stays over one place. TV satellites."
+      }
+     ],
+     "text": "Always falling, never landing."
+    }
+   ],
+   "card_count": 34,
+   "cards": [
+    {
+     "topic": "Projectiles: the idea",
+     "question": "A bullet is fired flat, and another one is dropped from the same height. Which one lands first?",
+     "answer": "Both at the same time",
+     "text": "Only the height decides the time. The motion to the side does not disturb the fall."
+    },
+    {
+     "topic": "Projectiles: the idea",
+     "question": "What is the speed of a projectile at its highest point?",
+     "answer": "v_{0} cos θ",
+     "text": "Only the vertical part is zero there.",
+     "careful": "It is not zero, unless it was thrown straight up."
+    },
+    {
+     "topic": "Projectiles: the idea",
+     "question": "What is the horizontal acceleration of a projectile without air?",
+     "answer": "Zero",
+     "text": "There is no horizontal force. The only acceleration is g, downward."
+    },
+    {
+     "topic": "Height and range",
+     "question": "A ball is thrown at 20 m/s and 30°. How high does it go? (g = 10)",
+     "answer": "5 m",
+     "text": "v_{0} sin θ = 10 m/s, and 100/20 = 5."
+    },
+    {
+     "topic": "Height and range",
+     "question": "Which angle gives the same range as 20°?",
+     "answer": "70°",
+     "text": "The two angles add up to 90°. The larger one goes higher and takes longer."
+    },
+    {
+     "topic": "Height and range",
+     "question": "Which angle gives the longest range, and how long is it?",
+     "answer": "45°, and the range is v_{0}^{2}/g",
+     "text": "sin 2θ is 1 at 45°. This is true on level ground."
+    },
+    {
+     "topic": "Height and range",
+     "question": "A projectile at 45° has a range of 80 m. How high did it go?",
+     "answer": "20 m",
+     "text": "R tan θ = 4H, and tan 45° is 1."
+    },
+    {
+     "topic": "Height and range",
+     "question": "You throw a ball twice as fast at the same angle. What happens to height, range and time?",
+     "answer": "Height and range × 4, time × 2",
+     "text": "Height and range go with the square of the speed."
+    },
+    {
+     "topic": "Describing rotation",
+     "question": "A wheel turns at 120 rpm. What is ω in rad/s?",
+     "answer": "4π, about 12.6",
+     "text": "120 × 2π/60."
+    },
+    {
+     "topic": "Describing rotation",
+     "question": "Two children sit on a merry-go-round, one near the centre and one at the edge. Compare ω and v.",
+     "answer": "Same ω; the one at the edge has larger v",
+     "text": "v = rω."
+    },
+    {
+     "topic": "Describing rotation",
+     "question": "A wheel of radius 0.5 m rolls 31.4 m. How many turns does it make?",
+     "answer": "10",
+     "text": "One turn is 2πr = 3.14 m."
+    },
+    {
+     "topic": "Describing rotation",
+     "question": "A wheel slows down. How do ω and α point?",
+     "answer": "In opposite directions along the axis",
+     "text": "If it speeds up, they point the same way."
+    },
+    {
+     "topic": "Describing rotation",
+     "question": "In uniform circular motion, what is constant and what is not?",
+     "answer": "Speed and ω are constant, the velocity is not",
+     "text": "Its direction changes, so there is an acceleration to the centre."
+    },
+    {
+     "topic": "Vertical circle",
+     "question": "A ball turns in a vertical circle. Where is the string most likely to break?",
+     "answer": "At the bottom",
+     "text": "There the tension must hold the weight and also turn the ball."
+    },
+    {
+     "topic": "Vertical circle",
+     "question": "A 1 kg ball moves at 5 m/s at the bottom of a circle of radius 1 m. What is the tension? (g = 10)",
+     "answer": "35 N",
+     "text": "T = mv^{2}/r + mg = 25 + 10.",
+     "careful": "At the **top** it would be mv^{2}/r − mg."
+    },
+    {
+     "topic": "Vertical circle",
+     "question": "What is the smallest speed at the top of a vertical circle of radius r?",
+     "answer": "√(gr)",
+     "text": "Then the tension is zero, and the weight alone turns the ball."
+    },
+    {
+     "topic": "Moment of inertia",
+     "question": "A disk and a ring have the same mass and radius. Which one is harder to turn?",
+     "answer": "The ring",
+     "text": "All its mass is far from the axis: mr^{2} against ½mr^{2}."
+    },
+    {
+     "topic": "Moment of inertia",
+     "question": "Masses of 2 kg and 3 kg are 1 m and 2 m from the axis. What is I?",
+     "answer": "14 kg·m^{2}",
+     "text": "2 × 1 + 3 × 4. Square the distance, not the mass."
+    },
+    {
+     "topic": "Moment of inertia",
+     "question": "You move the axis away from the centre of mass by d. What happens to I?",
+     "answer": "It grows by md^{2}",
+     "text": "This is the parallel axis theorem. The value is smallest through the centre of mass."
+    },
+    {
+     "topic": "Moment of inertia",
+     "question": "You apply a larger torque to a wheel. Does its moment of inertia change?",
+     "answer": "No",
+     "text": "It depends on mass, shape and axis only."
+    },
+    {
+     "topic": "Torque and angular momentum",
+     "question": "A skater pulls in the arms. What happens to I, ω and L?",
+     "answer": "I falls, ω rises, L stays",
+     "text": "No outside torque acts, so Iω is constant."
+    },
+    {
+     "topic": "Torque and angular momentum",
+     "question": "A wheel with I = 2 kg·m^{2} goes from 3 to 11 rad/s in 4 s. What is the torque?",
+     "answer": "4 N·m",
+     "text": "α = 8/4 = 2, and τ = Iα."
+    },
+    {
+     "topic": "Torque and angular momentum",
+     "question": "What is î × k?",
+     "answer": "−ĵ",
+     "text": "The order is î, ĵ, k, î. Going against it gives a minus sign."
+    },
+    {
+     "topic": "Torque and angular momentum",
+     "question": "A torque of 5 N·m turns a wheel through one full turn. How much work is that?",
+     "answer": "31.4 J",
+     "text": "Torque × angle = 5 × 2π. The angle is in radians."
+    },
+    {
+     "topic": "Torque and angular momentum",
+     "question": "A wheel with I = 0.5 kg·m^{2} turns at 4 rad/s. What are L and the kinetic energy?",
+     "answer": "L = 2 kg·m^{2}/s, KE = 4 J",
+     "text": "Iω = 0.5 × 4, and ½Iω^{2} = ½ × 0.5 × 16.",
+     "careful": "If ω is in turns per second, multiply by 2π first."
+    },
+    {
+     "topic": "Gravity and Kepler",
+     "question": "At a height equal to the radius of the Earth, how large is g?",
+     "answer": "g/4",
+     "text": "The distance from the **centre** is 2R, so divide by 2^{2}."
+    },
+    {
+     "topic": "Gravity and Kepler",
+     "question": "When is a planet fastest on its way round the Sun?",
+     "answer": "When it is nearest the Sun",
+     "text": "Kepler's second law: equal areas in equal times."
+    },
+    {
+     "topic": "Gravity and Kepler",
+     "question": "A planet is 9 times farther from the Sun than the Earth. How long is its year?",
+     "answer": "27 years",
+     "text": "T^{2} = 9^{3} = 729."
+    },
+    {
+     "topic": "Gravity and Kepler",
+     "question": "The Earth pulls the Moon. How strongly does the Moon pull the Earth?",
+     "answer": "With the same force",
+     "text": "Action and reaction are equal. The Earth only moves less, because its mass is larger."
+    },
+    {
+     "topic": "Gravity and Kepler",
+     "question": "Where is the Sun in the orbit of a planet?",
+     "answer": "At one focus of the ellipse",
+     "text": "It is not at the centre."
+    },
+    {
+     "topic": "Satellites",
+     "question": "Two satellites circle the Earth, one low and one high. Which one is faster?",
+     "answer": "The low one",
+     "text": "v = √(GM/r). It also has the shorter period."
+    },
+    {
+     "topic": "Satellites",
+     "question": "A satellite is made twice as heavy. What happens to its orbital speed?",
+     "answer": "Nothing",
+     "text": "The mass of the satellite cancels."
+    },
+    {
+     "topic": "Satellites",
+     "question": "A satellite 600 km above the ground: what is r? (R = 6400 km)",
+     "answer": "7000 km",
+     "text": "Measure from the centre of the Earth."
+    },
+    {
+     "topic": "Satellites",
+     "question": "What are the two conditions of a geostationary satellite?",
+     "answer": "Period 24 hours, orbit above the equator",
+     "text": "Then it stays over one place."
+    }
+   ]
   },
   {
    "unit": 3,
    "title": "Fluid Mechanics",
+   "intro": [
+    {
+     "exam": "20 questions came from this unit in the 2014 to 2018 papers. They cover the whole unit evenly: density and pressure, Pascal's principle, floating, surface tension, flow rate and Bernoulli's principle. Many are one-step calculations, so this is a good place to collect marks."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Density and relative density",
+     "blocks": [
+      {
+       "text": "A **fluid** is anything that flows: liquids and gases. A solid keeps its shape because its atoms are held at nearly fixed distances. In a liquid they slide past each other, and in a gas they are far apart. That is why gases are easy to compress, while liquids and solids hardly compress at all."
+      },
+      {
+       "formula": [
+        "ρ = m/V",
+        "relative density = density of substance / density of water",
+        "density of water = 1000 kg/m^{3} = 1 g/cm^{3}"
+       ],
+       "label": "Density"
+      },
+      {
+       "text": "Relative density has **no unit**. A relative density below 1 means the substance floats on water. Above 1, it sinks."
+      },
+      {
+       "example": "Will it float?",
+       "blocks": [
+        {
+         "text": "A block has a mass of 1.8 kg and a volume of 3 × 10^{−3} m^{3}. Does it float on water?"
+        },
+        {
+         "steps": [
+          "ρ = 1.8 / (3 × 10^{−3}) = 600 kg/m^{3}",
+          "Relative density = 600/1000 = 0.6"
+         ]
+        }
+       ],
+       "answer": "Yes. It floats with 60% of its volume under water."
+      }
+     ]
+    },
+    {
+     "title": "Pressure in a fluid at rest",
+     "blocks": [
+      {
+       "formula": [
+        "P = F/A (unit: pascal, 1 Pa = 1 N/m^{2})",
+        "pressure due to a liquid: P = ρgh",
+        "absolute pressure: P = P_{atm} + ρgh"
+       ],
+       "label": "Pressure"
+      },
+      {
+       "text": "Pressure in a liquid depends on the **depth h**, the density and g. It does not depend on the shape of the container or how much liquid there is. At one level in the same liquid, the pressure is the same everywhere and pushes equally in all directions."
+      },
+      {
+       "points": [
+        [
+         "Atmospheric pressure",
+         "The push of the air above us, about 1.01 × 10^{5} Pa at sea level. It is lower on high ground, so it is lower in Addis Ababa than in Djibouti."
+        ],
+        [
+         "Gauge pressure",
+         "Pressure above the atmosphere. P_{gauge} = P_{absolute} − P_{atm}. A tyre gauge reads this."
+        ],
+        [
+         "Absolute pressure",
+         "The full pressure, counted from a perfect vacuum."
+        ]
+       ]
+      },
+      {
+       "example": "Pressure on a diver",
+       "blocks": [
+        {
+         "text": "A diver is 25 m deep in a lake. Take ρ = 1000 kg/m^{3}, g = 10 m/s^{2} and P_{atm} = 1.0 × 10^{5} Pa. Find the absolute pressure."
+        },
+        {
+         "steps": [
+          "Liquid only: 1000 × 10 × 25 = 2.5 × 10^{5} Pa",
+          "Add the air: 2.5 × 10^{5} + 1.0 × 10^{5} = 3.5 × 10^{5} Pa"
+         ]
+        }
+       ],
+       "answer": "3.5 × 10^{5} Pa"
+      },
+      {
+       "careful": "Read the question twice: does it want the **gauge** pressure (ρgh only) or the **absolute** pressure (add the atmosphere)? Both usually appear among the choices."
+      },
+      {
+       "text": "**Instruments**"
+      },
+      {
+       "table": [
+        [
+         "Instrument",
+         "Measures",
+         "Idea"
+        ],
+        [
+         "Mercury barometer",
+         "atmospheric pressure",
+         "the air holds up a column of mercury: P = ρgh"
+        ],
+        [
+         "Manometer",
+         "pressure of a gas",
+         "compares the gas with the atmosphere by the height difference in a U-tube"
+        ],
+        [
+         "Aneroid barometer",
+         "atmospheric pressure",
+         "a sealed metal box that bends"
+        ]
+       ]
+      },
+      {
+       "text": "In an open manometer P_{gas} = P_{atm} + ρgh when the liquid stands higher on the open side. If it stands lower on the open side, subtract."
+      }
+     ]
+    },
+    {
+     "title": "Pascal's principle",
+     "blocks": [
+      {
+       "text": "**Pressure put on an enclosed fluid is passed on, without loss, to every part of the fluid.** This lets a small force lift a car."
+      },
+      {
+       "formula": [
+        "F_{1}/A_{1} = F_{2}/A_{2}",
+        "for circular pistons: F_{2}/F_{1} = (r_{2}/r_{1})^{2}"
+       ],
+       "label": "Hydraulic lift"
+      },
+      {
+       "example": "Hydraulic lift",
+       "blocks": [
+        {
+         "text": "A force of 40 N pushes a piston of area 0.002 m^{2}. The larger piston has an area of 0.15 m^{2}. What weight can it lift?"
+        },
+        {
+         "steps": [
+          "Pressure: 40/0.002 = 20,000 Pa",
+          "Force on the large piston: 20,000 × 0.15 = 3000 N"
+         ]
+        }
+       ],
+       "answer": "3000 N"
+      },
+      {
+       "text": "The lift multiplies force, not energy. The small piston must move much farther than the large one: F_{1} d_{1} = F_{2} d_{2}."
+      },
+      {
+       "text": "Hydraulic brakes, dentist chairs and diggers all work this way."
+      }
+     ]
+    },
+    {
+     "title": "Archimedes' principle and floating",
+     "blocks": [
+      {
+       "text": "**A body in a fluid is pushed up by a force equal to the weight of the fluid it pushes aside.** The push exists because pressure is greater at the bottom of the body than at its top."
+      },
+      {
+       "formula": [
+        "F_{B} = ρ_{fluid} g V_{under}",
+        "apparent weight = real weight − F_{B}"
+       ],
+       "label": "Buoyant force"
+      },
+      {
+       "table": [
+        [
+         "Body",
+         "What happens",
+         "Forces"
+        ],
+        [
+         "ρ less than fluid",
+         "floats",
+         "F_{B} = weight"
+        ],
+        [
+         "ρ equal to fluid",
+         "stays anywhere",
+         "F_{B} = weight"
+        ],
+        [
+         "ρ more than fluid",
+         "sinks",
+         "F_{B} smaller than weight"
+        ]
+       ]
+      },
+      {
+       "text": "For a floating body: fraction under the surface = ρ_{body} / ρ_{fluid}."
+      },
+      {
+       "example": "Finding density by weighing",
+       "blocks": [
+        {
+         "text": "A stone weighs 60 N in air and 36 N in water. Find its density. Take g = 10 m/s^{2}."
+        },
+        {
+         "steps": [
+          "F_{B} = 60 − 36 = 24 N",
+          "Volume: 24 / (1000 × 10) = 2.4 × 10^{−3} m^{3}",
+          "Mass: 60/10 = 6 kg",
+          "ρ = 6 / (2.4 × 10^{−3}) = 2500 kg/m^{3}"
+         ]
+        }
+       ],
+       "answer": "2500 kg/m^{3}"
+      },
+      {
+       "careful": "Use the density of the **fluid** in F_{B}, and only the volume that is **under** the surface."
+      },
+      {
+       "text": "A steel ship floats because it is hollow. Its **average** density, steel and air together, is less than that of water."
+      }
+     ]
+    },
+    {
+     "title": "Surface tension and capillary rise",
+     "blocks": [
+      {
+       "text": "Molecules at the surface of a liquid are pulled inward by their neighbours, so the surface behaves like a stretched skin. Drops are round and small insects can stand on water for this reason."
+      },
+      {
+       "formula": [
+        "γ = F/L (unit: N/m)",
+        "capillary rise: h = 2γ cos θ / (ρgr)"
+       ],
+       "label": "Surface tension"
+      },
+      {
+       "text": "θ is the **contact angle** between the liquid and the wall."
+      },
+      {
+       "table": [
+        [
+         "Liquid",
+         "Contact angle",
+         "In a thin tube"
+        ],
+        [
+         "Water in clean glass",
+         "small, below 90°",
+         "rises (sticks to glass more than to itself)"
+        ],
+        [
+         "Mercury in glass",
+         "more than 90°",
+         "falls (sticks to itself more than to glass)"
+        ]
+       ]
+      },
+      {
+       "text": "The rise is greater in a **thinner** tube. Capillary action helps water move up through soil and plant stems, and oil up a lamp wick."
+      },
+      {
+       "points": [
+        [
+         "Cohesion",
+         "Attraction between molecules of the same kind."
+        ],
+        [
+         "Adhesion",
+         "Attraction between molecules of different kinds, such as water and glass."
+        ]
+       ]
+      },
+      {
+       "example": "Capillary rise",
+       "blocks": [
+        {
+         "text": "Water (γ = 0.072 N/m, contact angle 0°) rises in a tube of radius 0.4 mm. Find the height. Take g = 10 m/s^{2}."
+        },
+        {
+         "steps": [
+          "Top: 2 × 0.072 × 1 = 0.144",
+          "Bottom: 1000 × 10 × 4 × 10^{−4} = 4",
+          "h = 0.144/4 = 0.036 m"
+         ]
+        }
+       ],
+       "answer": "3.6 cm"
+      }
+     ]
+    },
+    {
+     "title": "Fluids in motion",
+     "blocks": [
+      {
+       "text": "**Volume flow rate (Q)** is the volume that passes an area each second. If a liquid cannot be compressed, the same volume must pass every part of the pipe each second."
+      },
+      {
+       "formula": [
+        "Q = V/t = Av",
+        "A_{1} v_{1} = A_{2} v_{2}"
+       ],
+       "label": "Equation of continuity"
+      },
+      {
+       "text": "So a fluid **speeds up where the pipe is narrow**. Put your thumb over the end of a hose and the water shoots out faster."
+      },
+      {
+       "example": "Speed in a narrow pipe",
+       "blocks": [
+        {
+         "text": "Water moves at 1.5 m/s in a pipe of radius 6 cm that narrows to a radius of 3 cm. Find the new speed."
+        },
+        {
+         "steps": [
+          "Halving the radius makes the area 4 times smaller.",
+          "v_{2} = 1.5 × 4 = 6 m/s"
+         ]
+        }
+       ],
+       "answer": "6 m/s"
+      },
+      {
+       "careful": "Area depends on the **square** of the radius or diameter. If the diameter becomes 3 times smaller, the speed becomes 9 times larger, not 3."
+      },
+      {
+       "text": "**Bernoulli's principle.** Where the speed of a fluid is greater, its pressure is smaller (at the same height). This is energy conservation for a fluid."
+      },
+      {
+       "formula": [
+        "P + ½ρv^{2} + ρgh = constant"
+       ],
+       "label": "Bernoulli's equation"
+      },
+      {
+       "text": "It explains:"
+      },
+      {
+       "bullets": [
+        "the lift on an aeroplane wing: air moves faster over the top, so the pressure there is lower",
+        "a roof that is lifted off in a strong wind",
+        "a paint sprayer and the draught up a chimney"
+       ]
+      },
+      {
+       "text": "**Water from a hole.** Water leaving a hole at depth d below the surface comes out at v = √(2gd). It then moves like a ball thrown horizontally. If the hole is h above the ground, it lands at x = v√(2h/g)."
+      },
+      {
+       "text": "**Viscosity** is the inner friction of a fluid. Honey has a high viscosity and water a low one. In liquids it falls when they are heated."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "P = ρgh; the shape of the container does not matter.",
+        "Absolute pressure = atmospheric + gauge pressure.",
+        "Pascal: F_{1}/A_{1} = F_{2}/A_{2}.",
+        "F_{B} = ρ_{fluid} g V_{under}; for a floating body F_{B} equals its weight.",
+        "A_{1} v_{1} = A_{2} v_{2}.",
+        "Bernoulli: faster flow, lower pressure."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Three vessels of different shape are filled with water to the same height. In which is the pressure at the bottom greatest?",
+         "It is the same in all three. Only depth matters for the same liquid."
+        ],
+        [
+         "A wooden block floats with 70% of its volume in water. What is its density?",
+         "0.7 × 1000 = 700 kg/m^{3}."
+        ],
+        [
+         "A force of 20 N acts on a piston of radius 2 cm. What force appears on a piston of radius 10 cm?",
+         "The radius is 5 times larger, so the area is 25 times larger: 20 × 25 = 500 N."
+        ],
+        [
+         "0.6 m^{3} of water leaves a pipe in 2 minutes. What is the flow rate?",
+         "0.6/120 = 0.005 m^{3}/s."
+        ],
+        [
+         "A river enters a narrow gorge of the same depth. What happens to its speed?",
+         "It increases, because the same volume must pass a smaller area each second."
+        ],
+        [
+         "Why does a balloon of helium rise in air?",
+         "Helium is less dense than air, so the buoyant force is greater than the weight of the balloon."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 20,
-   "card_count": 24
+   "map": [
+    {
+     "title": "Density",
+     "section": 1,
+     "asked": {
+      "physics-2016-natural_science": [
+       30,
+       38
+      ],
+      "physics-2017-natural_science": [
+       50
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Relative density",
+       "fact": "density ÷ density of water",
+       "text": "No unit. Water is 1000 kg/m^{3}."
+      },
+      {
+       "cue": "Floats or sinks?",
+       "fact": "below that of the liquid; above it",
+       "text": "Compare with the liquid in the question, not always with water. Seawater is a little denser than fresh water."
+      },
+      {
+       "cue": "Solids hardly compress",
+       "fact": "atoms at nearly fixed distances",
+       "text": "Gas particles are far apart, so a gas is easy to squeeze."
+      },
+      {
+       "cue": "1 g per cm³",
+       "fact": "1000 kg per m³",
+       "text": "Change units before you compare."
+      }
+     ],
+     "text": "How much mass is packed in each cubic metre."
+    },
+    {
+     "title": "Pressure in a liquid",
+     "section": 2,
+     "asked": {
+      "physics-2016-natural_science": [
+       31,
+       32
+      ],
+      "physics-2017-natural_science": [
+       22,
+       23
+      ],
+      "physics-2018-natural_science": [
+       36
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Pressure of a liquid",
+       "fact": "ρgh",
+       "text": "h is the depth **below the surface**, not the height above the floor. The deepest point has the most."
+      },
+      {
+       "cue": "Absolute pressure",
+       "fact": "atmosphere + ρgh",
+       "text": "What a diver really feels."
+      },
+      {
+       "cue": "Gauge pressure",
+       "fact": "absolute − atmospheric",
+       "text": "What a tyre gauge shows.",
+       "careful": "Read which of the two is asked."
+      },
+      {
+       "cue": "Height of a mercury column",
+       "fact": "pressure ÷ (ρg)",
+       "text": "Normal air holds up about 76 cm."
+      },
+      {
+       "cue": "Manometer",
+       "fact": "compares a gas with the air in a U-tube",
+       "text": "The liquid is at rest, so pressures at one level are equal."
+      }
+     ],
+     "text": "Depth decides. The shape of the vessel does not."
+    },
+    {
+     "title": "Pascal's principle",
+     "section": 3,
+     "asked": {
+      "physics-2016-natural_science": [
+       21
+      ],
+      "physics-2017-natural_science": [
+       54
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Pascal's principle",
+       "fact": "pressure passes undiminished through a closed fluid",
+       "text": "The key words are \"enclosed\" and \"without loss\"."
+      },
+      {
+       "cue": "Hydraulic lift",
+       "fact": "F₁ ÷ A₁ = F₂ ÷ A₂",
+       "text": "Area of a circle is πr^{2}. Radius × 5 means force × 25."
+      },
+      {
+       "cue": "What it does not multiply",
+       "fact": "energy",
+       "text": "The small piston must move much farther."
+      }
+     ],
+     "text": "Push here, and it lifts there."
+    },
+    {
+     "title": "Floating",
+     "section": 4,
+     "asked": {
+      "physics-2015-natural_science": [
+       29
+      ],
+      "physics-2017-natural_science": [
+       15
+      ],
+      "physics-2018-natural_science": [
+       54
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Buoyant force",
+       "fact": "weight of the fluid pushed aside",
+       "text": "ρ of the **fluid** × g × the volume under the surface. It acts upward."
+      },
+      {
+       "cue": "Apparent weight",
+       "fact": "real weight − buoyant force",
+       "text": "So the difference between the two readings is the buoyant force."
+      },
+      {
+       "cue": "Floating body",
+       "fact": "buoyant force = total weight",
+       "text": "Include any load that sits on it."
+      },
+      {
+       "cue": "Part under the surface",
+       "fact": "density of body ÷ density of fluid",
+       "text": "0.7 of the volume under water means 700 kg/m^{3}."
+      },
+      {
+       "cue": "Steel ship",
+       "fact": "hollow, so its average density is small",
+       "text": "Steel alone sinks."
+      }
+     ],
+     "text": "The liquid pushes back with the weight of what was moved aside."
+    },
+    {
+     "title": "Surface tension",
+     "section": 5,
+     "asked": {
+      "physics-2016-natural_science": [
+       19
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Surface tension",
+       "fact": "force ÷ length",
+       "text": "Unit: N/m."
+      },
+      {
+       "cue": "Height in a thin tube",
+       "fact": "2γ cos θ ÷ (ρgr)",
+       "text": "! r is the radius in metres. If the diameter is given, halve it."
+      },
+      {
+       "cue": "Thinner tube",
+       "fact": "higher rise",
+       "text": "Water climbs in soil and in plant stems."
+      },
+      {
+       "cue": "Water and mercury in glass",
+       "fact": "rises; falls",
+       "text": "Water sticks more to glass (**adhesion**), mercury more to itself (**cohesion**)."
+      }
+     ],
+     "text": "The surface behaves like a stretched skin."
+    },
+    {
+     "title": "Flow",
+     "section": 6,
+     "asked": {
+      "physics-2015-natural_science": [
+       16
+      ],
+      "physics-2017-natural_science": [
+       49
+      ],
+      "physics-2018-natural_science": [
+       14,
+       43
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Flow rate",
+       "fact": "volume ÷ time, also area × speed",
+       "text": "Unit: m^{3}/s."
+      },
+      {
+       "cue": "Continuity",
+       "fact": "A₁v₁ = A₂v₂",
+       "text": "The ratio of speeds is the area ratio upside down."
+      },
+      {
+       "cue": "Narrower place",
+       "fact": "faster flow",
+       "text": "A thumb on a hose, a river in a gorge."
+      },
+      {
+       "cue": "Diameter 3 times smaller",
+       "fact": "speed 9 times larger",
+       "text": "! Area goes with the square."
+      }
+     ],
+     "text": "The same volume must pass everywhere each second."
+    },
+    {
+     "title": "Bernoulli",
+     "section": 6,
+     "asked": {
+      "physics-2015-natural_science": [
+       11
+      ],
+      "physics-2018-natural_science": [
+       24
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Bernoulli's principle",
+       "fact": "faster flow, lower pressure",
+       "text": "An aeroplane wing, and a roof in a strong wind."
+      },
+      {
+       "cue": "Water from a hole at depth d",
+       "fact": "speed √(2gd)",
+       "text": "Then it moves like a ball thrown sideways: distance is speed × time of fall."
+      },
+      {
+       "cue": "Viscosity",
+       "fact": "inner friction of a fluid",
+       "text": "Honey has much, water little. Heat lowers it in liquids."
+      }
+     ],
+     "text": "Energy conservation for a fluid."
+    }
+   ],
+   "card_count": 24,
+   "cards": [
+    {
+     "topic": "Density",
+     "question": "A body has a relative density of 0.8. Does it float in water? In oil of density 700 kg/m^{3}?",
+     "answer": "Floats in water, sinks in the oil",
+     "text": "It is 800 kg/m^{3}. Compare with the liquid in the question."
+    },
+    {
+     "topic": "Density",
+     "question": "Why can you squeeze a gas but not a solid?",
+     "answer": "Gas particles are far apart",
+     "text": "In a solid the atoms are at nearly fixed distances."
+    },
+    {
+     "topic": "Density",
+     "question": "What is the mass of 2 m^{3} of water?",
+     "answer": "2000 kg",
+     "text": "Density is 1000 kg/m^{3}."
+    },
+    {
+     "topic": "Pressure in a liquid",
+     "question": "A wide tank and a thin tube have water of equal depth. Where is the pressure at the bottom larger?",
+     "answer": "It is equal",
+     "text": "Pressure is ρgh. The shape and the amount do not matter."
+    },
+    {
+     "topic": "Pressure in a liquid",
+     "question": "How large is the absolute pressure at 20 m under water? (Air 10^{5} Pa, g = 10)",
+     "answer": "3 × 10^{5} Pa",
+     "text": "ρgh = 1000 × 10 × 20 = 2 × 10^{5}, plus the air."
+    },
+    {
+     "topic": "Pressure in a liquid",
+     "question": "A tyre gauge shows 200 kPa. What is the absolute pressure, if the air has 100 kPa?",
+     "answer": "300 kPa",
+     "text": "Gauge pressure is only the part **above** the pressure of the air."
+    },
+    {
+     "topic": "Pressure in a liquid",
+     "question": "A point is 3 m above the floor of a tank with 5 m of water. Which h do you use?",
+     "answer": "2 m",
+     "text": "h is the depth below the surface."
+    },
+    {
+     "topic": "Pressure in a liquid",
+     "question": "Why does a barometer use mercury and not water?",
+     "answer": "Mercury is dense, so the column is short",
+     "text": "Normal air holds 76 cm of mercury but about 10 m of water."
+    },
+    {
+     "topic": "Pascal's principle",
+     "question": "The pistons of a lift have radii of 2 cm and 10 cm. You push with 40 N. What does it lift?",
+     "answer": "1000 N",
+     "text": "The radius is 5 times larger, so the area is 25 times larger.",
+     "careful": "Do not use the ratio of the radii alone."
+    },
+    {
+     "topic": "Pascal's principle",
+     "question": "Does a hydraulic lift multiply energy?",
+     "answer": "No, only the force",
+     "text": "The small piston must move much farther."
+    },
+    {
+     "topic": "Pascal's principle",
+     "question": "In which fluid does pressure pass on without loss?",
+     "answer": "In an enclosed one, that is not moving",
+     "text": "This is Pascal's principle. \"Enclosed\" is the key word."
+    },
+    {
+     "topic": "Floating",
+     "question": "A stone weighs 50 N in air and 30 N in water. How large is the buoyant force?",
+     "answer": "20 N",
+     "text": "Real weight − apparent weight."
+    },
+    {
+     "topic": "Floating",
+     "question": "What is the density of a stone that weighs 50 N in air and 30 N in water?",
+     "answer": "2500 kg/m^{3}",
+     "text": "Density of water × 50/20. The 20 N is the weight of the same volume of water."
+    },
+    {
+     "topic": "Floating",
+     "question": "A block floats with one quarter **above** the water. What is its density?",
+     "answer": "750 kg/m^{3}",
+     "text": "Three quarters are under the surface."
+    },
+    {
+     "topic": "Floating",
+     "question": "Steel sinks. Why does a steel ship float?",
+     "answer": "It is hollow, so its average density is small",
+     "text": "It pushes aside water that weighs as much as the whole ship."
+    },
+    {
+     "topic": "Surface tension",
+     "question": "You use a tube with half the radius. What happens to the height of the water in it?",
+     "answer": "It doubles",
+     "text": "h = 2γ cos θ/(ρgr), so height and radius go in opposite ways."
+    },
+    {
+     "topic": "Surface tension",
+     "question": "Why does water rise in a glass tube while mercury falls?",
+     "answer": "Water sticks to glass, mercury sticks to itself",
+     "text": "Adhesion is the pull to the glass, cohesion the pull inside the liquid."
+    },
+    {
+     "topic": "Surface tension",
+     "question": "What is the unit of surface tension?",
+     "answer": "N/m",
+     "text": "It is force ÷ length, not force ÷ area."
+    },
+    {
+     "topic": "Flow",
+     "question": "A pipe gets narrower, from 6 cm to 2 cm in diameter. The water had 1 m/s. What is its speed now?",
+     "answer": "9 m/s",
+     "text": "Diameter 3 times smaller, area 9 times smaller, so speed 9 times larger."
+    },
+    {
+     "topic": "Flow",
+     "question": "Water flows at 2 m/s in a pipe of area 0.01 m^{2}. How much passes in 1 minute?",
+     "answer": "1.2 m^{3}",
+     "text": "Flow rate is 0.02 m^{3}/s, times 60 s."
+    },
+    {
+     "topic": "Flow",
+     "question": "What stays the same all along a pipe with no leaks?",
+     "answer": "The volume that passes each second",
+     "text": "A_{1}v_{1} = A_{2}v_{2}."
+    },
+    {
+     "topic": "Bernoulli",
+     "question": "A strong wind blows over a roof and lifts it. Why?",
+     "answer": "Fast air above has a lower pressure",
+     "text": "The still air inside pushes up more strongly. This is Bernoulli's principle."
+    },
+    {
+     "topic": "Bernoulli",
+     "question": "Water leaves a hole 5 m below the surface. How fast? (g = 10)",
+     "answer": "10 m/s",
+     "text": "√(2gd) = √100, the same as a stone that falls 5 m."
+    },
+    {
+     "topic": "Bernoulli",
+     "question": "Honey is warmed and flows more easily. Which quantity became smaller?",
+     "answer": "Its viscosity",
+     "text": "This is the inner friction of a fluid."
+    }
+   ]
   },
   {
    "unit": 4,
    "title": "Electromagnetism",
+   "intro": [
+    {
+     "exam": "17 questions came from this unit in the 2014 to 2018 papers. Three areas make up almost all of them: the field made by a current (wire, loop, solenoid), induction (flux, Faraday, Lenz) and transformers. The formulas are short, so the marks are in directions and in changing units (cm to m, cm^{2} to m^{2})."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Magnets and magnetic field",
+     "blocks": [
+      {
+       "text": "Every magnet has a north and a south pole. Like poles repel and unlike poles attract. If you cut a magnet, each piece has both poles. **A single pole has never been found.**"
+      },
+      {
+       "text": "**Magnetic field lines**"
+      },
+      {
+       "bullets": [
+        "They leave the north pole and enter the south pole **outside** the magnet, and go from south to north **inside** it. So every line is a closed loop.",
+        "They never cross.",
+        "Where they are close together the field is strong."
+       ]
+      },
+      {
+       "text": "The magnetic field B is a vector. Its unit is the **tesla (T)**. An older unit is the gauss: 1 T = 10,000 gauss."
+      },
+      {
+       "table": [
+        [
+         "Material",
+         "Behaviour",
+         "Examples"
+        ],
+        [
+         "Ferromagnetic",
+         "strongly attracted, can stay magnetized",
+         "iron, cobalt, nickel"
+        ],
+        [
+         "Paramagnetic",
+         "weakly attracted",
+         "aluminium, platinum"
+        ],
+        [
+         "Diamagnetic",
+         "weakly repelled",
+         "copper, water, gold"
+        ]
+       ]
+      },
+      {
+       "text": "In drawings, a dot (•) means a field coming **out of** the page, like the tip of an arrow. A cross (×) means a field going **into** the page, like its tail."
+      }
+     ]
+    },
+    {
+     "title": "The field made by a current",
+     "blocks": [
+      {
+       "text": "In 1820 Oersted saw a compass needle turn near a wire carrying current. Moving charge makes a magnetic field."
+      },
+      {
+       "text": "**Right-hand rule for a wire:** point your thumb along the current. Your fingers curl the way the field goes. The field lines are circles around the wire."
+      },
+      {
+       "formula": [
+        "long straight wire: B = μ_{0} I / 2πr",
+        "centre of a loop: B = μ_{0} I / 2R",
+        "inside a long solenoid: B = μ_{0} nI, with n = N/L",
+        "μ_{0} = 4π × 10^{−7} T·m/A"
+       ],
+       "label": "Fields made by currents"
+      },
+      {
+       "bullets": [
+        "For a wire, B grows in proportion to the current and falls as 1/r. Twice as far, half the field.",
+        "Inside a solenoid the field is **uniform and parallel to the axis**. Outside it is almost zero. It does not depend on the solenoid's width.",
+        "An iron core makes the field of a solenoid far stronger. This is an **electromagnet**.",
+        "**For a loop,** curl your fingers along the current. Your thumb shows the field inside the loop. Reverse the current and the field reverses."
+       ]
+      },
+      {
+       "example": "Field near a wire",
+       "blocks": [
+        {
+         "text": "Find the field 5 cm from a long wire carrying 8 A."
+        },
+        {
+         "steps": [
+          "μ_{0}/2π = 2 × 10^{−7}",
+          "B = 2 × 10^{−7} × 8 / 0.05 = 3.2 × 10^{−5} T"
+         ]
+        }
+       ],
+       "answer": "3.2 × 10^{−5} T"
+      },
+      {
+       "example": "Field in a solenoid",
+       "blocks": [
+        {
+         "text": "A solenoid 40 cm long has 1200 turns and carries 2 A. Find B inside."
+        },
+        {
+         "steps": [
+          "n = 1200/0.4 = 3000 turns per metre",
+          "B = 4 × 3.14 × 10^{−7} × 3000 × 2 = 7.5 × 10^{−3} T"
+         ]
+        }
+       ],
+       "answer": "7.5 × 10^{−3} T"
+      }
+     ]
+    },
+    {
+     "title": "Force on moving charges and currents",
+     "blocks": [
+      {
+       "formula": [
+        "on a charge: F = qvB sin θ",
+        "on a wire: F = BIL sin θ",
+        "path of a charge moving across B: r = mv/qB"
+       ],
+       "label": "Magnetic force"
+      },
+      {
+       "bullets": [
+        "The force is **zero** if the charge is at rest or moves along the field.",
+        "It is largest when v is at 90° to B.",
+        "It is always at right angles to both v and B. So it changes the direction of the charge but **never its speed**, and does no work."
+       ]
+      },
+      {
+       "text": "**Direction:** point the fingers of your right hand along v and curl them toward B. The thumb shows the force on a **positive** charge. For an electron, reverse it."
+      },
+      {
+       "example": "Proton in a field",
+       "blocks": [
+        {
+         "text": "A proton (q = 1.6 × 10^{−19} C) moves at 3 × 10^{6} m/s at right angles to a field of 0.2 T. Find the force."
+        },
+        {
+         "steps": [
+          "F = qvB = 1.6 × 10^{−19} × 3 × 10^{6} × 0.2",
+          "F = 9.6 × 10^{−14} N"
+         ]
+        }
+       ],
+       "answer": "9.6 × 10^{−14} N, at right angles to both v and B."
+      },
+      {
+       "text": "**Comparing circular paths.** From r = mv/qB: with the same mass, speed and field, the charge with the **smaller circle has the larger charge**. Charges that curve opposite ways have opposite signs."
+      },
+      {
+       "text": "**Two parallel wires**"
+      },
+      {
+       "formula": [
+        "F/L = μ_{0} I_{1} I_{2} / 2πd"
+       ],
+       "label": "Force between parallel wires"
+      },
+      {
+       "text": "Currents in the **same direction attract**. Currents in opposite directions repel."
+      },
+      {
+       "careful": "This is the reverse of charges and poles, where \"like repels like\". Do not mix them up."
+      }
+     ]
+    },
+    {
+     "title": "Magnetic flux and induction",
+     "blocks": [
+      {
+       "text": "Flux counts how much field passes through a surface."
+      },
+      {
+       "formula": [
+        "Φ = BA cos θ (unit: weber, 1 Wb = 1 T·m^{2})"
+       ],
+       "label": "Magnetic flux"
+      },
+      {
+       "text": "θ is the angle between B and the **area vector**, which stands at right angles to the surface. If the field is at right angles to the surface, θ = 0 and the flux is largest. If the field runs along the surface, the flux is zero."
+      },
+      {
+       "careful": "If a question says \"the field makes 30° with the **plane** of the coil\", then θ = 60°. If it says \"with the area vector\" or \"with the normal\", use the angle as given."
+      },
+      {
+       "text": "**Faraday's law.** A changing flux through a circuit produces an emf. The faster the change, the larger the emf."
+      },
+      {
+       "formula": [
+        "ε = −N ΔΦ/Δt",
+        "rod moving across a field: ε = BLv"
+       ],
+       "label": "Faraday's law"
+      },
+      {
+       "text": "You can change the flux in three ways: change B, change the area, or turn the coil. A steady flux, however large, gives **no** emf."
+      },
+      {
+       "example": "Induced emf",
+       "blocks": [
+        {
+         "text": "A coil of 200 turns and area 50 cm^{2} stands at right angles to a field that falls from 0.6 T to zero in 0.1 s. Find the emf."
+        },
+        {
+         "steps": [
+          "Area: 50 cm^{2} = 50 × 10^{−4} = 5 × 10^{−3} m^{2}",
+          "ΔΦ = 0.6 × 5 × 10^{−3} = 3 × 10^{−3} Wb",
+          "ε = 200 × 3 × 10^{−3} / 0.1 = 6 V"
+         ]
+        }
+       ],
+       "answer": "6 V"
+      },
+      {
+       "text": "**Lenz's law.** The induced current flows in the direction whose own field **opposes the change** that caused it. This is the minus sign in Faraday's law. It comes from conservation of energy: if the current helped the change, we would get energy from nothing."
+      },
+      {
+       "table": [
+        [
+         "What happens",
+         "What the induced field does"
+        ],
+        [
+         "North pole moves toward a coil",
+         "the near face becomes north and repels it"
+        ],
+        [
+         "North pole moves away",
+         "the near face becomes south and attracts it"
+        ],
+        [
+         "Field into the page grows",
+         "induced field points out of the page"
+        ],
+        [
+         "Field into the page shrinks",
+         "induced field points into the page"
+        ]
+       ]
+      },
+      {
+       "careful": "Lenz's law says the induced field opposes the **change** in flux, not the flux itself."
+      }
+     ]
+    },
+    {
+     "title": "Generators, motors and transformers",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Generator",
+         "Changes mechanical energy into electrical energy. A coil turns in a field and induction gives a current."
+        ],
+        [
+         "Motor",
+         "Changes electrical energy into mechanical energy. A current-carrying coil in a field feels a force and turns."
+        ]
+       ]
+      },
+      {
+       "text": "**A transformer** changes the size of an alternating voltage. It has a primary and a secondary coil on one iron core. The changing current in the primary makes a changing flux in the core, which induces an emf in the secondary."
+      },
+      {
+       "formula": [
+        "V_{s}/V_{p} = N_{s}/N_{p}",
+        "V_{p} I_{p} = V_{s} I_{s}",
+        "I_{p}/I_{s} = N_{s}/N_{p}"
+       ],
+       "label": "Ideal transformer"
+      },
+      {
+       "table": [
+        [
+         "",
+         "Step-up",
+         "Step-down"
+        ],
+        [
+         "Turns",
+         "N_{s} larger",
+         "N_{s} smaller"
+        ],
+        [
+         "Voltage",
+         "goes up",
+         "goes down"
+        ],
+        [
+         "Current",
+         "goes down",
+         "goes up"
+        ],
+        [
+         "Used",
+         "leaving a power station",
+         "near homes, in chargers"
+        ]
+       ]
+      },
+      {
+       "example": "A phone charger",
+       "blocks": [
+        {
+         "text": "A transformer has 1100 primary turns and must change 220 V to 9 V. How many secondary turns does it need?"
+        },
+        {
+         "steps": [
+          "N_{s} = N_{p} × V_{s}/V_{p} = 1100 × 9/220",
+          "N_{s} = 45"
+         ]
+        }
+       ],
+       "answer": "45 turns"
+      },
+      {
+       "careful": "A transformer works **only with alternating current**. A steady direct current gives a steady flux, so nothing is induced."
+      },
+      {
+       "text": "**Why send electricity at high voltage?** For the same power, a high voltage needs only a small current. The heat lost in the wires is I^{2}R, so a small current wastes far less energy."
+      },
+      {
+       "text": "Real transformers lose some energy as heat in the coils and as eddy currents in the core. The core is made of thin insulated sheets to keep eddy currents small. Efficiency = (V_{s} I_{s} / V_{p} I_{p}) × 100%."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Wire: B = μ_{0} I / 2πr. Solenoid: B = μ_{0} nI, uniform inside, almost zero outside.",
+        "The magnetic force changes direction, never speed.",
+        "Parallel currents attract; opposite currents repel.",
+        "Φ = BA cos θ, with θ measured from the area vector.",
+        "ε = −N ΔΦ/Δt; Lenz: the induced current opposes the change.",
+        "V_{s}/V_{p} = N_{s}/N_{p}, and only AC works."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "A charge moves parallel to a magnetic field. What is the force on it?",
+         "Zero, because sin 0° = 0."
+        ],
+        [
+         "The distance from a wire becomes 4 times larger. What happens to B?",
+         "It becomes one quarter."
+        ],
+        [
+         "A strong magnet lies still inside a coil. Is there an induced current?",
+         "No. The flux is not changing."
+        ],
+        [
+         "A transformer has 300 primary and 60 secondary turns. The primary voltage is 240 V. What is the secondary voltage?",
+         "240 × 60/300 = 48 V. It is a step-down transformer."
+        ],
+        [
+         "A loop lies flat in the plane of the page with a field into the page that is growing. Which way does the induced current flow?",
+         "Counterclockwise, so that its own field points out of the page."
+        ],
+        [
+         "Two electrons enter the same field at right angles, one twice as fast. Compare their circles.",
+         "The faster one has twice the radius, because r = mv/qB."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 17,
-   "card_count": 21
+   "map": [
+    {
+     "title": "Field of a wire and a loop",
+     "section": 2,
+     "asked": {
+      "physics-2017-natural_science": [
+       30,
+       55
+      ],
+      "physics-2018-natural_science": [
+       6,
+       7
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Shape around a straight wire",
+       "fact": "circles",
+       "text": "Right-hand rule: the thumb is the current."
+      },
+      {
+       "cue": "Size near a wire",
+       "fact": "μ₀I ÷ 2πr",
+       "text": "Quick form: 2 × 10^{−7} × I/r. Directly with I, inversely with r.",
+       "careful": "Change cm to m."
+      },
+      {
+       "cue": "Inside a loop",
+       "fact": "thumb shows field, fingers follow current",
+       "text": "Reverse the current, and the field turns round."
+      },
+      {
+       "cue": "Dot and cross",
+       "fact": "out of the page; into the page",
+       "text": "The tip and the tail of an arrow."
+      }
+     ],
+     "text": "The thumb along the current, the fingers along the field."
+    },
+    {
+     "title": "Field of a solenoid",
+     "section": 2,
+     "asked": {
+      "physics-2014-natural_science": [
+       16
+      ],
+      "physics-2015-natural_science": [
+       9
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Inside",
+       "fact": "uniform, parallel to the axis",
+       "text": "Outside it is almost zero."
+      },
+      {
+       "cue": "Size",
+       "fact": "μ₀nI",
+       "text": "n is turns **per metre**: N/L.",
+       "careful": "Do not put the total number of turns in its place."
+      },
+      {
+       "cue": "Makes it stronger",
+       "fact": "more current, more turns per metre, iron core",
+       "text": "The width of the coil does not matter."
+      }
+     ],
+     "text": "A long coil makes a straight, even field."
+    },
+    {
+     "title": "Magnetic force",
+     "section": 3,
+     "asked": {
+      "physics-2014-natural_science": [
+       28
+      ],
+      "physics-2015-natural_science": [
+       37
+      ],
+      "physics-2018-natural_science": [
+       34
+      ]
+     },
+     "facts": [
+      {
+       "cue": "On a charge",
+       "fact": "qvB sin θ",
+       "text": "Zero at rest or along the field."
+      },
+      {
+       "cue": "Direction",
+       "fact": "at right angles to both v and B",
+       "text": "Right hand for a positive charge. For an electron, turn it round."
+      },
+      {
+       "cue": "Work done",
+       "fact": "none",
+       "text": "It turns the charge but does not speed it up."
+      },
+      {
+       "cue": "Radius of the path",
+       "fact": "mv ÷ qB",
+       "text": "A smaller circle means a larger charge, if the rest is equal. Opposite curves, opposite signs."
+      },
+      {
+       "cue": "Parallel wires, same direction",
+       "fact": "attract",
+       "text": "Between them the two fields point in opposite ways.",
+       "careful": "The reverse of charges, where like repels."
+      }
+     ],
+     "text": "A sideways push that never changes the speed."
+    },
+    {
+     "title": "Flux and induction",
+     "section": 4,
+     "asked": {
+      "physics-2014-natural_science": [
+       17
+      ],
+      "physics-2015-natural_science": [
+       38
+      ],
+      "physics-2016-natural_science": [
+       1,
+       36
+      ],
+      "physics-2018-natural_science": [
+       35
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Flux",
+       "fact": "BA cos θ",
+       "text": "θ is from the **normal** to the surface. If the question gives the angle with the plane, use 90° minus it."
+      },
+      {
+       "cue": "Faraday's law",
+       "fact": "N × change of flux ÷ time",
+       "text": "Faster change, larger emf."
+      },
+      {
+       "cue": "cm² to m²",
+       "fact": "× 10⁻⁴",
+       "text": "! The commonest slip here. And ms is 10^{−3} s."
+      },
+      {
+       "cue": "Lenz's law",
+       "fact": "induced current opposes the change",
+       "text": "The **change** of the flux, not the flux itself. It follows from conservation of energy."
+      },
+      {
+       "cue": "Magnet at rest in a coil",
+       "fact": "no current",
+       "text": "Nothing is changing."
+      }
+     ],
+     "text": "A steady field gives nothing. A changing one gives voltage."
+    },
+    {
+     "title": "Transformers",
+     "section": 5,
+     "asked": {
+      "physics-2014-natural_science": [
+       29
+      ],
+      "physics-2016-natural_science": [
+       3,
+       37
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Voltage",
+       "fact": "goes with the turns",
+       "text": "V_{s}/V_{p} = N_{s}/N_{p}."
+      },
+      {
+       "cue": "Current",
+       "fact": "goes the other way",
+       "text": "I_{p}/I_{s} = N_{s}/N_{p}. More volts, fewer amperes, because the power is the same."
+      },
+      {
+       "cue": "Works only with",
+       "fact": "alternating current",
+       "text": "DC gives a steady flux, so nothing is induced."
+      },
+      {
+       "cue": "Why high voltage lines",
+       "fact": "small current, little heat lost",
+       "text": "The loss is I^{2}R."
+      },
+      {
+       "cue": "Generator and motor",
+       "fact": "motion to electricity; electricity to motion",
+       "text": "Induction in the first, magnetic force in the second."
+      }
+     ],
+     "text": "Turns decide the voltage."
+    }
+   ],
+   "card_count": 21,
+   "cards": [
+    {
+     "topic": "Field of a wire and a loop",
+     "question": "What is the field 2 cm from a long wire with 10 A?",
+     "answer": "10^{−4} T",
+     "text": "2 × 10^{−7} × I/r = 2 × 10^{−7} × 10/0.02.",
+     "careful": "Change cm to m."
+    },
+    {
+     "topic": "Field of a wire and a loop",
+     "question": "A current in a wire flows upward. Which way do the field lines go, seen from above?",
+     "answer": "Counterclockwise",
+     "text": "Right thumb up, and look at the fingers from above."
+    },
+    {
+     "topic": "Field of a wire and a loop",
+     "question": "In a flat loop on the page the current is clockwise. Which way does the field point inside?",
+     "answer": "Into the page",
+     "text": "Fingers follow the current, and the thumb shows the field."
+    },
+    {
+     "topic": "Field of a wire and a loop",
+     "question": "The current is doubled, and you stand twice as far away. What happens to the field of a wire?",
+     "answer": "It stays the same",
+     "text": "B goes with I/r, so the two changes cancel."
+    },
+    {
+     "topic": "Field of a solenoid",
+     "question": "A solenoid has 500 turns on 25 cm. What is n in μ_{0}nI?",
+     "answer": "2000 turns per metre",
+     "text": "500/0.25. The total number of turns alone is not n."
+    },
+    {
+     "topic": "Field of a solenoid",
+     "question": "You make a solenoid wider, with the same current and turns per metre. What happens to the field inside?",
+     "answer": "Nothing",
+     "text": "B = μ_{0}nI. The width is not in the formula."
+    },
+    {
+     "topic": "Field of a solenoid",
+     "question": "How does the field look inside a long solenoid, and outside?",
+     "answer": "Uniform and along the axis; almost zero outside",
+     "text": "An iron core makes it much stronger."
+    },
+    {
+     "topic": "Magnetic force",
+     "question": "A charge enters a uniform field at 90°. What path does it take, and does it get faster?",
+     "answer": "A circle; the speed stays the same",
+     "text": "The force is always at 90° to the motion, so it does no work."
+    },
+    {
+     "topic": "Magnetic force",
+     "question": "Two particles with equal mass and speed enter a field. One makes the smaller circle. What is different?",
+     "answer": "It has the larger charge",
+     "text": "r = mv/(qB)."
+    },
+    {
+     "topic": "Magnetic force",
+     "question": "A positive charge moves to the right in a field that points into the page. Which way is the force?",
+     "answer": "Up",
+     "text": "Use the right hand for v × B. For an electron it is down."
+    },
+    {
+     "topic": "Magnetic force",
+     "question": "Two parallel wires carry currents in opposite directions. What do they do?",
+     "answer": "They repel",
+     "text": "The same direction attracts. This is the reverse of charges."
+    },
+    {
+     "topic": "Flux and induction",
+     "question": "The plane of a loop makes 30° with the field. Which angle do you put into BA cos θ?",
+     "answer": "60°",
+     "text": "θ is measured from the **normal** to the surface."
+    },
+    {
+     "topic": "Flux and induction",
+     "question": "A coil of 100 turns: the flux falls from 0.05 to 0.01 Wb in 0.2 s. How large is the emf?",
+     "answer": "20 V",
+     "text": "100 × 0.04/0.2."
+    },
+    {
+     "topic": "Flux and induction",
+     "question": "A strong magnet lies still inside a coil. Is there a current?",
+     "answer": "No",
+     "text": "Only a **change** of flux gives an emf."
+    },
+    {
+     "topic": "Flux and induction",
+     "question": "You push a N pole into a coil. Which pole does the near end of the coil become?",
+     "answer": "A north pole",
+     "text": "Lenz's law: it works against the change, so it pushes the magnet away."
+    },
+    {
+     "topic": "Flux and induction",
+     "question": "How many m^{2} are 20 cm^{2}?",
+     "answer": "2 × 10^{−3}",
+     "text": "Multiply by 10^{−4}. This is the usual slip in flux problems."
+    },
+    {
+     "topic": "Transformers",
+     "question": "200 turns on 220 V feed 50 turns. What is the output voltage?",
+     "answer": "55 V",
+     "text": "The voltage goes with the turns: 220 × 50/200."
+    },
+    {
+     "topic": "Transformers",
+     "question": "An ideal transformer makes the voltage 10 times larger. What happens to the current?",
+     "answer": "It becomes 10 times smaller",
+     "text": "The power is the same on both sides."
+    },
+    {
+     "topic": "Transformers",
+     "question": "Why can a transformer not work with a battery?",
+     "answer": "DC gives a steady flux",
+     "text": "Nothing changes, so nothing is induced."
+    },
+    {
+     "topic": "Transformers",
+     "question": "Why is power sent over long lines at a high voltage?",
+     "answer": "The current is small, so less heat is lost",
+     "text": "The loss is I^{2}R. Half the current means a quarter of the loss."
+    },
+    {
+     "topic": "Transformers",
+     "question": "What is the difference between a generator and a motor?",
+     "answer": "Generator: motion to electricity. Motor: the reverse",
+     "text": "The generator uses induction, and the motor uses the magnetic force."
+    }
+   ]
   },
   {
    "unit": 5,
    "title": "Basics of Electronics",
+   "intro": [
+    {
+     "exam": "12 questions came from this unit in the 2014 to 2018 papers. Most need no calculation. Know what doping does, how a diode behaves in each direction, the parts of a transistor, and the truth tables of the logic gates. Questions with two gates joined together have appeared more than once, so practise them."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Conductors, insulators and semiconductors",
+     "blocks": [
+      {
+       "text": "How well a material conducts depends on how free its outer electrons are."
+      },
+      {
+       "table": [
+        [
+         "Material",
+         "Outer electrons",
+         "Examples"
+        ],
+        [
+         "Conductor",
+         "free to move through the solid",
+         "copper, silver, aluminium"
+        ],
+        [
+         "Insulator",
+         "tightly held by their atoms",
+         "plastic, rubber, glass, dry wood"
+        ],
+        [
+         "Semiconductor",
+         "a few can be freed by heat or light",
+         "silicon, germanium"
+        ]
+       ]
+      },
+      {
+       "text": "In terms of energy bands, electrons must cross a gap from the **valence band** to the **conduction band** before they can carry current. Conductors have no gap. Insulators have a wide one. Semiconductors have a small gap, about 1.1 eV in silicon."
+      },
+      {
+       "text": "**Heating acts in opposite ways.** A hot metal conducts worse, because its atoms shake and block the electrons. A hot semiconductor conducts **better**, because heat frees more electrons."
+      },
+      {
+       "text": "**Holes.** When an electron leaves its place in a semiconductor, it leaves an empty place called a **hole**. A neighbour can fill it, so the hole seems to move. A hole behaves like a positive charge."
+      }
+     ]
+    },
+    {
+     "title": "Doping: n-type and p-type",
+     "blocks": [
+      {
+       "text": "A pure semiconductor is called **intrinsic**. It has equal numbers of electrons and holes and conducts poorly. **Doping** means adding a tiny amount of another element. The result is called **extrinsic**."
+      },
+      {
+       "table": [
+        [
+         "",
+         "n-type",
+         "p-type"
+        ],
+        [
+         "Added element",
+         "Group V (P, As, Sb)",
+         "Group III (B, Al, Ga, In)"
+        ],
+        [
+         "Outer electrons",
+         "5, one is left over",
+         "3, one is missing"
+        ],
+        [
+         "Impurity is called",
+         "donor",
+         "acceptor"
+        ],
+        [
+         "Majority carriers",
+         "electrons",
+         "holes"
+        ],
+        [
+         "Minority carriers",
+         "holes",
+         "electrons"
+        ]
+       ]
+      },
+      {
+       "careful": "An n-type crystal is **not negatively charged**, and a p-type crystal is not positively charged. Both are neutral, because every added atom brings as many protons as electrons."
+      }
+     ]
+    },
+    {
+     "title": "The p-n junction and the diode",
+     "blocks": [
+      {
+       "text": "Join p-type and n-type and you have a diode. At the border, electrons and holes meet and cancel out. This leaves a thin layer with no free carriers, the **depletion region**. Its electric field stops more carriers from crossing. To overcome it you need about **0.7 V for silicon** and 0.3 V for germanium. This is the cut-in (knee) voltage."
+      },
+      {
+       "text": "The p-side is the **anode** and the n-side is the **cathode**. The arrow of the symbol points from p to n, the way conventional current can flow."
+      },
+      {
+       "table": [
+        [
+         "",
+         "Forward bias",
+         "Reverse bias"
+        ],
+        [
+         "p-side joined to",
+         "positive terminal",
+         "negative terminal"
+        ],
+        [
+         "Depletion region",
+         "gets thinner",
+         "gets wider"
+        ],
+        [
+         "Current",
+         "large after 0.7 V",
+         "almost zero"
+        ],
+        [
+         "Acts like",
+         "a closed switch",
+         "an open switch"
+        ]
+       ]
+      },
+      {
+       "text": "**The I-V graph.** In forward bias the current stays near zero until the cut-in voltage, then rises very steeply. In reverse bias only a tiny leakage current flows, until the voltage is so large that the diode breaks down."
+      },
+      {
+       "text": "**Special diodes**"
+      },
+      {
+       "points": [
+        [
+         "LED",
+         "Gives light when forward biased. Used in lamps, screens and indicators."
+        ],
+        [
+         "Photodiode",
+         "Lets current flow when light falls on it. Used in light sensors."
+        ],
+        [
+         "Zener diode",
+         "Made to work in reverse breakdown. It keeps a voltage steady."
+        ],
+        [
+         "Solar cell",
+         "A large p-n junction that turns light into electrical energy."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Rectification",
+     "blocks": [
+      {
+       "text": "**Rectification changes alternating current (AC) into direct current (DC).** It works because a diode conducts one way only."
+      },
+      {
+       "table": [
+        [
+         "Type",
+         "Diodes",
+         "Output"
+        ],
+        [
+         "Half-wave",
+         "1",
+         "uses only one half of each cycle; the other half is lost"
+        ],
+        [
+         "Full-wave, centre-tapped",
+         "2",
+         "uses both halves"
+        ],
+        [
+         "Full-wave, bridge",
+         "4",
+         "uses both halves; no centre tap needed"
+        ]
+       ]
+      },
+      {
+       "text": "To work out what happens in a circuit with one diode:"
+      },
+      {
+       "steps": [
+        "Mark which end of the source is positive in this half cycle.",
+        "Follow the current from the positive end. If it meets the p-side (the back of the arrow) first, the diode is forward biased.",
+        "Forward biased: current flows through the load. Reverse biased: no current, and the load voltage is zero.",
+        "In the next half cycle the signs swap, so the answer swaps too."
+       ]
+      },
+      {
+       "text": "The output still rises and falls. A **capacitor** joined across the load smooths it."
+      }
+     ]
+    },
+    {
+     "title": "Transistors",
+     "blocks": [
+      {
+       "text": "A transistor has three layers and two junctions. It is either **npn** or **pnp**."
+      },
+      {
+       "table": [
+        [
+         "Part",
+         "Doping",
+         "Size",
+         "Job"
+        ],
+        [
+         "Emitter",
+         "heavy",
+         "medium",
+         "sends out the carriers"
+        ],
+        [
+         "Base",
+         "very light",
+         "very thin",
+         "controls the flow"
+        ],
+        [
+         "Collector",
+         "medium",
+         "largest",
+         "collects the carriers"
+        ]
+       ]
+      },
+      {
+       "formula": [
+        "I_{E} = I_{B} + I_{C}",
+        "current gain: β = I_{C} / I_{B}"
+       ],
+       "label": "Transistor currents"
+      },
+      {
+       "text": "A small base current controls a large collector current. This gives the transistor its two uses:"
+      },
+      {
+       "bullets": [
+        "**Amplifier:** a small signal at the base makes a large copy at the collector.",
+        "**Switch:** with no base current the transistor is off; with enough base current it is fully on."
+       ]
+      },
+      {
+       "text": "To work as an amplifier, the emitter-base junction is **forward** biased and the collector-base junction is **reverse** biased."
+      },
+      {
+       "example": "Transistor currents",
+       "blocks": [
+        {
+         "text": "The base current is 0.05 mA and β = 120. Find I_{C} and I_{E}."
+        },
+        {
+         "steps": [
+          "I_{C} = 120 × 0.05 = 6 mA",
+          "I_{E} = 0.05 + 6 = 6.05 mA"
+         ]
+        }
+       ],
+       "answer": "I_{C} = 6 mA, I_{E} = 6.05 mA"
+      },
+      {
+       "text": "An **integrated circuit (IC)** holds thousands to billions of transistors, diodes, resistors and capacitors on one small chip of silicon. It is small, cheap, fast and uses little power, but it cannot be repaired."
+      }
+     ]
+    },
+    {
+     "title": "Logic gates",
+     "blocks": [
+      {
+       "text": "Digital circuits use only two states: 1 (high, on) and 0 (low, off). A gate takes inputs and gives one output by a fixed rule."
+      },
+      {
+       "table": [
+        [
+         "Gate",
+         "Written",
+         "Output is 1 when"
+        ],
+        [
+         "AND",
+         "A · B",
+         "both inputs are 1"
+        ],
+        [
+         "OR",
+         "A + B",
+         "at least one input is 1"
+        ],
+        [
+         "NOT",
+         "A′",
+         "the input is 0"
+        ],
+        [
+         "NAND",
+         "(A · B)′",
+         "the inputs are **not** both 1"
+        ],
+        [
+         "NOR",
+         "(A + B)′",
+         "both inputs are 0"
+        ],
+        [
+         "XOR",
+         "A ⊕ B",
+         "the inputs are different"
+        ]
+       ]
+      },
+      {
+       "text": "The full truth table:"
+      },
+      {
+       "table": [
+        [
+         "A, B",
+         "AND",
+         "OR",
+         "NAND",
+         "NOR",
+         "XOR"
+        ],
+        [
+         "0, 0",
+         "0",
+         "0",
+         "1",
+         "1",
+         "0"
+        ],
+        [
+         "0, 1",
+         "0",
+         "1",
+         "1",
+         "0",
+         "1"
+        ],
+        [
+         "1, 0",
+         "0",
+         "1",
+         "1",
+         "0",
+         "1"
+        ],
+        [
+         "1, 1",
+         "1",
+         "1",
+         "0",
+         "0",
+         "0"
+        ]
+       ]
+      },
+      {
+       "text": "**With switches and a bulb:** two switches in **series** act as AND, because both must be closed. Two switches in **parallel** act as OR, because either one is enough."
+      },
+      {
+       "text": "NAND and NOR are called **universal gates**, because any other gate can be built from copies of either one."
+      },
+      {
+       "example": "Two gates joined",
+       "blocks": [
+        {
+         "text": "A and B enter an AND gate. The output of the AND gate and the input A then enter a NOR gate. Find the output for all inputs."
+        },
+        {
+         "steps": [
+          "Write the first gate: A · B = 0, 0, 0, 1 for (0,0), (0,1), (1,0), (1,1).",
+          "Write the other input: A = 0, 0, 1, 1.",
+          "NOR gives 1 only when both are 0. That is true for the first two rows."
+         ]
+        }
+       ],
+       "answer": "1, 1, 0, 0"
+      },
+      {
+       "careful": "Never try to do a two-gate problem in your head. Write a column for the first output, then use it as an input. It takes twenty seconds and almost never goes wrong."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Group V doping gives n-type (electrons); Group III gives p-type (holes).",
+        "Doped crystals stay electrically neutral.",
+        "A diode conducts in forward bias: p-side to positive.",
+        "Rectification: AC to DC. Half-wave needs 1 diode, a bridge needs 4.",
+        "The emitter is heavily doped; the base is thin and lightly doped.",
+        "Series switches = AND; parallel switches = OR."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Silicon is doped with arsenic. Which type is it, and what are the majority carriers?",
+         "n-type. Arsenic is in Group V, so the majority carriers are electrons."
+        ],
+        [
+         "Why does a semiconductor conduct better when it is hot?",
+         "Heat frees more electrons and leaves more holes to carry current."
+        ],
+        [
+         "The p-side of a diode is joined to the negative terminal. What happens?",
+         "It is reverse biased. The depletion region widens and almost no current flows."
+        ],
+        [
+         "In a half-wave rectifier, what is the load voltage while the diode is reverse biased?",
+         "Zero."
+        ],
+        [
+         "What does a NAND gate give when A = 1 and B = 0?",
+         "1. NAND is 0 only when both inputs are 1."
+        ],
+        [
+         "A and B enter an OR gate and the result goes through a NOT gate. Which single gate is this?",
+         "NOR."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 12,
-   "card_count": 21
+   "map": [
+    {
+     "title": "What conducts?",
+     "section": 1,
+     "asked": {
+      "physics-2016-natural_science": [
+       4
+      ],
+      "physics-2017-natural_science": [
+       57
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Conductor",
+       "fact": "outer electrons are free",
+       "text": "Metals."
+      },
+      {
+       "cue": "Insulator",
+       "fact": "all electrons tightly held",
+       "text": "Plastic round a wire. The gap between the bands is wide."
+      },
+      {
+       "cue": "Semiconductor",
+       "fact": "a few freed by heat or light",
+       "text": "Silicon and germanium, with a small gap."
+      },
+      {
+       "cue": "When heated",
+       "fact": "metal worse, semiconductor better",
+       "text": "Heat frees new electrons in the semiconductor."
+      },
+      {
+       "cue": "Hole",
+       "fact": "place of a missing electron, acts positive",
+       "text": "It seems to move when a neighbour fills it."
+      }
+     ],
+     "text": "How free are the outer electrons?"
+    },
+    {
+     "title": "Doping",
+     "section": 2,
+     "asked": {
+      "physics-2015-natural_science": [
+       3
+      ],
+      "physics-2017-natural_science": [
+       56
+      ]
+     },
+     "facts": [
+      {
+       "cue": "n-type",
+       "fact": "Group V added, one extra electron",
+       "text": "P, As, Sb: **donors**. n for negative carriers."
+      },
+      {
+       "cue": "p-type",
+       "fact": "Group III added, one electron missing",
+       "text": "B, Al, Ga: **acceptors**. p for positive holes."
+      },
+      {
+       "cue": "Majority carriers",
+       "fact": "n: electrons; p: holes",
+       "text": "The other kind is the minority."
+      },
+      {
+       "cue": "Charge of a doped crystal",
+       "fact": "neutral",
+       "text": "! n-type is not negatively charged."
+      }
+     ],
+     "text": "A pinch of another element."
+    },
+    {
+     "title": "The diode",
+     "section": 3,
+     "asked": {
+      "physics-2014-natural_science": [
+       30
+      ],
+      "physics-2017-natural_science": [
+       58
+      ],
+      "physics-2018-natural_science": [
+       27
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Diode",
+       "fact": "conducts in one direction only",
+       "text": "It is one p-n junction."
+      },
+      {
+       "cue": "Anode and cathode",
+       "fact": "p-side; n-side",
+       "text": "The arrow points from p to n."
+      },
+      {
+       "cue": "Forward bias",
+       "fact": "p-side to positive, thin depletion layer",
+       "text": "Reverse bias: wide layer, almost no current."
+      },
+      {
+       "cue": "I-V graph",
+       "fact": "near zero, then very steep after 0.7 V",
+       "text": "That is the cut-in or knee voltage of silicon. For germanium 0.3 V."
+      },
+      {
+       "cue": "LED, photodiode, Zener",
+       "fact": "gives light; feels light; steadies voltage",
+       "text": "A solar cell is a large p-n junction."
+      }
+     ],
+     "text": "A one-way street."
+    },
+    {
+     "title": "Rectifiers",
+     "section": 4,
+     "asked": {
+      "physics-2017-natural_science": [
+       59
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Rectification",
+       "fact": "changes AC into DC",
+       "text": "It uses the one-way street."
+      },
+      {
+       "cue": "Half-wave",
+       "fact": "one diode, half of each cycle lost",
+       "text": "In the other half the load voltage is zero."
+      },
+      {
+       "cue": "Full-wave",
+       "fact": "2 diodes with centre tap, or 4 in a bridge",
+       "text": "Both halves are used."
+      },
+      {
+       "cue": "Which half conducts?",
+       "fact": "when positive reaches the p-side",
+       "text": "Mark the signs, follow the current. In the next half cycle everything swaps."
+      },
+      {
+       "cue": "Smooths the output",
+       "fact": "a capacitor across the load",
+       "text": "It fills the gaps."
+      }
+     ],
+     "text": "From AC to DC."
+    },
+    {
+     "title": "Transistors",
+     "section": 5,
+     "asked": {
+      "physics-2016-natural_science": [
+       39
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Emitter",
+       "fact": "heavily doped, sends out carriers",
+       "text": "E for emit."
+      },
+      {
+       "cue": "Base",
+       "fact": "very thin, lightly doped, controls",
+       "text": "A small base current controls a large one."
+      },
+      {
+       "cue": "Collector",
+       "fact": "largest, medium doping, collects",
+       "text": "The size helps it to lose heat."
+      },
+      {
+       "cue": "Currents",
+       "fact": "emitter = base + collector",
+       "text": "Gain β is collector ÷ base."
+      },
+      {
+       "cue": "Uses",
+       "fact": "amplifier and switch",
+       "text": "As an amplifier: emitter junction forward, collector junction reverse."
+      }
+     ],
+     "text": "Three layers and two junctions."
+    },
+    {
+     "title": "Logic gates",
+     "section": 6,
+     "asked": {
+      "physics-2016-natural_science": [
+       10,
+       40
+      ],
+      "physics-2018-natural_science": [
+       11
+      ]
+     },
+     "facts": [
+      {
+       "cue": "AND",
+       "fact": "1 only if both are 1",
+       "text": "Two switches in **series**."
+      },
+      {
+       "cue": "OR",
+       "fact": "1 if at least one is 1",
+       "text": "Two switches in **parallel**."
+      },
+      {
+       "cue": "NAND",
+       "fact": "0 only if both are 1",
+       "text": "AND turned round. Learn it by its single zero."
+      },
+      {
+       "cue": "NOR",
+       "fact": "1 only if both are 0",
+       "text": "OR turned round."
+      },
+      {
+       "cue": "XOR",
+       "fact": "1 if the inputs differ",
+       "text": "0, 1, 1, 0."
+      },
+      {
+       "cue": "Two gates joined",
+       "fact": "first output becomes an input of the second",
+       "text": "! Keep the order of the rows: 00, 01, 10, 11."
+      }
+     ],
+     "text": "Write a column for each gate. Never do it in your head."
+    }
+   ],
+   "card_count": 21,
+   "cards": [
+    {
+     "topic": "What conducts?",
+     "question": "You heat copper and silicon. What happens to how well each one conducts?",
+     "answer": "Copper gets worse, silicon gets better",
+     "text": "Heat frees new electrons in a semiconductor. In a metal it only makes the atoms shake more."
+    },
+    {
+     "topic": "What conducts?",
+     "question": "What is a hole?",
+     "answer": "The place of a missing electron",
+     "text": "It acts like a positive charge and seems to move when a neighbour fills it."
+    },
+    {
+     "topic": "What conducts?",
+     "question": "Which has the widest gap between its bands: conductor, semiconductor or insulator?",
+     "answer": "The insulator",
+     "text": "Its electrons cannot cross the gap. In a semiconductor the gap is small."
+    },
+    {
+     "topic": "Doping",
+     "question": "Silicon gets a little phosphorus. Which type is it, and what carries most of the current?",
+     "answer": "n-type; electrons",
+     "text": "Phosphorus is in Group V, so it brings one extra electron. It is a **donor**."
+    },
+    {
+     "topic": "Doping",
+     "question": "Silicon gets a little boron. Which type is it?",
+     "answer": "p-type",
+     "text": "Boron is in Group III, so one electron is missing. The holes carry the current."
+    },
+    {
+     "topic": "Doping",
+     "question": "What is the total charge of a piece of n-type silicon?",
+     "answer": "Zero",
+     "text": "Each added atom is neutral. The n only names the carriers."
+    },
+    {
+     "topic": "The diode",
+     "question": "The p-side of a diode is joined to the negative pole. Does current flow?",
+     "answer": "Almost none",
+     "text": "This is reverse bias. The depletion layer gets wide."
+    },
+    {
+     "topic": "The diode",
+     "question": "What voltage does a silicon diode need before it conducts well?",
+     "answer": "About 0.7 V",
+     "text": "Germanium needs about 0.3 V. Above this the current rises very steeply."
+    },
+    {
+     "topic": "The diode",
+     "question": "Which end of a diode is the anode?",
+     "answer": "The p-side",
+     "text": "The arrow in its symbol points from p to n."
+    },
+    {
+     "topic": "The diode",
+     "question": "Match the job: gives light, feels light, keeps the voltage steady.",
+     "answer": "LED, photodiode, Zener diode",
+     "text": "A solar cell is a large p-n junction that turns light into electricity."
+    },
+    {
+     "topic": "Rectifiers",
+     "question": "What does a rectifier do?",
+     "answer": "It changes AC into DC",
+     "text": "A diode lets the current pass in one direction only.",
+     "mixups": [
+      [
+       "Transformer",
+       "It changes the **size** of an AC voltage."
+      ]
+     ]
+    },
+    {
+     "topic": "Rectifiers",
+     "question": "How many diodes does each need: half-wave, centre tap, bridge?",
+     "answer": "1, 2 and 4",
+     "text": "The last two are full-wave, so they use both halves of the cycle."
+    },
+    {
+     "topic": "Rectifiers",
+     "question": "What makes the output of a rectifier smoother?",
+     "answer": "A capacitor across the load",
+     "text": "It gives back charge between the peaks."
+    },
+    {
+     "topic": "Transistors",
+     "question": "Which part of a transistor is very thin and lightly doped?",
+     "answer": "The base",
+     "text": "So most carriers pass through it to the collector.",
+     "mixups": [
+      [
+       "Emitter",
+       "It is heavily doped and sends the carriers out."
+      ],
+      [
+       "Collector",
+       "It is the largest and collects them."
+      ]
+     ]
+    },
+    {
+     "topic": "Transistors",
+     "question": "The base current is 0.02 mA and the collector current 2 mA. What are β and the emitter current?",
+     "answer": "β = 100, emitter 2.02 mA",
+     "text": "β is collector ÷ base, and emitter = base + collector."
+    },
+    {
+     "topic": "Transistors",
+     "question": "How are the two junctions of an amplifier biased?",
+     "answer": "Emitter junction forward, collector junction reverse",
+     "text": "A small base current then controls a large collector current."
+    },
+    {
+     "topic": "Logic gates",
+     "question": "A gate gives 0 only when both inputs are 1. Which gate is it?",
+     "answer": "NAND",
+     "text": "It is AND turned round.",
+     "mixups": [
+      [
+       "NOR",
+       "It gives 1 only when both inputs are 0."
+      ]
+     ]
+    },
+    {
+     "topic": "Logic gates",
+     "question": "Which gate is like two switches in parallel?",
+     "answer": "OR",
+     "text": "One closed switch is enough. AND is like two switches in series."
+    },
+    {
+     "topic": "Logic gates",
+     "question": "Give the output of XOR for 00, 01, 10, 11.",
+     "answer": "0, 1, 1, 0",
+     "text": "It is 1 when the inputs are different."
+    },
+    {
+     "topic": "Logic gates",
+     "question": "Both inputs of a NAND gate are joined together. What does it do?",
+     "answer": "It works as a NOT gate",
+     "text": "0 gives 1, and 1 gives 0."
+    },
+    {
+     "topic": "Logic gates",
+     "question": "The inputs 1 and 0 go into a NOR gate, and its output into a NOT gate. What comes out?",
+     "answer": "1",
+     "text": "NOR gives 0, and NOT turns it into 1. Work out one gate at a time."
+    }
+   ]
   }
  ]
 }

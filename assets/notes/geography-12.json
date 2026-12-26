@@ -1074,44 +1074,4668 @@
   {
    "unit": 2,
    "title": "Climate Change",
+   "intro": [
+    {
+     "exam": "16 questions came from this unit, 14 of them in the 2016 and 2017 papers. The favourites are natural causes against human causes, mitigation against adaptation, and what the Kyoto Protocol did. Ethiopia's own actions, such as tree planting and hydropower, also appear."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What climate change means",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Weather",
+         "The state of the air at one place over hours or days."
+        ],
+        [
+         "Climate",
+         "The usual pattern of weather over a long time, normally 30 years or more."
+        ],
+        [
+         "Climate change",
+         "A lasting change in the average climate, or in how much it varies, over decades or longer."
+        ],
+        [
+         "Global warming",
+         "The rise of the earth's average temperature. It is one part of climate change."
+        ]
+       ]
+      },
+      {
+       "careful": "One hot year or one failed rainy season is **not** climate change. The change must last for decades."
+      },
+      {
+       "text": "**The trend:** the earth is now a little over 1 °C warmer than in the late 1800s, and most of that rise came in the last 50 years. Ice and snow are shrinking, the sea is rising and heavy rain and heat waves are more common."
+      }
+     ]
+    },
+    {
+     "title": "Natural causes",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Cause",
+         "How it works"
+        ],
+        [
+         "**Continental drift**",
+         "moves land to new latitudes, changes winds and ocean currents"
+        ],
+        [
+         "**Volcanic eruptions**",
+         "dust and sulphur gases block sunlight, cooling for a year or two"
+        ],
+        [
+         "**Changes in the sun**",
+         "slightly more or less energy arrives"
+        ],
+        [
+         "**Changes in the earth's orbit**",
+         "tilt and path change over tens of thousands of years"
+        ]
+       ]
+      },
+      {
+       "text": "These causes are real, but they are too slow or too small to explain the fast warming of the last hundred years."
+      }
+     ]
+    },
+    {
+     "title": "Human causes",
+     "blocks": [
+      {
+       "text": "The **greenhouse effect** is natural and useful. Sunlight warms the ground, the ground gives off heat, and some gases in the air hold part of that heat. Without it the earth would be about 33 °C colder."
+      },
+      {
+       "text": "The problem is the **extra** greenhouse gas that people add."
+      },
+      {
+       "table": [
+        [
+         "Gas",
+         "Main human sources"
+        ],
+        [
+         "**Carbon dioxide**",
+         "coal, oil, gas, cement, clearing forest"
+        ],
+        [
+         "**Methane**",
+         "cattle, rice fields, waste dumps"
+        ],
+        [
+         "**Nitrous oxide**",
+         "fertilizers"
+        ],
+        [
+         "**CFCs**",
+         "old refrigerators and sprays"
+        ]
+       ]
+      },
+      {
+       "text": "**Deforestation** counts twice. Burning or rotting trees give off carbon dioxide, and there are fewer trees left to take it in."
+      },
+      {
+       "careful": "The largest **human** cause is the burning of fossil fuels by industry, power stations and transport. If a question says \"anthropogenic\", it means \"caused by people\"."
+      },
+      {
+       "careful": "The **ozone hole** is a different problem. It lets in harmful ultraviolet rays. It is not the main cause of global warming."
+      }
+     ]
+    },
+    {
+     "title": "Effects",
+     "blocks": [
+      {
+       "bullets": [
+        "**Water:** more droughts in some places and more floods in others. Sources that feed on ice shrink.",
+        "**Farming:** in the tropics, yields of maize and wheat fall. Pests move to new areas.",
+        "**Health:** malaria moves up to highlands that used to be too cool.",
+        "**Sea:** water expands as it warms and land ice melts, so the sea rises and threatens low coasts.",
+        "**Nature:** some species move or die out. Coral reefs die in warm water.",
+        "**People:** loss of income, migration and conflict over water and pasture."
+       ]
+      },
+      {
+       "text": "Africa produces only a small share of the world's greenhouse gas, but it is among the hardest hit, because many people depend on rain-fed farming and have little money to protect themselves."
+      }
+     ]
+    },
+    {
+     "title": "Mitigation and adaptation",
+     "blocks": [
+      {
+       "table": [
+        [
+         "",
+         "Mitigation",
+         "Adaptation"
+        ],
+        [
+         "Aim",
+         "reduce the **cause**",
+         "live with the **effect**"
+        ],
+        [
+         "How",
+         "less greenhouse gas",
+         "less harm to people"
+        ],
+        [
+         "Examples",
+         "solar, wind, hydropower, saving energy",
+         "irrigation, new planting dates, drought-resistant seed"
+        ]
+       ]
+      },
+      {
+       "text": "**Planting trees** belongs to both. Trees take in carbon dioxide (mitigation) and also hold soil and water (adaptation)."
+      },
+      {
+       "text": "**Kinds of adaptation:**"
+      },
+      {
+       "points": [
+        [
+         "Anticipatory",
+         "Done **before** the damage. Moving people off a flood plain before the rains."
+        ],
+        [
+         "Reactive",
+         "Done **after** the damage has begun. Rebuilding houses after a flood."
+        ],
+        [
+         "Private or public",
+         "Paid for by a family or company, or by the government."
+        ],
+        [
+         "Planned or autonomous",
+         "Decided by policy, or done naturally without a plan."
+        ]
+       ]
+      },
+      {
+       "example": "mitigation or adaptation?",
+       "blocks": [
+        {
+         "text": "A town near the Awash River builds flood walls. A cement factory in Mugher changes from coal to a cleaner fuel. A farmer in Hararghe changes to sorghum that needs less water. Sort them."
+        },
+        {
+         "steps": [
+          "Ask one question: does it cut greenhouse gas, or does it cut the harm?",
+          "The walls cut harm. The cleaner fuel cuts gas. The new sorghum cuts harm."
+         ]
+        }
+       ],
+       "answer": "Mitigation: the factory. Adaptation: the flood walls and the sorghum"
+      }
+     ]
+    },
+    {
+     "title": "World agreements",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Year",
+         "Event",
+         "Why it matters"
+        ],
+        [
+         "1979",
+         "First World Climate Conference",
+         "named climate change as a world problem"
+        ],
+        [
+         "1988",
+         "IPCC set up",
+         "scientists report on climate"
+        ],
+        [
+         "1992",
+         "UN Framework Convention, Rio",
+         "countries agree to act"
+        ],
+        [
+         "1997",
+         "**Kyoto Protocol**",
+         "binding targets for rich countries"
+        ],
+        [
+         "2015",
+         "**Paris Agreement**",
+         "every country makes a plan"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "**Kyoto** was adopted in 1997 and came into force in **2005**. Its strength was **compulsory** cuts for industrialized countries. Its weakness was that the USA never ratified it, and fast-growing countries had no targets.",
+        "**Paris** aims to keep warming well below 2 °C and to try for 1.5 °C. Each country writes its own plan and improves it over time."
+       ]
+      },
+      {
+       "careful": "1997 is the year Kyoto was **adopted**. 2005 is the year it **came into force**. A paper may use either year for the same agreement."
+      }
+     ]
+    },
+    {
+     "title": "Ethiopia's green economy",
+     "blocks": [
+      {
+       "text": "Ethiopia's plan is the **Climate Resilient Green Economy (CRGE)** strategy. It aims for growth without a large rise in greenhouse gas. It has four pillars:"
+      },
+      {
+       "steps": [
+        "Better crop and livestock farming, for more food with less gas.",
+        "Protecting and replanting forests.",
+        "More electricity from renewable sources: hydro, wind, solar and geothermal.",
+        "Modern, energy-saving technology in transport, industry and buildings."
+       ]
+      },
+      {
+       "text": "Hydropower helps because it replaces oil and wood. The **Green Legacy** programme, begun in 2019, plants billions of seedlings."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Climate change lasts decades. Weather does not.",
+        "Mitigation: cause. Adaptation: effect.",
+        "Anticipatory comes before. Reactive comes after.",
+        "Kyoto: adopted 1997, in force 2005, compulsory targets.",
+        "CRGE: farming, forests, clean power, modern technology."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "How can continental drift change climate?",
+         "It moves land to other latitudes and changes the paths of winds and ocean currents."
+        ],
+        [
+         "Name the main human source of extra carbon dioxide.",
+         "Burning coal, oil and gas."
+        ],
+        [
+         "Is building a wind farm at Adama mitigation or adaptation?",
+         "Mitigation, because it reduces greenhouse gas."
+        ],
+        [
+         "What happens to world temperature for a year or two after a very large eruption?",
+         "It falls slightly, because dust and sulphur gases block sunlight."
+        ],
+        [
+         "Why is Africa hit hard although it produces little greenhouse gas?",
+         "Many people depend on rain-fed farming, and there is little money for protection."
+        ],
+        [
+         "How does the Paris Agreement differ from Kyoto?",
+         "Paris asks every country for its own plan. Kyoto set binding targets only for industrialized countries."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 16,
-   "card_count": 23
+   "map": [
+    {
+     "title": "What it means",
+     "section": 1,
+     "asked": {
+      "geography-2016-social_science": [
+       63
+      ],
+      "geography-2017-social_science": [
+       91,
+       92
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Weather or climate?",
+       "fact": "days; the pattern of 30 years",
+       "text": "One hot year proves nothing."
+      },
+      {
+       "cue": "Climate change",
+       "fact": "a lasting change in average or variation",
+       "text": "Warming is only one part of it."
+      },
+      {
+       "cue": "The trend so far",
+       "fact": "a little over 1 °C since the late 1800s",
+       "text": "Most of the rise came in the last 50 years."
+      },
+      {
+       "cue": "Signs",
+       "fact": "less ice, higher sea, more heat waves",
+       "text": "The rise goes together with human activity."
+      }
+     ],
+     "text": "Decades, not one bad year."
+    },
+    {
+     "title": "Natural causes",
+     "section": 2,
+     "asked": {
+      "geography-2014-social_science": [
+       76
+      ],
+      "geography-2015-social_science": [
+       11
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Moving continents",
+       "fact": "new latitude, other winds and currents",
+       "text": "Works over millions of years."
+      },
+      {
+       "cue": "Large eruption",
+       "fact": "cools the earth for a year or two",
+       "text": "! Cools, not warms: dust and sulphur block the sun."
+      },
+      {
+       "cue": "Sun and orbit",
+       "fact": "a little more or less energy",
+       "text": "The orbit changes over tens of thousands of years."
+      }
+     ],
+     "text": "Real, but too slow or too small for today's change."
+    },
+    {
+     "title": "Human causes",
+     "section": 3,
+     "asked": {
+      "geography-2017-social_science": [
+       93
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Greenhouse effect",
+       "fact": "natural and useful",
+       "text": "Without it the earth would be about 33 °C colder. The **extra** gas is the problem."
+      },
+      {
+       "cue": "Carbon dioxide",
+       "fact": "coal, oil, gas, cement",
+       "text": "The largest human source, above all from industry, power and transport."
+      },
+      {
+       "cue": "Methane; nitrous oxide",
+       "fact": "cattle, rice, waste; fertilizer",
+       "text": "Less gas, but each part is stronger."
+      },
+      {
+       "cue": "Why clearing forest counts twice",
+       "fact": "gives off gas and takes in less",
+       "text": "Burned trees and missing trees."
+      },
+      {
+       "cue": "Ozone hole",
+       "fact": "another problem: ultraviolet rays",
+       "text": "! Not the main cause of warming."
+      }
+     ],
+     "text": "Anthropogenic means caused by people."
+    },
+    {
+     "title": "Effects",
+     "section": 4,
+     "asked": {
+      "geography-2016-social_science": [
+       64
+      ],
+      "geography-2017-social_science": [
+       78
+      ]
+     },
+     "facts": [
+      {
+       "cue": "In the tropics",
+       "fact": "longer dry times, smaller harvests",
+       "text": "Maize and wheat suffer most."
+      },
+      {
+       "cue": "Sea level",
+       "fact": "rises: warm water expands, land ice melts",
+       "text": "Low coasts are in danger."
+      },
+      {
+       "cue": "Health",
+       "fact": "malaria moves up to the highlands",
+       "text": "Places that used to be too cool."
+      },
+      {
+       "cue": "Why Africa is hit hard",
+       "fact": "rain-fed farms, little money",
+       "text": "Although it gives off little gas."
+      }
+     ],
+     "text": "It touches water, food, health and peace at once."
+    },
+    {
+     "title": "Cause or effect?",
+     "section": 5,
+     "asked": {
+      "geography-2017-social_science": [
+       36,
+       103
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Mitigation",
+       "fact": "fights the cause: less gas",
+       "text": "Solar, wind, saving energy."
+      },
+      {
+       "cue": "Adaptation",
+       "fact": "lives with the effect: less harm",
+       "text": "Irrigation, new planting dates, strong seed."
+      },
+      {
+       "cue": "Trees",
+       "fact": "belong to both",
+       "text": "They take in gas, and they hold soil and water."
+      },
+      {
+       "cue": "Anticipatory or reactive?",
+       "fact": "before the damage; after it",
+       "text": "Moving house before the flood, or rebuilding after it."
+      },
+      {
+       "cue": "Planned or autonomous?",
+       "fact": "by policy; without a plan",
+       "text": "Public: the government pays. Private: a family or firm."
+      }
+     ],
+     "text": "One question sorts every example: less gas, or less harm?"
+    },
+    {
+     "title": "World agreements",
+     "section": 6,
+     "asked": {
+      "geography-2016-social_science": [
+       66,
+       67
+      ],
+      "geography-2017-social_science": [
+       37,
+       38
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Rio, 1992",
+       "fact": "UN Framework Convention",
+       "text": "IPCC, the scientists, began in 1988."
+      },
+      {
+       "cue": "Kyoto",
+       "fact": "binding cuts for industrialized countries",
+       "text": "! Adopted in 1997, in force from 2005. Papers use both years."
+      },
+      {
+       "cue": "Kyoto's weakness",
+       "fact": "USA never ratified it",
+       "text": "Fast-growing countries had no targets."
+      },
+      {
+       "cue": "Paris, 2015",
+       "fact": "every country writes its own plan",
+       "text": "Well below 2 °C, if possible 1.5 °C."
+      },
+      {
+       "cue": "What all of them want",
+       "fact": "less greenhouse gas",
+       "text": "Clean energy is the way accepted by most."
+      }
+     ],
+     "text": "Kyoto forces some, Paris asks all."
+    },
+    {
+     "title": "Ethiopia's answer",
+     "section": 7,
+     "asked": {
+      "geography-2016-social_science": [
+       65
+      ],
+      "geography-2017-social_science": [
+       39
+      ]
+     },
+     "facts": [
+      {
+       "cue": "CRGE",
+       "fact": "Climate Resilient Green Economy",
+       "text": "The name of the strategy."
+      },
+      {
+       "cue": "Its four pillars",
+       "fact": "farming, forests, clean power, new technology",
+       "text": "Four, easy to count."
+      },
+      {
+       "cue": "Why dams help",
+       "fact": "replace oil and wood",
+       "text": "Water power gives almost no gas."
+      },
+      {
+       "cue": "Green Legacy",
+       "fact": "billions of seedlings, since 2019",
+       "text": "Planting is the most widespread action."
+      }
+     ],
+     "text": "Growth without much more gas."
+    }
+   ],
+   "card_count": 23,
+   "cards": [
+    {
+     "topic": "What it means",
+     "question": "One summer was very hot. Does this prove climate change?",
+     "answer": "No",
+     "text": "Climate is the pattern of 30 years or more."
+    },
+    {
+     "topic": "What it means",
+     "question": "How much warmer is the earth than in the late 1800s?",
+     "answer": "A little over 1 °C",
+     "text": "Most of the rise came in the last 50 years."
+    },
+    {
+     "topic": "What it means",
+     "question": "Name three signs of climate change.",
+     "answer": "Less ice, higher sea, more heat waves",
+     "text": "Warming is only one part of it. Rain changes too."
+    },
+    {
+     "topic": "Natural causes",
+     "question": "Does a very large volcanic eruption warm or cool the earth?",
+     "answer": "It cools it for a year or two",
+     "text": "Dust and sulphur block the sun."
+    },
+    {
+     "topic": "Natural causes",
+     "question": "Which natural causes of climate change are slow?",
+     "answer": "Moving continents and changes of the earth's orbit",
+     "text": "They are too slow to explain the change of today."
+    },
+    {
+     "topic": "Human causes",
+     "question": "Is the greenhouse effect bad in itself?",
+     "answer": "No, without it the earth would be about 33 °C colder",
+     "text": "The **extra** gas from people is the problem."
+    },
+    {
+     "topic": "Human causes",
+     "question": "Which gas from people warms the earth most, and where does it come from?",
+     "answer": "Carbon dioxide, from coal, oil and gas",
+     "text": "Methane comes from cattle, rice and waste. Nitrous oxide comes from fertilizer."
+    },
+    {
+     "topic": "Human causes",
+     "question": "Why does clearing a forest count twice?",
+     "answer": "Burning gives off gas, and fewer trees take it in",
+     "text": "Both leave more carbon dioxide in the air."
+    },
+    {
+     "topic": "Human causes",
+     "question": "Is the ozone hole the main cause of warming?",
+     "answer": "No",
+     "text": "It is another problem: more ultraviolet rays come in."
+    },
+    {
+     "topic": "Effects",
+     "question": "Why does the sea level rise?",
+     "answer": "Warm water expands, and ice on land melts",
+     "text": "Low coasts are in danger."
+    },
+    {
+     "topic": "Effects",
+     "question": "Why does malaria move up to the highlands?",
+     "answer": "They become warm enough for the mosquito",
+     "text": "Places that used to be too cool are now in danger."
+    },
+    {
+     "topic": "Effects",
+     "question": "Africa gives off little gas. Why is it hit so hard?",
+     "answer": "Rain-fed farms and little money to protect itself",
+     "text": "Maize and wheat harvests become smaller."
+    },
+    {
+     "topic": "Cause or effect?",
+     "question": "Solar power, a drought-proof seed, a flood wall. Which one is mitigation?",
+     "answer": "Solar power",
+     "text": "It means less gas. The other two only make the harm smaller: adaptation."
+    },
+    {
+     "topic": "Cause or effect?",
+     "question": "Why do trees belong to both mitigation and adaptation?",
+     "answer": "They take in gas, and they hold soil and water",
+     "text": "One fights the cause, the other lives with the effect."
+    },
+    {
+     "topic": "Cause or effect?",
+     "question": "People move away from a river before the flood comes. Which kind of adaptation is it?",
+     "answer": "Anticipatory",
+     "text": "After the damage it would be reactive."
+    },
+    {
+     "topic": "Cause or effect?",
+     "question": "A family stores water by itself. Is this public or private adaptation?",
+     "answer": "Private",
+     "text": "Public means that the government pays."
+    },
+    {
+     "topic": "World agreements",
+     "question": "What is the main difference between Kyoto and Paris?",
+     "answer": "Kyoto binds the industrial countries, Paris asks all",
+     "text": "In Paris every country writes its own plan."
+    },
+    {
+     "topic": "World agreements",
+     "question": "Which limits of warming does the Paris agreement name?",
+     "answer": "Well below 2 °C, if possible 1.5 °C",
+     "text": "It is from 2015."
+    },
+    {
+     "topic": "World agreements",
+     "question": "When was the Kyoto Protocol adopted, and when did it come into force?",
+     "answer": "1997; 2005",
+     "text": "Papers use both years, so read the word."
+    },
+    {
+     "topic": "World agreements",
+     "question": "Which large country never ratified Kyoto?",
+     "answer": "The USA",
+     "text": "Fast-growing countries had no targets either. These were its weak points."
+    },
+    {
+     "topic": "Ethiopia's answer",
+     "question": "What does CRGE stand for?",
+     "answer": "Climate Resilient Green Economy",
+     "text": "It is Ethiopia's strategy: growth without much more gas."
+    },
+    {
+     "topic": "Ethiopia's answer",
+     "question": "Name the four pillars of the CRGE.",
+     "answer": "Farming, forests, clean power, new technology",
+     "text": "Four, easy to count."
+    },
+    {
+     "topic": "Ethiopia's answer",
+     "question": "How do dams help against warming?",
+     "answer": "Water power replaces oil and wood",
+     "text": "It gives almost no greenhouse gas."
+    }
+   ]
   },
   {
    "unit": 3,
    "title": "Management of Conflict Over Resources",
+   "intro": [
+    {
+     "exam": "15 questions came from this unit, and 14 of them were in the 2016 and 2017 papers. They ask about sustainable development and its social side, kinds of scarcity, and how indigenous methods make peace. Read the words carefully, because the answers are often one idea said in a new way."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Sustainable development",
+     "blocks": [
+      {
+       "text": "**Sustainable development** meets the needs of people today without spoiling the chance of future people to meet theirs. The idea became famous in **1987** through the report **Our Common Future**, by the Brundtland Commission."
+      },
+      {
+       "text": "At its heart is **harmony between development and the environment**. It has three dimensions, and all three must hold together:"
+      },
+      {
+       "table": [
+        [
+         "Dimension",
+         "Asks for"
+        ],
+        [
+         "**Economic**",
+         "steady production, debt under control"
+        ],
+        [
+         "**Environmental**",
+         "resources not overused, life protected"
+        ],
+        [
+         "**Social**",
+         "fairness: health, education, gender equity"
+        ]
+       ]
+      },
+      {
+       "text": "**Main meetings:** Stockholm 1972, Rio de Janeiro 1992 (the Earth Summit, which wrote **Agenda 21**), Johannesburg 2002. In 2015 the UN agreed on **17 Sustainable Development Goals (SDGs)** to be reached by 2030."
+      },
+      {
+       "text": "**Criticism:** the idea is so **broad** that people can use it to mean almost anything. It is easy to agree with and hard to measure."
+      },
+      {
+       "careful": "If a question asks for the **social** dimension, choose the answer about fair access to services such as schools and clinics. Answers about keeping forests are environmental. Answers about output and debt are economic."
+      }
+     ]
+    },
+    {
+     "title": "Kinds of resources",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Renewable",
+         "Replaced by nature in a short time if used with care: water, soil, forest, wildlife, wind, sunlight."
+        ],
+        [
+         "Non-renewable",
+         "Formed over millions of years, so once used it is gone: coal, oil, natural gas, gold, copper."
+        ],
+        [
+         "Transboundary",
+         "Shared by more than one country: the Nile, Lake Turkana, moving wildlife."
+        ]
+       ]
+      },
+      {
+       "careful": "A renewable resource can still run out. A forest cut faster than it grows disappears. Soil forms so slowly that badly eroded land may be lost for hundreds of years."
+      }
+     ]
+    },
+    {
+     "title": "Why people fight over resources",
+     "blocks": [
+      {
+       "text": "**Three kinds of scarcity:**"
+      },
+      {
+       "table": [
+        [
+         "Kind",
+         "Cause",
+         "Example"
+        ],
+        [
+         "**Demand-induced**",
+         "more people or higher use",
+         "a growing town needs more water"
+        ],
+        [
+         "**Supply-induced**",
+         "the resource shrinks",
+         "soil erosion, a dried lake"
+        ],
+        [
+         "**Structural**",
+         "unequal access",
+         "one group controls the mine"
+        ]
+       ]
+      },
+      {
+       "example": "name the scarcity",
+       "blocks": [
+        {
+         "text": "A district has plenty of grazing land. A few powerful families fence most of it, and other herders lose their pasture. Which kind of scarcity is this?"
+        },
+        {
+         "steps": [
+          "The number of animals has not grown, so it is not demand-induced.",
+          "The grass has not shrunk, so it is not supply-induced.",
+          "The sharing is unfair."
+         ]
+        }
+       ],
+       "answer": "Structural scarcity"
+      },
+      {
+       "text": "**Other drivers of conflict:**"
+      },
+      {
+       "bullets": [
+        "**Poor governance:** corruption, unclear land rights, people left out of decisions.",
+        "**Politics between countries.** The Nile is the best example. The water matters, but the quarrel among Egypt, Sudan and Ethiopia is mainly about old treaties and power. The 1929 and 1959 agreements left Ethiopia out, although about 85% of the Nile water that reaches Egypt starts in the Ethiopian Highlands.",
+        "**High-value minerals** such as diamonds, gold and oil. These can pay for armed groups."
+       ]
+      },
+      {
+       "text": "**Why peaceful management matters:** peace lets a country use its minerals for schools, roads and jobs. War destroys the same wealth."
+      }
+     ]
+    },
+    {
+     "title": "Resource policies",
+     "blocks": [
+      {
+       "text": "Good policies set who may use a resource, how much they may take and who decides. They can fail in several ways: they may ignore local customs, favour one group, or exist on paper without being applied."
+      },
+      {
+       "text": "In Ethiopia, land belongs to the state and the people. Farmers and herders have the right to **use** it, not to sell it. Land certificates give farm families more security, so they are more willing to build terraces and plant trees."
+      }
+     ]
+    },
+    {
+     "title": "Governing natural resources well",
+     "blocks": [
+      {
+       "text": "**Good governance** means:"
+      },
+      {
+       "bullets": [
+        "**Participation:** those who live with the resource help to decide.",
+        "**Transparency:** decisions and money can be seen.",
+        "**Accountability:** leaders answer for what they do.",
+        "**Fairness:** no group is shut out.",
+        "**Rule of law:** the same rules for everyone."
+       ]
+      },
+      {
+       "text": "**Collaborative management** shares the work and the benefits between government and community. In participatory forest management, as in parts of Bale and Kaffa, villagers protect the forest and may collect honey, coffee and dead wood from it."
+      },
+      {
+       "careful": "A student's role in good governance is to **take part** with others. \"Leave it to the government\" is a wrong answer in this unit."
+      }
+     ]
+    },
+    {
+     "title": "Indigenous ways of making peace",
+     "blocks": [
+      {
+       "text": "Many communities solve quarrels through elders and custom, not through the courts."
+      },
+      {
+       "table": [
+        [
+         "Name",
+         "People"
+        ],
+        [
+         "**Shimagle** (elders)",
+         "Amhara and others"
+        ],
+        [
+         "**Gadaa**, led by the Abba Gadaa",
+         "Oromo"
+        ],
+        [
+         "**Mada'a**",
+         "Afar"
+        ],
+        [
+         "**Xeer** (also written T'eer)",
+         "Somali"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Ogaz",
+         "A traditional leader among the Somali who helps to settle disputes."
+        ]
+       ]
+      },
+      {
+       "text": "**How it usually works:** respected elders hear both sides in public, the wrongdoer admits the fault, **compensation** is paid, and a ceremony of **reconciliation** ends the matter."
+      },
+      {
+       "table": [
+        [
+         "Strengths",
+         "Limits"
+        ],
+        [
+         "cheap, near and quick",
+         "rules are not written"
+        ],
+        [
+         "restores friendship",
+         "women may be left out"
+        ],
+        [
+         "stops revenge",
+         "young people may not obey"
+        ],
+        [
+         "trusted by the people",
+         "may clash with state law"
+        ]
+       ]
+      },
+      {
+       "text": "**The main difference:** a court asks who is guilty and what the punishment is. Elders ask how the two families can live together again. That is why these methods reduce **revenge**."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Sustainable development: 1987, Our Common Future.",
+        "Three dimensions: economic, environmental, social.",
+        "Structural scarcity means unequal access.",
+        "Agenda 21 came from Rio 1992. The SDGs came in 2015.",
+        "Indigenous methods end in compensation and reconciliation."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Is natural gas renewable or non-renewable?",
+         "Non-renewable."
+        ],
+        [
+         "Wells dry up after years of drought. Which kind of scarcity?",
+         "Supply-induced."
+        ],
+        [
+         "Why is the Nile dispute called political?",
+         "The quarrel is mostly about old treaties and power over sharing, not only about the amount of water."
+        ],
+        [
+         "What is the common criticism of sustainable development as an idea?",
+         "It is too broad, so it is hard to apply and measure."
+        ],
+        [
+         "Which two things in indigenous peacemaking stop revenge?",
+         "Compensation to the victim's side, and public reconciliation."
+        ],
+        [
+         "A new clinic opens so that poor families get care. Which dimension?",
+         "Social."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 15,
-   "card_count": 20
+   "map": [
+    {
+     "title": "Sustainable development",
+     "section": 1,
+     "asked": {
+      "geography-2016-social_science": [
+       68
+      ],
+      "geography-2017-social_science": [
+       40,
+       41,
+       42,
+       64
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Meaning",
+       "fact": "enough for today and also for our children",
+       "text": "So progress and nature must fit together."
+      },
+      {
+       "cue": "Source",
+       "fact": "Our Common Future, 1987",
+       "text": "The Brundtland Commission."
+      },
+      {
+       "cue": "Economic side",
+       "fact": "steady production, debt under control",
+       "text": "Environmental side: nothing overused."
+      },
+      {
+       "cue": "Social side",
+       "fact": "fairness: health, schools, gender equity",
+       "text": "! A clinic for the poor is social. A forest is environmental."
+      },
+      {
+       "cue": "Its weak point",
+       "fact": "can mean almost anything",
+       "text": "Easy to agree with, hard to measure."
+      },
+      {
+       "cue": "Rio 1992; UN 2015",
+       "fact": "Agenda 21; 17 goals up to 2030",
+       "text": "Ethiopia ties its own goals to the climate agreement of 2015."
+      }
+     ],
+     "text": "Five questions, all about one idea said in new words."
+    },
+    {
+     "title": "Kinds of resources",
+     "section": 2,
+     "asked": {
+      "geography-2016-social_science": [
+       69
+      ],
+      "geography-2017-social_science": [
+       65
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Renewable",
+       "fact": "water, soil, forest, wind, sun",
+       "text": "! It can still run out if we take it too fast."
+      },
+      {
+       "cue": "Non-renewable",
+       "fact": "gas, oil, gold, copper",
+       "text": "Millions of years to form. Everything we dig up belongs here."
+      },
+      {
+       "cue": "Transboundary",
+       "fact": "shared by several countries",
+       "text": "Lake Turkana, moving wildlife."
+      }
+     ],
+     "text": "Does nature replace it within a lifetime?"
+    },
+    {
+     "title": "Why people fight",
+     "section": 3,
+     "asked": {
+      "geography-2014-social_science": [
+       70
+      ],
+      "geography-2016-social_science": [
+       70
+      ],
+      "geography-2017-social_science": [
+       66
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Demand-induced scarcity",
+       "fact": "more people or higher use",
+       "text": "A growing town."
+      },
+      {
+       "cue": "Supply-induced scarcity",
+       "fact": "the resource itself shrinks",
+       "text": "Eroded soil, a dry lake."
+      },
+      {
+       "cue": "Structural scarcity",
+       "fact": "enough, but unfairly shared",
+       "text": "! If a group shuts others out, it is this one."
+      },
+      {
+       "cue": "The Nile quarrel",
+       "fact": "old treaties and power",
+       "text": "More than the amount of water. The agreements of 1929 and 1959 left Ethiopia out."
+      },
+      {
+       "cue": "Diamonds, gold, oil",
+       "fact": "can pay for armed groups",
+       "text": "In peace the same wealth pays for schools and jobs."
+      }
+     ],
+     "text": "More users, less resource, or unfair sharing."
+    },
+    {
+     "title": "Policies",
+     "section": 4,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Why policies fail",
+       "fact": "ignore custom, favour one group, only on paper",
+       "text": "Three weak points."
+      },
+      {
+       "cue": "Land in Ethiopia",
+       "fact": "owned by state and people",
+       "text": "Farmers have the right to use it, not to sell it."
+      },
+      {
+       "cue": "Land certificate",
+       "fact": "security, so more care for the soil",
+       "text": "Families build terraces and plant trees."
+      }
+     ],
+     "text": "Who may use it, how much, who decides?"
+    },
+    {
+     "title": "Good governance",
+     "section": 5,
+     "asked": {
+      "geography-2016-social_science": [
+       71
+      ],
+      "geography-2017-social_science": [
+       67
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Five marks",
+       "fact": "participation, openness, answering, fairness, law",
+       "text": "Transparency means that decisions can be seen. Accountability means that leaders answer for them."
+      },
+      {
+       "cue": "Collaborative management",
+       "fact": "government and community share",
+       "text": "The forests of Bale and Kaffa: guard it, and collect honey and coffee."
+      },
+      {
+       "cue": "What a student can do",
+       "fact": "take part with others",
+       "text": "! \"Leave it to the government\" is wrong."
+      },
+      {
+       "cue": "Local rules of the elders",
+       "fact": "support them",
+       "text": "People keep rules that they trust."
+      }
+     ],
+     "text": "Correct answers here say: together."
+    },
+    {
+     "title": "Peace by custom",
+     "section": 6,
+     "asked": {
+      "geography-2016-social_science": [
+       72
+      ],
+      "geography-2017-social_science": [
+       68,
+       101
+      ]
+     },
+     "facts": [
+      {
+       "cue": "How it ends",
+       "fact": "payment to the victim, then peace",
+       "text": "Compensation and reconciliation take away the reason for revenge."
+      },
+      {
+       "cue": "Gadaa; Shimagle",
+       "fact": "Oromo; Amhara and others",
+       "text": "Mada'a: Afar. Xeer: Somali."
+      },
+      {
+       "cue": "Its strengths",
+       "fact": "near, quick, cheap, trusted",
+       "text": "No lawyer needed."
+      },
+      {
+       "cue": "Its limits",
+       "fact": "unwritten, few women, may clash with state law",
+       "text": "! Read whether a strength or a limit is asked."
+      }
+     ],
+     "text": "The court asks who is guilty. Elders ask how to live together again."
+    }
+   ],
+   "card_count": 20,
+   "cards": [
+    {
+     "topic": "Sustainable development",
+     "question": "What does sustainable development mean in one sentence?",
+     "answer": "Enough for today, and also for our children",
+     "text": "Progress and nature must fit together."
+    },
+    {
+     "topic": "Sustainable development",
+     "question": "Which report made the idea known, and when?",
+     "answer": "Our Common Future, 1987",
+     "text": "It is also called the Brundtland report."
+    },
+    {
+     "topic": "Sustainable development",
+     "question": "A clinic for the poor, a forest, a low debt: match with the three sides.",
+     "answer": "Social, environmental, economic",
+     "text": "Social is about fairness: health, schools and gender equity."
+    },
+    {
+     "topic": "Sustainable development",
+     "question": "What is a weak point of the idea?",
+     "answer": "It can mean almost anything",
+     "text": "It is easy to agree with but hard to measure."
+    },
+    {
+     "topic": "Sustainable development",
+     "question": "How many SDGs are there, and until when do they run?",
+     "answer": "17, until 2030",
+     "text": "They are from 2015. Agenda 21 came from Rio in 1992."
+    },
+    {
+     "topic": "Kinds of resources",
+     "question": "Can a renewable resource run out?",
+     "answer": "Yes, if we take it too fast",
+     "text": "A forest cut faster than it grows disappears."
+    },
+    {
+     "topic": "Kinds of resources",
+     "question": "Is copper renewable?",
+     "answer": "No",
+     "text": "Everything we dig up belongs to the non-renewable kind."
+    },
+    {
+     "topic": "Kinds of resources",
+     "question": "Why is Lake Turkana a transboundary resource?",
+     "answer": "Ethiopia and Kenya share it",
+     "text": "Moving wildlife can be transboundary too."
+    },
+    {
+     "topic": "Why people fight",
+     "question": "A town grows and needs more water from the same river. Which scarcity is it?",
+     "answer": "Demand-induced",
+     "text": "More people or higher use.",
+     "mixups": [
+      [
+       "Supply-induced",
+       "The resource itself shrinks, as in a dry lake."
+      ],
+      [
+       "Structural",
+       "There is enough, but it is shared unfairly."
+      ]
+     ]
+    },
+    {
+     "topic": "Why people fight",
+     "question": "One group keeps the others away from the best land. Which scarcity is it?",
+     "answer": "Structural",
+     "text": "Enough is there, but the sharing is unfair."
+    },
+    {
+     "topic": "Why people fight",
+     "question": "What is the Nile quarrel mostly about?",
+     "answer": "Old treaties and power",
+     "text": "The agreements of 1929 and 1959 left Ethiopia out."
+    },
+    {
+     "topic": "Why people fight",
+     "question": "How can diamonds and gold make a war longer?",
+     "answer": "They pay for armed groups",
+     "text": "In peace the same wealth can pay for schools."
+    },
+    {
+     "topic": "Policies",
+     "question": "Can an Ethiopian farmer sell the land?",
+     "answer": "No, the state and the people own it",
+     "text": "Farmers have the right to use it."
+    },
+    {
+     "topic": "Policies",
+     "question": "What does a land certificate change?",
+     "answer": "Farmers feel secure and care more for the soil",
+     "text": "They build terraces and plant trees."
+    },
+    {
+     "topic": "Good governance",
+     "question": "What is the difference between transparency and accountability?",
+     "answer": "Decisions can be seen; leaders answer for them",
+     "text": "Participation, fairness and law are the other marks."
+    },
+    {
+     "topic": "Good governance",
+     "question": "What is collaborative management of a forest?",
+     "answer": "Government and community share the work",
+     "text": "In Bale and Kaffa people guard the forest and collect honey and coffee."
+    },
+    {
+     "topic": "Good governance",
+     "question": "\"Leave natural resources to the government.\" Is this a good answer?",
+     "answer": "No",
+     "text": "Good answers say **together**: students and elders take part too."
+    },
+    {
+     "topic": "Peace by custom",
+     "question": "How does a peace process of the elders usually end?",
+     "answer": "Payment to the victim, then reconciliation",
+     "text": "It takes away the reason for revenge."
+    },
+    {
+     "topic": "Peace by custom",
+     "question": "Match the custom with its people: Gadaa, Mada'a, Xeer.",
+     "answer": "Oromo, Afar, Somali",
+     "text": "Shimagle are the elders of the Amhara and others."
+    },
+    {
+     "topic": "Peace by custom",
+     "question": "Name a strength and a limit of customary courts.",
+     "answer": "Near, quick and cheap; unwritten, with few women",
+     "text": "Read whether a strength or a limit is asked."
+    }
+   ]
   },
   {
    "unit": 4,
    "title": "Population Policies, Programs and the Environment",
+   "intro": [
+    {
+     "exam": "16 questions came from this unit, 13 of them in the 2016 and 2017 papers. Most ask you to match a thinker or a theory to an idea. Know Malthus, Neo-Malthusians and the radical view, know what an anti-natalist policy tries to do, and know the three health models."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Malthus",
+     "blocks": [
+      {
+       "text": "**Thomas Malthus** wrote his essay on population in 1798."
+      },
+      {
+       "bullets": [
+        "Population grows **geometrically**: 1, 2, 4, 8, 16.",
+        "Food grows **arithmetically**: 1, 2, 3, 4, 5.",
+        "So population will pass food supply, and hunger and poverty follow."
+       ]
+      },
+      {
+       "text": "He said two kinds of check hold population down:"
+      },
+      {
+       "table": [
+        [
+         "Check",
+         "How it works",
+         "Examples"
+        ],
+        [
+         "**Preventive**",
+         "fewer births",
+         "late marriage, moral restraint"
+        ],
+        [
+         "**Positive**",
+         "more deaths",
+         "famine, disease, war"
+        ]
+       ]
+      },
+      {
+       "careful": "\"Positive\" does not mean good. A positive check **raises deaths**. This is the trap in most questions on Malthus."
+      },
+      {
+       "example": "showing the gap",
+       "blocks": [
+        {
+         "text": "Suppose population and food both start at 1 unit. Population doubles in each period and food rises by 1 unit in each period. Compare them after 5 periods."
+        },
+        {
+         "steps": [
+          "Population: 1, 2, 4, 8, 16, 32.",
+          "Food: 1, 2, 3, 4, 5, 6."
+         ]
+        }
+       ],
+       "answer": "Population is 32 and food is 6, so there is far less food for each person"
+      }
+     ]
+    },
+    {
+     "title": "Neo-Malthusians",
+     "blocks": [
+      {
+       "text": "**Neo-Malthusians** agree that fast population growth causes poverty and damages the environment. The difference is in the cure. Malthus did not accept contraception. Neo-Malthusians **support birth control and family planning**. They see repeated drought and famine as a positive check at work today."
+      },
+      {
+       "text": "**Criticism of both:**"
+      },
+      {
+       "bullets": [
+        "Food production has grown **faster** than population since Malthus wrote, because of better seed, fertilizer and machines.",
+        "Hunger comes mainly from unfair **distribution** and poverty, not from too little food in the world.",
+        "They blame the poor and overlook history, trade and bad government."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Radical views",
+     "blocks": [
+      {
+       "text": "**Ester Boserup** (1965) turned Malthus around. When there are more people, they are forced to invent better farming, such as shorter fallow, manure, irrigation and terraces. For her, population growth **leads to** more food. Her idea is often put as \"necessity is the mother of invention\"."
+      },
+      {
+       "text": "**Karl Marx** said that poverty comes from the way **capitalism** shares wealth, not from the number of people."
+      },
+      {
+       "text": "The radical view in one line: population growth is **not** the cause of underdevelopment. It may be neutral, or even helpful."
+      },
+      {
+       "table": [
+        [
+         "",
+         "More people means"
+        ],
+        [
+         "**Malthus**",
+         "hunger and misery"
+        ],
+        [
+         "**Neo-Malthusian**",
+         "poverty, unless births are controlled"
+        ],
+        [
+         "**Boserup**",
+         "new ideas and more food"
+        ],
+        [
+         "**Marx**",
+         "the system is the problem, not the number"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Population policies",
+     "blocks": [
+      {
+       "table": [
+        [
+         "",
+         "Pro-natalist",
+         "Anti-natalist"
+        ],
+        [
+         "Wants",
+         "**more** births",
+         "**fewer** births"
+        ],
+        [
+         "Why",
+         "ageing, few workers",
+         "fast growth, pressure on services"
+        ],
+        [
+         "Tools",
+         "child payments, long parental leave",
+         "family planning, girls' education, later marriage"
+        ],
+        [
+         "Examples",
+         "France, Sweden, Japan",
+         "China in the past, India, Kenya, Ethiopia"
+        ]
+       ]
+      },
+      {
+       "text": "**Ethiopia's National Population Policy** dates from **1993**. It aims to bring population growth into line with the economy, lower fertility, widen family planning and raise the social and economic **status of women**."
+      },
+      {
+       "text": "**What other countries did:**"
+      },
+      {
+       "bullets": [
+        "**China:** the one-child policy, from about 1980 to 2015, with fines. Births fell sharply, but the country now has many old people and more men than women.",
+        "**India:** early family planning. It now stresses education and work for women.",
+        "**Kenya:** began a national **family planning** programme in the late 1960s, before any other country south of the Sahara. The choice is left to the family."
+       ]
+      },
+      {
+       "text": "Many countries with anti-natalist policies have succeeded in **lowering fertility and growth**."
+      },
+      {
+       "careful": "The most effective and most acceptable way to lower births is not force. It is **education and jobs for girls and women**, with family planning they can choose."
+      }
+     ]
+    },
+    {
+     "title": "World meetings on population",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Year",
+         "Place",
+         "Main idea"
+        ],
+        [
+         "1974",
+         "Bucharest",
+         "first World Population Plan of Action"
+        ],
+        [
+         "1984",
+         "Mexico City",
+         "family planning widely accepted"
+        ],
+        [
+         "**1994**",
+         "**Cairo**",
+         "rights, women, health and development"
+        ]
+       ]
+      },
+      {
+       "text": "**Cairo** moved the talk from numbers to people. It also pointed out that **high consumption in rich countries** harms the environment, not only growth in poor ones."
+      }
+     ]
+    },
+    {
+     "title": "Population and development",
+     "blocks": [
+      {
+       "text": "**Fast growth in a poor country can lead to:** food shortage, crowded schools and clinics, unemployment, growing slums, and loss of forest and soil."
+      },
+      {
+       "table": [
+        [
+         "Economic indicators",
+         "Social indicators"
+        ],
+        [
+         "GDP or income per person",
+         "literacy rate"
+        ],
+        [
+         "capital spending",
+         "life expectancy"
+        ],
+        [
+         "share of industry",
+         "infant mortality"
+        ],
+        [
+         "energy use",
+         "access to clean water"
+        ]
+       ]
+      },
+      {
+       "text": "A socially developed country has high literacy, long lives, few infant deaths and a **small share of people below the poverty line**."
+      }
+     ]
+    },
+    {
+     "title": "Environmental health",
+     "blocks": [
+      {
+       "text": "**Environmental health** is the part of human health that depends on our surroundings: air, water, food, housing and work."
+      },
+      {
+       "table": [
+        [
+         "Model",
+         "When it acts",
+         "Example"
+        ],
+        [
+         "**Clinical**",
+         "after people are ill",
+         "treating cholera patients"
+        ],
+        [
+         "**Public health**",
+         "when the cause is present",
+         "adding chlorine to a dirty well"
+        ],
+        [
+         "**Environmental stewardship**",
+         "before the problem starts",
+         "protecting the spring"
+        ]
+       ]
+      },
+      {
+       "text": "The clinical model is usually the most expensive, because it waits until people are sick."
+      },
+      {
+       "text": "**Air pollution** is the largest single environmental risk to health in the world, linked to about 7 million deaths a year. In Ethiopia, smoke from cooking with wood indoors is a serious part of it, and it hits women and small children hardest."
+      },
+      {
+       "points": [
+        [
+         "Environmental justice",
+         "No group, such as the poor, should carry more than its share of pollution."
+        ],
+        [
+         "Zoonotic disease",
+         "One that passes from animals to people, such as Ebola. Clearing forest brings people and wild animals closer."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Population geometric, food arithmetic: Malthus.",
+        "Preventive check lowers births. Positive check raises deaths.",
+        "Boserup: more people lead to better farming.",
+        "Pro-natalist wants more births, anti-natalist fewer.",
+        "Clinical treats, public health controls, stewardship prevents."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which check is late marriage?",
+         "A preventive check."
+        ],
+        [
+         "How do Neo-Malthusians differ from Malthus?",
+         "They support birth control and family planning."
+        ],
+        [
+         "Why do critics say hunger is not only a population problem?",
+         "The world grows enough food, but it is unfairly distributed and poor people cannot buy it."
+        ],
+        [
+         "A country pays parents for each child. Which policy is this?",
+         "Pro-natalist."
+        ],
+        [
+         "A district fences a spring to keep animals out. Which health model?",
+         "Environmental stewardship."
+        ],
+        [
+         "What new idea did the Cairo conference bring?",
+         "It put rights, women, health and development first, and noted overconsumption in rich countries."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 16,
-   "card_count": 20
+   "map": [
+    {
+     "title": "Malthus",
+     "section": 1,
+     "asked": {
+      "geography-2015-social_science": [
+       65
+      ]
+     },
+     "facts": [
+      {
+       "cue": "People and food",
+       "fact": "1, 2, 4, 8 against 1, 2, 3, 4",
+       "text": "Geometric against arithmetic. So he expected misery."
+      },
+      {
+       "cue": "Preventive check",
+       "fact": "fewer births",
+       "text": "Late marriage."
+      },
+      {
+       "cue": "Positive check",
+       "fact": "more deaths: hunger, disease, war",
+       "text": "! Positive does not mean good."
+      },
+      {
+       "cue": "What he did not accept",
+       "fact": "contraception",
+       "text": "Here his later followers differ."
+      }
+     ],
+     "text": "Too many people, too little food."
+    },
+    {
+     "title": "Neo-Malthusians",
+     "section": 2,
+     "asked": {
+      "geography-2014-social_science": [
+       8
+      ],
+      "geography-2016-social_science": [
+       73
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Their cure",
+       "fact": "birth control and family planning",
+       "text": "Then the social and economic problems become smaller."
+      },
+      {
+       "cue": "How they see repeated drought",
+       "fact": "a positive check still at work",
+       "text": "The word **Neo** points to examples of today."
+      },
+      {
+       "cue": "Criticism",
+       "fact": "food grew faster than people",
+       "text": "Hunger comes from unfair sharing and poverty."
+      }
+     ],
+     "text": "Same fear, other cure."
+    },
+    {
+     "title": "Radical views",
+     "section": 3,
+     "asked": {
+      "geography-2017-social_science": [
+       69
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Boserup",
+       "fact": "more people, better farming",
+       "text": "Need makes people invent. 1965."
+      },
+      {
+       "cue": "Marx",
+       "fact": "capitalism shares wealth unfairly",
+       "text": "The system is the problem."
+      },
+      {
+       "cue": "In one word",
+       "fact": "neutral, or even helpful",
+       "text": "! If an answer blames population growth, it is not radical."
+      }
+     ],
+     "text": "The number of people is not to blame."
+    },
+    {
+     "title": "Population policies",
+     "section": 4,
+     "asked": {
+      "geography-2015-social_science": [
+       50
+      ],
+      "geography-2016-social_science": [
+       74
+      ],
+      "geography-2017-social_science": [
+       51,
+       70
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Ethiopia, 1993",
+       "fact": "slower growth, better position of women",
+       "text": "Schools and work for girls lower births."
+      },
+      {
+       "cue": "Kenya",
+       "fact": "first south of the Sahara, families choose",
+       "text": "Began in the late 1960s, with family planning."
+      },
+      {
+       "cue": "China",
+       "fact": "one child, with fines, about 1980 to 2015",
+       "text": "Left many old people and more men."
+      },
+      {
+       "cue": "Pro-natalist",
+       "fact": "France, Sweden, Japan",
+       "text": "Child payments, long parental leave."
+      },
+      {
+       "cue": "Did anti-natalist policies work?",
+       "fact": "often yes: fewer births, slower growth",
+       "text": "Best with education, not with force."
+      }
+     ],
+     "text": "Anti: fewer births. Pro: more."
+    },
+    {
+     "title": "World meetings",
+     "section": 5,
+     "asked": {
+      "geography-2017-social_science": [
+       50
+      ]
+     },
+     "facts": [
+      {
+       "cue": "1974, 1984",
+       "fact": "Bucharest, Mexico City",
+       "text": "First plan of action, then wide support for family planning."
+      },
+      {
+       "cue": "Cairo, 1994",
+       "fact": "rights, women, health",
+       "text": "From numbers to people."
+      },
+      {
+       "cue": "Cairo's word to rich countries",
+       "fact": "they consume too much",
+       "text": "! Harm does not come only from growth in poor countries."
+      }
+     ],
+     "text": "Three cities, ten years apart."
+    },
+    {
+     "title": "People and development",
+     "section": 6,
+     "asked": {
+      "geography-2016-social_science": [
+       75,
+       76
+      ],
+      "geography-2017-social_science": [
+       52,
+       53,
+       54
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Economic indicator",
+       "fact": "income, capital spending, industry, energy use",
+       "text": "Things measured in production."
+      },
+      {
+       "cue": "Social indicator",
+       "fact": "reading, life expectancy, infant deaths, clean water",
+       "text": "! Income per person is economic, not social."
+      },
+      {
+       "cue": "Socially developed country",
+       "fact": "few people live in poverty",
+       "text": "Also long lives and high literacy."
+      },
+      {
+       "cue": "Fast growth, effect on people",
+       "fact": "too little food, full schools, few jobs",
+       "text": "Food is the first problem."
+      },
+      {
+       "cue": "Fast growth, effect on nature",
+       "fact": "forest, soil and water used up",
+       "text": "Read whether the question says economic or environmental."
+      }
+     ],
+     "text": "Five questions. Is it money, or people's lives?"
+    },
+    {
+     "title": "Environmental health",
+     "section": 7,
+     "asked": {
+      "geography-2017-social_science": [
+       55,
+       56
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Clinical model",
+       "fact": "acts when people are already ill",
+       "text": "The most expensive, because it waits."
+      },
+      {
+       "cue": "Public health model",
+       "fact": "acts on the cause that is present",
+       "text": "Chlorine in a dirty well."
+      },
+      {
+       "cue": "Stewardship model",
+       "fact": "acts before there is a problem",
+       "text": "Protect the spring."
+      },
+      {
+       "cue": "Greatest environmental danger",
+       "fact": "dirty air",
+       "text": "About 7 million deaths a year. In Ethiopia also kitchen smoke."
+      },
+      {
+       "cue": "Zoonotic disease",
+       "fact": "passes from animals to people",
+       "text": "Ebola."
+      }
+     ],
+     "text": "Before, during or after?"
+    }
+   ],
+   "card_count": 20,
+   "cards": [
+    {
+     "topic": "Malthus",
+     "question": "How do people grow, and how does food grow, for Malthus?",
+     "answer": "People 1, 2, 4, 8; food 1, 2, 3, 4",
+     "text": "Geometric against arithmetic. So he expected misery."
+    },
+    {
+     "topic": "Malthus",
+     "question": "Hunger, war, late marriage: which is a preventive check?",
+     "answer": "Late marriage",
+     "text": "It means fewer births. Positive checks bring more **deaths**."
+    },
+    {
+     "topic": "Malthus",
+     "question": "Did Malthus accept contraception?",
+     "answer": "No",
+     "text": "His later followers, the Neo-Malthusians, do."
+    },
+    {
+     "topic": "Neo-Malthusians",
+     "question": "What do Neo-Malthusians want against fast growth?",
+     "answer": "Birth control and family planning",
+     "text": "They have the same fear as Malthus, but another cure."
+    },
+    {
+     "topic": "Neo-Malthusians",
+     "question": "What is a common criticism of Malthus and his followers?",
+     "answer": "Food grew faster than people",
+     "text": "Hunger comes from unfair sharing and poverty."
+    },
+    {
+     "topic": "Radical views",
+     "question": "\"More people make people invent better farming.\" Whose idea is this?",
+     "answer": "Ester Boserup",
+     "text": "Need leads to new methods. It is from 1965."
+    },
+    {
+     "topic": "Radical views",
+     "question": "What did Marx blame for poverty?",
+     "answer": "Capitalism, which shares wealth unfairly",
+     "text": "Not the number of people."
+    },
+    {
+     "topic": "Population policies",
+     "question": "What did Ethiopia's policy of 1993 want?",
+     "answer": "Slower growth and a better position of women",
+     "text": "Schools and work for girls lower births."
+    },
+    {
+     "topic": "Population policies",
+     "question": "Which country had a one-child policy, and what did it leave behind?",
+     "answer": "China; many old people and more men",
+     "text": "It ran from about 1980 to 2015."
+    },
+    {
+     "topic": "Population policies",
+     "question": "Which African country south of the Sahara was first with a population policy?",
+     "answer": "Kenya",
+     "text": "It began in the late 1960s with family planning."
+    },
+    {
+     "topic": "Population policies",
+     "question": "What do France, Sweden and Japan want with child payments?",
+     "answer": "More births",
+     "text": "This is a pro-natalist policy."
+    },
+    {
+     "topic": "World meetings",
+     "question": "Put these population meetings in order: Cairo, Bucharest, Mexico City.",
+     "answer": "Bucharest, Mexico City, Cairo",
+     "text": "1974, 1984 and 1994."
+    },
+    {
+     "topic": "World meetings",
+     "question": "What was new in Cairo in 1994?",
+     "answer": "Rights, women and health came first",
+     "text": "Not only numbers. It also told rich countries that they consume too much."
+    },
+    {
+     "topic": "People and development",
+     "question": "Income per person, life expectancy, energy use, literacy: which are social indicators?",
+     "answer": "Life expectancy and literacy",
+     "text": "Income and energy use are economic."
+    },
+    {
+     "topic": "People and development",
+     "question": "What does fast population growth do to people first?",
+     "answer": "Too little food",
+     "text": "Then full schools and few jobs."
+    },
+    {
+     "topic": "People and development",
+     "question": "What does fast growth do to nature?",
+     "answer": "Forest, soil and water are used up",
+     "text": "Read whether the question says economic or environmental."
+    },
+    {
+     "topic": "People and development",
+     "question": "How do you recognize a socially developed country?",
+     "answer": "Few people live in poverty",
+     "text": "Lives are long and most people can read."
+    },
+    {
+     "topic": "Environmental health",
+     "question": "You add chlorine to a dirty well. Which model of health is it?",
+     "answer": "Public health model",
+     "text": "It acts on a cause that is already there.",
+     "mixups": [
+      [
+       "Clinical model",
+       "It acts when people are already ill."
+      ],
+      [
+       "Stewardship model",
+       "It acts **before** there is a problem."
+      ]
+     ]
+    },
+    {
+     "topic": "Environmental health",
+     "question": "What is the greatest environmental danger to health in the world?",
+     "answer": "Dirty air",
+     "text": "About 7 million deaths a year. Kitchen smoke is a part of it."
+    },
+    {
+     "topic": "Environmental health",
+     "question": "What is a zoonotic disease?",
+     "answer": "One that passes from animals to people",
+     "text": "Ebola is an example."
+    }
+   ]
   },
   {
    "unit": 5,
    "title": "Challenges of Economic Development",
+   "intro": [
+    {
+     "exam": "21 questions came from this unit, 16 of them in the 2016 and 2017 papers. Sort the world bodies first (IMF, World Bank, WTO), then the kinds of corruption, then the two explanations of poverty. Those lists earn the most marks."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Poverty",
+     "blocks": [
+      {
+       "text": "**Poverty** is not having enough to meet basic human needs: food, water, shelter, clothing, health care and schooling."
+      },
+      {
+       "points": [
+        [
+         "Absolute poverty",
+         "Too little to meet basic needs, anywhere in the world."
+        ],
+        [
+         "Relative poverty",
+         "Much poorer than most people in the same country. A common line is less than half of the average income."
+        ]
+       ]
+      },
+      {
+       "text": "**Two explanations of why people are poor:**"
+      },
+      {
+       "table": [
+        [
+         "",
+         "Structural",
+         "Behavioural (cultural)"
+        ],
+        [
+         "Cause",
+         "the **system**",
+         "the **person**"
+        ],
+        [
+         "Points to",
+         "discrimination, low wages, poor schools",
+         "attitudes passed on in families"
+        ],
+        [
+         "Typical idea",
+         "opportunity is unequal",
+         "giving up, feeling unable to change"
+        ]
+       ]
+      },
+      {
+       "careful": "If the answer blames people's attitudes, such as a feeling of helplessness, it is the **behavioural** view. If it blames laws, markets or unequal services, it is the **structural** view."
+      }
+     ]
+    },
+    {
+     "title": "Poverty and conflict",
+     "blocks": [
+      {
+       "text": "They feed each other, so they are hard to separate."
+      },
+      {
+       "bullets": [
+        "**Conflict causes poverty.** Farms, roads and schools are destroyed, workers die or flee, and investors leave.",
+        "**Poverty can lead to conflict.** People without jobs or hope are easier to recruit.",
+        "**Resource wealth can cause conflict,** when groups fight to control oil, gold or diamonds."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Globalization",
+     "blocks": [
+      {
+       "text": "**Globalization** is the growing connection of countries through trade, money, people, information and culture."
+      },
+      {
+       "table": [
+        [
+         "Gains for poor countries",
+         "Losses for poor countries"
+        ],
+        [
+         "foreign investment, new jobs",
+         "local firms cannot compete"
+        ],
+        [
+         "**remittances** from workers abroad",
+         "skilled people leave (brain drain)"
+        ],
+        [
+         "new technology and medicine",
+         "low wages, pollution"
+        ],
+        [
+         "wider markets for exports",
+         "local culture weakens"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Remittance",
+         "Money that people working abroad send home. It is one of Ethiopia's largest sources of foreign currency."
+        ],
+        [
+         "Multinational company",
+         "A firm that works in many countries."
+        ],
+        [
+         "Outsourcing",
+         "Moving work to another country, usually where wages are lower."
+        ]
+       ]
+      },
+      {
+       "text": "Globalization pushes countries to **lower tariffs**, which are taxes on imports, so that goods move freely."
+      }
+     ]
+    },
+    {
+     "title": "World economic bodies",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Body",
+         "Main job"
+        ],
+        [
+         "**IMF**",
+         "stable exchange rates, short loans in a money crisis"
+        ],
+        [
+         "**World Bank**",
+         "long loans for big projects, such as roads and dams"
+        ],
+        [
+         "**WTO**",
+         "rules for free trade, settles trade disputes"
+        ]
+       ]
+      },
+      {
+       "careful": "The IMF and the World Bank are both based in Washington and began in 1944, so they are easy to mix up. **IMF: money and exchange rates. World Bank: building projects.**"
+      },
+      {
+       "text": "**Criticism of these bodies:** rich countries have most of the votes, and loans often come with hard conditions, such as cutting public spending."
+      },
+      {
+       "text": "A **free market** system rewards effort and new ideas. Its critics say it lets a few people gather huge wealth and then use it to control the economy."
+      }
+     ]
+    },
+    {
+     "title": "Trade imbalance",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Balance of trade",
+         "The value of exports minus the value of imports."
+        ],
+        [
+         "Trade deficit",
+         "Imports are greater than exports."
+        ],
+        [
+         "Trade surplus",
+         "Exports are greater than imports."
+        ]
+       ]
+      },
+      {
+       "example": "balance of trade",
+       "blocks": [
+        {
+         "text": "In one year a country exports goods worth 4 billion dollars and imports goods worth 15 billion dollars. Find the balance."
+        },
+        {
+         "steps": [
+          "Balance = exports minus imports = 4 − 15."
+         ]
+        }
+       ],
+       "answer": "−11 billion dollars, a trade deficit"
+      },
+      {
+       "text": "**Why poor countries often have deficits:** they export raw goods such as coffee and oilseeds at low, changing prices, and import costly fuel, machines and medicine. Many then borrow to pay for the imports."
+      },
+      {
+       "text": "**Effects:** debt grows, foreign currency runs short, the local currency loses value, and jobs move abroad."
+      },
+      {
+       "text": "**What helps:** processing goods at home before export, selling more kinds of goods, and producing some imports locally."
+      }
+     ]
+    },
+    {
+     "title": "Income inequality",
+     "blocks": [
+      {
+       "text": "**Inequality** is the uneven sharing of income. Two tools measure it:"
+      },
+      {
+       "points": [
+        [
+         "Lorenz curve",
+         "A graph of the share of income against the share of people. The further it bends from the straight line, the greater the inequality."
+        ],
+        [
+         "Gini coefficient",
+         "A number from 0 to 1. **0** means perfect equality and **1** means one person has everything."
+        ]
+       ]
+      },
+      {
+       "text": "**South Africa** has the highest measured income inequality in Africa, with a Gini of about 0.63. This is largely a result of apartheid."
+      }
+     ]
+    },
+    {
+     "title": "Corruption",
+     "blocks": [
+      {
+       "text": "**Corruption** is using public power for private gain."
+      },
+      {
+       "table": [
+        [
+         "Type",
+         "Meaning"
+        ],
+        [
+         "**Bribery**",
+         "paying an official to get a decision"
+        ],
+        [
+         "**Theft of public assets**",
+         "embezzling public money or property"
+        ],
+        [
+         "**Patronage**",
+         "favouring relatives, friends or supporters"
+        ]
+       ]
+      },
+      {
+       "text": "By size, **petty** corruption is small payments to junior officials, and **grand** corruption is large sums at high levels."
+      },
+      {
+       "text": "**Harm:** projects are late, costly and badly built. Investors stay away, taxes are lost and people stop trusting government."
+      },
+      {
+       "example": "which type?",
+       "blocks": [
+        {
+         "text": "An official moves money meant for a village water project into a private bank account. No one paid the official. Which type of corruption is it?"
+        },
+        {
+         "steps": [
+          "No payment was made for a decision, so it is not bribery.",
+          "No relative or friend was favoured, so it is not patronage."
+         ]
+        }
+       ],
+       "answer": "Theft of public assets"
+      }
+     ]
+    },
+    {
+     "title": "Pandemics",
+     "blocks": [
+      {
+       "text": "A **pandemic** is a disease that spreads across many countries or continents."
+      },
+      {
+       "bullets": [
+        "**HIV/AIDS** was first identified in 1981. **Sub-Saharan Africa** has by far the most cases. It kills people of working age, so countries lose skilled labour, families lose income and children become orphans.",
+        "**Ebola** struck Guinea, Liberia and Sierra Leone in 2014 to 2016. It showed how weak health systems let a disease spread.",
+        "**COVID-19** was declared a pandemic on 11 March 2020. Africa **reported** the fewest cases of the large continents, partly because its population is young and partly because testing was low."
+       ]
+      },
+      {
+       "text": "Poor countries can respond by moving health money quickly to the crisis, testing early, informing people honestly and working with their neighbours."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "IMF: exchange rates. World Bank: projects. WTO: trade rules.",
+        "Structural blames the system. Behavioural blames attitudes.",
+        "Deficit: imports greater than exports.",
+        "Gini 0 is equal, 1 is completely unequal.",
+        "Bribery pays, theft takes, patronage favours."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which body would lend money for a long road project?",
+         "The World Bank."
+        ],
+        [
+         "A minister gives a contract to a cousin's company. Which type of corruption?",
+         "Patronage."
+        ],
+        [
+         "Name one gain Ethiopia gets from globalization.",
+         "Remittances from Ethiopians working abroad. Foreign investment is another."
+        ],
+        [
+         "Why does HIV/AIDS slow an economy?",
+         "It kills or weakens people of working age, so skilled labour is lost."
+        ],
+        [
+         "Country A has a Gini of 0.30 and country B has 0.55. Which is more unequal?",
+         "Country B."
+        ],
+        [
+         "What does removing tariffs do to imported goods?",
+         "It makes them cheaper, so more of them enter the country."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 21,
-   "card_count": 22
+   "map": [
+    {
+     "title": "Poverty",
+     "section": 1,
+     "asked": {
+      "geography-2016-social_science": [
+       77
+      ],
+      "geography-2017-social_science": [
+       43
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Meaning",
+       "fact": "too little for food, water, shelter, health",
+       "text": "Basic needs, not luxury."
+      },
+      {
+       "cue": "Absolute or relative?",
+       "fact": "below basic needs; below the others",
+       "text": "Relative: often less than half of the average income."
+      },
+      {
+       "cue": "Structural view",
+       "fact": "blames the system",
+       "text": "Low wages, poor schools, discrimination."
+      },
+      {
+       "cue": "Behavioural view",
+       "fact": "blames attitudes",
+       "text": "! Feeling helpless and giving up belong here."
+      }
+     ],
+     "text": "Who is blamed: the system or the person?"
+    },
+    {
+     "title": "Poverty and conflict",
+     "section": 2,
+     "asked": {
+      "geography-2017-social_science": [
+       44
+      ]
+     },
+     "facts": [
+      {
+       "cue": "War makes poor",
+       "fact": "farms, roads and workers are lost",
+       "text": "Investors leave too."
+      },
+      {
+       "cue": "Poverty helps war",
+       "fact": "people without hope are easily recruited",
+       "text": "So the two can hardly be pulled apart."
+      }
+     ],
+     "text": "Each feeds the other."
+    },
+    {
+     "title": "Globalization",
+     "section": 3,
+     "asked": {
+      "geography-2014-social_science": [
+       47
+      ],
+      "geography-2015-social_science": [
+       52
+      ],
+      "geography-2016-social_science": [
+       78
+      ],
+      "geography-2017-social_science": [
+       45
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Gains",
+       "fact": "jobs, technology, money from abroad",
+       "text": "Foreign firms invest, and that can lower poverty."
+      },
+      {
+       "cue": "Remittance",
+       "fact": "money sent home by workers abroad",
+       "text": "One of Ethiopia's largest sources of foreign currency."
+      },
+      {
+       "cue": "Losses",
+       "fact": "weak local firms, brain drain, low wages",
+       "text": "Local culture weakens too."
+      },
+      {
+       "cue": "Tariff",
+       "fact": "tax on imports",
+       "text": "Globalization wants it lower, so that goods move freely."
+      },
+      {
+       "cue": "Outsourcing",
+       "fact": "work moves to another country",
+       "text": "Usually where wages are lower."
+      }
+     ],
+     "text": "Look first: is a gain or a loss asked?"
+    },
+    {
+     "title": "World bodies",
+     "section": 4,
+     "asked": {
+      "geography-2014-social_science": [
+       46
+      ],
+      "geography-2015-social_science": [
+       51
+      ],
+      "geography-2016-social_science": [
+       31,
+       32
+      ]
+     },
+     "facts": [
+      {
+       "cue": "IMF",
+       "fact": "exchange rates, short loans in a crisis",
+       "text": "! Money matters. It does not build roads."
+      },
+      {
+       "cue": "World Bank",
+       "fact": "long loans for large works",
+       "text": "Dams, roads, power."
+      },
+      {
+       "cue": "WTO",
+       "fact": "rules of trade, settles disputes",
+       "text": "T for trade."
+      },
+      {
+       "cue": "Criticism",
+       "fact": "rich countries have most votes",
+       "text": "Loans come with hard conditions."
+      },
+      {
+       "cue": "Free market",
+       "fact": "rewards effort, but a few grow very rich",
+       "text": "Then they can steer the economy."
+      }
+     ],
+     "text": "Four questions. Learn three jobs."
+    },
+    {
+     "title": "Trade imbalance",
+     "section": 5,
+     "asked": {
+      "geography-2016-social_science": [
+       79
+      ],
+      "geography-2017-social_science": [
+       46
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Deficit",
+       "fact": "imports larger than exports",
+       "text": "Surplus is the opposite."
+      },
+      {
+       "cue": "Exports 6, imports 14 billion",
+       "fact": "−8 billion: deficit",
+       "text": "The minus sign means a deficit."
+      },
+      {
+       "cue": "Why poor countries have one",
+       "fact": "sell raw goods, buy machines and fuel",
+       "text": "Often they borrow to pay for it."
+      },
+      {
+       "cue": "Effects",
+       "fact": "debt, weak currency, jobs lost abroad",
+       "text": "What helps: process goods at home."
+      }
+     ],
+     "text": "Exports minus imports."
+    },
+    {
+     "title": "Inequality",
+     "section": 6,
+     "asked": {
+      "geography-2017-social_science": [
+       47
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Gini",
+       "fact": "0 equal, 1 one person has all",
+       "text": "0.55 is worse than 0.30."
+      },
+      {
+       "cue": "Lorenz curve",
+       "fact": "more bent, more unequal",
+       "text": "The straight line means perfect equality."
+      },
+      {
+       "cue": "Highest in Africa",
+       "fact": "about 0.63, a result of apartheid",
+       "text": "! It is a fairly rich country, but its income is shared very badly."
+      }
+     ],
+     "text": "How unequal, not how poor."
+    },
+    {
+     "title": "Corruption",
+     "section": 7,
+     "asked": {
+      "geography-2016-social_science": [
+       80
+      ],
+      "geography-2017-social_science": [
+       48,
+       49
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Bribery",
+       "fact": "someone pays for a decision",
+       "text": "There are two sides: one pays, one decides."
+      },
+      {
+       "cue": "Theft of public assets",
+       "fact": "official takes shared money",
+       "text": "No one pays the official."
+      },
+      {
+       "cue": "Patronage",
+       "fact": "relatives and friends come first",
+       "text": "A job for a cousin."
+      },
+      {
+       "cue": "Petty or grand?",
+       "fact": "small sums, low level; large sums, high level",
+       "text": "By size."
+      },
+      {
+       "cue": "Harm to the economy",
+       "fact": "late, costly, poor building work",
+       "text": "Investors stay away and taxes are lost."
+      }
+     ],
+     "text": "Who gives, who takes, who is favoured?"
+    },
+    {
+     "title": "Pandemics",
+     "section": 8,
+     "asked": {
+      "geography-2014-social_science": [
+       42
+      ],
+      "geography-2016-social_science": [
+       81
+      ],
+      "geography-2017-social_science": [
+       1,
+       30
+      ]
+     },
+     "facts": [
+      {
+       "cue": "HIV and AIDS",
+       "fact": "hits people of working age",
+       "text": "So skilled workers are missing. By far the most cases are south of the Sahara."
+      },
+      {
+       "cue": "COVID-19",
+       "fact": "pandemic from March 2020",
+       "text": "! **Reported** cases were low where few people were tested and most people are young."
+      },
+      {
+       "cue": "Ebola, 2014 to 2016",
+       "fact": "Guinea, Liberia, Sierra Leone",
+       "text": "Weak health systems let it spread."
+      },
+      {
+       "cue": "What a poor country can do",
+       "fact": "move health money to it quickly",
+       "text": "Test early, inform honestly, work with neighbours."
+      }
+     ],
+     "text": "A disease in many countries at once."
+    }
+   ],
+   "card_count": 22,
+   "cards": [
+    {
+     "topic": "Poverty",
+     "question": "A person has food and a home, but far less than the others. Absolute or relative poverty?",
+     "answer": "Relative",
+     "text": "Absolute means below the basic needs."
+    },
+    {
+     "topic": "Poverty",
+     "question": "\"He is poor because he gave up.\" Structural or behavioural view?",
+     "answer": "Behavioural",
+     "text": "It blames attitudes. The structural view blames low wages, poor schools and discrimination."
+    },
+    {
+     "topic": "Poverty and conflict",
+     "question": "How do poverty and war feed each other?",
+     "answer": "War destroys farms and roads; hopeless people are easily recruited",
+     "text": "So the two can hardly be pulled apart."
+    },
+    {
+     "topic": "Globalization",
+     "question": "Name two gains and two losses of globalization for a poor country.",
+     "answer": "Jobs, technology; weak local firms, brain drain",
+     "text": "Look first whether a gain or a loss is asked."
+    },
+    {
+     "topic": "Globalization",
+     "question": "What is a remittance?",
+     "answer": "Money sent home by workers abroad",
+     "text": "It is one of Ethiopia's largest sources of foreign currency."
+    },
+    {
+     "topic": "Globalization",
+     "question": "What is a tariff, and does globalization want it high or low?",
+     "answer": "A tax on imports; low",
+     "text": "Then goods move freely."
+    },
+    {
+     "topic": "Globalization",
+     "question": "A firm sends its telephone service to a country with lower wages. What is this called?",
+     "answer": "Outsourcing",
+     "text": "The work moves, not the workers."
+    },
+    {
+     "topic": "World bodies",
+     "question": "Match the job: short loans in a crisis, long loans for dams, rules of trade.",
+     "answer": "IMF, World Bank, WTO",
+     "text": "T in WTO stands for trade."
+    },
+    {
+     "topic": "World bodies",
+     "question": "What do many people criticize about these bodies?",
+     "answer": "Rich countries have most of the votes",
+     "text": "Loans also come with hard conditions."
+    },
+    {
+     "topic": "World bodies",
+     "question": "What is a danger of a completely free market?",
+     "answer": "A few grow very rich and can steer the economy",
+     "text": "Its good side is that it rewards effort."
+    },
+    {
+     "topic": "Trade imbalance",
+     "question": "A country exports for 9 billion and imports for 15 billion. What is its balance?",
+     "answer": "A deficit of 6 billion",
+     "text": "Exports − imports = −6. A plus would be a surplus."
+    },
+    {
+     "topic": "Trade imbalance",
+     "question": "Why do poor countries often have a trade deficit?",
+     "answer": "They sell raw goods and buy machines and fuel",
+     "text": "Processing goods at home helps."
+    },
+    {
+     "topic": "Inequality",
+     "question": "Country A has a Gini of 0.30 and B of 0.60. Which one is more unequal?",
+     "answer": "B",
+     "text": "0 means equal, 1 means that one person has all."
+    },
+    {
+     "topic": "Inequality",
+     "question": "A Lorenz curve lies far from the straight line. What does it mean?",
+     "answer": "High inequality",
+     "text": "The straight line is perfect equality."
+    },
+    {
+     "topic": "Inequality",
+     "question": "Which African country has the highest Gini, and why?",
+     "answer": "South Africa, because of apartheid",
+     "text": "It is fairly rich, but its income is shared very badly."
+    },
+    {
+     "topic": "Corruption",
+     "question": "A clerk gives a job to a cousin. Which kind of corruption is it?",
+     "answer": "Patronage",
+     "text": "Relatives and friends come first.",
+     "mixups": [
+      [
+       "Bribery",
+       "Somebody pays for a decision."
+      ],
+      [
+       "Theft of public assets",
+       "An official takes shared money."
+      ]
+     ]
+    },
+    {
+     "topic": "Corruption",
+     "question": "What is the difference between petty and grand corruption?",
+     "answer": "Small sums at a low level; large sums at a high level",
+     "text": "It is a difference of size."
+    },
+    {
+     "topic": "Corruption",
+     "question": "How does corruption harm the economy?",
+     "answer": "Building work is late, costly and poor",
+     "text": "Investors stay away and taxes are lost."
+    },
+    {
+     "topic": "Pandemics",
+     "question": "Why does AIDS hurt an economy so much?",
+     "answer": "It hits people of working age",
+     "text": "Skilled workers are then missing."
+    },
+    {
+     "topic": "Pandemics",
+     "question": "Africa reported few cases of COVID-19. Give two reasons.",
+     "answer": "Few people were tested, and most people are young",
+     "text": "Reported cases are not all cases."
+    },
+    {
+     "topic": "Pandemics",
+     "question": "Which three countries had the large Ebola outbreak of 2014 to 2016?",
+     "answer": "Guinea, Liberia and Sierra Leone",
+     "text": "Weak health systems let it spread."
+    },
+    {
+     "topic": "Pandemics",
+     "question": "What can a poor country do quickly in a pandemic?",
+     "answer": "Move money to health, test early, inform honestly",
+     "text": "It should also work with its neighbours."
+    }
+   ]
   },
   {
    "unit": 6,
    "title": "Solutions to Environmental and Sustainability Problems",
+   "intro": [
+    {
+     "exam": "8 questions came from this unit, all in the 2016 and 2017 papers. Two of the eight were about types of environmental movement, so learn those names well. The others covered pollution, sustainability challenges, environmental education and indigenous practice."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Pollution",
+     "blocks": [
+      {
+       "text": "**Pollution** is harmful material or energy put into air, water or land."
+      },
+      {
+       "text": "**Air pollutants worth knowing:**"
+      },
+      {
+       "table": [
+        [
+         "Gas",
+         "How to know it",
+         "Main source"
+        ],
+        [
+         "**Nitrogen dioxide**",
+         "reddish-brown, sharp smell",
+         "vehicles, power stations"
+        ],
+        [
+         "**Sulphur dioxide**",
+         "colourless, choking smell",
+         "burning coal"
+        ],
+        [
+         "**Carbon monoxide**",
+         "no colour, no smell",
+         "burning with little air"
+        ],
+        [
+         "**Ozone near the ground**",
+         "forms in sunlight",
+         "vehicle gases"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "**Acid rain** forms when sulphur dioxide and nitrogen oxides dissolve in rain. It harms lakes, forests and buildings.",
+        "**Carbon monoxide** is dangerous in closed rooms with a charcoal stove, because it stops the blood from carrying oxygen."
+       ]
+      },
+      {
+       "text": "**Water pollution** comes from sewage, factory waste, fertilizer and pesticides. Fertilizer in a lake feeds algae, and when they rot the oxygen falls and fish die. This is **eutrophication**. Water hyacinth on Lake Tana has grown partly because of this."
+      },
+      {
+       "text": "**Soil contamination** comes from industrial leaks and dumped waste, mining, and too much pesticide."
+      },
+      {
+       "careful": "**Ozone** has two faces. High in the air it protects us from ultraviolet rays. Near the ground it is a pollutant that damages lungs and crops."
+      }
+     ]
+    },
+    {
+     "title": "Other environmental problems",
+     "blocks": [
+      {
+       "bullets": [
+        "**Deforestation:** more erosion, less rain held in the soil, lost species, more carbon dioxide.",
+        "**Loss of biodiversity:** caused mainly by loss of habitat. Ethiopia's Walia ibex and Ethiopian wolf are at risk.",
+        "**Ozone depletion:** CFC gases thin the ozone layer. The **Montreal Protocol** of 1987 cut their use, and the layer is slowly healing. It shows that world agreements can work.",
+        "**Waste:** cities produce more than they collect, and plastic lasts for hundreds of years."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "What makes sustainability hard",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Challenge",
+         "Why"
+        ],
+        [
+         "**Rapid urbanization**",
+         "housing, water and waste services fall behind"
+        ],
+        [
+         "**Population growth**",
+         "more land, wood and water needed"
+        ],
+        [
+         "**Poverty**",
+         "people use what is near in order to live"
+        ],
+        [
+         "**High consumption**",
+         "rich people use far more each"
+        ],
+        [
+         "**Fossil fuels**",
+         "cheap today, harmful tomorrow"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Solutions",
+     "blocks": [
+      {
+       "bullets": [
+        "Change from fossil fuels to **renewable energy**: hydro, wind, solar, geothermal.",
+        "**Reduce, reuse, recycle**, in that order.",
+        "Protect and replant forests. Use area closure on damaged hillsides.",
+        "Farm with less chemical: compost, crop rotation, helpful microbes.",
+        "Use fuel-saving stoves, such as **Mirt** and **Gonzie**, or biogas.",
+        "Plan cities with public transport, green space and waste treatment.",
+        "Make the **polluter pay**."
+       ]
+      },
+      {
+       "example": "choosing the better plan",
+       "blocks": [
+        {
+         "text": "A town must handle its growing plastic waste. Plan A collects and burns it in the open. Plan B charges for plastic bags, and buys bottles back for recycling. Which plan is more sustainable, and why?"
+        },
+        {
+         "steps": [
+          "Open burning gives off poisonous smoke, and the plastic is lost.",
+          "Plan B reduces use first and then recovers the material. It can also create jobs."
+         ]
+        }
+       ],
+       "answer": "Plan B, because it cuts waste at the source and recycles the rest"
+      }
+     ]
+    },
+    {
+     "title": "Environmental education",
+     "blocks": [
+      {
+       "text": "**Environmental education** teaches people of all ages to understand the environment, care about it and act for it."
+      },
+      {
+       "bullets": [
+        "It is **interdisciplinary**. It joins science, geography, economics, culture and law.",
+        "It lasts all life, in school and outside it.",
+        "It trains people to judge for themselves. It does not hand them ready opinions.",
+        "It leads to action: knowledge, then attitude, then skill, then taking part."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Environmental movements",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Movement",
+         "Main idea"
+        ],
+        [
+         "**Free market**",
+         "private **property rights** and markets protect nature best"
+        ],
+        [
+         "**Preservation and conservation**",
+         "keep nature safe from human damage"
+        ],
+        [
+         "**Popular**",
+         "daily choices: local, organic goods"
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         "Preservation",
+         "Set nature aside. **No use** by people, such as a strict reserve."
+        ],
+        [
+         "Conservation",
+         "**Careful use** that lasts, such as cutting a few trees and replanting."
+        ]
+       ]
+      },
+      {
+       "text": "**Three shades of green:**"
+      },
+      {
+       "table": [
+        [
+         "Group",
+         "Believes change comes from"
+        ],
+        [
+         "**Light Greens**",
+         "each person's own choices"
+        ],
+        [
+         "**Dark Greens**",
+         "deep political and economic change"
+        ],
+        [
+         "**Bright Greens**",
+         "new technology and good design"
+        ]
+       ]
+      },
+      {
+       "careful": "The free market movement does **not** want more government law. It says an owner will look after what they own. If you see \"property rights\", choose free market."
+      }
+     ]
+    },
+    {
+     "title": "Ethiopia's own knowledge",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Place",
+         "Practice"
+        ],
+        [
+         "**Wet highlands of the west** (Illubabor, Mecha Oromo)",
+         "protecting **medicinal** plants and animals"
+        ],
+        [
+         "**Konso** in the south",
+         "dry-stone terraces, on the UNESCO list"
+        ],
+        [
+         "**Gedeo**",
+         "coffee and enset under tall trees"
+        ],
+        [
+         "**Borana**",
+         "rules for wells and pasture"
+        ],
+        [
+         "**Church and monastery forests**",
+         "old native trees kept as holy ground"
+        ]
+       ]
+      },
+      {
+       "text": "These practices cost little, fit the local land and are respected by the people. They work best together with modern science."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Nitrogen dioxide is the reddish-brown gas.",
+        "Preservation: no use. Conservation: wise use.",
+        "Free market: property rights protect nature.",
+        "Environmental education is interdisciplinary and lifelong.",
+        "Konso: terraces. Western highlands: medicinal plants."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Which gas from a charcoal stove can kill without any smell?",
+         "Carbon monoxide."
+        ],
+        [
+         "A park bans all farming, hunting and wood cutting. Preservation or conservation?",
+         "Preservation."
+        ],
+        [
+         "Why is rapid urbanization a challenge to sustainability?",
+         "Housing, water and waste services cannot keep up with the number of people."
+        ],
+        [
+         "Which group of Greens puts its hope in new technology?",
+         "Bright Greens."
+        ],
+        [
+         "What did the Montreal Protocol deal with?",
+         "Gases such as CFCs that destroy the ozone layer."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 8,
-   "card_count": 18
+   "map": [
+    {
+     "title": "Pollution",
+     "section": 1,
+     "asked": {
+      "geography-2017-social_science": [
+       2,
+       3
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Nitrogen dioxide",
+       "fact": "the one with a colour",
+       "text": "Reddish-brown, sharp smell, from vehicles and power stations."
+      },
+      {
+       "cue": "Carbon monoxide",
+       "fact": "no colour, no smell, deadly",
+       "text": "Charcoal stove in a closed room."
+      },
+      {
+       "cue": "Sulphur dioxide",
+       "fact": "burning coal, choking smell",
+       "text": "With nitrogen oxides it makes **acid rain**."
+      },
+      {
+       "cue": "Ozone",
+       "fact": "high up protects, near the ground harms",
+       "text": "! The same gas, two faces."
+      },
+      {
+       "cue": "Dirty soil",
+       "fact": "factory leaks, dumped waste, mining, pesticide",
+       "text": "Raw materials and waste seep in."
+      },
+      {
+       "cue": "Eutrophication",
+       "fact": "fertilizer, algae, no oxygen, dead fish",
+       "text": "Water hyacinth on Lake Tana."
+      }
+     ],
+     "text": "Learn each gas by its look."
+    },
+    {
+     "title": "Other problems",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Main reason species are lost",
+       "fact": "habitat lost",
+       "text": "Walia ibex and Ethiopian wolf."
+      },
+      {
+       "cue": "Montreal Protocol, 1987",
+       "fact": "cut CFCs",
+       "text": "The ozone layer is healing: agreements can work."
+      }
+     ],
+     "text": "Forest, species, ozone, waste."
+    },
+    {
+     "title": "What makes it hard",
+     "section": 3,
+     "asked": {
+      "geography-2016-social_science": [
+       82
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Towns that grow too fast",
+       "fact": "housing, water and waste fall behind",
+       "text": "This is a challenge, not a solution."
+      },
+      {
+       "cue": "Poverty and high consumption",
+       "fact": "both harm nature",
+       "text": "The poor use what is near, the rich use much more each."
+      },
+      {
+       "cue": "Fossil fuels",
+       "fact": "cheap today, harmful tomorrow",
+       "text": "Hard to give up."
+      }
+     ],
+     "text": "Too fast, too many, too much."
+    },
+    {
+     "title": "Solutions",
+     "section": 4,
+     "asked": {
+      "geography-2017-social_science": [
+       4
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Energy",
+       "fact": "from coal and oil to sun, wind and water",
+       "text": "The first step in most answers."
+      },
+      {
+       "cue": "Reduce, reuse, recycle",
+       "fact": "in this order",
+       "text": "Not making waste is best."
+      },
+      {
+       "cue": "Polluter pays",
+       "fact": "who harms, pays",
+       "text": "Then clean work becomes cheaper."
+      },
+      {
+       "cue": "Mirt and Gonzie",
+       "fact": "stoves that save wood",
+       "text": "Biogas helps too."
+      }
+     ],
+     "text": "Stop it at the start, not at the end."
+    },
+    {
+     "title": "Environmental education",
+     "section": 5,
+     "asked": {
+      "geography-2017-social_science": [
+       5
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Which school subject?",
+       "fact": "many together",
+       "text": "Science, geography, economics, culture and law: **interdisciplinary**."
+      },
+      {
+       "cue": "Its path",
+       "fact": "knowledge, attitude, skill, action",
+       "text": "! It does not give ready opinions."
+      }
+     ],
+     "text": "For everyone, all life long."
+    },
+    {
+     "title": "Movements",
+     "section": 6,
+     "asked": {
+      "geography-2016-social_science": [
+       83
+      ],
+      "geography-2017-social_science": [
+       6
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Free market",
+       "fact": "owners look after what they own",
+       "text": "Key word: property.",
+       "careful": "It does not want more laws."
+      },
+      {
+       "cue": "Preservation or conservation?",
+       "fact": "no use; careful use",
+       "text": "Together one movement: keep people from damaging nature."
+      },
+      {
+       "cue": "Light, Dark, Bright Greens",
+       "fact": "own choices, deep change, technology",
+       "text": "Bright as a new lamp."
+      },
+      {
+       "cue": "Popular movement",
+       "fact": "daily choices",
+       "text": "Local and organic goods."
+      }
+     ],
+     "text": "Find the key word in the question."
+    },
+    {
+     "title": "Ethiopia's own knowledge",
+     "section": 7,
+     "asked": {
+      "geography-2017-social_science": [
+       7
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Wet highlands of the west",
+       "fact": "useful plants and animals protected",
+       "text": "Illubabor, Mecha Oromo: medicine from the forest."
+      },
+      {
+       "cue": "Konso",
+       "fact": "dry-stone terraces",
+       "text": "On the UNESCO list."
+      },
+      {
+       "cue": "Gedeo; Borana",
+       "fact": "coffee and enset under trees; well rules",
+       "text": "One is wet, one is dry."
+      },
+      {
+       "cue": "Church forests",
+       "fact": "old native trees on holy ground",
+       "text": "Seen from far on bare hills."
+      }
+     ],
+     "text": "Match place and practice."
+    }
+   ],
+   "card_count": 18,
+   "cards": [
+    {
+     "topic": "Pollution",
+     "question": "Which polluting gas has a colour?",
+     "answer": "Nitrogen dioxide",
+     "text": "It is reddish-brown and comes from vehicles and power stations.",
+     "mixups": [
+      [
+       "Carbon monoxide",
+       "No colour and no smell, but deadly."
+      ],
+      [
+       "Sulphur dioxide",
+       "No colour, choking smell, from coal."
+      ]
+     ]
+    },
+    {
+     "topic": "Pollution",
+     "question": "What makes acid rain?",
+     "answer": "Sulphur dioxide and nitrogen oxides",
+     "text": "They come from burning coal and from engines."
+    },
+    {
+     "topic": "Pollution",
+     "question": "How does fertilizer kill fish in a lake?",
+     "answer": "Algae grow and die, and the oxygen is used up",
+     "text": "This is eutrophication."
+    },
+    {
+     "topic": "Other problems",
+     "question": "What is the main reason why species are lost?",
+     "answer": "Their habitat is lost",
+     "text": "Walia ibex and Ethiopian wolf are examples."
+    },
+    {
+     "topic": "Other problems",
+     "question": "What did the Montreal Protocol do?",
+     "answer": "It cut CFCs, and the ozone layer is healing",
+     "text": "It is from 1987 and shows that agreements can work."
+    },
+    {
+     "topic": "What makes it hard",
+     "question": "How do poor and rich people harm nature in different ways?",
+     "answer": "The poor use what is near, the rich use much more each",
+     "text": "Poverty **and** high consumption make protection hard."
+    },
+    {
+     "topic": "What makes it hard",
+     "question": "What happens when towns grow too fast?",
+     "answer": "Housing, water and waste fall behind",
+     "text": "This is a challenge, not a solution."
+    },
+    {
+     "topic": "Solutions",
+     "question": "Put in the best order: recycle, reduce, reuse.",
+     "answer": "Reduce, reuse, recycle",
+     "text": "Not making waste is best."
+    },
+    {
+     "topic": "Solutions",
+     "question": "What does \"polluter pays\" mean?",
+     "answer": "The one who does the harm pays for it",
+     "text": "Then clean work becomes cheaper than dirty work."
+    },
+    {
+     "topic": "Solutions",
+     "question": "What are Mirt and Gonzie?",
+     "answer": "Stoves that save wood",
+     "text": "Less forest is cut, and there is less smoke."
+    },
+    {
+     "topic": "Environmental education",
+     "question": "In which school subject does environmental education belong?",
+     "answer": "In many together",
+     "text": "It is interdisciplinary: science, geography, economics, culture and law."
+    },
+    {
+     "topic": "Environmental education",
+     "question": "What is the path of environmental education?",
+     "answer": "Knowledge, attitude, skill, action",
+     "text": "It does not give ready opinions."
+    },
+    {
+     "topic": "Movements",
+     "question": "\"People care for nature when they own it.\" Which movement says this?",
+     "answer": "Free market environmentalism",
+     "text": "Its key word is property. It does not want more laws."
+    },
+    {
+     "topic": "Movements",
+     "question": "What is the difference between preservation and conservation?",
+     "answer": "No use; careful use",
+     "text": "Both want to keep people from damaging nature."
+    },
+    {
+     "topic": "Movements",
+     "question": "What do Light, Dark and Bright Greens believe in?",
+     "answer": "Own choices; deep change; technology",
+     "text": "Bright as a new lamp."
+    },
+    {
+     "topic": "Ethiopia's own knowledge",
+     "question": "Match: Konso, Gedeo, Borana.",
+     "answer": "Stone terraces; coffee and enset under trees; well rules",
+     "text": "Konso is on the UNESCO list."
+    },
+    {
+     "topic": "Ethiopia's own knowledge",
+     "question": "Why do you see old native trees around churches in the bare highlands?",
+     "answer": "The ground is holy, so nobody cuts them",
+     "text": "Church forests keep many kinds of plants alive."
+    },
+    {
+     "topic": "Ethiopia's own knowledge",
+     "question": "How is nature protected in the wet highlands of the west, as in Illubabor?",
+     "answer": "Useful plants and animals are protected by custom",
+     "text": "People take medicine from the forest, so they guard it."
+    }
+   ]
   },
   {
    "unit": 7,
    "title": "Contemporary Global Geographic Issues and Public Concerns",
+   "intro": [
+    {
+     "exam": "5 questions came from this unit, 1 in 2016 and 4 in 2017. They were about desertification, kinds of drought, famine and Ethiopia's response. It is a short unit, so aim for full marks. The three kinds of drought are the likeliest thing to be asked again."
+    }
+   ],
+   "sections": [
+    {
+     "title": "How the issues join up",
+     "blocks": [
+      {
+       "text": "Climate change, desertification, drought and famine are linked. A warmer climate brings longer droughts. Drought and overuse turn dry land into desert. Harvests fail, and where people have no other way to get food, famine follows."
+      },
+      {
+       "careful": "They are not the same thing. Drought is about **rain**. Desertification is about **land**. Famine is about **people and food**."
+      }
+     ]
+    },
+    {
+     "title": "Climate change as a public concern",
+     "blocks": [
+      {
+       "text": "People worry about it because it touches everything at once: food, water, health, homes and peace. If warming passes 2 °C, more people face malaria, heat stress and crop loss, and many species lose their home. Emissions made in one country warm all countries, so no country can solve it alone."
+      }
+     ]
+    },
+    {
+     "title": "Desertification",
+     "blocks": [
+      {
+       "text": "**Desertification** is the loss of productive land in arid, semi-arid and dry sub-humid areas. Desert-like conditions appear where there used to be grass or crops."
+      },
+      {
+       "table": [
+        [
+         "Natural causes",
+         "Human causes"
+        ],
+        [
+         "long drought",
+         "**overgrazing**"
+        ],
+        [
+         "strong wind and heavy storms",
+         "cutting trees for fuel"
+        ],
+        [
+         "climate change",
+         "farming on dry, weak soil"
+        ],
+        [
+         "",
+         "bad irrigation that leaves salt"
+        ]
+       ]
+      },
+      {
+       "careful": "Desertification does not mean that sand dunes are marching forward. Land can become desert far from any desert, if it is misused."
+      },
+      {
+       "text": "**Where:** the **Sahel**, south of the Sahara, is the classic case. A long drought there in the 1970s brought world attention, and the UN held its first conference on desertification in Nairobi in 1977. The UN Convention to Combat Desertification followed in 1994. About two-thirds of Africa is dryland. In Ethiopia the lowlands of Afar, Somali and Borana, and worn hillsides in Tigray and Wollo, are most at risk."
+      },
+      {
+       "text": "**Effects:** soil fertility falls, wells dry, animals die, dust storms grow and people leave. Bare, dry land also makes the area **more vulnerable to climate change**, since it holds less water and less carbon."
+      },
+      {
+       "text": "**What helps:**"
+      },
+      {
+       "bullets": [
+        "Planting trees and grass. Ethiopia's **Green Legacy** is one programme. The Great Green Wall across the Sahel is another.",
+        "Area closure: keeping animals and people off a hillside until plants return.",
+        "Terraces, stone lines and check dams.",
+        "Fewer but better animals, and moving the herd in rotation.",
+        "Fuel-saving stoves, to cut the need for wood."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Drought",
+     "blocks": [
+      {
+       "text": "**Drought** is a long period with much less rain than is normal **for that place**. It comes slowly and covers a wide area."
+      },
+      {
+       "table": [
+        [
+         "Kind",
+         "What is short"
+        ],
+        [
+         "**Meteorological**",
+         "rain"
+        ],
+        [
+         "**Agricultural**",
+         "soil moisture for crops"
+        ],
+        [
+         "**Hydrological**",
+         "water in rivers, lakes and wells"
+        ]
+       ]
+      },
+      {
+       "text": "They usually come in this order. First the rain fails. Then the soil dries and crops wilt. Later the rivers and wells fall."
+      },
+      {
+       "example": "which kind of drought?",
+       "blocks": [
+        {
+         "text": "In three districts, scientists report the following. District A: rainfall is 40% below normal. District B: the maize wilts because the root zone stays dry. District C: the reservoir is at its lowest level. Name each kind."
+        },
+        {
+         "steps": [
+          "Rain below normal is meteorological.",
+          "Dry root zone is agricultural.",
+          "Low reservoir is hydrological."
+         ]
+        }
+       ],
+       "answer": "A meteorological, B agricultural, C hydrological"
+      },
+      {
+       "text": "**Causes:** changes in the winds that bring rain, warm or cool phases in the Pacific Ocean (**El Niño** and **La Niña**), and loss of plant cover. A strong El Niño often weakens Ethiopia's main summer rains, as in 2015."
+      },
+      {
+       "text": "**Effects:** crops and animals are lost, food prices rise, power from dams falls, children leave school and families move."
+      },
+      {
+       "text": "**Reducing the harm:** **water harvesting** (ponds, roof tanks, small dams), irrigation, drought-resistant seed, early warning, livestock insurance and food reserves."
+      },
+      {
+       "careful": "The same lack of rain hurts a poor farming country far more than a rich industrial one. The damage depends on the **economy** as well as on the rain."
+      }
+     ]
+    },
+    {
+     "title": "Famine",
+     "blocks": [
+      {
+       "text": "**Famine** is an extreme shortage of food that causes widespread hunger, disease and death."
+      },
+      {
+       "text": "**Drought alone does not make a famine.** War, bad policy, high prices, poor roads and late help turn a bad harvest into a famine. Often there is food in the country, but the poor cannot reach it or buy it."
+      },
+      {
+       "table": [
+        [
+         "Famine",
+         "Main facts"
+        ],
+        [
+         "**Ireland**, 1845 to 1852",
+         "potato blight; about 1 million died, about 1 million left"
+        ],
+        [
+         "**Ethiopia**, 1888 to 1892",
+         "cattle plague (rinderpest), drought"
+        ],
+        [
+         "**Ethiopia**, 1973 to 1974",
+         "Wollo; helped to bring down the emperor"
+        ],
+        [
+         "**Ethiopia**, 1984 to 1985",
+         "drought and war in the north"
+        ]
+       ]
+      },
+      {
+       "text": "**Keeping people fed in a crisis:** keep prices steady, give food or cash, offer paid public work, feed small children and mothers, and save the herds with water and fodder. Ethiopia's **Productive Safety Net Programme**, begun in 2005, pays poor families for public works such as terracing."
+      },
+      {
+       "text": "**In the long run:** roads and stores, irrigation, more than one source of income, and peace."
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Drought: rain. Desertification: land. Famine: people and food.",
+        "Order of drought: meteorological, agricultural, hydrological.",
+        "Desertification happens in drylands and is mostly caused by misuse.",
+        "Irish famine: potato blight in the 1840s.",
+        "Water harvesting is the simplest answer to drought."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "Crops wilt although the river still flows. Which drought is it?",
+         "Agricultural drought."
+        ],
+        [
+         "How does overgrazing lead to desertification?",
+         "The grass cover is lost, so wind and water carry away the bare soil."
+        ],
+        [
+         "Can famine happen when there is food in the country?",
+         "Yes. The poor may not be able to reach it or buy it."
+        ],
+        [
+         "Which region of Africa drew world attention to desertification in the 1970s?",
+         "The Sahel."
+        ],
+        [
+         "How does area closure help?",
+         "It keeps animals and people off, so plants return and hold the soil."
+        ],
+        [
+         "Why does the same drought harm some countries more?",
+         "Poor countries depend more on rain-fed farming and have less money, storage and irrigation."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 5,
-   "card_count": 14
+   "map": [
+    {
+     "title": "Rain, land or food?",
+     "section": 1,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Drought",
+       "fact": "about rain",
+       "text": "Desertification: about land. Famine: about people and food."
+      },
+      {
+       "cue": "The chain",
+       "fact": "warmer, drier, harvest fails, hunger",
+       "text": "! The last step can be stopped by people."
+      }
+     ],
+     "text": "Three words that are easily mixed up."
+    },
+    {
+     "title": "Climate worry",
+     "section": 2,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Past 2 °C",
+       "fact": "more malaria, heat, lost crops",
+       "text": "And many species lose their home."
+      },
+      {
+       "cue": "Why together?",
+       "fact": "gas from one country warms all",
+       "text": "So world agreements are needed."
+      }
+     ],
+     "text": "No country can solve it alone."
+    },
+    {
+     "title": "Desertification",
+     "section": 3,
+     "asked": {
+      "geography-2017-social_science": [
+       79,
+       80
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Where?",
+       "fact": "dry lands, such as the Sahel",
+       "text": "In Ethiopia: Afar, Somali, Borana."
+      },
+      {
+       "cue": "Human causes",
+       "fact": "overgrazing, cutting trees, salty irrigation",
+       "text": "Nature adds drought and wind."
+      },
+      {
+       "cue": "What bare land does",
+       "fact": "suffers more from a changing climate",
+       "text": "It holds less water and less carbon."
+      },
+      {
+       "cue": "What Ethiopia does",
+       "fact": "seedlings, area closure, terraces",
+       "text": "Across the Sahel: the Great Green Wall."
+      },
+      {
+       "cue": "What it is not",
+       "fact": "dunes marching forward",
+       "text": "Land can become desert far from any desert."
+      }
+     ],
+     "text": "Productive dry land becomes useless."
+    },
+    {
+     "title": "Kinds of drought",
+     "section": 4,
+     "asked": {
+      "geography-2016-social_science": [
+       84
+      ],
+      "geography-2017-social_science": [
+       81
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Meteorological",
+       "fact": "too little rain",
+       "text": "Comes first."
+      },
+      {
+       "cue": "Agricultural",
+       "fact": "roots stay dry",
+       "text": "Crops wilt, even if the river still flows."
+      },
+      {
+       "cue": "Hydrological",
+       "fact": "rivers, wells and dams are low",
+       "text": "Comes last."
+      },
+      {
+       "cue": "Best simple defence",
+       "fact": "store rain: ponds, roof tanks",
+       "text": "Also strong seed, irrigation, early warning."
+      },
+      {
+       "cue": "El Niño",
+       "fact": "often weakens Ethiopia's summer rain",
+       "text": "As in 2015."
+      }
+     ],
+     "text": "Rain, then soil, then river."
+    },
+    {
+     "title": "Famine",
+     "section": 5,
+     "asked": {
+      "geography-2017-social_science": [
+       82
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Other causes",
+       "fact": "war, bad policy, high prices, late help",
+       "text": "Food may exist, but the poor cannot buy it."
+      },
+      {
+       "cue": "Ireland, 1845 to 1852",
+       "fact": "potato disease",
+       "text": "About 1 million died and 1 million left.",
+       "careful": "Famine is not only African."
+      },
+      {
+       "cue": "Ethiopia, 1888 to 1892",
+       "fact": "cattle plague and drought",
+       "text": "Later 1973 to 1974 in Wollo, and 1984 to 1985."
+      },
+      {
+       "cue": "Safety Net, 2005",
+       "fact": "pay for public work",
+       "text": "Families keep their animals and land."
+      }
+     ],
+     "text": "Drought alone does not make it."
+    }
+   ],
+   "card_count": 14,
+   "cards": [
+    {
+     "topic": "Rain, land or food?",
+     "question": "Drought, desertification, famine: which word is about rain, land and food?",
+     "answer": "In this order: rain, land, food",
+     "text": "They are easily mixed up."
+    },
+    {
+     "topic": "Rain, land or food?",
+     "question": "Which step can people stop: warmer, drier, harvest fails, hunger?",
+     "answer": "The last one",
+     "text": "A bad harvest need not become a famine."
+    },
+    {
+     "topic": "Climate worry",
+     "question": "Why can no country solve climate change alone?",
+     "answer": "Gas from one country warms all",
+     "text": "So world agreements are needed."
+    },
+    {
+     "topic": "Climate worry",
+     "question": "What do we expect past 2 °C of warming?",
+     "answer": "More malaria, heat and lost crops",
+     "text": "Many species lose their home too."
+    },
+    {
+     "topic": "Desertification",
+     "question": "Is desertification the same as moving sand dunes?",
+     "answer": "No",
+     "text": "Land can become desert far from any desert, when it loses its quality."
+    },
+    {
+     "topic": "Desertification",
+     "question": "Name three human causes of desertification.",
+     "answer": "Overgrazing, cutting trees, salty irrigation",
+     "text": "Drought and wind add to them."
+    },
+    {
+     "topic": "Desertification",
+     "question": "What does Ethiopia do against desertification?",
+     "answer": "Seedlings, area closure and terraces",
+     "text": "Across the Sahel there is the Great Green Wall."
+    },
+    {
+     "topic": "Kinds of drought",
+     "question": "Put in order: wells are dry, little rain falls, crops wilt.",
+     "answer": "Little rain, crops wilt, wells are dry",
+     "text": "Meteorological, agricultural, hydrological."
+    },
+    {
+     "topic": "Kinds of drought",
+     "question": "The river still flows, but the roots stay dry. Which drought is it?",
+     "answer": "Agricultural",
+     "text": "It is about water in the **soil**."
+    },
+    {
+     "topic": "Kinds of drought",
+     "question": "What does El Niño often do to Ethiopia's summer rain?",
+     "answer": "It weakens it",
+     "text": "2015 was such a year."
+    },
+    {
+     "topic": "Kinds of drought",
+     "question": "What is the simplest defence of a family against drought?",
+     "answer": "Store rain in ponds and roof tanks",
+     "text": "Strong seed and early warning help too."
+    },
+    {
+     "topic": "Famine",
+     "question": "Drought alone does not make a famine. What else does?",
+     "answer": "War, bad policy, high prices, late help",
+     "text": "Food may exist, but the poor cannot buy it."
+    },
+    {
+     "topic": "Famine",
+     "question": "What caused the famine in Ireland from 1845?",
+     "answer": "A disease of the potato",
+     "text": "About 1 million died and 1 million left."
+    },
+    {
+     "topic": "Famine",
+     "question": "What does the Safety Net of 2005 do?",
+     "answer": "It pays families for public work",
+     "text": "So they keep their animals and land in a bad year."
+    }
+   ]
   },
   {
    "unit": 8,
    "title": "Geographical Enquiry and Map Making",
+   "intro": [
+    {
+     "exam": "15 questions came from this unit in the 2014 to 2017 papers. They ask about the parts of a research paper, qualitative against quantitative research, method against methodology, and which diagram to choose. All of them can be answered from the tables below."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What geographic research is",
+     "blocks": [
+      {
+       "text": "**Research** is a careful, planned search for an answer to a question. **Geographic** research has its own focus: **where** things are, **why** they are there, and what **patterns and links** they form over space."
+      },
+      {
+       "text": "\"Why is asthma common?\" is a medical question. \"Why is asthma more common near the main road than on the edge of town?\" is a geographic one."
+      },
+      {
+       "text": "**Purposes of research:**"
+      },
+      {
+       "points": [
+        [
+         "Exploratory",
+         "Take a first look at something little known."
+        ],
+        [
+         "Descriptive",
+         "Show what it is like."
+        ],
+        [
+         "Explanatory",
+         "Find why it happens."
+        ],
+        [
+         "Predictive",
+         "Say what may happen next."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The steps",
+     "blocks": [
+      {
+       "steps": [
+        "Choose and state the **problem**.",
+        "Review the **literature**, to learn what is known and find the **gap**.",
+        "Set the **objectives** and questions.",
+        "State a **hypothesis**, if you need one.",
+        "Choose the **design and methods**: who, where, how.",
+        "**Collect** the data.",
+        "**Analyse** the data. The statistics you will use are described here.",
+        "**Conclude** and report."
+       ]
+      },
+      {
+       "points": [
+        [
+         "Hypothesis",
+         "A clear guess that can be tested. \"Rainfall increases with altitude in this district.\""
+        ],
+        [
+         "Literature review",
+         "Shows what earlier studies already found, and so what is still missing."
+        ],
+        [
+         "Sample",
+         "The part of the population that you actually study."
+        ]
+       ]
+      },
+      {
+       "table": [
+        [
+         "Primary data",
+         "Secondary data"
+        ],
+        [
+         "you collect it yourself",
+         "someone else collected it"
+        ],
+        [
+         "survey, interview, measuring, GPS",
+         "census, books, maps, reports"
+        ],
+        [
+         "fits your question, but slow and costly",
+         "quick and cheap, but may not fit"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Quantitative and qualitative",
+     "blocks": [
+      {
+       "table": [
+        [
+         "",
+         "Quantitative",
+         "Qualitative"
+        ],
+        [
+         "Data",
+         "**numbers**",
+         "**words**, detailed description"
+        ],
+        [
+         "Reasoning",
+         "deductive: **tests** a theory",
+         "inductive: **builds** a theory"
+        ],
+        [
+         "Hypothesis",
+         "usually needed",
+         "not needed"
+        ],
+        [
+         "Tools",
+         "statistics",
+         "interviews, observation"
+        ],
+        [
+         "Can be repeated?",
+         "yes, easily",
+         "hardly"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "**Quantitative kinds:** correlational, experimental, quasi-experimental. Correlation tests whether two things change together, such as rainfall and height.",
+        "**Qualitative kinds:** historical, ethnographic, case study, action research.",
+        "**Mixed** research uses both."
+       ]
+      },
+      {
+       "example": "choose the approach",
+       "blocks": [
+        {
+         "text": "Study 1: How does temperature change with altitude between Awash and Ankober? Study 2: What does the forest mean to the people who live around it? Which approach suits each?"
+        },
+        {
+         "steps": [
+          "Study 1 measures two variables, so numbers and correlation fit.",
+          "Study 2 asks about meaning, so long interviews and description fit."
+         ]
+        }
+       ],
+       "answer": "Study 1 quantitative, Study 2 qualitative"
+      },
+      {
+       "careful": "No hypothesis to test? Then think **qualitative**. Two measurable variables? Then think **quantitative**."
+      }
+     ]
+    },
+    {
+     "title": "Method and methodology",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Method",
+         "One **tool** for collecting or analysing data: a questionnaire, an interview, a correlation."
+        ],
+        [
+         "Methodology",
+         "The whole **plan and reasoning** behind the study. It explains why those methods were chosen and guides the research."
+        ]
+       ]
+      },
+      {
+       "text": "Methodology is **wider**. Methods sit inside it."
+      }
+     ]
+    },
+    {
+     "title": "Showing data",
+     "blocks": [
+      {
+       "table": [
+        [
+         "Diagram",
+         "Best for"
+        ],
+        [
+         "**Line graph**",
+         "change over time, or one thing against another"
+        ],
+        [
+         "**Bar graph**",
+         "comparing separate items"
+        ],
+        [
+         "**Pie chart**",
+         "parts of one whole"
+        ],
+        [
+         "**Scatter graph**",
+         "whether two variables are related"
+        ],
+        [
+         "**Climate graph**",
+         "rain as bars, temperature as a line"
+        ]
+       ]
+      },
+      {
+       "example": "angles of a pie chart",
+       "blocks": [
+        {
+         "text": "A district has 1,200 hectares: 600 crops, 300 grazing, 240 forest and 60 other. Find the angle for forest."
+        },
+        {
+         "steps": [
+          "Share of forest = 240 ÷ 1,200 = 0.2, which is 20%.",
+          "Angle = 0.2 × 360° = 72°."
+         ]
+        }
+       ],
+       "answer": "72 degrees"
+      },
+      {
+       "careful": "The angles of a pie chart must add up to 360° and the shares to 100%. Use this to check your work."
+      }
+     ]
+    },
+    {
+     "title": "Data for a GIS",
+     "blocks": [
+      {
+       "text": "A **Geographic Information System (GIS)** is a computer system that captures, stores, analyses and shows data tied to places. Its parts are hardware, software, data, people and procedures."
+      },
+      {
+       "table": [
+        [
+         "",
+         "Spatial data",
+         "Attribute data"
+        ],
+        [
+         "Tells",
+         "**where** it is",
+         "**what** it is"
+        ],
+        [
+         "Example",
+         "position of a school",
+         "its name, number of pupils"
+        ]
+       ]
+      },
+      {
+       "text": "**Two ways to store spatial data:**"
+      },
+      {
+       "table": [
+        [
+         "",
+         "Vector",
+         "Raster"
+        ],
+        [
+         "Made of",
+         "points, lines, polygons",
+         "a grid of cells (pixels)"
+        ],
+        [
+         "Good for",
+         "wells, roads, boundaries",
+         "temperature, height, photos"
+        ]
+       ]
+      },
+      {
+       "bullets": [
+        "**Point:** a well or a town on a small map. **Line:** a road or river. **Polygon:** a lake or a wereda.",
+        "**Sources:** GPS, satellite images, aerial photos, paper maps that are scanned and digitized, and census tables."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Analysing and mapping with a GIS",
+     "blocks": [
+      {
+       "points": [
+        [
+         "Overlay",
+         "Put layers on top of each other to find where conditions meet, such as gentle slope **and** good soil."
+        ],
+        [
+         "Buffer",
+         "Draw a zone of a set distance around something, such as 500 m around a river."
+        ],
+        [
+         "Query",
+         "Ask the data a question, such as \"which kebeles have no clinic?\""
+        ]
+       ]
+      },
+      {
+       "text": "A finished map needs a **title, scale, legend (key), north arrow, date and source**."
+      },
+      {
+       "table": [
+        [
+         "Map",
+         "Shows"
+        ],
+        [
+         "**Administrative**",
+         "regions, zones, weredas"
+        ],
+        [
+         "**Topographic**",
+         "height and shape of the land, with contours"
+        ],
+        [
+         "**Watershed**",
+         "land that drains to one river or lake"
+        ]
+       ]
+      },
+      {
+       "example": "using layers",
+       "blocks": [
+        {
+         "text": "A health office wants a site for a new clinic. It must be within 1 km of a road, off the flood plain, and more than 5 km from any other clinic. Which GIS tools help?"
+        },
+        {
+         "steps": [
+          "Buffer of 1 km around the roads.",
+          "Buffer of 5 km around existing clinics, to be avoided.",
+          "Overlay both with the flood plain layer and keep the area that fits all three."
+         ]
+        }
+       ],
+       "answer": "Buffer and overlay"
+      }
+     ]
+    },
+    {
+     "title": "Check yourself",
+     "blocks": [
+      {
+       "remember": [
+        "Literature review finds the gap.",
+        "Quantitative tests with numbers. Qualitative describes in words.",
+        "Methodology is wider than method.",
+        "Pie chart: parts of a whole. Line graph: change or relation.",
+        "Vector: points, lines, polygons. Raster: cells."
+       ]
+      },
+      {
+       "quiz": [
+        [
+         "In which part of a study do you explain the statistics you will use?",
+         "In data analysis."
+        ],
+        [
+         "What makes research geographic?",
+         "It studies where things are, and the patterns and links they form over space."
+        ],
+        [
+         "Which diagram suits the share of each energy source in a country?",
+         "A pie chart."
+        ],
+        [
+         "Is a census report primary or secondary data for your study?",
+         "Secondary, because someone else collected it."
+        ],
+        [
+         "Would you store a river as a point, a line or a polygon?",
+         "A line. A very wide river on a large map may be a polygon."
+        ],
+        [
+         "An item is 45% of the total. What is its angle in a pie chart?",
+         "0.45 × 360° = 162°."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "asked": 15,
-   "card_count": 19
+   "map": [
+    {
+     "title": "Geographic research",
+     "section": 1,
+     "asked": {
+      "geography-2014-social_science": [
+       72
+      ],
+      "geography-2016-social_science": [
+       85
+      ],
+      "geography-2017-social_science": [
+       83
+      ]
+     },
+     "facts": [
+      {
+       "cue": "What makes it special",
+       "fact": "space: patterns and links",
+       "text": "Look for words such as place, spread, distance."
+      },
+      {
+       "cue": "Why do research?",
+       "fact": "find causes, then solutions",
+       "text": "A planned search for an answer."
+      },
+      {
+       "cue": "Four purposes",
+       "fact": "explore, describe, explain, predict",
+       "text": "From a first look to what comes next."
+      }
+     ],
+     "text": "Where, why there, and in what pattern?"
+    },
+    {
+     "title": "Steps of a study",
+     "section": 2,
+     "asked": {
+      "geography-2014-social_science": [
+       26,
+       100
+      ],
+      "geography-2015-social_science": [
+       83
+      ],
+      "geography-2017-social_science": [
+       86
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Literature review",
+       "fact": "what is known, what is missing",
+       "text": "Here you find the gap."
+      },
+      {
+       "cue": "Hypothesis",
+       "fact": "a clear guess that can be tested",
+       "text": "\"Rain increases with height in this district.\""
+      },
+      {
+       "cue": "Where statistics are explained",
+       "fact": "in the analysis part",
+       "text": "! Not in the review and not in the conclusion."
+      },
+      {
+       "cue": "Primary or secondary data?",
+       "fact": "your own; someone else's",
+       "text": "A census is secondary."
+      },
+      {
+       "cue": "Sample",
+       "fact": "the part you really study",
+       "text": "Chosen from the whole population."
+      }
+     ],
+     "text": "Match the job to the step."
+    },
+    {
+     "title": "Numbers or words?",
+     "section": 3,
+     "asked": {
+      "geography-2014-social_science": [
+       71
+      ],
+      "geography-2015-social_science": [
+       81
+      ],
+      "geography-2016-social_science": [
+       86
+      ],
+      "geography-2017-social_science": [
+       84
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Quantitative",
+       "fact": "tests a theory with numbers",
+       "text": "Deductive, can be repeated."
+      },
+      {
+       "cue": "Qualitative",
+       "fact": "builds a theory from rich description",
+       "text": "Inductive, no hypothesis needed."
+      },
+      {
+       "cue": "Correlation",
+       "fact": "do two things change together?",
+       "text": "Quantitative: height and temperature, for example."
+      },
+      {
+       "cue": "Qualitative kinds",
+       "fact": "case study, historical, ethnographic, action",
+       "text": "Interviews and observation."
+      }
+     ],
+     "text": "Two measured things: numbers. Meaning: words."
+    },
+    {
+     "title": "Method or methodology?",
+     "section": 4,
+     "asked": {
+      "geography-2015-social_science": [
+       82
+      ],
+      "geography-2017-social_science": [
+       85
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Method",
+       "fact": "one tool: questionnaire, interview",
+       "text": "It collects or studies data."
+      },
+      {
+       "cue": "Methodology",
+       "fact": "whole plan and its reasons",
+       "text": "It guides the study. The methods sit inside it."
+      }
+     ],
+     "text": "The longer word is the wider one."
+    },
+    {
+     "title": "Which diagram?",
+     "section": 5,
+     "asked": {
+      "geography-2014-social_science": [
+       90
+      ],
+      "geography-2015-social_science": [
+       100
+      ]
+     },
+     "facts": [
+      {
+       "cue": "Parts of one whole",
+       "fact": "pie chart",
+       "text": "Share × 360° gives the angle: 25% is 90°."
+      },
+      {
+       "cue": "Change, or one against another",
+       "fact": "line graph",
+       "text": "Time or height along the bottom."
+      },
+      {
+       "cue": "Separate items",
+       "fact": "bar graph",
+       "text": "Towns, crops, regions."
+      },
+      {
+       "cue": "Are two things related?",
+       "fact": "scatter graph",
+       "text": "A cloud of points that rises or falls."
+      },
+      {
+       "cue": "Climate graph",
+       "fact": "rain as bars, temperature as line",
+       "text": "Two scales."
+      }
+     ],
+     "text": "What do you want to show?"
+    },
+    {
+     "title": "Data in a GIS",
+     "section": 6,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Spatial or attribute?",
+       "fact": "where; what",
+       "text": "Position of a school; its name and pupils."
+      },
+      {
+       "cue": "Vector",
+       "fact": "points, lines, polygons",
+       "text": "Well, road, lake."
+      },
+      {
+       "cue": "Raster",
+       "fact": "grid of cells",
+       "text": "Temperature, height, photos."
+      }
+     ],
+     "text": "Where it is, and what it is."
+    },
+    {
+     "title": "Working with layers",
+     "section": 7,
+     "asked": {},
+     "facts": [
+      {
+       "cue": "Overlay",
+       "fact": "put layers on each other",
+       "text": "Gentle slope **and** good soil."
+      },
+      {
+       "cue": "Buffer",
+       "fact": "zone of a set distance",
+       "text": "500 m on both sides of a river."
+      },
+      {
+       "cue": "Query",
+       "fact": "ask the data",
+       "text": "Which kebele has no clinic?"
+      },
+      {
+       "cue": "A finished map needs",
+       "fact": "title, scale, key, north, date, source",
+       "text": "Six things."
+      }
+     ],
+     "text": "Three tools answer most tasks."
+    }
+   ],
+   "card_count": 19,
+   "cards": [
+    {
+     "topic": "Geographic research",
+     "question": "What makes geographic research special?",
+     "answer": "It asks about space: where, and in what pattern",
+     "text": "Look for words such as place, spread and distance."
+    },
+    {
+     "topic": "Geographic research",
+     "question": "Name the four purposes of research, from the first look to the last.",
+     "answer": "Explore, describe, explain, predict",
+     "text": "Each one goes further than the one before."
+    },
+    {
+     "topic": "Geographic research",
+     "question": "Why do people do research at all?",
+     "answer": "To find causes, and then solutions",
+     "text": "It is a planned search for an answer."
+    },
+    {
+     "topic": "Steps of a study",
+     "question": "In which step do you find out what is still unknown?",
+     "answer": "The literature review",
+     "text": "There you read what others have found and see the gap."
+    },
+    {
+     "topic": "Steps of a study",
+     "question": "\"Rain increases with height in this district.\" What is this sentence in a study?",
+     "answer": "A hypothesis",
+     "text": "It is a clear guess that can be tested."
+    },
+    {
+     "topic": "Steps of a study",
+     "question": "Where in a study do you explain which statistics you use?",
+     "answer": "In the analysis part",
+     "text": "Not in the review and not in the conclusion."
+    },
+    {
+     "topic": "Steps of a study",
+     "question": "You ask 100 of 4,000 farmers. What are the 100?",
+     "answer": "The sample",
+     "text": "The 4,000 are the population."
+    },
+    {
+     "topic": "Numbers or words?",
+     "question": "You test a theory with measured numbers. Quantitative or qualitative?",
+     "answer": "Quantitative",
+     "text": "It is deductive and can be repeated."
+    },
+    {
+     "topic": "Numbers or words?",
+     "question": "You live in a village for a year and describe its customs. Which kind of study is it?",
+     "answer": "Qualitative, ethnographic",
+     "text": "Case study, historical and action research are qualitative too."
+    },
+    {
+     "topic": "Numbers or words?",
+     "question": "Do height and temperature change together? Which study answers this?",
+     "answer": "A correlation study",
+     "text": "It is quantitative."
+    },
+    {
+     "topic": "Method or methodology?",
+     "question": "An interview is one tool. Is it a method or a methodology?",
+     "answer": "A method",
+     "text": "Methodology is the whole plan and its reasons."
+    },
+    {
+     "topic": "Method or methodology?",
+     "question": "Which one is wider: method or methodology?",
+     "answer": "Methodology",
+     "text": "The methods sit inside it. The longer word is the wider one."
+    },
+    {
+     "topic": "Which diagram?",
+     "question": "Which diagram do you choose for the shares of crops in one farm?",
+     "answer": "A pie chart",
+     "text": "Shares of one whole. The angle is the share × 360°."
+    },
+    {
+     "topic": "Which diagram?",
+     "question": "You want to see if rainfall and harvest are related. Which diagram?",
+     "answer": "A scatter graph",
+     "text": "A cloud of points that rises or falls shows it."
+    },
+    {
+     "topic": "Which diagram?",
+     "question": "How does a climate graph show rain and temperature?",
+     "answer": "Rain as bars, temperature as a line",
+     "text": "It has two scales."
+    },
+    {
+     "topic": "Data in a GIS",
+     "question": "The position of a school and its number of pupils: which is spatial data?",
+     "answer": "The position",
+     "text": "The number of pupils is **attribute** data."
+    },
+    {
+     "topic": "Data in a GIS",
+     "question": "Which do you use for temperature over a whole region: vector or raster?",
+     "answer": "Raster",
+     "text": "A grid of cells fits things that change everywhere. Vector is for wells, roads and lakes."
+    },
+    {
+     "topic": "Working with layers",
+     "question": "You need all homes within 500 m of a river. Which GIS tool is it?",
+     "answer": "Buffer",
+     "text": "It makes a zone of a set distance."
+    },
+    {
+     "topic": "Working with layers",
+     "question": "You look for gentle slope **and** good soil. Which GIS tool?",
+     "answer": "Overlay",
+     "text": "Put the two layers on each other. A **query** only asks the data."
+    }
+   ]
   }
  ]
 }

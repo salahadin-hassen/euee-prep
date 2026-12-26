@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/design/app_button.dart';
 import '../../../core/design/subject_palette.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/access_marks.dart';
 import '../../../core/design/widgets/app_card.dart';
 import '../../../core/design/widgets/app_header.dart';
 import '../../../core/design/widgets/section_title.dart';
@@ -201,6 +202,7 @@ class _PaperRow {
 
   /// 1 for the main sitting of the year.
   int get round => PublishedPaper.roundOf(packId ?? '');
+  int get total => local?.total ?? availability!.paper.questionCount;
   String get sitting => round == 1 ? 'E.C.' : 'E.C., round $round';
 }
 
@@ -281,7 +283,8 @@ class _PaperListState extends ConsumerState<_PaperList> {
             !locked(row))
           row.availability!.paper,
     ];
-    final lockedCount = shown.where(locked).length;
+    final open = [for (final row in shown) if (!locked(row)) row];
+    final lockedRows = shown.where(locked).toList();
     final accuracy = widget.stats.accuracy;
 
     return Column(
@@ -360,24 +363,22 @@ class _PaperListState extends ConsumerState<_PaperList> {
                   ),
                   const SizedBox(height: AppSpacing.spaceMd),
                 ],
-                if (lockedCount > 0) ...[
-                  _UnlockCard(
-                    count: lockedCount,
-                    onUnlock: () => openLifetimeUnlock(context),
-                  ),
-                  const SizedBox(height: AppSpacing.spaceMd),
-                ],
-                for (final row in shown) ...[
+                if (!hasAccess &&
+                    open.isNotEmpty &&
+                    (lockedRows.isNotEmpty ||
+                        open.any((row) =>
+                            row.availability?.paper.access ==
+                            PaperAccess.trial)))
+                  const SectionTitle(title: 'Free to try'),
+                for (final row in open) ...[
                   _PaperCard(
                     row: row,
                     subjectSlug: widget.subjectSlug,
-                    isLocked: locked(row),
                     updateLocked: row.availability != null &&
                         PaperAccessPolicy.isLocked(
                           row.availability!.paper.access,
                           hasLifetimeAccess: hasAccess,
                         ),
-                    onUnlock: () => openLifetimeUnlock(context),
                     download: download,
                     isUnreadable: mustRepair(row),
                     onDownload: widget.canDownload && row.availability != null
@@ -390,15 +391,43 @@ class _PaperListState extends ConsumerState<_PaperList> {
                     ..._unitsOf(
                       index,
                       row,
-                      onOpenMissing: locked(row)
-                          ? () => openLifetimeUnlock(context)
-                          : row.local == null
-                              ? !widget.canDownload || download.isDownloading
-                                  ? () {}
-                                  : () =>
-                                  controller.download(row.availability!.paper)
-                              : null,
+                      onOpenMissing: row.local != null
+                          ? null
+                          : !widget.canDownload || download.isDownloading
+                              ? () {}
+                              : () =>
+                                  controller.download(row.availability!.paper),
                     ),
+                ],
+                if (lockedRows.isNotEmpty) ...[
+                  if (open.isNotEmpty)
+                    const SizedBox(height: AppSpacing.spaceSm),
+                  UnlockCard(
+                    title: lockedRows.length == 1
+                        ? '1 paper is locked'
+                        : '${lockedRows.length} papers are locked',
+                    onUnlock: () => openLifetimeUnlock(context),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMd),
+                  AppListCard(
+                    rows: [
+                      for (final row in lockedRows)
+                        AppListRow(
+                          title: '${row.year}',
+                          subtitle: '${row.sitting}, ${row.total} questions',
+                          isLocked: true,
+                          onTap: () => openLifetimeUnlock(context),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMs),
+                  for (final row in lockedRows)
+                    if (hasUnits && _year == row.year)
+                      ..._unitsOf(
+                        index,
+                        row,
+                        onOpenMissing: () => openLifetimeUnlock(context),
+                      ),
                 ],
               ],
               if (widget.isListMissing)
@@ -677,10 +706,8 @@ class _PaperCard extends StatelessWidget {
   const _PaperCard({
     required this.row,
     required this.subjectSlug,
-    required this.isLocked,
     required this.updateLocked,
     required this.isUnreadable,
-    required this.onUnlock,
     required this.download,
     required this.onDownload,
     required this.onOpen,
@@ -689,15 +716,12 @@ class _PaperCard extends StatelessWidget {
   final _PaperRow row;
   final String subjectSlug;
 
-  /// Paid and not unlocked: the card offers the unlock instead.
-  final bool isLocked;
 
   /// The newer version on offer is paid and not unlocked.
   final bool updateLocked;
 
   /// On the phone, but it cannot be opened here: only a new download helps.
   final bool isUnreadable;
-  final VoidCallback onUnlock;
   final PaperDownloadState download;
 
   /// Null while there is no internet to download with.
@@ -706,7 +730,6 @@ class _PaperCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isLocked) return _LockedPaper(row: row, onUnlock: onUnlock);
     final local = row.local;
     final availability = row.availability;
     final versionId = availability?.paper.packVersionId;
@@ -718,10 +741,9 @@ class _PaperCard extends StatelessWidget {
     final hasUpdate =
         availability?.state == PaperInstallState.updateAvailable &&
             !updateLocked;
-    final isFree = availability?.paper.access == PaperAccess.trial;
     // One download at a time: the other buttons wait for it.
     final start = download.isDownloading ? null : onDownload;
-    final total = local?.total ?? availability!.paper.questionCount;
+    final total = row.total;
     final accent = SubjectPalette.accentOf(subjectSlug);
 
     final (String chip, Color chipColor, Color chipTint) = isDownloading
@@ -740,7 +762,7 @@ class _PaperCard extends StatelessWidget {
                       )
                     : local == null
                     ? (
-                        isFree ? 'Free' : 'Not downloaded',
+                        'Not downloaded',
                         AppColors.colorTextSecondary,
                         AppColors.colorSurfaceMuted,
                       )
@@ -834,7 +856,6 @@ class _PaperCard extends StatelessWidget {
                           '$total questions',
                           if (local == null)
                             formatSize(availability!.paper.sizeBytes),
-                          if (isFree) 'free to use',
                         ].join(', '),
                         style: AppTypography.typeCaption,
                       ),
@@ -925,90 +946,6 @@ class _PaperCard extends StatelessWidget {
                 backgroundColor: AppColors.colorSurfaceMuted,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Offers the one unlock, above the papers it opens.
-class _UnlockCard extends StatelessWidget {
-  const _UnlockCard({required this.count, required this.onUnlock});
-
-  final int count;
-  final VoidCallback onUnlock;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            count == 1 ? '1 paper is locked' : '$count papers are locked',
-            style: AppTypography.typeHeading3,
-          ),
-          const SizedBox(height: AppSpacing.spaceXs),
-          const Text(
-            'One payment opens every exam paper, with the notes, mind maps '
-            'and flashcards.',
-            style: AppTypography.typeBody,
-          ),
-          const SizedBox(height: AppSpacing.spaceMd),
-          AppButton(
-            label: 'Unlock every paper',
-            icon: Icons.lock_open_rounded,
-            isFullWidth: true,
-            onPressed: onUnlock,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A paper that needs the unlock: faded, and any tap offers it.
-class _LockedPaper extends StatelessWidget {
-  const _LockedPaper({required this.row, required this.onUnlock});
-
-  final _PaperRow row;
-  final VoidCallback onUnlock;
-
-  @override
-  Widget build(BuildContext context) {
-    final total = row.local?.total ?? row.availability!.paper.questionCount;
-    return AppCard(
-      color: AppColors.colorSurfaceMuted,
-      borderColor: AppColors.colorSurfaceMuted,
-      onTap: onUnlock,
-      child: Row(
-        children: [
-          Expanded(
-            child: Opacity(
-              opacity: 0.55,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${row.year}',
-                    semanticsLabel: '${row.year} paper',
-                    style: AppTypography.typeHeading2
-                        .copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    '${row.sitting}, $total questions',
-                    style: AppTypography.typeCaption,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const Icon(
-            Icons.lock_outline_rounded,
-            size: 22,
-            color: AppColors.colorTextSecondary,
-            semanticLabel: 'Locked',
-          ),
         ],
       ),
     );

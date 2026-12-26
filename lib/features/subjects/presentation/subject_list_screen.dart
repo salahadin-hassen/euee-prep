@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/design/widgets/access_marks.dart';
 import '../../../core/design/widgets/app_header.dart';
 import '../../../core/design/widgets/app_card.dart';
+import '../../../core/design/widgets/section_title.dart';
 import '../../../core/design/widgets/status_message.dart';
 import '../../../core/providers.dart';
+import '../../account/presentation/unlock_screen.dart';
 import '../../entitlements/domain/services/access_policy.dart';
 import '../../home/presentation/home_screen.dart' show WelcomeMessage;
 import '../../progress/domain/models/study_overview.dart';
@@ -69,20 +72,30 @@ class _SubjectListView extends ConsumerWidget {
         .firstOrNull
         ?.slug;
 
+    final access = ref.watch(subjectAccessProvider(streamId));
+    final hasLocked = access?.values.any((a) => a.locked > 0) ?? false;
+
     final cards = <Widget>[];
+    final locked = <Widget>[];
+    var lockedPapers = 0;
     for (var i = 0; i < subjects.length; i++) {
       final subject = subjects[i];
       final stats = overview.stats[subject.id] ?? SubjectStats.empty;
       final isOpen = AccessPolicy.isOpen(index: i, isEntitled: isEntitled);
-      cards
+      final papers = hasLocked ? access![subject.slug] : null;
+      final isLocked = papers?.isLocked ?? false;
+      lockedPapers += papers?.locked ?? 0;
+      (isLocked ? locked : cards)
         ..add(
           SubjectCard(
             subject: SubjectUiModel(
               subjectId: subject.slug,
               name: subject.title,
-              detail: paperCountText(stats, published?[subject.slug]),
+              detail: papers?.text ??
+                  paperCountText(stats, published?[subject.slug]),
               isOpen: isOpen,
               progress: stats.progress,
+              isLocked: isLocked,
             ),
             onTap: () => openSubject(
               context,
@@ -104,7 +117,23 @@ class _SubjectListView extends ConsumerWidget {
         AppSpacing.spaceLg,
       ),
       children: [
+        if (hasLocked && cards.isNotEmpty)
+          const SectionTitle(title: 'Free to try'),
         ...cards,
+        if (hasLocked) ...[
+          const SizedBox(height: AppSpacing.spaceSm),
+          UnlockCard(
+            title: lockedPapers == 1
+                ? '1 paper is locked'
+                : '$lockedPapers papers are locked',
+            onUnlock: () => openLifetimeUnlock(context),
+          ),
+          const SizedBox(height: AppSpacing.spaceSm),
+        ],
+        if (locked.isNotEmpty) ...[
+          const SectionTitle(title: 'Locked'),
+          ...locked,
+        ],
         if (!isEntitled)
           _UnlockAllCard(
             streamName: streamSlug == null ? '' : streamDisplayName(streamSlug),

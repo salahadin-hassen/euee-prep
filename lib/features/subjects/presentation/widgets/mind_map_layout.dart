@@ -39,7 +39,7 @@ class MapNode {
         depth: 1,
         title: unit.title,
         asked: unit.asked,
-        color: color,
+        color: unit.map.isEmpty ? AppColors.colorOutline : color,
         unit: unit,
         isLocked: unit.map.isEmpty,
         children: [
@@ -187,7 +187,11 @@ class MindMapLayout {
   static bool _isFilled(MapNode node) => node.depth < 2;
 
   static TextSpan labelOf(MapNode node) {
-    final ink = _isFilled(node) ? Colors.white : AppColors.colorPrimary;
+    final ink = node.isLocked
+        ? AppColors.colorTextSecondary
+        : _isFilled(node)
+            ? Colors.white
+            : AppColors.colorPrimary;
     final style = AppTypography.typeBody.copyWith(
       // Hanken Grotesk has no small numbers for CO₂ and H⁺.
       fontFamilyFallback: const [AppTypography.fontReading],
@@ -218,8 +222,9 @@ class MindMapLayout {
             text: '\n$asked asked',
             style: TextStyle(
               fontSize: 13,
-              color:
-                  _isFilled(node) ? Colors.white : AppColors.colorTextSecondary,
+              color: _isFilled(node) && !node.isLocked
+                  ? Colors.white
+                  : AppColors.colorTextSecondary,
             ),
           ),
       ],

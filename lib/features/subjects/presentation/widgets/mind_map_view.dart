@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../../core/design/tokens.dart';
+import '../../../../core/design/widgets/access_marks.dart';
 import 'mind_map_layout.dart';
 
 /// A mind map to drag, zoom and open branch by branch. It slides to [focusId]
@@ -279,13 +280,16 @@ class _Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = switch (node.depth) {
+      _ when node.isLocked => AppColors.colorSurfaceMuted,
       0 || 1 => node.color,
       2 => Color.alphaBlend(node.color.withValues(alpha: 0.15), Colors.white),
       _ => Colors.white,
     };
-    final side = node.depth == 3
-        ? BorderSide(color: node.color.withValues(alpha: 0.55), width: 1.5)
-        : BorderSide.none;
+    final side = node.isLocked
+        ? const BorderSide(color: AppColors.colorDisabled)
+        : node.depth == 3
+            ? BorderSide(color: node.color.withValues(alpha: 0.55), width: 1.5)
+            : BorderSide.none;
     final asked = node.asked ?? 0;
     return Semantics(
       button: true,
@@ -348,28 +352,28 @@ class _Arrow extends StatelessWidget {
         onTap: onTap,
         radius: 22,
         child: Center(
-          child: Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isFilled
-                  ? node.color
-                  : Color.alphaBlend(
-                      node.color.withValues(alpha: 0.15),
-                      Colors.white,
-                    ),
-            ),
-            child: Icon(
-              node.isLocked
-                  ? Icons.lock_outline_rounded
-                  : isOpen
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
-              size: node.isLocked ? 15 : 20,
-              color: isFilled ? Colors.white : node.color,
-            ),
-          ),
+          child: node.isLocked
+              ? const LockMark(size: 28)
+              : Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isFilled
+                        ? node.color
+                        : Color.alphaBlend(
+                            node.color.withValues(alpha: 0.15),
+                            Colors.white,
+                          ),
+                  ),
+                  child: Icon(
+                    isOpen
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
+                    size: 20,
+                    color: isFilled ? Colors.white : node.color,
+                  ),
+                ),
         ),
       ),
     );
