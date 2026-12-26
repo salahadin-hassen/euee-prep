@@ -8,7 +8,6 @@ import { describe, it } from "node:test";
 import { authorizePaper, bearerToken, paperAccessMode, type AccessDeps, type PaperTier } from "../lib/access-control.ts";
 import { catalogEntries, catalogLinkKind } from "../lib/catalog.ts";
 import { handlePaperDownload, type DownloadDeps } from "../lib/paper-download.ts";
-import { formatMinor, parseMajorAmount, reviewFlags, reviewMessage } from "../lib/payment-review.ts";
 import {
   handleCancelOrder, handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleSubmitPayment, submitPaymentOutcome, usableMethods,
   type EntitlementRow, type OrderRow, type PaymentMethodRow, type PurchaseDeps,
@@ -382,28 +381,6 @@ describe("buying by manual transfer", () => {
     assert.equal((await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(TOKEN_A), w.download(), TIERED)).status, 302);
     w.entitled.delete("user-a"); w.revoked.add("user-a"); // revoke_payment
     assert.equal((await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(TOKEN_A), w.download(), TIERED)).status, 403);
-  });
-});
-
-describe("payment review helpers", () => {
-  it("parses amounts the administrator types", () => {
-    assert.equal(parseMajorAmount("350"), 35000);
-    assert.equal(parseMajorAmount("350.5"), 35050);
-    assert.equal(parseMajorAmount("1,250.00"), 125000);
-    for (const bad of ["", "0", "-5", "3.141", "abc"]) assert.equal(parseMajorAmount(bad), null, bad);
-    assert.equal(formatMinor(35050), "350.50");
-  });
-
-  it("flags a declared amount that differs, an early date, and a student who already has access", () => {
-    const flags = reviewFlags({ amount_minor: 50000, declared_amount_minor: 40000, paid_at: "2026-12-01T00:00:00Z", created_at: "2027-01-01T00:00:00Z", student_has_entitlement: true });
-    assert.equal(flags.length, 3);
-    assert.deepEqual(reviewFlags({ amount_minor: 50000, declared_amount_minor: 50000, paid_at: "2027-01-02T00:00:00Z", created_at: "2027-01-01T00:00:00Z", student_has_entitlement: false }), []);
-  });
-
-  it("explains every review result", () => {
-    for (const r of ["approved", "already_approved", "amount_mismatch", "own_order", "rejected", "revoked", "invalid_state"]) {
-      assert.doesNotMatch(reviewMessage(r), /Unexpected/);
-    }
   });
 });
 

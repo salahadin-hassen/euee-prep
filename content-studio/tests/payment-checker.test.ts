@@ -10,7 +10,6 @@ import { describe, it } from "node:test";
 import { fetchReceipt, MAX_RECEIPT_BYTES } from "../lib/payment-checker/fetch.ts";
 import { amountToMinor, cbeTime, readCbeReceipt, readTelebirrReceipt, referenceFromInput, telebirrTime, type Receipt } from "../lib/payment-checker/receipts.ts";
 import { handleClaim, handleResult, supabaseCheckerDeps, type CheckerDeps, type Claim } from "../lib/payment-checker/server.ts";
-import { checkSummary } from "../lib/payment-review.ts";
 import { checkOne, readConfig } from "../scripts/payment-checker.ts";
 
 const SECRET = "test-only-payment-checker-secret-0001";
@@ -262,18 +261,5 @@ describe("the program", () => {
     } finally {
       server.close();
     }
-  });
-});
-
-describe("what the administrator reads", () => {
-  it("every reason the database can give has words", async () => {
-    const { readFileSync } = await import("node:fs");
-    const { CHECK_REASONS } = await import("../lib/payment-review.ts");
-    const sql = readFileSync(new URL("../supabase/migrations/20261227000000_payment_checker.sql", import.meta.url), "utf8");
-    const settle = sql.slice(sql.indexOf("v_reason := case"), sql.indexOf("v_outcome := case"));
-    const reasons = [...settle.matchAll(/then\s+'([a-z_]+)'/g)].map((m) => m[1]);
-    assert.ok(reasons.length >= 15);
-    for (const reason of [...reasons, "bank_unreachable", "receipt_not_found", "receipt_unreadable", "no_receipt_id", "checker_failed"]) assert.ok(reason in CHECK_REASONS, reason);
-    assert.equal(typeof checkSummary, "function");
   });
 });

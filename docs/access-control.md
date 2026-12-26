@@ -48,7 +48,7 @@ POST /api/purchases {idempotency_key} (Bearer) → order: reference, amount, cur
 GET  /api/purchases/{orderId} (Bearer)    → the student's own order
 POST /api/purchases/{orderId}/submit (Bearer)  → report a transfer → status "submitted" (grants nothing)
 POST /api/purchases/{orderId}/cancel (Bearer)  → cancel an unpaid order
-Studio /admin/payments (owner/admin sign-in) → approve, reject, revoke (database-checked); see payments.md
+Admin site, Payments (owner/admin, two sign-in steps) → approve, reject, revoke (database-checked); see payments.md
 ```
 
 ## Tiers on the phone

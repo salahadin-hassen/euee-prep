@@ -35,6 +35,12 @@ export default function PrivacyPolicy() {
         identify you.
       </p>
 
+      <h2 style={{ marginTop: 32 }}>When something breaks</h2>
+      <p>
+        If the app runs into an error, it tells us the kind of error, where in the app&apos;s code it happened and the
+        app version, so we can fix it. It sends no question, answer, name or phone model.
+      </p>
+
       <h2 style={{ marginTop: 32 }}>If you unlock every paper</h2>
       <p>
         Unlocking needs an account so the unlock can come back on a new phone. We keep your email address, your phone

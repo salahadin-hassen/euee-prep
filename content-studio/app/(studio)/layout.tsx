@@ -54,10 +54,7 @@ export default async function StudioLayout({
         </Link>
         <nav className="nav" aria-label="Navigation">
           <Link href="/projects">Papers</Link>
-          {admin && <Link href="/admin/payments">Payments</Link>}
-          {admin && <Link href="/admin/notes">Notes</Link>}
           {admin && <Link href="/admin/content-source">Content repository</Link>}
-          {admin && <Link href="/admin/operations">Operations</Link>}
         </nav>
         <div className="sidebar-bottom">
           <SignOutButton />

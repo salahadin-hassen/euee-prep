@@ -1,12 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'core/design/app_theme.dart';
 import 'core/design/widgets/status_message.dart';
 import 'core/navigation/app_intro.dart';
+import 'core/logging/error_reporter.dart';
 import 'core/navigation/app_shell.dart';
+import 'core/network/network_client.dart';
 import 'core/providers.dart';
 import 'features/streams/domain/models/stream_model.dart';
 import 'features/streams/presentation/onboarding_screen.dart';
@@ -22,6 +27,11 @@ Future<void> main() async {
       );
     }
   });
+  ErrorReporter(
+    network: IoNetworkClient(),
+    file: () async => File(
+        '${(await getApplicationSupportDirectory()).path}/app_errors.json'),
+  ).install();
   final intro = await IntroArt.load();
   runApp(ProviderScope(child: EueePrepApp(intro: intro)));
 }
