@@ -44,7 +44,8 @@ class NoteScreen extends ConsumerWidget {
       body: HeaderPage(
         header: AppHeader(
           title: unit.title,
-          subtitle: '$subjectName, Grade $grade, Unit ${unit.number}',
+          subtitle:
+              '$subjectName, ${SubjectNotes.unitName(grade, unit.number)}',
           leading: HeaderLeading.back,
           actions: [
             IconButton(
@@ -79,7 +80,9 @@ class NoteScreen extends ConsumerWidget {
                 ),
               if (onNext != null)
                 AppButton(
-                  label: 'Next: Unit ${unit.number + 1}',
+                  label: grade == SubjectNotes.guide
+                      ? 'Next: Part ${unit.number + 1}'
+                      : 'Next: Unit ${unit.number + 1}',
                   variant: AppButtonVariant.secondary,
                   isFullWidth: true,
                   onPressed: onNext,

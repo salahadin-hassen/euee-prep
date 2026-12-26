@@ -102,17 +102,25 @@ void main() {
       jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
     );
 
-    test('$key has the textbook units, some free and the rest without text',
-        () {
+    test('$key has the right units, some free and the rest without text', () {
       final [slug, grade] = key.split('-');
-      expect(
-        [for (final unit in notes) unit.title],
-        (units[slug] as Map<String, dynamic>)[grade],
-      );
+      if (int.parse(grade) == SubjectNotes.guide) {
+        // Only what follows no textbook has a guide.
+        expect(units, isNot(contains(slug)));
+      } else {
+        expect(
+          [for (final unit in notes) unit.title],
+          (units[slug] as Map<String, dynamic>)[grade],
+        );
+      }
       expect([for (final unit in notes) unit.number],
           List.generate(notes.length, (i) => i + 1));
       // Paid text must never ship in the app or in this public repository.
-      expect(notes.where((unit) => !unit.isLocked), hasLength(1));
+      // The exam guide is the one that is free as a whole.
+      expect(
+        notes.where((unit) => !unit.isLocked),
+        hasLength(slug == SubjectNotes.examSlug ? notes.length : 1),
+      );
     });
 
     for (final note in notes.where((unit) => !unit.isLocked)) {

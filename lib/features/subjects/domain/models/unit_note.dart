@@ -1,5 +1,6 @@
 /// The notes of one subject: one note per grade, its textbook units as
-/// chapters. Text may hold `**bold**`, `_{subscript}` and `^{superscript}`.
+/// chapters. English and SAT follow no textbook and have a single guide
+/// instead, kept as grade [guide], whose chapters are parts. Text may hold `**bold**`, `_{subscript}` and `^{superscript}`.
 class SubjectNotes {
   const SubjectNotes(this.grades, {this.version});
 
@@ -22,6 +23,16 @@ class SubjectNotes {
           UnitNote.fromJson(unit as Map<String, dynamic>),
       ];
 
+  /// Stands in for a grade in [grades].
+  static const guide = 0;
+
+  /// The guide to the exam itself, kept like a subject's notes.
+  static const examSlug = 'exam';
+
+  /// "Grade 11, Unit 3", or "Part 3" of a guide.
+  static String unitName(int grade, int unit) =>
+      grade == guide ? 'Part $unit' : 'Grade $grade, Unit $unit';
+
   final Map<int, List<UnitNote>> grades;
 
   /// Of the download on this phone. Null when only the free units are here.
@@ -32,6 +43,8 @@ class SubjectNotes {
   /// Whether some units need the download.
   bool get hasLocked =>
       grades.values.any((units) => units.any((unit) => unit.isLocked));
+
+  bool get isGuide => grades.keys.every((grade) => grade == guide);
 
   UnitNote? unit(int grade, int number) =>
       grades[grade]?.where((unit) => unit.number == number).firstOrNull;

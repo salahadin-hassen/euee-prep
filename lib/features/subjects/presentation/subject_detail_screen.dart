@@ -271,6 +271,35 @@ class _PaperListState extends ConsumerState<_PaperList> {
                       .copyWith(color: AppColors.colorTextSecondary),
                 ),
                 const SizedBox(height: AppSpacing.spaceMs),
+                if (_year == null &&
+                    (ref
+                            .watch(sampleNotesProvider)
+                            .valueOrNull?[widget.subjectSlug]
+                            ?.isGuide ??
+                        false)) ...[
+                  AppListCard(
+                    rows: [
+                      AppListRow(
+                        leading: const AppIconBadge(
+                          icon: Icons.sticky_note_2_outlined,
+                        ),
+                        title: 'Skill guide',
+                        subtitle: 'How to answer each kind of question',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => SubjectNotesScreen(
+                              subject: widget.overview.subjects.firstWhere(
+                                (s) => s.slug == widget.subjectSlug,
+                              ),
+                              overview: widget.overview,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMd),
+                ],
                 if (waiting.length > 1 && _year == null) ...[
                   AppButton(
                     label: download.isDownloading
