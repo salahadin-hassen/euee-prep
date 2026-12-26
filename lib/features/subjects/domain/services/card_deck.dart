@@ -30,10 +30,19 @@ List<DeckCard> deckOf(SubjectNotes notes, {int? grade, int? unit}) => [
           for (final u in units)
             if (unit == null || u.number == unit)
               for (final card in u.cards)
-                if (u.map.where((t) => t.title == card.topic).firstOrNull
-                    case final topic?)
+                if (_topicOf(u, card.topic) case final topic?)
                   DeckCard(card: card, grade: g, unit: u.number, topic: topic),
     ];
+
+MapTopic? _topicOf(UnitNote unit, String title) {
+  if (unit.map.isNotEmpty) {
+    return unit.map.where((t) => t.title == title).firstOrNull;
+  }
+  final at = unit.sections.indexWhere((s) => s.title == title);
+  return at < 0
+      ? null
+      : MapTopic(title: title, text: '', section: at + 1, facts: const []);
+}
 
 /// When a card comes back: on [due], a [dayOf] number, [gap] days after it was
 /// last seen. A card that was never seen has none.

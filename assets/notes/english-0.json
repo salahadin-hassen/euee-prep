@@ -208,43 +208,152 @@
       }
      ]
     }
+   ],
+   "card_count": 15,
+   "cards": [
+    {
+     "topic": "What is in the paper",
+     "question": "100 questions, 2 hours. How much time do you have for each?",
+     "answer": "A little more than 1 minute",
+     "text": "Passages need more, so short questions must take less."
+    },
+    {
+     "topic": "What is in the paper",
+     "question": "You have only one week left. Which part of the English paper gives the most marks for the least learning?",
+     "answer": "Conversation",
+     "text": "It has 15 to 20 questions and few rules."
+    },
+    {
+     "topic": "What is in the paper",
+     "question": "Which kind of question is the largest group in the paper?",
+     "answer": "Grammar in a sentence, about 30",
+     "text": "The same 15 or so points come back every year. Learn those first."
+    },
+    {
+     "topic": "What is in the paper",
+     "question": "Which part needs no memory at all?",
+     "answer": "Reading",
+     "text": "Every answer is printed on the page. You only need practice to become fast."
+    },
+    {
+     "topic": "A plan for 2 hours",
+     "question": "The paper opens with a long passage. Must you start there?",
+     "answer": "No",
+     "text": "Do the quick questions first and keep about 30 minutes for the two passages.",
+     "careful": "If you jump, check that the number on the answer sheet matches the question."
+    },
+    {
+     "topic": "A plan for 2 hours",
+     "question": "You are stuck on question 12. What do you do?",
+     "answer": "Take your best guess, mark it, and go on",
+     "text": "Keep the last 20 minutes for marked questions. Question 12 is worth no more than question 90."
+    },
+    {
+     "topic": "The method for every gap",
+     "question": "What are the four steps for any sentence with a gap?",
+     "answer": "Read it all, find the signal, say your own answer, then look",
+     "text": "The choices are made to confuse you. Your own answer protects you.",
+     "chain": [
+      "Read it all",
+      "Find the signal",
+      "Say your answer",
+      "Take out wrong ones"
+     ]
+    },
+    {
+     "topic": "The method for every gap",
+     "question": "Where in the sentence is the signal often hidden?",
+     "answer": "After the gap, near the end",
+     "text": "Many students stop reading at the gap and miss it."
+    },
+    {
+     "topic": "The method for every gap",
+     "question": "\"She … here since 2015.\" Say the answer before you see any choices. (work)",
+     "answer": "has worked, or has been working",
+     "text": "The signal is \"since\": it began in the past and goes on now."
+    },
+    {
+     "topic": "The method for every gap",
+     "question": "Which small words are the best signals?",
+     "answer": "Time words, prepositions and linkers",
+     "text": "Yesterday, since, by, although, unless: each one decides the form."
+    },
+    {
+     "topic": "How to choose when two answers look right",
+     "question": "Two choices mean exactly the same. What does this tell you?",
+     "answer": "Both are probably wrong",
+     "text": "Only one answer can be right. Look at the other two."
+    },
+    {
+     "topic": "How to choose when two answers look right",
+     "question": "A choice is perfect English. Is that enough?",
+     "answer": "No, it must also fit the whole sentence",
+     "text": "Read the sentence again with your choice in it."
+    },
+    {
+     "topic": "How to choose when two answers look right",
+     "question": "When should you change an answer?",
+     "answer": "When you see a signal you had missed",
+     "text": "A bad feeling alone is not a reason."
+    },
+    {
+     "topic": "Six real skills that raise the mark",
+     "question": "You learn the verb \"rely\". What must you learn with it?",
+     "answer": "Its preposition: rely **on**",
+     "text": "Learn whole pieces: consist of, apologise for, depend on."
+    },
+    {
+     "topic": "Six real skills that raise the mark",
+     "question": "You finish a past paper with 20 mistakes. What now?",
+     "answer": "Write down **why** each answer was wrong",
+     "text": "The same mistake then costs you a mark only once."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Tenses: follow the time signal"
+   "title": "Tenses: follow the time signal",
+   "card_count": 27
   },
   {
    "unit": 3,
-   "title": "Conditionals, wishes and modals"
+   "title": "Conditionals, wishes and modals",
+   "card_count": 27
   },
   {
    "unit": 4,
-   "title": "Passive, reported speech and verb patterns"
+   "title": "Passive, reported speech and verb patterns",
+   "card_count": 29
   },
   {
    "unit": 5,
-   "title": "Building a correct sentence"
+   "title": "Building a correct sentence",
+   "card_count": 31
   },
   {
    "unit": 6,
-   "title": "Joining ideas and saying it another way"
+   "title": "Joining ideas and saying it another way",
+   "card_count": 30
   },
   {
    "unit": 7,
-   "title": "Vocabulary"
+   "title": "Vocabulary",
+   "card_count": 58
   },
   {
    "unit": 8,
-   "title": "Conversation"
+   "title": "Conversation",
+   "card_count": 33
   },
   {
    "unit": 9,
-   "title": "Reading"
+   "title": "Reading",
+   "card_count": 21
   },
   {
    "unit": 10,
-   "title": "Writing questions"
+   "title": "Writing questions",
+   "card_count": 34
   }
  ]
 }

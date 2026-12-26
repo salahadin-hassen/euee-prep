@@ -142,7 +142,7 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
               padding: _padding,
               children: grade == null
                   ? _rounds(context, ref, notes, marks)
-                  : _units(context, ref, notes, marks),
+                  : _units(context, ref, notes, grade!, marks),
             ),
           ),
         ),
@@ -154,9 +154,9 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
     if (!hasAccess) {
       return [
-        if (notes.hasLocked) ...const [
-          NotesUnlockCard(isGuide: false),
-          SizedBox(height: AppSpacing.spaceMd),
+        if (notes.hasLocked) ...[
+          NotesUnlockCard(isGuide: notes.isGuide),
+          const SizedBox(height: AppSpacing.spaceMd),
         ],
       ];
     }
@@ -199,35 +199,38 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
       const SizedBox(height: AppSpacing.spaceSm),
       const Text('Or choose', style: AppTypography.typeHeading3),
       const SizedBox(height: AppSpacing.spaceSm),
-      AppListCard(
-        rows: [
-          AppListRow(
-            leading: const _Badge(Icons.trending_up_rounded),
-            title: 'From your mistakes',
-            subtitle: weakCards.isEmpty
-                ? 'Topics you get wrong in past papers'
-                : '${_cards(weakCards.length)} on what you got wrong in papers',
-            onTap: weakCards.isEmpty ? null : () => start(weakCards),
-          ),
-          for (final grade in grades)
-            if (_count(notes.grades[grade]!) case final count when count > 0)
-              AppListRow(
-                leading: const _Badge(Icons.style_outlined),
-                title: 'Grade $grade',
-                subtitle:
-                    '${notes.grades[grade]!.length} units, ${_cards(count)}',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SubjectFlashcardsScreen(
-                      subject: subject,
-                      overview: overview,
-                      grade: grade,
+      if (notes.isGuide)
+        _unitList(context, ref, notes, SubjectNotes.guide, marks)
+      else
+        AppListCard(
+          rows: [
+            AppListRow(
+              leading: const _Badge(Icons.trending_up_rounded),
+              title: 'From your mistakes',
+              subtitle: weakCards.isEmpty
+                  ? 'Topics you get wrong in past papers'
+                  : '${_cards(weakCards.length)} on what you got wrong in papers',
+              onTap: weakCards.isEmpty ? null : () => start(weakCards),
+            ),
+            for (final grade in grades)
+              if (_count(notes.grades[grade]!) case final count when count > 0)
+                AppListRow(
+                  leading: const _Badge(Icons.style_outlined),
+                  title: 'Grade $grade',
+                  subtitle:
+                      '${notes.grades[grade]!.length} units, ${_cards(count)}',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SubjectFlashcardsScreen(
+                        subject: subject,
+                        overview: overview,
+                        grade: grade,
+                      ),
                     ),
                   ),
                 ),
-              ),
-        ],
-      ),
+          ],
+        ),
     ];
   }
 
@@ -235,9 +238,9 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     SubjectNotes notes,
+    int grade,
     Map<String, CardMark> marks,
   ) {
-    final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
     final units = notes.grades[grade] ?? const [];
     final deck = deckOf(notes, grade: grade);
     return [
@@ -249,28 +252,40 @@ class SubjectFlashcardsScreen extends ConsumerWidget {
         onPressed: deck.isEmpty ? null : () => _start(context, ref, deck),
       ),
       const SizedBox(height: AppSpacing.spaceMd),
-      AppListCard(
-        rows: [
-          for (final unit in units)
-            if (unit.isLocked)
-              AppListRow(
-                leading: const _Badge(Icons.lock_outline_rounded),
-                title: '${unit.number}. ${unit.title}',
-                subtitle: _cards(unit.cardCount),
-                // With the unlock, the download is offered above.
-                onTap: hasAccess ? null : () => openLifetimeUnlock(context),
-              )
-            else
-              _openUnit(context, ref, notes, unit, marks),
-        ],
-      ),
+      _unitList(context, ref, notes, grade, marks),
     ];
+  }
+
+  Widget _unitList(
+    BuildContext context,
+    WidgetRef ref,
+    SubjectNotes notes,
+    int grade,
+    Map<String, CardMark> marks,
+  ) {
+    final hasAccess = ref.watch(lifetimeAccessProvider).valueOrNull ?? false;
+    return AppListCard(
+      rows: [
+        for (final unit in notes.grades[grade] ?? const <UnitNote>[])
+          if (unit.isLocked)
+            AppListRow(
+              leading: const _Badge(Icons.lock_outline_rounded),
+              title: '${unit.number}. ${unit.title}',
+              subtitle: _cards(unit.cardCount),
+              // With the unlock, the download is offered above.
+              onTap: hasAccess ? null : () => openLifetimeUnlock(context),
+            )
+          else
+            _openUnit(context, ref, notes, grade, unit, marks),
+      ],
+    );
   }
 
   Widget _openUnit(
     BuildContext context,
     WidgetRef ref,
     SubjectNotes notes,
+    int grade,
     UnitNote unit,
     Map<String, CardMark> marks,
   ) {

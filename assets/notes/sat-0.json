@@ -237,43 +237,139 @@
       }
      ]
     }
+   ],
+   "card_count": 13,
+   "cards": [
+    {
+     "topic": "What is in the paper",
+     "question": "60 questions in 2 hours. How much time do you have for each?",
+     "answer": "2 minutes on average",
+     "text": "Word questions take 30 seconds. That leaves more time for the numbers."
+    },
+    {
+     "topic": "What is in the paper",
+     "question": "About how many SAT questions are on words and logic, and how many on numbers?",
+     "answer": "About 35 and 25",
+     "text": "Words and logic come first."
+    },
+    {
+     "topic": "What is in the paper",
+     "question": "\"You can't prepare for the SAT.\" What do you answer?",
+     "answer": "The same 12 or so kinds of question come every year",
+     "text": "Each kind has a method, and a method can be practised."
+    },
+    {
+     "topic": "One SAT question is worth a lot",
+     "question": "Why is one SAT question worth more than one Biology question?",
+     "answer": "Both papers count 100, but the SAT has only 60 questions",
+     "text": "One is worth about 1.7 marks. Three more right answers bring 5 marks."
+    },
+    {
+     "topic": "A plan for 2 hours",
+     "question": "In what order do you do the number questions?",
+     "answer": "All easy ones first, then a second round for the long ones",
+     "text": "The last question is worth no more than the first.",
+     "chain": [
+      "Easy ones",
+      "Mark hard ones",
+      "Second round",
+      "Last check"
+     ]
+    },
+    {
+     "topic": "A plan for 2 hours",
+     "question": "Two minutes have passed and you see no path. What now?",
+     "answer": "Guess, mark it, move on",
+     "text": "One hard question can eat the time of five easy ones."
+    },
+    {
+     "topic": "Four tools that work everywhere",
+     "question": "Which four tools work for almost every SAT question?",
+     "answer": "Eliminate, try the choices, use easy numbers, draw it",
+     "text": "When you are stuck, go through these four."
+    },
+    {
+     "topic": "Four tools that work everywhere",
+     "question": "A question asks for a number and gives four numbers. With which one do you begin to try?",
+     "answer": "With a middle one",
+     "text": "If it is too big, you know which way to go. So you test two at most."
+    },
+    {
+     "topic": "Four tools that work everywhere",
+     "question": "The question speaks about \"a price\", without a number. What do you call it?",
+     "answer": "100",
+     "text": "Then every percent becomes easy."
+    },
+    {
+     "topic": "Four tools that work everywhere",
+     "question": "A price rises by 10% and then falls by 10%. Is it the old price again?",
+     "answer": "No, it is 1% lower",
+     "text": "100 → 110 → 99. The second 10% is taken from a larger number."
+    },
+    {
+     "topic": "Work without a calculator",
+     "question": "1/8, 3/8, 1/6 and 2/3 as percents?",
+     "answer": "12.5%, 37.5%, about 16.7%, about 66.7%",
+     "text": "Learn them by heart. They save long divisions."
+    },
+    {
+     "topic": "Work without a calculator",
+     "question": "13², 15², 17² and 2^{10}?",
+     "answer": "169, 225, 289, 1024",
+     "text": "Squares to 20 and powers of 2 to 1024 come again and again."
+    },
+    {
+     "topic": "Work without a calculator",
+     "question": "Your result is 17.384 and all the choices are whole numbers. What does that tell you?",
+     "answer": "Look for a mistake",
+     "text": "The numbers are chosen so that they come out clean."
+    }
    ]
   },
   {
    "unit": 2,
-   "title": "Word pairs and odd one out"
+   "title": "Word pairs and odd one out",
+   "card_count": 33
   },
   {
    "unit": 3,
-   "title": "Word power and correct sentences"
+   "title": "Word power and correct sentences",
+   "card_count": 90
   },
   {
    "unit": 4,
-   "title": "Reading in the SAT"
+   "title": "Reading in the SAT",
+   "card_count": 11
   },
   {
    "unit": 5,
-   "title": "Logic and puzzles"
+   "title": "Logic and puzzles",
+   "card_count": 27
   },
   {
    "unit": 6,
-   "title": "Numbers, percent and ratio"
+   "title": "Numbers, percent and ratio",
+   "card_count": 25
   },
   {
    "unit": 7,
-   "title": "Word problems"
+   "title": "Word problems",
+   "card_count": 18
   },
   {
    "unit": 8,
-   "title": "Algebra, functions and sequences"
+   "title": "Algebra, functions and sequences",
+   "card_count": 27
   },
   {
    "unit": 9,
-   "title": "Counting, chance and data"
+   "title": "Counting, chance and data",
+   "card_count": 21
   },
   {
    "unit": 10,
-   "title": "Shapes and comparing two quantities"
+   "title": "Shapes and comparing two quantities",
+   "card_count": 28
   }
  ]
 }

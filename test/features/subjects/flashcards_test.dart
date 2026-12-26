@@ -67,6 +67,35 @@ const _notes = SubjectNotes({
   ],
 });
 
+const _guide = SubjectNotes({
+  SubjectNotes.guide: [
+    UnitNote(
+      number: 1,
+      title: 'Gaps',
+      cardCount: 2,
+      sections: [
+        NoteSection('Method', [NoteParagraph('Words')]),
+        NoteSection('Signals', [NoteParagraph('Words')]),
+      ],
+      cards: [
+        StudyCard(
+          topic: 'Signals',
+          question: 'Since?',
+          answer: 'Perfect',
+          text: 'It goes up to now.',
+        ),
+        StudyCard(
+          topic: 'Signals',
+          question: 'Ago?',
+          answer: 'Past',
+          text: 'It is over.',
+        ),
+      ],
+    ),
+    UnitNote(number: 2, title: 'Tenses', cardCount: 7),
+  ],
+});
+
 const _biology = Subject(id: 1, streamId: 1, slug: 'biology', title: 'Biology');
 
 /// With [mistakes], also a paper "p" of questions 11 and 12.
@@ -113,6 +142,7 @@ void main() {
     Size size = const Size(360, 740),
     double textScale = 1,
     List<int> mistakes = const [],
+    SubjectNotes notes = _notes,
   }) async {
     await tester.pumpWidget(const SizedBox());
     tester.view
@@ -134,7 +164,7 @@ void main() {
               'papers': {'p': '12-1 12-1'},
             }),
           ),
-          sampleNotesProvider.overrideWith((ref) => {'biology': _notes}),
+          sampleNotesProvider.overrideWith((ref) => {'biology': notes}),
         ],
         child: MaterialApp(
           home: FlashcardSubjectsScreen(
@@ -247,6 +277,21 @@ void main() {
     expect(find.byType(UnlockScreen), findsOneWidget);
   });
 
+  testWidgets('a guide lists its parts instead of grades', (tester) async {
+    await open(tester, notes: _guide);
+    expect(find.textContaining('Grade'), findsNothing);
+    expect(find.text('From your mistakes'), findsNothing);
+    expect(find.text('Start with the free part'), findsOneWidget);
+    await tap(tester, '1. Gaps');
+    expect(find.text('Signals'), findsOneWidget);
+    await tap(tester, 'Turn the card');
+    await tap(tester, 'Next card');
+    await tap(tester, 'Turn the card');
+    await tap(tester, 'Next card');
+    await tap(tester, 'Read the note');
+    expect(find.text('Biology, Part 1'), findsOneWidget);
+  });
+
   for (final (name, size, scale) in [
     ('a small phone with large text', const Size(320, 568), 1.8),
     ('a phone on its side', const Size(740, 340), 1.0),
@@ -291,11 +336,14 @@ void main() {
         expect({for (final c in deck) c.id}, hasLength(deck.length));
         expect(
           {for (final c in deck) c.topic.title},
-          {for (final t in unit.map) t.title},
+          // A guide has no map, and not every section needs a card.
+          unit.map.isEmpty
+              ? everyElement(isIn([for (final s in unit.sections) s.title]))
+              : {for (final t in unit.map) t.title},
           reason: name,
         );
       }
     }
-    expect(units, greaterThanOrEqualTo(199));
+    expect(units, greaterThanOrEqualTo(219));
   });
 }
