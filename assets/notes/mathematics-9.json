@@ -555,47 +555,155 @@
      ],
      "text": "Shared elements are counted twice when you add, so take them away once."
     }
+   ],
+   "card_count": 15,
+   "cards": [
+    {
+     "topic": "Writing a set",
+     "question": "Is \"the good singers in our school\" a set?",
+     "answer": "No",
+     "text": "People disagree about who is good. In a set you can always decide what belongs."
+    },
+    {
+     "topic": "Writing a set",
+     "question": "List {x : x < 4} for x in ℕ. What changes if x is in ℝ?",
+     "answer": "{1, 2, 3}; in ℝ it is an endless interval",
+     "text": "Read the letter after ∈ before anything else."
+    },
+    {
+     "topic": "Writing a set",
+     "question": "A real number is **not** in the interval (5, ∞). What do you know about it?",
+     "answer": "x ≤ 5",
+     "text": "The number 5 is not in the open interval, so it belongs here."
+    },
+    {
+     "topic": "Kinds of sets",
+     "question": "How many elements does {∅} have?",
+     "answer": "One",
+     "text": "The empty set itself is the element. Only ∅ or { } has none.",
+     "careful": "{0} is not empty either."
+    },
+    {
+     "topic": "Kinds of sets",
+     "question": "Are {1, 2, 3} and {a, b, c} equal or equivalent?",
+     "answer": "Equivalent",
+     "text": "They have the same **number** of elements. Equal sets have the same elements."
+    },
+    {
+     "topic": "Subsets and the power set",
+     "question": "How many subsets and how many proper subsets has a set of 4 elements?",
+     "answer": "16 and 15",
+     "text": "2^{4} subsets. A proper subset leaves out the set itself."
+    },
+    {
+     "topic": "Subsets and the power set",
+     "question": "Write the power set of {a, b}.",
+     "answer": "{∅, {a}, {b}, {a, b}}",
+     "text": "Count: 2^{2} = 4 sets. The elements of a power set are sets, so each has braces."
+    },
+    {
+     "topic": "Subsets and the power set",
+     "question": "A = {1, {2}}. Is {2} an element of A or a subset of A?",
+     "answer": "An element",
+     "text": "The subset that holds it is {{2}}, with one more pair of braces."
+    },
+    {
+     "topic": "Operations",
+     "question": "A = {1, 2, 3, 4} and B = {3, 4, 5}. What are A \\ B and B \\ A?",
+     "answer": "{1, 2} and {5}",
+     "text": "Start from the first set and remove what the second has.",
+     "careful": "\"Complement of A relative to B\" means B \\ A."
+    },
+    {
+     "topic": "Operations",
+     "question": "A = {1, 2, 3, 4} and B = {3, 4, 5}. What is A Δ B?",
+     "answer": "{1, 2, 5}",
+     "text": "Take the elements that are in exactly **one** of the two sets."
+    },
+    {
+     "topic": "Operations",
+     "question": "Write (A ∪ B)′ without the union sign.",
+     "answer": "A′ ∩ B′",
+     "text": "De Morgan: each set gets the prime and the sign turns over."
+    },
+    {
+     "topic": "Operations",
+     "question": "A is a subset of B. What are A ∪ B, A ∩ B and A \\ B?",
+     "answer": "B, A and ∅",
+     "text": "All of A is already in B, so the union is the larger set and nothing is left of A."
+    },
+    {
+     "topic": "Counting",
+     "question": "n(A) = 18, n(B) = 15 and n(A ∪ B) = 25. How many are in both?",
+     "answer": "8",
+     "text": "18 + 15 − 25. The shared ones were counted twice."
+    },
+    {
+     "topic": "Counting",
+     "question": "In a class of 50, 30 like tea, 25 like coffee and 10 like both. How many like neither?",
+     "answer": "5",
+     "text": "In the union are 30 + 25 − 10 = 45.",
+     "chain": [
+      "Both",
+      "Only one",
+      "Neither"
+     ]
+    },
+    {
+     "topic": "Counting",
+     "question": "30 students play football and 12 of them also play tennis. How many play only football?",
+     "answer": "18",
+     "text": "\"Only\" leaves out those who do both."
+    }
    ]
   },
   {
    "unit": 2,
    "title": "The Number System",
-   "asked": 24
+   "asked": 24,
+   "card_count": 23
   },
   {
    "unit": 3,
    "title": "Solving Equations",
-   "asked": 15
+   "asked": 15,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Solving Inequalities",
-   "asked": 7
+   "asked": 7,
+   "card_count": 14
   },
   {
    "unit": 5,
    "title": "Introduction to Trigonometry",
-   "asked": 8
+   "asked": 8,
+   "card_count": 14
   },
   {
    "unit": 6,
    "title": "Regular Polygons",
-   "asked": 10
+   "asked": 10,
+   "card_count": 12
   },
   {
    "unit": 7,
    "title": "Congruency and Similarity",
-   "asked": 11
+   "asked": 11,
+   "card_count": 17
   },
   {
    "unit": 8,
    "title": "Vectors in Two Dimensions",
-   "asked": 6
+   "asked": 6,
+   "card_count": 10
   },
   {
    "unit": 9,
    "title": "Statistics and Probability",
-   "asked": 5
+   "asked": 5,
+   "card_count": 12
   }
  ]
 }
