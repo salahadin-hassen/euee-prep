@@ -3,32 +3,38 @@
   {
    "unit": 1,
    "title": "Sub-fields of Biology",
-   "asked": 4
+   "asked": 4,
+   "card_count": 6
   },
   {
    "unit": 2,
    "title": "Plants",
-   "asked": 22
+   "asked": 22,
+   "card_count": 17
   },
   {
    "unit": 3,
    "title": "Biochemical Molecules",
-   "asked": 22
+   "asked": 22,
+   "card_count": 17
   },
   {
    "unit": 4,
    "title": "Cell Reproduction",
-   "asked": 12
+   "asked": 12,
+   "card_count": 9
   },
   {
    "unit": 5,
    "title": "Human Biology",
-   "asked": 37
+   "asked": 37,
+   "card_count": 20
   },
   {
    "unit": 6,
    "title": "Ecological Interaction",
-   "asked": 15
+   "asked": 15,
+   "card_count": 9
   }
  ]
 }

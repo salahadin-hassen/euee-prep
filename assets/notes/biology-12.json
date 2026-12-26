@@ -3,32 +3,38 @@
   {
    "unit": 1,
    "title": "Application of Biology",
-   "asked": 14
+   "asked": 14,
+   "card_count": 14
   },
   {
    "unit": 2,
    "title": "Microorganisms",
-   "asked": 34
+   "asked": 34,
+   "card_count": 24
   },
   {
    "unit": 3,
    "title": "Energy Transformation",
-   "asked": 45
+   "asked": 45,
+   "card_count": 25
   },
   {
    "unit": 4,
    "title": "Evolution",
-   "asked": 35
+   "asked": 35,
+   "card_count": 24
   },
   {
    "unit": 5,
    "title": "Human Body System",
-   "asked": 49
+   "asked": 49,
+   "card_count": 29
   },
   {
    "unit": 6,
    "title": "Climate Change",
-   "asked": 8
+   "asked": 8,
+   "card_count": 8
   }
  ]
 }

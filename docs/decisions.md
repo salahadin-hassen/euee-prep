@@ -1185,3 +1185,13 @@ Mind maps are one tree per subject and grade, and travel inside the subject's no
 Reason: a map and a note cover the same units, so one download, one unlock and one version serve both, and the server does not change. The founder chose a tree that opens to the right, branch by branch.
 
 Status: Biology implemented and tested locally. Not published.
+
+---
+
+# Decision 052 (NEW)
+
+Flashcards only turn over to show their answer. They travel inside the subject's notes (Decision 050) and use the topics of its mind map (Decision 051).
+
+Reason: the founder found rating every card tiring and did not want choices. Weak topics are known from past papers instead. The question side has the subject's color with the ibex of the app behind the question.
+
+Status: Biology implemented and tested locally. Not published.

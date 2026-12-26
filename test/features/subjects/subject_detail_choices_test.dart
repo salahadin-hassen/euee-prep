@@ -6,8 +6,7 @@ import 'package:euee_prep/features/practice/presentation/models/question_mapper.
 
 void main() {
   group('decodeChoicesJson', () {
-    test('reconstructs four choices exactly, including an embedded comma',
-        () {
+    test('reconstructs four choices exactly, including an embedded comma', () {
       final stored = jsonEncode([
         'Option A, with a comma',
         'Option B',

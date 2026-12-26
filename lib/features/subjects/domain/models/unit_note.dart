@@ -1,3 +1,4 @@
+import 'study_card.dart';
 import 'unit_map.dart';
 
 /// The notes of one subject: one note per grade, its textbook units as
@@ -61,6 +62,8 @@ class UnitNote {
     this.sections = const [],
     this.map = const [],
     this.asked,
+    this.cards = const [],
+    this.cardCount = 0,
   });
 
   factory UnitNote.fromJson(Map<String, dynamic> json) => UnitNote(
@@ -79,6 +82,11 @@ class UnitNote {
             MapTopic.fromJson(topic as Map<String, dynamic>),
         ],
         asked: json['asked'] as int?,
+        cards: [
+          for (final card in json['cards'] as List? ?? const <Object>[])
+            StudyCard.fromJson(card as Map<String, dynamic>),
+        ],
+        cardCount: json['card_count'] as int? ?? 0,
       );
 
   final int number;
@@ -96,6 +104,12 @@ class UnitNote {
   /// Questions from this unit in all past papers. Null when the subject has no
   /// mind map yet.
   final int? asked;
+
+  /// Empty when the unit has no flashcards, or is locked.
+  final List<StudyCard> cards;
+
+  /// Known for a locked unit too.
+  final int cardCount;
 
   bool get isLocked => sections.isEmpty;
 }

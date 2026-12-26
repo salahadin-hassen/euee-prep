@@ -7,6 +7,7 @@ import '../../../core/design/widgets/app_header.dart';
 import '../../../core/providers.dart';
 import '../../practice/presentation/practice_launcher.dart';
 import '../../progress/presentation/saved_questions_screen.dart';
+import '../../subjects/presentation/flashcard_decks_screen.dart';
 import '../../subjects/presentation/mind_maps_screen.dart';
 import '../../subjects/presentation/notes_screen.dart';
 
@@ -92,10 +93,19 @@ class MoreScreen extends ConsumerWidget {
                                   ),
                                 ),
                       ),
-                      const _Tool(
+                      _Tool(
+                        isComing: false,
                         icon: Icons.style_outlined,
                         title: 'Flashcards',
-                        detail: 'Review important concepts',
+                        detail: 'A short round every day',
+                        onTap: overview == null
+                            ? null
+                            : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => FlashcardSubjectsScreen(
+                                        overview: overview),
+                                  ),
+                                ),
                       ),
                       _Tool(
                         isComing: false,
