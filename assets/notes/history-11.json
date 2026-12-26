@@ -2,39 +2,48 @@
  "units": [
   {
    "unit": 1,
-   "title": "History, Historiography and Human Evolution"
+   "title": "History, Historiography and Human Evolution",
+   "asked": 28
   },
   {
    "unit": 2,
-   "title": "Major Spots of Ancient World Civilizations up to c. 500 AD"
+   "title": "Major Spots of Ancient World Civilizations up to c. 500 AD",
+   "asked": 15
   },
   {
    "unit": 3,
-   "title": "Peoples, States and Historical Processes in Ethiopia and the Horn to the End of the 13th Century"
+   "title": "Peoples, States and Historical Processes in Ethiopia and the Horn to the End of the 13th Century",
+   "asked": 29
   },
   {
    "unit": 4,
-   "title": "The Middle Ages and Early Modern World, c. 500 to 1789"
+   "title": "The Middle Ages and Early Modern World, c. 500 to 1789",
+   "asked": 32
   },
   {
    "unit": 5,
-   "title": "Peoples and States of Africa to 1500"
+   "title": "Peoples and States of Africa to 1500",
+   "asked": 10
   },
   {
    "unit": 6,
-   "title": "Africa and the Outside World, 1500 to 1880s"
+   "title": "Africa and the Outside World, 1500 to 1880s",
+   "asked": 13
   },
   {
    "unit": 7,
-   "title": "States, Principalities, Population Movements and Interactions in Ethiopia"
+   "title": "States, Principalities, Population Movements and Interactions in Ethiopia",
+   "asked": 35
   },
   {
    "unit": 8,
-   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century"
+   "title": "Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century",
+   "asked": 18
   },
   {
    "unit": 9,
-   "title": "The Age of Revolutions, 1789 to 1815"
+   "title": "The Age of Revolutions, 1789 to 1815",
+   "asked": 14
   }
  ]
 }
