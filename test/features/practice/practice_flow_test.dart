@@ -134,7 +134,14 @@ void main() {
     await tester.tap(find.text('Check answer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Because 1'), findsOneWidget);
+    // Why stays closed until the student asks for it.
+    expect(find.text('Because 1'), findsNothing);
+    await tester.tap(find.text('Show explanation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Because 1').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Hide explanation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Because 1'), findsNothing);
     expect(find.text('The answer is B'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Question 1 of 40, 1 answered')), findsOneWidget);
     expect(attempts.inserted.single.isCorrect, isFalse);
