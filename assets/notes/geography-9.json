@@ -3,42 +3,50 @@
   {
    "unit": 1,
    "title": "Geological History and Topography of Ethiopia",
-   "asked": 16
+   "asked": 16,
+   "card_count": 21
   },
   {
    "unit": 2,
    "title": "Climate of Ethiopia",
-   "asked": 12
+   "asked": 12,
+   "card_count": 20
   },
   {
    "unit": 3,
    "title": "Natural Resource Base of Ethiopia",
-   "asked": 28
+   "asked": 28,
+   "card_count": 30
   },
   {
    "unit": 4,
    "title": "Population and Demographic Characteristics of Ethiopia",
-   "asked": 34
+   "asked": 34,
+   "card_count": 36
   },
   {
    "unit": 5,
    "title": "Major Economic and Cultural Activities in Ethiopia",
-   "asked": 12
+   "asked": 12,
+   "card_count": 17
   },
   {
    "unit": 6,
    "title": "Human-Natural Environment Interactions in Ethiopia",
-   "asked": 2
+   "asked": 2,
+   "card_count": 11
   },
   {
    "unit": 7,
    "title": "Contemporary Geographic Issues and Public Concerns in Ethiopia",
-   "asked": 1
+   "asked": 1,
+   "card_count": 12
   },
   {
    "unit": 8,
    "title": "Geographic Inquiry Skills and Techniques",
-   "asked": 11
+   "asked": 11,
+   "card_count": 17
   }
  ]
 }

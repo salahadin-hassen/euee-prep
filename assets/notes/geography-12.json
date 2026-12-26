@@ -3,42 +3,50 @@
   {
    "unit": 1,
    "title": "Major Geological Processes Associated with Plate Tectonics",
-   "asked": 34
+   "asked": 34,
+   "card_count": 36
   },
   {
    "unit": 2,
    "title": "Climate Change",
-   "asked": 16
+   "asked": 16,
+   "card_count": 23
   },
   {
    "unit": 3,
    "title": "Management of Conflict Over Resources",
-   "asked": 15
+   "asked": 15,
+   "card_count": 20
   },
   {
    "unit": 4,
    "title": "Population Policies, Programs and the Environment",
-   "asked": 16
+   "asked": 16,
+   "card_count": 20
   },
   {
    "unit": 5,
    "title": "Challenges of Economic Development",
-   "asked": 21
+   "asked": 21,
+   "card_count": 22
   },
   {
    "unit": 6,
    "title": "Solutions to Environmental and Sustainability Problems",
-   "asked": 8
+   "asked": 8,
+   "card_count": 18
   },
   {
    "unit": 7,
    "title": "Contemporary Global Geographic Issues and Public Concerns",
-   "asked": 5
+   "asked": 5,
+   "card_count": 14
   },
   {
    "unit": 8,
    "title": "Geographical Enquiry and Map Making",
-   "asked": 15
+   "asked": 15,
+   "card_count": 19
   }
  ]
 }
