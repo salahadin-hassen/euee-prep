@@ -16,6 +16,7 @@ import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:drift/native.dart';
 import 'package:euee_prep/core/database/app_database.dart';
+import 'package:euee_prep/core/navigation/app_intro.dart';
 import 'package:euee_prep/core/network/network_client.dart';
 import 'package:euee_prep/core/providers.dart';
 import 'package:euee_prep/features/account/domain/account_repository.dart';
@@ -38,9 +39,11 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(database),
+        // Every start is the first one: the long intro always plays.
+        isFirstOpenProvider.overrideWith((ref) => true),
         networkClientProvider.overrideWithValue(_DemoNetwork()),
       ],
-      child: const EueePrepApp(),
+      child: EueePrepApp(intro: await IntroArt.load()),
     ),
   );
 }

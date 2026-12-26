@@ -1208,3 +1208,11 @@ Every past paper is always listed, whether or not it is on the phone, paid for, 
 - A re-sit (`…-r3`) shows its round beside its year.
 
 Status: implemented and tested locally. Three listed papers are not published yet (English 2013 social, Economics 2018, English 2018 round 3): publish them, or leave them out of the list, before release.
+
+---
+
+# Decision 054 (NEW)
+
+The app opens with an intro of its own (`AppIntro`): one right answer on a bubble sheet spreads into the ibex, and the navy lifts to become the header. It takes 2.9 seconds until a stream is chosen, and 1 second at every start after that. The app loads under it, a tap skips it, and reduced motion leaves it out. The Android launch screen is plain navy, so nothing flashes before it.
+
+Status: implemented and tested locally.
