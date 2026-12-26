@@ -75,6 +75,19 @@ export async function savePrice(formData: FormData) {
   back("settings", error ? error.message : data?.length ? "Price saved." : "Only administrators can change the price.", !error && Boolean(data?.length));
 }
 
+export async function saveChecker(formData: FormData) {
+  assertStudioWritable();
+  const mode = field(formData, "mode");
+  const limit = Number(field(formData, "daily_limit"));
+  if (!["off", "shadow", "on"].includes(mode)) back("settings", "Choose off, trial or on.", false);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 1000) back("settings", "Enter a daily limit from 1 to 1000.", false);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("payment_checker_settings")
+    .update({ mode, daily_limit: limit, require_order_note: field(formData, "require_order_note") === "yes", updated_at: new Date().toISOString() })
+    .eq("id", true).select("mode");
+  back("settings", error ? error.message : data?.length ? "Automatic checking saved." : "Only administrators can change automatic checking.", !error && Boolean(data?.length));
+}
+
 export async function savePaymentMethod(formData: FormData) {
   assertStudioWritable();
   const id = field(formData, "method_id");

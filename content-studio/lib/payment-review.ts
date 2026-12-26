@@ -37,6 +37,45 @@ export function reviewMessage(result: string): string {
   return MESSAGES[result] ?? (result.startsWith("already_") ? "Nothing changed." : `Unexpected result: ${result}`);
 }
 
+/** Why the payment checker left a transfer to an administrator. */
+export const CHECK_REASONS: Record<string, string> = {
+  no_receipt_id: "The student gave a number the bank can't be asked about. Look for it in the statement.",
+  bank_unreachable: "The bank's receipt page did not answer.",
+  receipt_not_found: "The bank has no receipt with this number. It may be mistyped or made up.",
+  receipt_unreadable: "The bank's receipt could not be read. Its page may have changed.",
+  wrong_receipt: "The bank returned a receipt with another number.",
+  not_completed: "The bank does not mark this transfer as completed.",
+  wrong_currency: "The transfer is not in birr.",
+  wrong_amount: "The amount on the receipt is not the price.",
+  wrong_receiver: "The money went to another account.",
+  wrong_receiver_name: "The receiver's name is not the one saved for this account.",
+  wrong_time: "The time on the receipt is not possible.",
+  paid_before_order: "The money was sent before this order was made.",
+  transfer_already_used: "This transfer already paid for another order.",
+  transfer_claimed_twice: "Another order names the same transfer.",
+  note_names_another_order: "The transfer's note names another order.",
+  note_missing: "The transfer's note does not have the order reference.",
+  daily_limit: "Today's limit of automatic approvals is reached.",
+  taken_by_admin: "An administrator took this order before the checker finished.",
+  checker_failed: "The checker stopped several times on this transfer.",
+};
+
+export interface PaymentCheck {
+  state: string;
+  outcome: string | null;
+  reason: string | null;
+}
+
+/** One line for the administrator about what the checker found. */
+export function checkSummary(check: PaymentCheck | undefined): string {
+  if (!check) return "Not checked automatically.";
+  const why = check.reason ? (CHECK_REASONS[check.reason] ?? check.reason) : "";
+  if (check.state !== "done") return `Waiting for the bank's receipt.${why ? ` Last try: ${why}` : ""}`;
+  if (check.outcome === "approved") return "Approved automatically from the bank's receipt.";
+  if (check.outcome === "would_approve") return "The receipt passes every rule. Trial mode: approve it yourself after checking the statement.";
+  return `Needs you. ${why}`;
+}
+
 /** Flags that help the administrator spot a problem before approving. */
 export function reviewFlags(order: {
   amount_minor: number;

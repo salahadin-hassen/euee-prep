@@ -351,12 +351,20 @@ class _PayAndReportState extends State<_PayAndReport> {
   }
 
   void _send() {
-    final reference = _reference.text.replaceAll(RegExp(r'\s'), '').toUpperCase();
+    // A CBE receipt link has small and capital letters that matter.
+    final cbe = _method == 'cbe';
+    final typed = _reference.text.replaceAll(RegExp(r'\s'), '');
+    final reference = cbe ? typed : typed.toUpperCase();
+    final valid = RegExp(cbe
+        ? r'^((https?://)?mbreciept\.cbe\.com\.et/)?[A-Za-z0-9-]{4,40}/?$'
+        : r'^[A-Z0-9-]{4,40}$');
     final amount = parseMajorAmount(_amount.text);
     final error = _method == null
         ? 'Choose how you paid.'
-        : !RegExp(r'^[A-Z0-9-]{4,40}$').hasMatch(reference)
-            ? 'Enter the transaction reference from your receipt (letters and numbers).'
+        : !valid.hasMatch(reference)
+            ? cbe
+                ? 'Paste the receipt link from the CBE app or message.'
+                : 'Enter the transaction reference from your receipt (letters and numbers).'
             : amount == null
                 ? 'Enter the amount you sent.'
                 : _paidAt.isAfter(widget.now().add(const Duration(minutes: 10)))
@@ -426,9 +434,13 @@ class _PayAndReportState extends State<_PayAndReport> {
         AppTextField(
           key: const Key('unlock-reference'),
           controller: _reference,
-          label: 'Transaction reference from the receipt',
-          hintText: 'For example 8KJ2LM45QA',
-          maxLength: 40,
+          label: _method == 'cbe'
+              ? 'Receipt link from CBE'
+              : 'Transaction reference from the receipt',
+          hintText: _method == 'cbe'
+              ? 'Starts with mbreciept.cbe.com.et'
+              : 'For example 8KJ2LM45QA',
+          maxLength: 120,
         ),
         const SizedBox(height: AppSpacing.spaceSm),
         AppTextField(
