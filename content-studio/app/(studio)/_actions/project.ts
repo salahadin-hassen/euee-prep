@@ -4,7 +4,8 @@ import { assertStudioWritable } from "@/lib/deployment-mode";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SUBJECTS_BY_STREAM } from "@/lib/subjects";
-import { canAccessAdminSurface, type AppRole } from "@/lib/auth/roles";
+import { requireAdmin } from "@/lib/auth/staff";
+import { MAX_EXAM_YEAR, MIN_EXAM_YEAR } from "@/lib/published-papers";
 
 export type CreateProjectState = {
   error: string | null;
@@ -17,21 +18,8 @@ export async function createProject(
   assertStudioWritable();
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    redirect("/login");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-  if (!profile || !canAccessAdminSurface(profile.role as AppRole)) {
-    return { error: "Only admins can create projects." };
-  }
+  const admin = await requireAdmin(supabase, "create papers");
+  if (admin.error) return { error: admin.error };
 
   const title = formData.get("title");
   const examYear = formData.get("exam_year");
@@ -51,9 +39,10 @@ export async function createProject(
     return { error: "All fields are required." };
   }
 
-  const parsedYear = parseInt(examYear, 10);
-  if (isNaN(parsedYear) || parsedYear <= 0) {
-    return { error: "Exam year must be a positive number." };
+  // Ethiopian calendar years. parseInt would take "2016 E.C." or "20x6" silently.
+  const parsedYear = /^\d{4}$/.test(examYear.trim()) ? Number(examYear) : 0;
+  if (parsedYear < MIN_EXAM_YEAR || parsedYear > MAX_EXAM_YEAR) {
+    return { error: `Exam year must be an Ethiopian year between ${MIN_EXAM_YEAR} and ${MAX_EXAM_YEAR}.` };
   }
 
   if (stream !== "natural_science" && stream !== "social_science") {

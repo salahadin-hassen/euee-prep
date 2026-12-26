@@ -101,9 +101,9 @@ select pg_temp.expect('content shows the newest version by number', pg_temp.by('
 select pg_temp.by('owner', 'select public.admin_home()->''payments''->>''earned_total''') as before \gset
 select pg_temp.expect('approving', pg_temp.by('owner', format('select public.approve_payment(%L, 50000)', :'o1')), '^approved$');
 select pg_temp.expect('earned grows by the price', (pg_temp.by('owner', 'select public.admin_home()->''payments''->>''earned_total''')::bigint - :'before'::bigint)::text, '^50000$');
-select pg_temp.expect('today''s bar matches the approvals of today', pg_temp.by('owner', $q$
-  select (public.admin_home()->'days'->-1->>'earned')::bigint = (select sum(verified_amount_minor) from public.purchase_orders where status in ('approved', 'revoked')
-    and (decided_at at time zone 'Africa/Addis_Ababa')::date = (now() at time zone 'Africa/Addis_Ababa')::date)$q$), '^t');
+select pg_temp.expect('today''s bar matches the approvals of today', (pg_temp.by('owner', 'select public.admin_home()->''days''->-1->>''earned''') =
+  (select sum(verified_amount_minor)::text from public.purchase_orders where status in ('approved', 'revoked')
+    and (decided_at at time zone 'Africa/Addis_Ababa')::date = (now() at time zone 'Africa/Addis_Ababa')::date))::text, '^true$');
 select pg_temp.expect('thirty days, today last', pg_temp.by('owner', $q$
   select jsonb_array_length(d) || ':' || ((d->-1->>'day')::date = (now() at time zone 'Africa/Addis_Ababa')::date) from (select public.admin_home()->'days' d) x$q$), '^30:true$');
 select pg_temp.expect('paid access is ended only by a refund', pg_temp.by('owner', 'select public.admin_set_access(''00000000-0000-0000-0000-0000000ad001'', false, ''by mistake'')'), '^paid_order$');

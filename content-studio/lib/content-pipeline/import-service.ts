@@ -107,10 +107,11 @@ export async function attachMissingFigures(
     .select("source_repository, paper_key, baseline_commit_sha").eq("project_id", projectId).single();
   if (error || !imp) throw new ContentSourceError("not_found", "This paper was not imported from the content repository.");
   const { data: rows, error: qError } = await client.from("questions")
-    .select("id, source_key, source_hashes, image_path").eq("project_id", projectId);
+    .select("id, source_key, source_hashes, image_path, source_figure_declined").eq("project_id", projectId);
   if (qError) throw new ContentSourceError("unavailable", "Could not read the paper's questions.");
-  const missing = ((rows ?? []) as { id: string; source_key: string | null; source_hashes: { figure?: string | null } | null; image_path: string | null }[])
-    .filter((q) => q.source_key && q.source_hashes?.figure && !q.image_path);
+  const missing = ((rows ?? []) as { id: string; source_key: string | null; source_hashes: { figure?: string | null } | null; image_path: string | null; source_figure_declined?: boolean }[])
+    // A picture an editor removed on purpose is not put back.
+    .filter((q) => q.source_key && q.source_hashes?.figure && !q.image_path && !q.source_figure_declined);
   if (missing.length === 0) return { attached: 0, failures: [] };
   const paper = await loadPinnedPaper(provider, imp.source_repository, imp.baseline_commit_sha, imp.paper_key);
   const bySource = new Map(paper.questions.map((q) => [q.sourceKey, q]));

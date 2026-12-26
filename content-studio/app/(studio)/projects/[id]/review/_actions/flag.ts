@@ -1,33 +1,28 @@
 "use server";
 
 import { assertStudioWritable } from "@/lib/deployment-mode";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { afterHref, reviewTarget } from "@/lib/review-queue";
 
-export type FlagState = {
-  error: string | null;
-  done: boolean;
-};
+export type FlagState = { error: string | null };
 
-export async function flagQuestion(
-  _prev: FlagState,
-  formData: FormData,
-): Promise<FlagState> {
+export async function flagQuestion(_prev: FlagState, formData: FormData): Promise<FlagState> {
   assertStudioWritable();
+  const target = reviewTarget(formData);
+  if (!target) return { error: "This form is out of date. Reload the page." };
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "You must be signed in.", done: false };
-
-  const questionId = formData.get("question_id") as string;
-  const projectId = formData.get("project_id") as string;
-  const flagNote = (formData.get("flag_note") as string) || "";
-  if (!questionId || !projectId) return { error: "Missing question or project.", done: false };
+  if (!user) return { error: "You must be signed in." };
 
   const { error } = await supabase.rpc("flag_question", {
-    p_question_id: questionId,
-    p_flag_note: flagNote,
+    p_question_id: target.questionId,
+    p_flag_note: String(formData.get("flag_note") ?? "").trim(),
   });
+  if (error) return { error: `Not flagged: ${error.message}` };
 
-  if (error) return { error: `Failed to flag: ${error.message}`, done: false };
-
-  return { error: null, done: true };
+  revalidatePath(`/projects/${target.projectId}`);
+  redirect(afterHref(target.projectId, target.orderIndex, target.assignmentId));
 }

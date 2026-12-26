@@ -397,20 +397,27 @@ describe("restore on another device", () => {
 });
 
 describe("student sign-in", () => {
-  function accounts(kinds: Record<string, "student" | "staff">, opts: { limited?: boolean; phoneFails?: boolean } = {}) {
+  function accounts(kinds: Record<string, "student" | "staff">, opts: { limited?: boolean; phoneFails?: boolean; send?: "limited" | "failed"; authDown?: boolean; limits?: Map<string, number> } = {}) {
     const log: string[] = [];
     const deps: AccountDeps = {
       accountKind: async (e) => kinds[e] ?? "none",
       createStudent: async (e) => { log.push(`create:${e}`); kinds[e] = "student"; return true; },
-      sendCode: async (e) => { log.push(`send:${e}`); return true; },
-      verifyCode: async (e, c) => (c === "123456"
+      sendCode: async (e) => { log.push(`send:${e}`); return opts.send ?? "sent"; },
+      verifyCode: async (e, c) => (opts.authDown ? { error: true } : c === "123456"
         ? { access_token: "acc", refresh_token: "ref", expires_in: 3600, user: { id: "u", email: e, isStudent: kinds[e] === "student" } }
         : null),
-      refresh: async (t) => (t === "good-refresh-token"
+      refresh: async (t) => (opts.authDown ? { error: true } : t === "good-refresh-token"
         ? { access_token: "acc2", refresh_token: "ref2", expires_in: 3600, user: { id: "u", email: null, isStudent: true } }
         : null),
       setPhone: async (u, p) => { log.push(`phone:${u}:${p}`); return !opts.phoneFails; },
-      rateLimit: async () => !opts.limited,
+      // Counts for real when given a map, as rate_limit_take does.
+      rateLimit: async (bucket, key, limit) => {
+        if (!opts.limits) return !opts.limited;
+        const used = opts.limits.get(`${bucket}:${key}`) ?? 0;
+        if (used >= limit) return false;
+        opts.limits.set(`${bucket}:${key}`, used + 1);
+        return true;
+      },
     };
     return { deps, log };
   }
@@ -477,6 +484,56 @@ describe("student sign-in", () => {
     const { deps } = accounts({});
     assert.equal((await handleRefresh(auth(), { refresh_token: "good-refresh-token" }, deps, ENV)).status, 200);
     assert.equal((await handleRefresh(auth(), { refresh_token: "bad-refresh-token" }, deps, ENV)).status, 401);
+  });
+
+  const from = (ip: string) => new Headers({ "x-forwarded-for": ip });
+  const verify = (ip: string, code: string, deps: AccountDeps) =>
+    handleVerifyCode(from(ip), { email: "s@x.et", phone: PHONE, code }, deps, ENV);
+
+  it("someone guessing from one place cannot lock the owner out", async () => {
+    const { deps } = accounts({ "s@x.et": "student" }, { limits: new Map() });
+    const statuses: number[] = [];
+    for (let i = 0; i < 200; i++) statuses.push((await verify("10.0.0.1", "000000", deps)).status);
+    assert.equal(statuses.filter((s) => s === 401).length, 10, "ten guesses, then refused");
+    assert.equal((await verify("10.0.0.2", "123456", deps)).status, 200, "the owner, elsewhere, still signs in");
+  });
+
+  it("caps guesses at one email from everywhere together", async () => {
+    const { deps } = accounts({ "s@x.et": "student" }, { limits: new Map() });
+    let guesses = 0;
+    for (let i = 0; i < 300; i++) if ((await verify(`10.0.1.${i}`, "000000", deps)).status === 401) guesses++;
+    assert.equal(guesses, 50);
+  });
+
+  it("a class on one network can sign in together, and one email cannot be flooded", async () => {
+    const { deps, log } = accounts({}, { limits: new Map() });
+    for (let i = 0; i < 60; i++) {
+      assert.equal((await handleRequestCode(from("10.0.0.1"), { email: `s${i}@x.et`, phone: PHONE }, deps, ENV)).status, 202);
+    }
+    const one = [];
+    for (let i = 0; i < 5; i++) one.push((await handleRequestCode(from(`10.0.2.${i}`), { email: "one@x.et", phone: PHONE }, deps, ENV)).status);
+    assert.deepEqual(one, [202, 202, 202, 429, 429]);
+    assert.equal(log.filter((l) => l === "send:one@x.et").length, 3);
+  });
+
+  it("all emails together have an hourly ceiling", async () => {
+    const { deps, log } = accounts({}, { limits: new Map() });
+    for (let i = 0; i < 1100; i++) await handleRequestCode(from(`10.1.${i >> 8}.${i & 255}`), { email: `f${i}@x.et`, phone: PHONE }, deps, ENV);
+    assert.equal(log.filter((l) => l.startsWith("send:")).length, 1000);
+  });
+
+  it("a sign-in service that is down is not a wrong code or an expired session", async () => {
+    const { deps } = accounts({ "s@x.et": "student" }, { authDown: true });
+    assert.equal((await verify("10.0.0.1", "123456", deps)).status, 503);
+    assert.equal((await handleRefresh(auth(), { refresh_token: "good-refresh-token" }, deps, ENV)).status, 503);
+  });
+
+  it("the email service's own limit does not show which emails are students", async () => {
+    const { deps } = accounts({ "admin@euee.et": "staff", "s@x.et": "student" }, { send: "limited" });
+    const ask = (email: string) => handleRequestCode(auth(), { email, phone: PHONE }, deps, ENV);
+    assert.deepEqual(await ask("s@x.et"), await ask("admin@euee.et"));
+    const broken = accounts({ "s@x.et": "student" }, { send: "failed" });
+    assert.equal((await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, broken.deps, ENV)).status, 502);
   });
 
   it("is refused on previews", async () => {

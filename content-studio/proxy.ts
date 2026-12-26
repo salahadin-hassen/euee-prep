@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server.js";
 import { readOnlyRejection } from "./lib/deployment-mode.ts";
 
 export async function proxy(request: NextRequest) {
@@ -41,15 +41,23 @@ export async function proxy(request: NextRequest) {
   if (!user && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
+    url.search = "";
+    url.searchParams.set("next", pathname + request.nextUrl.search);
+    return redirectKeepingSession(url, response);
   }
 
   if (user && pathname === "/login") {
-    return NextResponse.redirect(new URL("/projects", request.url));
+    return redirectKeepingSession(new URL("/projects", request.url), response);
   }
 
   return response;
+}
+
+/** A redirect carrying the cookies Supabase just refreshed, or the new session is lost. */
+function redirectKeepingSession(url: URL, from: NextResponse): NextResponse {
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return redirect;
 }
 
 export const config = {

@@ -2,7 +2,7 @@
 
 `admin/` is where the founder runs EUEE Prep: payments, students, content, health, settings and the history of every change (Decision 056). It replaces the studio's payments, notes and operations pages. The studio (`content-studio/`) stays for two things: it is the server the app talks to, and it is where a new paper is imported, reviewed and published.
 
-Nothing is live. The site is not deployed and its migration is not applied.
+Live since 26 December 2026 at https://euee-prep-admin.vercel.app (Vercel project `euee-prep-admin`), with every migration up to `20261229000000_studio_fixes.sql` applied.
 
 ## Pages
 
@@ -41,7 +41,7 @@ The app sends the type of an error, up to six places in our code, the app versio
 
 ## Going live
 
-In this order. Each step needs the founder's approval.
+Done on 26 December 2026, except steps 6 and 7, which only the owner can do. The same order serves for a later release; each step needs the founder's approval.
 
 1. Back up the live database.
 2. Apply the pending migrations, the last being `20261228000000_admin_site.sql`. Rehearse first: `content-studio/supabase/tests/upgrade/upgrade-rehearsal.sh`.
@@ -50,5 +50,7 @@ In this order. Each step needs the founder's approval.
 5. Make a second Vercel project from this repository with root directory `admin`. Production variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_SERVER_URL` (the studio's address). No secret key.
 6. Sign in and set up the authenticator at once.
 7. Check every line of the Health page.
+
+The studio's Vercel project skips every Git build (Ignored Build Step), so a push does not deploy it. Deploy both sites with the Vercel CLI from a clean checkout.
 
 Going back: delete the Vercel project. The studio keeps serving the app.

@@ -32,7 +32,7 @@ Vercel sets `VERCEL_ENV` itself, so production needs no configuration. If "Autom
 
 1. **`proxy.ts`**, before any Supabase call: in read-only mode, every request other than GET, HEAD or OPTIONS gets a 403 with `X-Studio-Read-Only: 1`. Server actions are POSTs, so they are all refused here. The one exception is `POST /api/csp-report`, which only writes a log line.
 2. **Every mutating server action** (18 functions in 13 files) starts with `assertStudioWritable()`. The three read-only actions (notification list, unread count, export download) are checked to contain no write calls.
-3. **Publishing** (`lib/publish-pack.ts`) returns an error before it reads anything. **Worker routes** are refused inside `requireWorkerSecret`, before the secret is checked. **Worker dispatch** (`lib/github/dispatch.ts`) never calls GitHub.
+3. **Publishing** (`lib/publish-pack.ts`) returns an error before it reads anything. (Until Decision 057 removed them:) **worker routes** were refused inside `requireWorkerSecret`, before the secret is checked. **Worker dispatch** (`lib/github/dispatch.ts`) never calls GitHub.
 
 The browser can't write to Supabase by itself: its one write, the source PDF upload, needs a one-time token that only a guarded server action issues.
 
@@ -187,7 +187,7 @@ What the app and the studio depend on:
 
 Before deleting, check two things I can't see:
 1. In the `euee-prep` project → Settings → Domains, there should be no custom domain. If there is one, move it to `euee-prep-ajd8` first.
-2. The GitHub secret `WORKER_CONTROL_URL` (used by the extraction worker) should point at `https://euee-prep-ajd8.vercel.app`. If it points at the other project, the worker is already broken (that project returns 500), so update it.
+2. (No longer needed: the extraction worker was removed, Decision 057.) The GitHub secret `WORKER_CONTROL_URL` (used by the extraction worker) should point at `https://euee-prep-ajd8.vercel.app`. If it points at the other project, the worker is already broken (that project returns 500), so update it.
 
 **Safest order:** disconnect Git first, keep the project for a week, then delete it.
 
@@ -201,7 +201,7 @@ Before deleting, check two things I can't see:
    This creates a new branch. `master` on GitHub stays as it is, and so does production.
 3. **Open the preview** from GitHub (branch → deployments) or the Vercel dashboard, and check, **without publishing anything**:
    - The response headers include `Content-Security-Policy-Report-Only` and the other security headers (security review S-5, S-6).
-   - Sign in. Open the projects list, one project, its review screen and the extraction screen with a PDF. Then check Vercel → Logs for `[csp-report]` lines.
+   - Sign in. Open the projects list, one project, and its review screen. Then check Vercel → Logs for `[csp-report]` lines.
    - `/api/published-papers` returns 52 papers, one per pack.
    - Optional: open a pull request from the branch to run the app tests in CI.
 4. **Do not press Publish in the preview.** It writes to the production catalog. If you want to test publishing for real, do it after step 6 on one paper whose content you corrected, then check the app sees "Update".

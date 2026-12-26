@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { must } from "@/lib/supabase/must";
 import { attachFigures, resolveChange } from "../../admin/content-source/actions";
 
 /*
@@ -67,11 +68,11 @@ function describe(c: ChangeRow): { now: string; source: string } {
 
 export async function SourcePanel({ projectId, isAdmin }: { projectId: string; isAdmin: boolean }) {
   const supabase = await createClient();
-  const { data: imp } = await supabase
+  const imp = must(await supabase
     .from("source_paper_imports")
     .select("id, source_repository, paper_key, pack_id, question_file_path, baseline_commit_sha, rights_basis, provenance, created_at")
     .eq("project_id", projectId)
-    .maybeSingle();
+    .maybeSingle());
   if (!imp) return null;
   const row = imp as ImportRow;
 
@@ -88,13 +89,13 @@ export async function SourcePanel({ projectId, isAdmin }: { projectId: string; i
       supabase.from("source_import_runs").select("commit_sha, result, change_count, created_at")
         .eq("import_id", row.id).order("created_at", { ascending: false }).limit(5),
       supabase.rpc("paper_distribution_eligibility", { p_project_id: projectId }),
-      supabase.from("questions").select("id, source_hashes, image_path").eq("project_id", projectId).not("source_key", "is", null),
+      supabase.from("questions").select("id, source_hashes, image_path, source_figure_declined").eq("project_id", projectId).not("source_key", "is", null),
     ]);
-    changes = (c.data ?? []) as unknown as ChangeRow[];
-    runs = (r.data ?? []) as RunRow[];
-    eligibility = (e.data ?? null) as Eligibility | null;
-    missingFigures = ((q.data ?? []) as { source_hashes: { figure?: string | null } | null; image_path: string | null }[])
-      .filter((x) => x.source_hashes?.figure && !x.image_path).length;
+    changes = (must(c) ?? []) as unknown as ChangeRow[];
+    runs = (must(r) ?? []) as RunRow[];
+    eligibility = (must(e) ?? null) as Eligibility | null;
+    missingFigures = ((must(q) ?? []) as { source_hashes: { figure?: string | null } | null; image_path: string | null; source_figure_declined: boolean }[])
+      .filter((x) => x.source_hashes?.figure && !x.image_path && !x.source_figure_declined).length;
   }
 
   return (
@@ -157,8 +158,8 @@ export async function SourcePanel({ projectId, isAdmin }: { projectId: string; i
         <>
           <h3>Imports</h3>
           {runs.map((r) => (
-            <div className="project-meta" key={r.commit_sha}>
-              {new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}: commit{" "}
+            <div className="project-meta" key={r.created_at + r.commit_sha}>
+              {new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Addis_Ababa" })}: commit{" "}
               {r.commit_sha.slice(0, 12)}, {r.result === "created" ? "first import" : r.result === "identical" ? "no changes" : `${r.change_count} change(s)`}
             </div>
           ))}

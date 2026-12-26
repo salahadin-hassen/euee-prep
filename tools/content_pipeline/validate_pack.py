@@ -74,6 +74,7 @@ QUESTION_FIELDS = {
     "source_page",
     "image",
 }
+SEMVER = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 IMAGE_URI = re.compile(r"data:image/(png|jpeg|webp|gif);base64,(.+)", re.DOTALL)
 
 
@@ -145,6 +146,10 @@ def _validate_metadata(pack: Dict[str, Any], errors: List[str]) -> None:
         errors.append('"pack_id" must be a non-empty string')
     if not _is_nonempty_string(pack.get("pack_version")):
         errors.append('"pack_version" must be a non-empty string')
+    elif not SEMVER.fullmatch(pack["pack_version"]):
+        errors.append(
+            'pack_version "%s" must be MAJOR.MINOR.PATCH' % pack["pack_version"]
+        )
 
     generated_at = pack.get("generated_at")
     if not _is_nonempty_string(generated_at) or not _is_iso8601(generated_at):
@@ -190,6 +195,7 @@ def _validate_questions(pack: Dict[str, Any], errors: List[str]) -> None:
         return
 
     seen_ids: set = set()
+    seen_numbers: set = set()
     for index, question in enumerate(questions):
         where = "questions[%s]" % index
         if not isinstance(question, dict):
@@ -209,6 +215,10 @@ def _validate_questions(pack: Dict[str, Any], errors: List[str]) -> None:
         number = question.get("number")
         if not _is_int(number) or number <= 0:
             errors.append('question "%s" number must be > 0' % label)
+        elif number in seen_numbers:
+            errors.append("duplicate question number %s" % number)
+        else:
+            seen_numbers.add(number)
 
         prompt = question.get("prompt")
         if not _is_nonempty_string(prompt):

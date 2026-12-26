@@ -12,7 +12,9 @@ export function safeNextPath(raw: string | null | undefined, fallback = "/projec
     const base = "https://studio.invalid";
     const url = new URL(raw, base);
     if (url.origin !== base) return fallback;
-    return url.pathname + url.search + url.hash;
+    // "/x/..//evil.example" is a path here and another site to the browser.
+    const path = url.pathname + url.search + url.hash;
+    return path.startsWith("//") ? fallback : path;
   } catch {
     return fallback;
   }

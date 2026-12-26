@@ -49,7 +49,7 @@ export function RevokeButton({ assignmentId }: { assignmentId: string }) {
         </form>
         <form action={formAction} style={{ padding: "0 24px 24px" }}>
           <input type="hidden" name="assignment_id" value={assignmentId} />
-          <button className="signout" type="submit" disabled={pending}>
+          <button className="button button--revoke" type="submit" disabled={pending}>
             {pending ? "Revoking..." : "Revoke assignment"}
           </button>
         </form>

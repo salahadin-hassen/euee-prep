@@ -169,23 +169,27 @@ export async function publishApprovedProject(
       unchanged: true,
     };
   }
-  if (decision.version !== pack.pack_version) {
-    pack = buildContentPack(typed, typedQuestions, undefined, images, decision.version);
+  // A stored version is never replaced: students may already have it. When the
+  // file exists (another publish at the same moment, or one that failed half
+  // way), this publish takes the next version instead.
+  let packVersion = decision.version;
+  let storagePath = "";
+  let zipBytes: Uint8Array | null = null;
+  for (let attempt = 0; attempt < 5 && !zipBytes; attempt++) {
+    if (packVersion !== pack.pack_version) {
+      pack = buildContentPack(typed, typedQuestions, undefined, images, packVersion);
+    }
+    storagePath = publishedPaperStoragePath(packId, packVersion);
+    const bytes = await createPackZip(pack);
+    const { error: uploadError } = await supabase.storage
+      .from(PUBLISHED_PAPERS_BUCKET)
+      .upload(storagePath, bytes, { contentType: "application/zip", upsert: false });
+    if (!uploadError) zipBytes = bytes;
+    else if (/already exists|duplicate/i.test(uploadError.message)) {
+      packVersion = nextPackVersion({ version: packVersion, fingerprint: null }, "").version;
+    } else return failed(`Failed to store pack ZIP: ${uploadError.message}`);
   }
-  const packVersion = pack.pack_version as string;
-  const storagePath = publishedPaperStoragePath(packId, packVersion);
-
-  const zipBytes = await createPackZip(pack);
-
-  const { error: uploadError } = await supabase.storage
-    .from(PUBLISHED_PAPERS_BUCKET)
-    .upload(storagePath, zipBytes, {
-      contentType: "application/zip",
-      // The version chosen above has no catalog row yet, so this can only
-      // replace a ZIP left behind by a publish that failed half way.
-      upsert: true,
-    });
-  if (uploadError) return failed(`Failed to store pack ZIP: ${uploadError.message}`);
+  if (!zipBytes) return failed("Someone else is publishing this paper. Try again in a minute.");
 
   let row: PublishedPaperRow;
   try {
@@ -196,7 +200,7 @@ export async function publishApprovedProject(
 
   const { error: publishError } = await supabase
     .from("published_papers")
-    .upsert(row, { onConflict: "pack_id,pack_version" });
+    .insert(row);
   if (publishError) return failed(`Failed to register published paper: ${publishError.message}`);
 
   return { error: null, packId, packVersion, storagePath };

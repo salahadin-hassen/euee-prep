@@ -44,28 +44,26 @@ export async function getUnreadCount(): Promise<number> {
   return count ?? 0;
 }
 
-export async function markNotificationsRead(ids: string[]): Promise<void> {
+/** False when nothing was saved, so the bell keeps showing them as unread. */
+export async function markNotificationsRead(ids: string[]): Promise<boolean> {
   assertStudioWritable();
-  if (ids.length === 0) return;
+  if (ids.length === 0) return true;
   const supabase = await createClient();
-  await supabase.rpc("mark_notifications_read", { p_ids: ids });
+  const { error } = await supabase.rpc("mark_notifications_read", { p_ids: ids });
+  return !error;
 }
 
-export async function markAllRead(): Promise<void> {
+export async function markAllRead(): Promise<boolean> {
   assertStudioWritable();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return false;
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("notifications")
     .select("id")
     .eq("user_id", user.id)
     .eq("read", false);
-
-  if (data && data.length > 0) {
-    await supabase.rpc("mark_notifications_read", {
-      p_ids: data.map((n) => n.id),
-    });
-  }
+  if (error) return false;
+  return data.length === 0 || markNotificationsRead(data.map((n) => n.id));
 }

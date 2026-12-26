@@ -62,10 +62,9 @@ export function forbiddenReason(path: string, text?: string): string | null {
     return "image outside the app's icon folders (could be a scan or diagram)";
   }
   if (text !== undefined) {
-    if (/\.(json|jsonl|ndjson|txt|md|html)$/i.test(path)) {
-      const fields = (text.match(/"(prompt|question_text|correct_choice_index)"\s*:/g) ?? []).length;
-      if (fields > MAX_QUESTION_FIELDS) return `holds ${fields} question fields`;
-    }
+    // Any kind of text file: a question bank pasted into .sql or .dart is still one.
+    const fields = (text.match(/["'](prompt|question_text|correct_choice_index)["']\s*:/g) ?? []).length;
+    if (fields > MAX_QUESTION_FIELDS) return `holds ${fields} question fields`;
     const secret = secretKind(text);
     if (secret) return `contains a ${secret}`;
   }
@@ -88,6 +87,9 @@ export function binaryKind(bytes: Uint8Array): string | null {
   if (starts([0x1f, 0x8b])) return "gzip archive";
   if (starts([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c])) return "7z archive";
   if (starts([0xff, 0xd8, 0xff])) return "JPEG image";
+  if (starts([0x89, 0x50, 0x4e, 0x47])) return "PNG image";
+  if (starts([0x47, 0x49, 0x46, 0x38])) return "GIF image";
+  if (starts([0x52, 0x49, 0x46, 0x46]) && [0x57, 0x45, 0x42, 0x50].every((b, i) => bytes[i + 8] === b)) return "WebP image";
   if (starts([0x49, 0x49, 0x2a, 0x00]) || starts([0x4d, 0x4d, 0x00, 0x2a])) return "TIFF image";
   if (starts([0x53, 0x51, 0x4c, 0x69, 0x74, 0x65])) return "SQLite database";
   return null;

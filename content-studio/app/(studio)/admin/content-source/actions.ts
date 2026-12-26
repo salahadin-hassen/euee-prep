@@ -97,7 +97,9 @@ export async function resolveChange(formData: FormData) {
   const supabase = await adminClient();
   const projectId = field(formData, "project_id");
   const changeId = field(formData, "change_id");
-  const accept = field(formData, "decision") === "accept";
+  const decision = field(formData, "decision");
+  if (decision !== "accept" && decision !== "reject") projectPage(projectId, "Choose Accept or Reject.", false);
+  const accept = decision === "accept";
   const note = field(formData, "note") || null;
 
   let result;

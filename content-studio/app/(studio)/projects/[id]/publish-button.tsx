@@ -22,7 +22,9 @@ export function PublishButton({ projectId }: { projectId: string }) {
         setError(result.error);
         return;
       }
-      setPublished(`${result.packId} v${result.packVersion} published`);
+      setPublished(result.unchanged
+        ? `No changes: students already have version ${result.packVersion}`
+        : `Version ${result.packVersion} published`);
     } catch {
       setError("Publish failed. Please try again.");
     } finally {

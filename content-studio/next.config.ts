@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { buildCsp } from "./lib/csp.ts";
+import { SERVER_ACTION_BODY_LIMIT } from "./lib/upload-limits.ts";
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -16,6 +17,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Next.js stops at 1 MB otherwise, before our own size messages.
+  experimental: { serverActions: { bodySizeLimit: SERVER_ACTION_BODY_LIMIT } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -37,9 +37,9 @@ select pg_temp.check('new sign-ups after the upgrade get pending, not reviewer',
   (select role::text from public.profiles where id = '0e000000-0000-0000-0000-0000000000f1') = 'pending');
 
 -- Work in progress continues: the paper waiting for approval can be approved,
--- the approved one is untouched, the dead worker's job can be reclaimed.
+-- the approved one is untouched.
 do $$
-declare p uuid; st text; r jsonb; msg text;
+declare p uuid; st text;
 begin
   select id into p from public.projects where title = 'Rehearsal Biology';
   perform pg_temp.as_user('0e000000-0000-0000-0000-00000000000b');
@@ -51,15 +51,6 @@ begin
     (select count(*) from public.questions q join public.projects pr on pr.id = q.project_id
      where pr.title = 'Rehearsal Physics' and pr.status = 'approved' and q.status = 'verified') = 12);
 
-  perform set_config('role', 'service_role', true);
-  perform set_config('request.jwt.claim.role', 'service_role', true);
-  begin
-    r := public.claim_extraction_job((select id from public.extraction_jobs where claimed_by = 'rehearsal-dead-worker'), 'rehearsal-new-worker', 600);
-    msg := 'claimed';
-  exception when others then msg := sqlerrm; end;
-  perform set_config('role', 'postgres', true);
-  perform set_config('request.jwt.claim.role', '', true);
-  perform pg_temp.check('the job stuck before the upgrade is reclaimed after it', msg = 'claimed', msg);
 end $$;
 
 select pg_temp.check('audit history from before the upgrade is kept',

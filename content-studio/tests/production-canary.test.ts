@@ -26,7 +26,13 @@ describe("production canary", () => {
     assert.ok(f.some((m) => /none of 52 papers is free/.test(m)), f.join("; "));
   });
   it("passes tiered mode with free papers", async () => {
-    const f = await checkProduction("https://s.invalid", fakeFetch(catalog(52, (i) => ({ access: i < 12 ? "trial" : "paid" }))));
-    assert.deepEqual(f, []);
+    // Paid downloads answer 401 without an account, on any day.
+    const open = fakeFetch(catalog(52, (i) => ({ access: i === 3 ? "trial" : "paid" })));
+    const guarded = (async (url: string) => (/\/(?!3$)\d+$/.test(String(url)) ? new Response("no", { status: 401 }) : open(url))) as typeof fetch;
+    assert.deepEqual(await checkProduction("https://s.invalid", guarded), []);
+  });
+  it("fails when nothing can be downloaded", async () => {
+    const f = await checkProduction("https://s.invalid", fakeFetch(catalog(52, () => ({ download_url: undefined }))));
+    assert.ok(f.some((m) => /no pack was tried/.test(m)), f.join("; "));
   });
 });

@@ -56,7 +56,6 @@ describe("proxy gate", () => {
   const writePaths = [
     "/projects/abc", // server actions post to the page they are on
     "/projects/abc/review",
-    "/projects/abc/extract",
     "/projects/new",
     "/api/worker/complete",
     "/api/worker/page-result",
@@ -137,9 +136,9 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const SOURCE = [...walk("app"), ...walk("lib"), ...walk("components")];
 
-/** Anything that can change Supabase data or start the worker. */
+/** Anything that can change Supabase data. */
 const WRITE_CALL =
-  /\.(rpc|insert|update|upsert|delete|upload|remove|move|copy|createSignedUploadUrl|uploadToSignedUrl)\(|publishApprovedProject\(|dispatchExtractionWorker\(/;
+  /\.(rpc|insert|update|upsert|delete|upload|remove|move|copy|createSignedUploadUrl|uploadToSignedUrl)\(|publishApprovedProject\(/;
 
 /** Exported functions of a "use server" file, with their bodies. */
 function exportedFunctions(source: string): { name: string; body: string }[] {
@@ -176,7 +175,7 @@ describe("every write path is guarded", () => {
   const serverActionFiles = SOURCE.filter((f) => /^["']use server["'];/m.test(read(f)));
 
   it("finds the server actions", () => {
-    assert.ok(serverActionFiles.length >= 14, `found ${serverActionFiles.length}`);
+    assert.ok(serverActionFiles.length >= 11, `found ${serverActionFiles.length}`);
   });
 
   for (const file of serverActionFiles) {
@@ -212,34 +211,19 @@ describe("every write path is guarded", () => {
     it(`${route} is refused when read-only`, () => {
       assert.match(
         source,
-        /requireWorkerSecret\(request\)|assertStudioWritable\(|writeBlockedMessage\(/,
-        "a write route must call requireWorkerSecret, assertStudioWritable or writeBlockedMessage",
+        /assertStudioWritable\(|writeBlockedMessage\(/,
+        "a write route must call assertStudioWritable or writeBlockedMessage",
       );
     });
   }
 
-  it("the worker secret check refuses first when read-only", () => {
-    const auth = read("lib/worker/auth.ts");
-    const body = auth.slice(auth.indexOf("export function requireWorkerSecret"));
-    const guard = body.indexOf("writeBlockedMessage()");
-    const secret = body.indexOf("WORKER_SHARED_SECRET");
-    assert.ok(guard > 0 && guard < secret);
-  });
-
-  it("publishing and the worker dispatch check the mode themselves", () => {
+  it("publishing checks the mode itself", () => {
     assert.match(read("lib/publish-pack.ts"), /const blocked = writeBlockedMessage\(env\);\s*if \(blocked\) return failed\(blocked\);/);
-    assert.match(read("lib/github/dispatch.ts"), /const blocked = writeBlockedMessage\(\);\s*if \(blocked\) return/);
   });
 
-  it("client components write only through a server-issued upload token", () => {
+  it("client components never write", () => {
     for (const file of SOURCE.filter((f) => /^["']use client["'];/m.test(read(f)))) {
-      const source = read(file);
-      const calls = source.match(new RegExp(WRITE_CALL.source, "g")) ?? [];
-      for (const call of calls) {
-        // uploadToSignedUrl needs a token from prepareSourceDocumentUpload,
-        // a guarded server action, so it can't run on a preview.
-        assert.equal(call, ".uploadToSignedUrl(", `${file} calls ${call} from the browser`);
-      }
+      assert.deepEqual(read(file).match(new RegExp(WRITE_CALL.source, "g")) ?? [], [], `${file} writes from the browser`);
     }
   });
 
@@ -248,7 +232,6 @@ describe("every write path is guarded", () => {
     for (const file of users) {
       assert.ok(
         file === "lib/supabase/service.ts" ||
-          file.startsWith("app/api/worker/") ||
           file === "app/api/published-papers/route.ts" ||
           file === "app/api/papers/[packId]/[version]/download/route.ts" ||
           file === "app/api/notes/route.ts" ||

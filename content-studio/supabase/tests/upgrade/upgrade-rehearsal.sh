@@ -4,18 +4,18 @@
 # upgrade path that a from-scratch test cannot: existing rows, existing
 # accounts, data written by the old functions.
 #
-#   bash content-studio/supabase/tests/upgrade/upgrade-rehearsal.sh [BASE_REF]
+#   bash content-studio/supabase/tests/upgrade/upgrade-rehearsal.sh [VERSION]
 #
-# BASE_REF (default origin/master) is the commit whose migrations production
-# has applied. Confirm it first in Supabase:
-#   select version from supabase_migrations.schema_migrations order by 1;
+# VERSION (default: the one in production-version, next to this file) is the
+# last migration production has. Change that file when a migration is applied:
+#   select max(version) from supabase_migrations.schema_migrations;
 # Touches no real Supabase project and leaves nothing behind.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TESTS="$HERE/.."
 MIGRATIONS="$TESTS/../migrations"
-BASE_REF="${1:-origin/master}"
+BASE="${1:-$(tr -d "[:space:]" < "$HERE/production-version")}"
 PG_BIN="${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}"
 [ -x "$PG_BIN/initdb" ] || { echo "initdb not found; set PG_BIN" >&2; exit 2; }
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
@@ -33,17 +33,17 @@ PSQL=(psql -h "$WORK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -c "create database studio" >/dev/null
 "${PSQL[@]}" -d studio -f "$TESTS/supabase-shim.sql" >/dev/null
 
-# 1. Production's schema: the migrations as they are at BASE_REF.
-mapfile -t base < <(git -C "$REPO" ls-tree --name-only "$BASE_REF" "$REL/" | xargs -n1 basename | sort)
+# 1. Production's schema: every migration up to BASE.
+mapfile -t base < <(ls "$MIGRATIONS" | awk -F_ -v b="$BASE" '$1 <= b' | sort)
+printf '%s\n' "${base[@]}" | grep -q "^${BASE}_" || { echo "no migration $BASE"; exit 2; }
 for f in "${base[@]}"; do
-  git -C "$REPO" show "$BASE_REF:$REL/$f" | "${PSQL[@]}" -d studio >/dev/null 2>"$WORK/err" \
-    || { echo "base migration failed: $f"; cat "$WORK/err"; exit 1; }
+  "${PSQL[@]}" -d studio -f "$MIGRATIONS/$f" >/dev/null 2>"$WORK/err" || { echo "base migration failed: $f"; cat "$WORK/err"; exit 1; }
   # A migration edited after it was deployed would make every test here describe a schema production doesn't have.
-  if [ -f "$MIGRATIONS/$f" ] && ! git -C "$REPO" show "$BASE_REF:$REL/$f" | cmp -s - "$MIGRATIONS/$f"; then
-    echo "FAILED $f differs from the version at $BASE_REF: deployed migrations must never be edited"; exit 1
+  if git -C "$REPO" cat-file -e "origin/master:$REL/$f" 2>/dev/null && ! git -C "$REPO" show "origin/master:$REL/$f" | cmp -s - "$MIGRATIONS/$f"; then
+    echo "FAILED $f differs from the version on master: deployed migrations must never be edited"; exit 1
   fi
 done
-echo "base: ${#base[@]} migrations from $BASE_REF"
+echo "base: ${#base[@]} migrations, up to $BASE"
 
 # 2. Production-shaped data, written by production's own functions.
 "${PSQL[@]}" -d studio -f "$HERE/seed-production-shape.sql" 2>&1 | grep -E 'seeded|ERROR'
@@ -88,7 +88,7 @@ fi
 
 # 6. Behaviour after the upgrade.
 "${PSQL[@]}" -d studio -f "$HERE/post-upgrade.sql" 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /passed/p; /ERROR/p'
-for t in access.sql content_source.sql payment_checker.sql admin_site.sql privileges.sql; do
+for t in access.sql content_source.sql payment_checker.sql admin_site.sql privileges.sql studio_fixes.sql; do
   "${PSQL[@]}" -d studio -f "$TESTS/$t" 2>&1 | sed -n '/passed/p; /ERROR/p'
 done
 TMPDIR_CONC="$WORK" bash "$TESTS/concurrency.sh" "${PSQL[@]}" | sed -n '/passed/p; /FAILED/p'

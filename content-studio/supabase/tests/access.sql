@@ -81,8 +81,8 @@ end $$;
 
 create function pg_temp.expect(label text, got text, pattern text) returns void language plpgsql as $$
 begin
-  if got !~ pattern then
-    raise exception 'FAIL %: expected %, got %', label, pattern, got;
+  if got is null or got !~ pattern then
+    raise exception 'FAIL %: expected %, got %', label, pattern, coalesce(got, 'null');
   end if;
   raise notice 'ok  %', label;
 end $$;
@@ -163,6 +163,8 @@ reset role;
 select pg_temp.expect('revoking an assignment is logged',
   (select after->>'status' from public.content_audit_log where action = 'review_assignment.status_changed' order by id desc limit 1), '^completed$');
 
+insert into public.published_papers (pack_id, subject_slug, subject_title, stream, year, title, question_count, pack_version, size_bytes, storage_path, minimum_app_version)
+  values ('x','x','x','natural_science',2017,'x',1,'9.9.9',1,'x/9.9.9.zip','1.0.0');
 begin;
 select pg_temp.as_user('service');
 delete from public.published_papers where pack_id = 'x';
@@ -361,9 +363,9 @@ select pg_temp.expect('a student cannot submit through the API directly', pg_tem
 select pg_temp.expect('a student cannot approve their own payment', pg_temp.probe(:STUDENT,
   format($q$select public.approve_payment(%L, 50000)$q$, :'order1')), 'only an administrator|denied');
 select pg_temp.expect('a student cannot change the price', pg_temp.probe(:STUDENT, $q$update public.products set price_minor = 1$q$), '^(denied|allowed:0)');
-select pg_temp.expect('a student reads their own order', pg_temp.probe(:STUDENT, 'select * from public.purchase_orders'), '^allowed:1$');
-select pg_temp.expect('another student cannot read it', pg_temp.probe(:STUDENT2, 'select * from public.purchase_orders'), '^allowed:0$');
-select pg_temp.expect('a reviewer cannot read orders', pg_temp.probe(:REVIEWER, 'select * from public.purchase_orders'), '^allowed:0$');
+select pg_temp.expect('a student reads their own order', pg_temp.probe(:STUDENT, 'select id, status, rejection_reason from public.purchase_orders'), '^allowed:1$');
+select pg_temp.expect('another student cannot read it', pg_temp.probe(:STUDENT2, 'select id from public.purchase_orders'), '^allowed:0$');
+select pg_temp.expect('a reviewer cannot read orders', pg_temp.probe(:REVIEWER, 'select id from public.purchase_orders'), '^allowed:0$');
 select pg_temp.expect('anon reads no orders', pg_temp.probe(null, 'select * from public.purchase_orders'), '^denied');
 select pg_temp.expect('the service role cannot write orders directly', pg_temp.probe('service',
   $q$update public.purchase_orders set status = 'approved'$q$), '^denied');

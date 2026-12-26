@@ -1,5 +1,5 @@
 -- Production-shaped data for the upgrade rehearsal (upgrade-rehearsal.sh).
--- Written against the schema production runs (the migrations on origin/master),
+-- Written against the schema production runs (production-version),
 -- through the same RPCs the studio calls, as the users who would call them.
 -- Invented placeholder content only; no exam material, no real accounts.
 
@@ -18,9 +18,10 @@ begin
   perform set_config('request.jwt.claim.sub', '', false);
   perform set_config('request.jwt.claim.role', '', false);
 end $$;
+grant execute on function pg_temp.as_user(uuid), pg_temp.as_postgres() to authenticated;
 
 -- Staff, created the way production creates them: a sign-up row in auth.users,
--- whose trigger makes a profile (role 'reviewer' under production's trigger).
+-- whose trigger makes a profile.
 insert into auth.users (id, email) values
   ('0e000000-0000-0000-0000-00000000000a', 'rehearsal-owner@example.invalid'),
   ('0e000000-0000-0000-0000-00000000000b', 'rehearsal-admin@example.invalid'),
@@ -29,6 +30,8 @@ insert into auth.users (id, email) values
   ('0e000000-0000-0000-0000-00000000000e', 'rehearsal-stranger@example.invalid');  -- self sign-up, never assigned
 update public.profiles set role = 'owner' where id = '0e000000-0000-0000-0000-00000000000a';
 update public.profiles set role = 'admin' where id = '0e000000-0000-0000-0000-00000000000b';
+-- Said outright: which role a new sign-up gets depends on the version applied.
+update public.profiles set role = 'reviewer' where id in ('0e000000-0000-0000-0000-00000000000c', '0e000000-0000-0000-0000-00000000000d', '0e000000-0000-0000-0000-00000000000e');
 
 -- Three papers: one approved, one in review with an assignment, one draft.
 do $$

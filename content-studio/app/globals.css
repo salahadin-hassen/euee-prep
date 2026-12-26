@@ -24,6 +24,8 @@ button, input, textarea { font: inherit; }
 .main { min-width: 0; }
 .topbar { min-height: 76px; padding: 0 42px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.72); display: flex; align-items: center; justify-content: space-between; }
 .eyebrow { text-transform: uppercase; letter-spacing: .14em; color: var(--teal); font-size: 11px; font-weight: 700; }
+.topbar > div:first-child { flex: 1; }
+.topbar { gap: 22px; }
 .user-chip { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
 .avatar { width: 30px; height: 30px; display: grid; place-items: center; background: #d7ebe6; color: var(--teal-deep); border-radius: 50%; font-size: 12px; font-weight: 700; }
 .content { padding: 42px; max-width: 1250px; }
@@ -53,6 +55,7 @@ h2 { font: 700 23px/1.2 Georgia, serif; margin: 0; }
 .form { display: grid; gap: 15px; margin-top: 28px; }
 .form label { display: grid; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 700; }
 .form input, .form textarea { border: 1px solid var(--line); border-radius: 7px; padding: 12px; color: var(--ink); background: #fbfcfa; width: 100%; }
+.form input, .form textarea, .form select { font-weight: 400; }
 .form input:focus, .form textarea:focus { outline: 2px solid #98d9ce; border-color: var(--teal); }
 .error { color: #a33d32; background: #fff0ed; border-radius: 7px; padding: 10px 12px; font-size: 13px; }
 .signout { border: 0; background: transparent; color: #b8d2ce; padding: 0; cursor: pointer; font-size: 12px; }
@@ -106,30 +109,15 @@ h2 { font: 700 23px/1.2 Georgia, serif; margin: 0; }
 .item-body { font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-time { font-size: 11px; color: #9fbdb8; margin-top: 4px; }
 
-/* Extraction status */
-.extraction-jobs { display: grid; gap: 0; margin-top: 12px; }
-.extraction-job { padding: 14px 0; border-top: 1px solid var(--line); }
-.extraction-job:first-child { border-top: 0; }
-.extraction-status { display: flex; align-items: center; gap: 12px; }
-.extraction-icon { font-size: 18px; flex-shrink: 0; width: 24px; text-align: center; }
-.extraction-status-text { font-weight: 700; font-size: 14px; }
-.extraction-status-detail { color: var(--muted); font-size: 13px; margin-top: 2px; }
-.extraction-processing .extraction-icon { color: var(--teal); }
-.extraction-complete .extraction-icon { color: var(--teal-deep); }
-.extraction-issues .extraction-icon { color: var(--amber); }
-.extraction-failed .extraction-icon { color: #a33d32; }
-.extraction-queued .extraction-icon { color: var(--muted); }
-.extraction-cancelled .extraction-icon { color: var(--muted); }
-.extraction-status .button { margin-left: auto; flex-shrink: 0; }
-.extraction-hint { font-style: italic; }
-
-/* Extraction summary (on paper page when no questions yet) */
-.extraction-summary { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 700; }
-.extraction-summary-icon { font-size: 16px; }
-.extraction-summary--processing { background: #e8f5f0; color: var(--teal-deep); }
-.extraction-summary--ready { background: #e8f5f0; color: var(--teal-deep); }
-.extraction-summary--issues { background: #fff2d6; color: #875b14; }
-.extraction-summary--failed { background: #fff0ed; color: #a33d32; }
+/* Actions written as text, on white */
+.text-button { border: 0; background: transparent; color: var(--teal); padding: 4px 0; cursor: pointer; font-size: 13px; font-weight: 700; text-decoration: underline; }
+.text-button--danger { color: #a33d32; }
+.text-button:disabled { opacity: .5; cursor: default; }
+.button--amber { background: #875b14; }
+.button--amber:hover { background: #6b470d; }
+.notice-amber { padding: 12px 14px; margin: 12px 0; background: #fff2d6; color: #6b470d; border-radius: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 /* Utility: flex wrap */
 .flex-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -142,7 +130,11 @@ h2 { font: 700 23px/1.2 Georgia, serif; margin: 0; }
 /* Choice row in edit form */
 .choice-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; }
 .choice-row input { flex: 1 1 0; min-width: 0; }
-.choice-row .signout { flex-shrink: 0; }
+.form .choice-row label { display: inline-flex; align-items: center; gap: 8px; min-width: 64px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.form .choice-row label:has(input:checked) { border-color: var(--teal); background: #e8f5f0; }
+.form .choice-row input { flex: none; width: 18px; }
+.form fieldset { border: 0; padding: 0; margin: 0; }
+.form legend { padding: 0; margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
 
 /* Assignment rows */
 .assignment-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 0; border-top: 1px solid var(--line); }

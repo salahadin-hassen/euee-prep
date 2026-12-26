@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useActionState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { importQuestions, type ImportState } from "./_actions/import-questions";
 
@@ -9,15 +8,14 @@ const initialState: ImportState = { error: null, success: false, count: 0 };
 
 export function ImportQuestionsForm({ projectId }: { projectId: string }) {
   const [state, formAction, pending] = useActionState(importQuestions, initialState);
-  const [, startTransition] = useTransition();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [questionCount, setQuestionCount] = useState<number | null>(null);
 
-  if (state.success && state.count > 0) {
-    startTransition(() => { router.refresh(); });
-  }
+  useEffect(() => {
+    if (state.success) router.refresh();
+  }, [state, router]);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null;
@@ -42,9 +40,8 @@ export function ImportQuestionsForm({ projectId }: { projectId: string }) {
         <h2>Import questions</h2>
       </div>
       <p className="project-meta" style={{ marginBottom: 14 }}>
-        Paste your JSON from Gemini/DeepSeek, then upload it here. Every imported
-        question starts as <strong>unverified</strong> so a human can review it
-        against the source PDF.
+        Choose a JSON file of questions. Every question starts unchecked, and
+        nothing reaches students until a person has checked each one.
       </p>
       <form className="form" action={formAction}>
         <input type="hidden" name="project_id" value={projectId} />

@@ -32,7 +32,7 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest();
 
 /**
  * PAYMENT_CHECKER_SECRET can lead to an unlock, so it is its own secret, never
- * the extraction worker's, and a short one is treated as none.
+ * any other secret, and a short one is treated as none.
  */
 export function checkerRefusal(headers: Headers, env: Env = process.env): CheckerResponse | null {
   const blocked = writeBlockedMessage(env);

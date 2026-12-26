@@ -12,8 +12,8 @@ Verification and deployment are separate. No workflow in this repository deploys
 | `studio.yml`, job **Studio tests, typecheck, lint and build** | every pull request; pushes to `master` | no (placeholder public values) | no |
 | `studio.yml`, job **Database access, content-source, privilege and payment-race checks** | same | no (throwaway PostgreSQL on the runner) | no |
 | `studio.yml`, job **Secrets, exam material and dependencies** | same | no | no |
+| `studio.yml`, job **Content pack validator** | same | no | no |
 | `production-canary.yml` | daily 05:17 UTC, manual | no | reads the public catalog and one pack; writes nothing |
-| `euee-extraction-worker.yml` | daily, manual | Gemini key, worker secret | yes: writes extraction results for queued jobs (existing; unchanged apart from pinning) |
 
 All third-party actions are pinned to a full commit SHA, with the release tag in a comment. Every workflow starts from `permissions: contents: read` and checks out without persisting the token. Pull requests use `pull_request`, never `pull_request_target`, so code from a pull request runs with no secrets and a read-only token.
 

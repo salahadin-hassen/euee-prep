@@ -1246,3 +1246,20 @@ A separate admin site (`admin/`, `docs/admin-site.md`) for running the product. 
 Tradeoff: two sites to deploy instead of one. The app's server and the money pages no longer share a deployment, so a fault in one leaves the other working.
 
 Status: implemented and tested locally with made-up data. Not applied, not deployed.
+
+---
+
+# Decision 057 (NEW)
+
+The studio's review and publishing rules moved into the database, and the PDF extraction tool was removed.
+
+- One explanation per question. What a reviewer saves is what students read; a draft nobody checked stops publishing.
+- A question can be reopened at any time, even after approval. An approved paper cannot change without that.
+- What the app refuses (blank or repeated choices) is refused at review, approval and publishing, not on a student's phone.
+- A published version's file is never replaced. A publish that failed half way is followed by the next version.
+- A reviewer loses access the moment an assignment or role is taken away.
+- Extraction: code, workflow and API routes deleted, and its database functions closed. Its tables and files stay as a record.
+
+Tradeoff: old papers whose explanations were never marked as checked must be reopened and read before they can be published again. Papers already on phones are not affected.
+
+Status: migration `20261229000000_studio_fixes.sql` applied to production on 26 December 2026.

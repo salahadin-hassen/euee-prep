@@ -314,6 +314,10 @@ select pg_temp.expect('an exception needs its documentation', pg_temp.run_as(:OW
 select pg_temp.run_as(:OWNER,
   $q$select public.grant_rights_exception('example-owner/example-content', '2016/physics', 'Legal opinion on file, ref 2026-12')::text$q$) as exc \gset
 select pg_temp.expect('the owner records a documented exception', :'exc', '^[0-9a-f-]{36}$');
+select pg_temp.expect('a missing source picture still blocks it', pg_temp.run_as(:ADMIN,
+  format($q$select public.paper_distribution_eligibility(%L)->>'reason'$q$, :'pid')), 'missing their picture');
+select pg_temp.expect('until an admin says those questions need none', pg_temp.run_as(:ADMIN,
+  format($q$select count(public.set_question_image_path(id, project_id, null))::text from public.questions where project_id = %L and image_path is null and source_hashes->>'figure' <> ''$q$, :'pid')), '^0$');
 select pg_temp.expect('the paper becomes eligible through the exception', pg_temp.run_as(:ADMIN,
   format($q$select (public.paper_distribution_eligibility(%L)->>'exception_id')$q$, :'pid')), :'exc');
 select pg_temp.expect('the exception is in the audit log',

@@ -14,6 +14,10 @@
 
 import { CONTENT_PACK_STREAMS, normalizeStream, type ContentPackStream } from "./export-pack.ts";
 
+/** Exam years are Ethiopian calendar years; anything outside this is a typing mistake. */
+export const MIN_EXAM_YEAR = 1990;
+export const MAX_EXAM_YEAR = 2050;
+
 /** Private Storage bucket holding published pack ZIPs. */
 export const PUBLISHED_PAPERS_BUCKET = "published-papers";
 
@@ -131,7 +135,7 @@ export function parsePublishedPaperQuery(params: URLSearchParams): PublishedPape
 
   let year: number | null = null;
   if (yearRaw != null) {
-    if (!/^\d{4}$/.test(yearRaw)) {
+    if (!/^\d{4}$/.test(yearRaw) || Number(yearRaw) < MIN_EXAM_YEAR || Number(yearRaw) > MAX_EXAM_YEAR) {
       return { stream: null, subjectSlug: null, year: null, error: `Invalid year: "${yearRaw}".` };
     }
     year = Number(yearRaw);

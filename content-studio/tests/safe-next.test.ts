@@ -9,7 +9,7 @@ describe("safeNextPath (SEC-1)", () => {
   }
   for (const bad of [
     "https://evil.example/login", "//evil.example", "/\\evil.example", "\\\\evil.example", "javascript:alert(1)",
-    "/%0d%0aSet-Cookie:x", "/\tjavascript:alert(1)", "evil.example", "", null, undefined, "/" + "a".repeat(3000),
+    "/%0d%0aSet-Cookie:x", "/\tjavascript:alert(1)", "evil.example", "/..//evil.example", "/projects/..//evil.example/x", "/.//evil.example", "", null, undefined, "/" + "a".repeat(3000),
   ]) {
     it(`refuses ${JSON.stringify(bad)?.slice(0, 40)}`, () => {
       const out = safeNextPath(bad as string);

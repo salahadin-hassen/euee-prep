@@ -125,6 +125,23 @@ export function assertProjectReady(project: ExportProject): ContentPackStream {
 }
 
 /**
+ * What the app's importer refuses (content_pack_validator.dart), and an
+ * explanation nobody checked. One such question makes the whole paper fail to
+ * install, so it is stopped here. Returns the rest of "Question N …", or null.
+ */
+export function questionProblem(q: Pick<ExportQuestion, "question_text" | "choices" | "explanation" | "explanation_draft">): string | null {
+  if (!q.question_text?.trim()) return "has no question text.";
+  if (!Array.isArray(q.choices) || q.choices.length < 2) return "needs at least two choices.";
+  const choices = q.choices.map((c) => (typeof c === "string" ? c.trim() : ""));
+  if (choices.some((c) => c === "")) return "has an empty choice.";
+  if (new Set(choices).size !== choices.length) return "has two choices that are the same.";
+  if (!q.explanation?.trim() && q.explanation_draft?.trim()) {
+    return "has an explanation nobody has reviewed. Reopen the question, read it, and save.";
+  }
+  return null;
+}
+
+/**
  * Validate the rows and build the signed v3 pack for one approved project.
  *
  * Throws (never returns partial data) when a question is unverified, lacks
@@ -160,6 +177,8 @@ export function buildContentPack(
     if (!q.correct_answer) {
       throw new Error(`Question ${q.order_index + 1} has no correct answer.`);
     }
+    const problem = questionProblem(q);
+    if (problem) throw new Error(`Question ${q.order_index + 1} ${problem}`);
   }
 
   const seenIds = new Set<string>();
@@ -189,7 +208,7 @@ export function buildContentPack(
       prompt: q.question_text,
       choices: q.choices,
       correct_choice_index: correctChoiceIndex,
-      explanation: q.explanation || q.explanation_draft || "",
+      explanation: q.explanation ?? "",
       ...(q.source_pdf_page != null ? { source_page: q.source_pdf_page } : {}),
       ...(image ? { image } : {}),
     };
@@ -222,7 +241,8 @@ export function buildContentPack(
 /** Deterministic download name for an exported pack. */
 export function packZipFilename(project: ExportProject): string {
   const stream = normalizeStream(project.stream);
-  return `${slugify(project.subject)}_${project.exam_year}_${stream}.zip`;
+  const round = project.exam_round ?? 1;
+  return `${slugify(project.subject)}_${project.exam_year}_${stream}${round > 1 ? `_r${round}` : ""}.zip`;
 }
 
 /**
