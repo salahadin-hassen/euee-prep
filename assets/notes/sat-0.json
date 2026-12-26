@@ -2,43 +2,53 @@
  "units": [
   {
    "unit": 1,
-   "title": "Know the SAT paper"
+   "title": "Know the SAT paper",
+   "card_count": 13
   },
   {
    "unit": 2,
-   "title": "Word pairs and odd one out"
+   "title": "Word pairs and odd one out",
+   "card_count": 33
   },
   {
    "unit": 3,
-   "title": "Word power and correct sentences"
+   "title": "Word power and correct sentences",
+   "card_count": 90
   },
   {
    "unit": 4,
-   "title": "Reading in the SAT"
+   "title": "Reading in the SAT",
+   "card_count": 11
   },
   {
    "unit": 5,
-   "title": "Logic and puzzles"
+   "title": "Logic and puzzles",
+   "card_count": 27
   },
   {
    "unit": 6,
-   "title": "Numbers, percent and ratio"
+   "title": "Numbers, percent and ratio",
+   "card_count": 25
   },
   {
    "unit": 7,
-   "title": "Word problems"
+   "title": "Word problems",
+   "card_count": 18
   },
   {
    "unit": 8,
-   "title": "Algebra, functions and sequences"
+   "title": "Algebra, functions and sequences",
+   "card_count": 27
   },
   {
    "unit": 9,
-   "title": "Counting, chance and data"
+   "title": "Counting, chance and data",
+   "card_count": 21
   },
   {
    "unit": 10,
-   "title": "Shapes and comparing two quantities"
+   "title": "Shapes and comparing two quantities",
+   "card_count": 28
   }
  ]
 }

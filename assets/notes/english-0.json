@@ -2,43 +2,53 @@
  "units": [
   {
    "unit": 1,
-   "title": "Know the English paper"
+   "title": "Know the English paper",
+   "card_count": 15
   },
   {
    "unit": 2,
-   "title": "Tenses: follow the time signal"
+   "title": "Tenses: follow the time signal",
+   "card_count": 27
   },
   {
    "unit": 3,
-   "title": "Conditionals, wishes and modals"
+   "title": "Conditionals, wishes and modals",
+   "card_count": 27
   },
   {
    "unit": 4,
-   "title": "Passive, reported speech and verb patterns"
+   "title": "Passive, reported speech and verb patterns",
+   "card_count": 29
   },
   {
    "unit": 5,
-   "title": "Building a correct sentence"
+   "title": "Building a correct sentence",
+   "card_count": 31
   },
   {
    "unit": 6,
-   "title": "Joining ideas and saying it another way"
+   "title": "Joining ideas and saying it another way",
+   "card_count": 30
   },
   {
    "unit": 7,
-   "title": "Vocabulary"
+   "title": "Vocabulary",
+   "card_count": 58
   },
   {
    "unit": 8,
-   "title": "Conversation"
+   "title": "Conversation",
+   "card_count": 33
   },
   {
    "unit": 9,
-   "title": "Reading"
+   "title": "Reading",
+   "card_count": 21
   },
   {
    "unit": 10,
-   "title": "Writing questions"
+   "title": "Writing questions",
+   "card_count": 34
   }
  ]
 }

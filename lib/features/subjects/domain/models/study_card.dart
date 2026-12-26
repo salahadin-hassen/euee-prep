@@ -27,7 +27,8 @@ class StudyCard {
         ],
       );
 
-  /// The title of a topic of the unit's mind map.
+  /// The title of a topic of the unit's mind map, or of a section in a guide,
+  /// which has no map.
   final String topic;
   final String question;
   final String answer;
