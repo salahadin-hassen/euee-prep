@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/design/tokens.dart';
 import '../../../../core/providers.dart';
+import '../../../progress/data/saved_questions.dart';
 
 /// Bookmark beside a question's number; keeps a question in "Saved questions".
 class SaveQuestionButton extends ConsumerWidget {
@@ -19,14 +20,14 @@ class SaveQuestionButton extends ConsumerWidget {
     final store = container.read(studyStoreProvider);
     if (isSaved) {
       // It may have been saved under an older version of the paper.
-      final aliases = await container.read(versionAliasesProvider.future);
-      for (final id in await store.savedQuestionIds()) {
-        if (aliases.question(id) == questionId) {
-          await store.setSaved(id, saved: false);
-        }
-      }
+      await removeSavedQuestion(
+        store,
+        await container.read(versionAliasesProvider.future),
+        questionId,
+      );
+    } else {
+      await store.setSaved(questionId, saved: true);
     }
-    await store.setSaved(questionId, saved: !isSaved);
     container.invalidate(savedQuestionIdsProvider);
   }
 

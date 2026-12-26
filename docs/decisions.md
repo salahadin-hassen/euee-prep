@@ -1280,3 +1280,19 @@ The studio is for the finished paper only. Papers are written and checked in the
 Tradeoff: nobody but the person publishing looks at a question in the studio, so the checking has to have happened before. As with the manual upload it replaces, publishing here does not consult the recorded rights basis; that gate covered only server imports. Release candidates still apply it.
 
 Status: no database change.
+
+---
+
+# Decision 059 (NEW)
+
+Before the first release, the app must never lose a student's work or access to a passing fault.
+
+- A phone's content key is replaced only when Android says it is gone for good (`lost`). A busy Keystore is asked again. A paper that really cannot be opened offers "Download again".
+- An exam is timed by the phone's running time, not its date and time. The date only counts while the app is closed.
+- Handing in stores everything in one transaction or nothing. The draft stays until it succeeds, follows its paper into an update, and is never replaced without asking.
+- A paper's current run begins after an answer id. Runs begun by older versions are still read by time.
+- "Sign in again" is said only when the server refused the session. A late answer from the server is dropped if the student has signed out or in since.
+- Orders and their keys are kept per account.
+- Every request gives up after 30 seconds of silence.
+
+Status: app only, no change to the database schema on the phone or the server. The privacy policy now says that downloads send the installation ID; its web page needs a Studio deploy.

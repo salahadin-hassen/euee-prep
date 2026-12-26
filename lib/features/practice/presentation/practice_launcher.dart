@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -105,6 +106,12 @@ Future<void> openTimedExam(
   ExamDraft? draft,
 }) async {
   if (!await _mayOpen(context, ref, exam)) return;
+  if (draft == null) {
+    if (!context.mounted) return;
+    final (start, unfinished) = await _askAboutUnfinished(context, ref, exam);
+    if (!start) return;
+    draft = unfinished;
+  }
   final questions = await _loadPaper(ref, exam, subjectName);
   if (questions.isEmpty || !context.mounted) return;
 
@@ -122,6 +129,92 @@ Future<void> openTimedExam(
       ),
     ),
   );
+}
+
+/// Opening an exam replaces the one that was interrupted, so the student
+/// decides first. Returns whether to open one, and the draft to carry on with.
+Future<(bool, ExamDraft?)> _askAboutUnfinished(
+  BuildContext context,
+  WidgetRef ref,
+  Exam exam,
+) async {
+  // Read anew: the exam may have been left a moment ago.
+  final draft = await ref.refresh(examDraftProvider.future);
+  if (draft == null || draft.answers.isEmpty) return (true, null);
+  final other = draft.examId == exam.id
+      ? null
+      : await _paperName(ref, draft.examId) ?? 'another paper';
+  if (!context.mounted) return (false, null);
+
+  final isOver = !draft.deadline.isAfter(clock.now());
+  final count = draft.answers.length;
+  final answers = count == 1 ? '1 answer' : '$count answers';
+  final choice = await showDialog<_Unfinished>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('You have an unfinished exam'),
+      content: Text(
+        other != null
+            ? 'Your exam on $other has $answers and was not handed in. '
+                'Starting this one deletes them. To keep them, go back and '
+                'open it from Home.'
+            : isOver
+                ? 'Time ran out while the app was closed. Your $answers can '
+                    'still be handed in.'
+                : 'Your $answers are kept, and the clock is still running.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_Unfinished.replace),
+          child: Text(other != null ? 'Start this one' : 'Start again'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context)
+              .pop(other != null ? _Unfinished.keep : _Unfinished.resume),
+          child: Text(
+            other != null
+                ? 'Go back'
+                : isOver
+                    ? 'Hand in'
+                    : 'Carry on',
+          ),
+        ),
+      ],
+    ),
+  );
+  return switch (choice) {
+    null || _Unfinished.keep => (false, null),
+    _Unfinished.replace => (true, null),
+    _Unfinished.resume => (true, draft),
+  };
+}
+
+enum _Unfinished { keep, replace, resume }
+
+Future<String?> _paperName(WidgetRef ref, int examId) async {
+  final exams = await ref.read(examRepositoryProvider).getAll();
+  final exam = exams.where((e) => e.id == examId).firstOrNull;
+  if (exam == null) return null;
+  final streamId = await ref.read(preferredStreamIdProvider.future);
+  if (streamId == null) return null;
+  final subjects = await ref.read(subjectsByStreamProvider(streamId).future);
+  final subject = subjects.where((s) => s.id == exam.subjectId).firstOrNull;
+  return subject == null ? null : '${subject.title} ${exam.examYearEc}';
+}
+
+/// The student's progress as it is now. Screens opened a while ago hold the
+/// numbers from then: [seen], also used while the new ones can't be read.
+Future<StudyOverview> currentOverview(
+  WidgetRef ref,
+  StudyOverview seen,
+) async {
+  try {
+    final streamId = await ref.read(preferredStreamIdProvider.future);
+    if (streamId == null) return seen;
+    return await ref.read(studyOverviewProvider(streamId).future);
+  } catch (_) {
+    return seen;
+  }
 }
 
 /// Opens the results of a paper's current run.
@@ -184,12 +277,20 @@ Future<void> openMistakes(
   final ids = subject == null
       ? overview.mistakeQuestionIds
       : overview.mistakesBySubject[subject.id] ?? const <int>[];
+  if (ids.isEmpty) return;
+  // Locked papers keep their mistakes, but only open ones fill the session.
+  final locked = await lockedExamIds(ref, overview.papers.map((p) => p.exam));
+  final open = {
+    for (final paper in overview.papers)
+      if (!locked.contains(paper.exam.id)) ...paper.exam.questionIds,
+  };
   final questions = await loadQuestionSet(
     ref,
-    ids.take(mistakesPerSession).toList(),
+    ids.where(open.contains).take(mistakesPerSession).toList(),
     overview,
   );
-  if (questions.isEmpty || !context.mounted) return;
+  if (!context.mounted) return;
+  if (questions.isEmpty) return openLifetimeUnlock(context);
   await openQuestions(
     context,
     questions,
@@ -206,11 +307,12 @@ Future<void> openUnitPractice(
   required List<int> questionIds,
   required String title,
 }) async {
-  final questions = await loadQuestionSet(ref, questionIds, overview);
+  final now = await currentOverview(ref, overview);
+  final questions = await loadQuestionSet(ref, questionIds, now);
   if (!context.mounted) return;
   if (questions.isEmpty) return openLifetimeUnlock(context);
 
-  final answers = overview.latestAnswers;
+  final answers = now.latestAnswers;
   final next =
       questions.indexWhere((q) => !answers.containsKey(q.dbQuestionId));
   await openQuestions(

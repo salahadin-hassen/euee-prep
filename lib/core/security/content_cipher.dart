@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -61,6 +62,31 @@ class ContentCipher {
       throw const ContentSealException('integrity check failed');
     }
   }
+
+  /// [seal], away from the thread that draws the screen. For long texts.
+  Future<String> sealInBackground(String plain, String context) =>
+      _seal(_key, plain, context);
+
+  /// [open] and then [read], both away from the thread that draws the screen.
+  /// [read] must be a static or top-level function.
+  Future<T> openInBackground<T>(
+    String sealed,
+    String context,
+    T Function(String plain) read,
+  ) =>
+      _open(_key, sealed, context, read);
+
+  // Static, so that only the arguments are sent to the other isolate.
+  static Future<String> _seal(Uint8List key, String plain, String context) =>
+      Isolate.run(() => ContentCipher(key).seal(plain, context));
+
+  static Future<T> _open<T>(
+    Uint8List key,
+    String sealed,
+    String context,
+    T Function(String plain) read,
+  ) =>
+      Isolate.run(() => read(ContentCipher(key).open(sealed, context)));
 
   GCMBlockCipher _gcm(bool encrypt, Uint8List nonce, String context) {
     return GCMBlockCipher(AESEngine())

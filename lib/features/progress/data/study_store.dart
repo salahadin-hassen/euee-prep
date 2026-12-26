@@ -1,6 +1,11 @@
 import 'dart:convert';
 
-import '../../../core/database/app_database.dart';
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart' hide Attempt;
+import '../domain/models/attempt.dart';
+import '../domain/models/study_overview.dart';
+import '../domain/repositories/attempt_repository.dart';
 
 /// A timed exam that has not been handed in yet, written as it goes so that a
 /// phone that closes the app doesn't cost the student the exam.
@@ -37,6 +42,19 @@ class ExamDraft {
   final Map<int, int> answers;
   final Set<int> flaggedQuestionIds;
 
+  /// The same exam in the version of its paper now installed, so that an
+  /// update does not leave the draft pointing at a paper no longer shown.
+  ExamDraft inNewestVersion(VersionAliases aliases) => ExamDraft(
+        examId: aliases.exam(examId),
+        startedAt: startedAt,
+        deadline: deadline,
+        currentIndex: currentIndex,
+        answers: {
+          for (final e in answers.entries) aliases.question(e.key): e.value,
+        },
+        flaggedQuestionIds: flaggedQuestionIds.map(aliases.question).toSet(),
+      );
+
   Map<String, dynamic> toJson() => {
         'exam_id': examId,
         'started_at': startedAt.toUtc().toIso8601String(),
@@ -51,8 +69,8 @@ class ExamDraft {
 /// questions were saved, and when each paper was last started over.
 ///
 /// Attempts are append-only (Decision 016), so starting a paper again can't
-/// clear its old answers. Instead the time is noted here, and only answers
-/// given after it count towards the paper.
+/// clear its old answers. Instead the last answer stored before it is noted
+/// here, and only answers stored after that one count towards the paper.
 class StudyStore {
   StudyStore(this._database);
 
@@ -88,25 +106,47 @@ class StudyStore {
         await _database.setSetting(_savedKey, jsonEncode(ids));
       });
 
-  /// Start of the current run of each paper, by exam id, as ISO8601 UTC.
-  Future<Map<int, String>> runStarts() async {
+  /// Start of the current run of each paper, by exam id.
+  Future<Map<int, RunStart>> runStarts() async {
     final value = await _database.getSetting(_runsKey);
     if (value == null || value.isEmpty) return const {};
     return {
       for (final entry in (jsonDecode(value) as Map).entries)
-        int.parse(entry.key as String): entry.value as String,
+        int.parse(entry.key as String): RunStart.fromJson(entry.value as Object),
     };
   }
 
-  Future<void> startRun(int examId, DateTime at) =>
+  /// Stores [answers] in one go: all of them or, when the phone is full for
+  /// example, none, and the call throws. With [newRunOf] the paper starts over
+  /// first; with [endsExam] the exam draft is cleared too.
+  Future<void> recordAnswers(
+    AttemptRepository attempts,
+    List<Attempt> answers, {
+    int? newRunOf,
+    bool endsExam = false,
+  }) =>
       _database.transaction(() async {
-        final starts = {
-          ...await runStarts(),
-          examId: at.toUtc().toIso8601String(),
-        };
-        await _database.setSetting(
-          _runsKey,
-          jsonEncode({for (final e in starts.entries) '${e.key}': e.value}),
-        );
+        if (newRunOf != null) await _startRun(newRunOf);
+        for (final answer in answers) {
+          await attempts.insert(answer);
+        }
+        if (endsExam) await setExamDraft(null);
       });
+
+  Future<void> _startRun(int examId) async {
+    final lastId = _database.attempts.id.max();
+    final row = await (_database.selectOnly(_database.attempts)
+          ..addColumns([lastId]))
+        .getSingle();
+    final starts = {
+      ...await runStarts(),
+      examId: RunStart.after(row.read(lastId) ?? 0),
+    };
+    await _database.setSetting(
+      _runsKey,
+      jsonEncode({
+        for (final e in starts.entries) '${e.key}': e.value.toJson(),
+      }),
+    );
+  }
 }

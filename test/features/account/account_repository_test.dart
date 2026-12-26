@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/native.dart';
@@ -217,6 +218,98 @@ void main() {
     });
   });
 
+  group('while a request is under way', () {
+    // Answers arrive through [gate], after something else has happened.
+    late Completer<void> gate;
+    void hold(String route) {
+      gate = Completer<void>();
+      network.gates[route] = gate.future;
+    }
+
+    test('signing out during a refresh stays signed out', () async {
+      server.owners.add('user-a');
+      await repo().signIn('a@x.test', '+251911223344', '123456');
+      hold('POST /api/account/refresh');
+      final r = repo();
+      final sync = expectLater(
+          r.syncEntitlements(), throwsA(isA<AccountApiException>()));
+      await pumpEventQueue();
+      await r.signOut();
+      gate.complete();
+      await sync;
+      expect(await r.current(), isNull);
+      expect(await r.hasLifetimeAccess(), isFalse);
+      expect(await db.select(db.accountEntitlements).get(), isEmpty);
+    });
+
+    test('signing out while access is read back stays locked', () async {
+      server.owners.add('user-a');
+      final r = repo();
+      await r.signIn('a@x.test', '+251911223344', '123456');
+      hold('GET /api/me/entitlements');
+      final sync = r.syncEntitlements();
+      await pumpEventQueue();
+      await r.signOut();
+      gate.complete();
+      expect(await sync, isFalse);
+      expect(await db.select(db.accountEntitlements).get(), isEmpty);
+    });
+
+    test("a late refresh never replaces the account signed in since",
+        () async {
+      await repo().signIn('a@x.test', '+251911223344', '123456');
+      hold('POST /api/account/refresh');
+      final r = repo();
+      final late = r.accessToken();
+      await pumpEventQueue();
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      gate.complete();
+      expect(await late, isNull);
+      expect((await r.current())!.userId, 'user-b');
+      expect((await repo().current())!.userId, 'user-b');
+    });
+  });
+
+  group('after a restart', () {
+    Matcher fails(AccountErrorKind kind) => throwsA(
+        isA<AccountApiException>().having((e) => e.kind, 'kind', kind));
+
+    test('offline, throttled or a server fault is not a lost session',
+        () async {
+      await repo().signIn('b@x.test', '+251911223344', '123456');
+      for (final (answer, kind) in [
+        (null, AccountErrorKind.network),
+        (429, AccountErrorKind.tooManyAttempts),
+        (502, AccountErrorKind.server),
+        (503, AccountErrorKind.server),
+      ]) {
+        network.routes['POST /api/account/refresh'] = (_, __) => answer == null
+            ? throw NetworkRequestException(Uri.parse('x'))
+            : HttpResult(answer, '{}');
+        final r = repo();
+        await expectLater(r.syncEntitlements(), fails(kind));
+        expect((await r.current())!.needsSignIn, isFalse);
+        expect(await r.accessToken(), isNull, reason: 'free papers go on');
+      }
+    });
+
+    test('screens hear about every change without asking', () async {
+      var changes = 0;
+      final r = AccountRepository(
+        api: AccountApi(network: network, baseUrl: 'https://studio.test'),
+        store: AccountLocalStore(db),
+        now: () => now,
+        onChanged: () => changes++,
+      );
+      await r.signIn('a@x.test', '+251911223344', '123456');
+      expect(changes, 2, reason: 'the session, then its access');
+      await r.syncEntitlements();
+      expect(changes, 3);
+      await r.signOut();
+      expect(changes, 4);
+    });
+  });
+
   group('account changes', () {
     test("switching accounts never carries the first account's access over",
         () async {
@@ -315,6 +408,48 @@ void main() {
       await expectLater(purchases(repo()).start(),
           throwsA(isA<AccountApiException>()));
       expect(server.keys, isEmpty);
+    });
+
+    test('an order and its key stay with the account that made them', () async {
+      final r = repo();
+      final p = purchases(r);
+      await r.signIn('a@x.test', '+251911223344', '123456');
+      final a = await p.start();
+      await r.signOut();
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      expect(await p.pendingOrderId(), isNull);
+      await p.start();
+      expect(server.keys.toSet(), hasLength(2));
+      await r.signIn('a@x.test', '+251911223344', '123456');
+      expect(await p.pendingOrderId(), a.orderId);
+    });
+
+    test('a key whose order was finished elsewhere is replaced', () async {
+      final r = repo();
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      final p = purchases(r);
+      await p.start();
+      final used = server.keys.single;
+      final create = network.routes['POST /api/purchases']!;
+      network.routes['POST /api/purchases'] = (headers, body) =>
+          (body as Map)['idempotency_key'] == used
+              ? const HttpResult(409, '{"reason":"idempotency_conflict"}')
+              : create(headers, body);
+      final order = await p.start();
+      expect(order.stage, PurchaseStage.awaitingPayment);
+      expect(server.keys.last, isNot(used));
+      expect(await p.pendingOrderId(), order.orderId);
+    });
+
+    test('an order the server does not know is forgotten', () async {
+      final r = repo();
+      await r.signIn('b@x.test', '+251911223344', '123456');
+      final p = purchases(r);
+      final order = await p.start();
+      network.routes.remove('GET /api/purchases/${order.orderId}');
+      await expectLater(
+          p.refresh(order.orderId), throwsA(isA<AccountApiException>()));
+      expect(await p.pendingOrderId(), isNull);
     });
 
     test('tapping twice reuses one idempotency key and one order', () async {

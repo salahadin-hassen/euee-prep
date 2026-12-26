@@ -9,6 +9,7 @@ import '../../../core/providers.dart';
 import '../../practice/presentation/models/practice_models.dart';
 import '../../practice/presentation/practice_launcher.dart';
 import '../../practice/presentation/widgets/question_card.dart';
+import '../data/saved_questions.dart';
 import '../domain/models/study_overview.dart';
 
 /// Questions the student bookmarked, newest first.
@@ -33,7 +34,11 @@ class _SavedQuestionsScreenState extends ConsumerState<SavedQuestionsScreen> {
 
   Future<void> _remove(QuestionUiModel question) async {
     final store = ref.read(studyStoreProvider);
-    await store.setSaved(question.dbQuestionId, saved: false);
+    await removeSavedQuestion(
+      store,
+      await ref.read(versionAliasesProvider.future),
+      question.dbQuestionId,
+    );
     if (!mounted) return;
     ref.invalidate(savedQuestionIdsProvider);
     ScaffoldMessenger.of(context)

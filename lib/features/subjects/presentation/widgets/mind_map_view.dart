@@ -289,6 +289,7 @@ class _Box extends StatelessWidget {
     final asked = node.asked ?? 0;
     return Semantics(
       button: true,
+      onTap: onTap,
       expanded: node.children.isEmpty ? null : isOpen,
       label: [
         node.title,
@@ -338,6 +339,7 @@ class _Arrow extends StatelessWidget {
     final isFilled = node.depth < 2;
     return Semantics(
       button: true,
+      onTap: onTap,
       label: node.isLocked
           ? 'Unlock ${node.title}'
           : '${isOpen ? 'Close' : 'Open'} ${node.title}',

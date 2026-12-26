@@ -72,6 +72,7 @@ class _QuestionListState extends State<QuestionList> {
   final _built = <int, BuildContext>{};
   late int _anchor = widget.initialIndex;
   late int _current = widget.initialIndex;
+  bool _isJumping = false;
 
   /// Questions from more than one paper, such as a set of mistakes.
   late final bool _isMixed =
@@ -98,9 +99,13 @@ class _QuestionListState extends State<QuestionList> {
   }
 
   void _jumpTo(int index) {
-    _setCurrent(index);
     setState(() => _anchor = index);
+    // Scrolling reports back at once, while the old layout is still measured:
+    // what it finds there is the question being left.
+    _isJumping = true;
+    _setCurrent(index);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    _isJumping = false;
   }
 
   void _show(int index) {
@@ -134,6 +139,7 @@ class _QuestionListState extends State<QuestionList> {
   }
 
   void _trackCurrent() {
+    if (_isJumping) return;
     final position = _scroll.position;
     if (position.maxScrollExtent > 0 &&
         position.pixels >= position.maxScrollExtent - 1) {

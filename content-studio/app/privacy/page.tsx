@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
   return (
     <main className="policy">
       <h1>EUEE Prep privacy policy</h1>
-      <p className="soft">Last updated: 22 December 2026</p>
+      <p className="soft">Last updated: 26 December 2026</p>
 
       <p>
         EUEE Prep is an Android app for practising past Ethiopian university entrance exams. Free papers need no
@@ -21,17 +21,22 @@ export default function PrivacyPolicy() {
 
       <h2>What stays on your phone</h2>
       <p>
-        The stream you choose, the papers you download, your answers and scores, and a random ID made for this
-        installation are saved on your phone. The app does not send them to us. If backup is turned on in your
-        Android settings, Google may include them in your own phone backup.
+        The stream you choose, the papers and notes you download, and your answers and scores are saved on your
+        phone. The app does not send them to us. If backup is turned on in your Android settings, Google may include
+        them in your own phone backup.
       </p>
 
       <h2>What happens when you go online</h2>
       <p>
-        The app connects to the internet only to show the list of papers and to download them. Like every website,
-        the companies that host them for us (Vercel and Supabase) receive your internet address (IP address) and the
-        time of the request. They may keep this in technical logs to run and protect the service. We do not use it to
-        identify you.
+        The app connects to the internet to show the list of papers and notes, to download them, to report an error,
+        and, if you choose to, to sign in and to unlock every paper. Like every website, the companies that host them
+        for us (Vercel and Supabase) receive your internet address (IP address) and the time of the request, and may
+        keep this in technical logs to run and protect the service.
+      </p>
+      <p>
+        With a download the app also sends a random ID made for this installation. To stop misuse we may keep which
+        paper or notes were downloaded and when, with a scrambled form of that ID and of the internet address. We do
+        not use any of this to identify you.
       </p>
 
       <h2>When something breaks</h2>

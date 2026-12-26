@@ -18,7 +18,9 @@ String accountErrorText(Object error) {
     AccountErrorKind.sessionExpired => 'Sign in again to continue.',
     AccountErrorKind.unavailable => 'Buying is not open yet.',
     AccountErrorKind.alreadyOwned => 'This account already has every paper.',
-    AccountErrorKind.conflict =>
+    AccountErrorKind.conflict ||
+    AccountErrorKind.notFound ||
+    AccountErrorKind.keyAlreadyUsed =>
       error.message ?? 'That cannot be done for this order any more.',
     AccountErrorKind.server => 'The server could not do that. Try again later.',
   };

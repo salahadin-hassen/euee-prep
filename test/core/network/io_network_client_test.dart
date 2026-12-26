@@ -48,6 +48,60 @@ void main() {
     });
   });
 
+  group('a connection that fails half way', () {
+    setUp(() => client = IoNetworkClient(
+          connectionTimeout: const Duration(seconds: 5),
+          stallTimeout: const Duration(milliseconds: 200),
+        ));
+
+    test('a server that never answers ends in a network error', () async {
+      server.listen((_) {});
+      await expectLater(client.getString(uri('/x')),
+          throwsA(isA<NetworkRequestException>()));
+      await expectLater(client.send('GET', uri('/x')),
+          throwsA(isA<NetworkRequestException>()));
+    });
+
+    test('a download that stops moving ends; a slow one that moves does not',
+        () async {
+      server.listen((request) async {
+        final response = request.response..bufferOutput = false;
+        final isStalled = request.uri.path == '/stalled';
+        response.contentLength = 4;
+        for (var i = 0; i < 4; i++) {
+          if (isStalled && i == 2) return;
+          response.add([i]);
+          await response.flush();
+          await Future<void>.delayed(const Duration(milliseconds: 80));
+        }
+        await response.close();
+      });
+      final file = File('${tempDir.path}/a.zip');
+      await expectLater(
+          client.downloadToFile(uri('/stalled'), destination: file),
+          throwsA(isA<NetworkRequestException>()));
+      await client.downloadToFile(uri('/slow'), destination: file);
+      expect(await file.readAsBytes(), [0, 1, 2, 3]);
+    });
+
+    test('a failed TLS handshake is a network error', () async {
+      final plain = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(plain.close);
+      plain.listen((socket) => socket
+        ..write('this is not TLS')
+        ..destroy());
+      final https = Uri.parse('https://127.0.0.1:${plain.port}/x');
+      await expectLater(client.getString(https),
+          throwsA(isA<NetworkRequestException>()));
+      await expectLater(client.send('GET', https),
+          throwsA(isA<NetworkRequestException>()));
+      await expectLater(
+          client.downloadToFile(https,
+              destination: File('${tempDir.path}/b.zip')),
+          throwsA(isA<NetworkRequestException>()));
+    });
+  });
+
   group('getString', () {
     test('returns the response body', () async {
       server.listen((request) async {

@@ -108,10 +108,34 @@ void main() {
           _attempt(q, true, '2026-01-0${q}T00:00:00Z'),
         _attempt(1, false, '2026-02-01T00:00:01Z'),
       ],
-      runStarts: const {1: '2026-02-01T00:00:00Z'},
+      runStarts: const {1: RunStart.at('2026-02-01T00:00:00Z')},
     );
     expect(overview.papers.single.answered, 1);
     expect(overview.questionsAnswered, 3);
+  });
+
+  test('a run counts by the order of answers, whatever the clock said', () {
+    Attempt stored(int id, int question, String at) => Attempt(
+          id: id,
+          questionId: question,
+          selectedChoiceIndex: 0,
+          isCorrect: true,
+          attemptedAt: at,
+          examId: 1,
+        );
+    final overview = StudyOverview.compute(
+      subjects: const [_biology],
+      exams: [_exam(1)],
+      attempts: [
+        stored(4, 1, '2030-01-01T00:00:00Z'),
+        stored(5, 2, '2026-01-01T00:00:00Z'),
+      ],
+      runStarts: const {1: RunStart.after(4)},
+    );
+    expect(overview.papers.single.answers.keys, [2]);
+    for (final start in [const RunStart.after(4), const RunStart.at('t')]) {
+      expect(RunStart.fromJson(start.toJson()).toJson(), start.toJson());
+    }
   });
 
   test('answers from the other stream are not counted', () {

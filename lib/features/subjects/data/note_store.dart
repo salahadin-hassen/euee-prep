@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
@@ -89,17 +90,15 @@ class NoteStore {
         onProgress: (received, total) =>
             onProgress?.call(received / (total ?? pack.sizeBytes)),
       );
-      final text = _unzip(await zip.readAsBytes());
-      if (_parse(text, pack.subjectSlug).version != pack.version) {
-        throw const FormatException('Not the version that was asked for');
-      }
+      final text = await _readZip(zip.path, pack.subjectSlug, pack.version);
 
       final cipher = await _protection.cipher();
       final file = await _file(pack.subjectSlug);
       await file.parent.create(recursive: true);
       final part = File('${file.path}.part');
       await part.writeAsString(
-        cipher?.seal(text, _context(pack.subjectSlug)) ?? text,
+        await cipher?.sealInBackground(text, _context(pack.subjectSlug)) ??
+            text,
         flush: true,
       );
       await part.rename(file.path);
@@ -116,11 +115,15 @@ class NoteStore {
     try {
       final stored = await file.readAsString();
       final cipher = await _protection.cipher();
-      return _parse(
-        // Without a Keystore, notes are stored as papers are: unsealed.
-        cipher?.open(stored, _context(subjectSlug)) ?? stored,
-        subjectSlug,
-      );
+      final notes = cipher == null
+          // Without a Keystore, notes are stored as papers are: unsealed.
+          ? await _readPlain(stored)
+          : await cipher.openInBackground(
+              stored,
+              _context(subjectSlug),
+              _parse,
+            );
+      return _checked(notes, subjectSlug);
     } on ContentSealException {
       return null;
     } on FormatException {
@@ -149,11 +152,40 @@ class NoteStore {
     return utf8.decode(entry.content as List<int>);
   }
 
-  static SubjectNotes _parse(String text, String subjectSlug) {
+  // A subject's notes are long enough to freeze a slow phone for a moment, so
+  // they are unpacked and read on another isolate.
+
+  static Future<String> _readZip(
+    String path,
+    String subjectSlug,
+    String version,
+  ) =>
+      Isolate.run(() {
+        final text = _unzip(File(path).readAsBytesSync());
+        if (_checked(_parse(text), subjectSlug).version != version) {
+          throw const FormatException('Not the version that was asked for');
+        }
+        return text;
+      });
+
+  static Future<_Parsed> _readPlain(String text) =>
+      Isolate.run(() => _parse(text));
+
+  static _Parsed _parse(String text) {
     final json = jsonDecode(text);
-    if (json is! Map<String, dynamic> || json['subject'] != subjectSlug) {
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Not notes');
+    }
+    return (json['subject'], SubjectNotes.fromJson(json));
+  }
+
+  static SubjectNotes _checked(_Parsed parsed, String subjectSlug) {
+    final (subject, notes) = parsed;
+    if (subject != subjectSlug) {
       throw const FormatException('Notes of another subject');
     }
-    return SubjectNotes.fromJson(json);
+    return notes;
   }
 }
+
+typedef _Parsed = (Object? subject, SubjectNotes notes);

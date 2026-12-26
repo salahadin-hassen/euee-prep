@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/design/app_button.dart';
@@ -30,12 +29,14 @@ class ExamReviewScreen extends StatefulWidget {
   const ExamReviewScreen({
     super.key,
     required this.states,
-    required this.deadline,
+    required this.secondsLeft,
     this.totalSeconds,
   });
 
   final List<QuestionAttemptState> states;
-  final DateTime deadline;
+
+  /// Asked every second: the exam behind this screen keeps the time.
+  final int Function() secondsLeft;
 
   /// The exam's length, for the clock's warning colours.
   final int? totalSeconds;
@@ -66,7 +67,6 @@ class _ExamReviewScreenState extends State<ExamReviewScreen> {
     final answered = states.where((s) => s.isAnswered).length;
     final blank = states.length - answered;
     final flagged = states.where((s) => s.isFlagged).length;
-    final left = widget.deadline.difference(clock.now()).inSeconds;
 
     final firstBlank = states.indexWhere((s) => !s.isAnswered);
     final firstFlagged = states.indexWhere((s) => s.isFlagged);
@@ -82,7 +82,7 @@ class _ExamReviewScreenState extends State<ExamReviewScreen> {
         actions: [
           Center(
             child: PracticeTimer(
-              seconds: left < 0 ? 0 : left,
+              seconds: widget.secondsLeft(),
               totalSeconds: widget.totalSeconds,
             ),
           ),

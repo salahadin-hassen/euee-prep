@@ -248,7 +248,9 @@ Future<void> openUnitNote(
   final navigator = Navigator.of(context);
   final notes = await ref.read(subjectNotesProvider(subject.slug).future);
   final index = await ref.read(chapterIndexProvider.future);
-  final papers = overview.papers.where((p) => p.subject.id == subject.id);
+  final papers = (await currentOverview(ref, overview))
+      .papers
+      .where((p) => p.subject.id == subject.id);
   final locked = await lockedExamIds(ref, papers.map((p) => p.exam));
   if (!context.mounted) return;
 

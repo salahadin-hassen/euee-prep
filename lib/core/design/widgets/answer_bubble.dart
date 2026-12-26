@@ -192,6 +192,7 @@ class AnswerSheetGrid extends StatelessWidget {
         return Semantics(
           label: 'Question ${at + 1}, ${entry.semanticState}',
           button: onTap != null,
+          onTap: onTap == null ? null : () => onTap!(at),
           excludeSemantics: true,
           child: InkResponse(
             onTap: onTap == null ? null : () => onTap!(at),

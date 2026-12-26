@@ -94,8 +94,9 @@ class _MindMapScreenState extends ConsumerState<MindMapScreen> {
 
   Future<void> _explain(MapNode node) async {
     final topic = node.topic!;
-    final papers =
-        widget.overview.papers.where((p) => p.subject.id == widget.subject.id);
+    final papers = (await currentOverview(ref, widget.overview))
+        .papers
+        .where((p) => p.subject.id == widget.subject.id);
     final index = await ref.read(chapterIndexProvider.future);
     final locked = await lockedExamIds(ref, papers.map((p) => p.exam));
     if (!mounted) return;

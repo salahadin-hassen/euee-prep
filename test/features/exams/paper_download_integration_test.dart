@@ -56,7 +56,7 @@ void main() {
     // 2. Student selects the paper → download runs through the controller.
     final controller =
         container.read(paperDownloadControllerProvider.notifier);
-    final result = await controller.download(before.single.paper);
+    final result = (await controller.download(before.single.paper))!;
 
     expect(result.isSuccess, isTrue);
     expect(result.pack, isNotNull);
@@ -126,7 +126,7 @@ void main() {
 
     final controller =
         container.read(paperDownloadControllerProvider.notifier);
-    final result = await controller.download(before.single.paper);
+    final result = (await controller.download(before.single.paper))!;
 
     expect(result.isSuccess, isFalse);
     expect(result.failure, PaperDownloadFailure.invalidZip);

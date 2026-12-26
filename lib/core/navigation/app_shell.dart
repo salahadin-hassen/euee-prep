@@ -55,9 +55,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (await account.current() == null) return;
       await account.syncEntitlements();
     } catch (_) {
-      return;
+      // Offline or signed out: the cache stands.
     }
-    if (mounted) ref.read(accountRevisionProvider.notifier).state++;
   }
 
   /// Papers saved in plain text by older versions are sealed once, in the

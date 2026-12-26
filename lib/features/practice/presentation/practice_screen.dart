@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/design/app_button.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/providers.dart';
+import '../../../core/utilities/elapsed_clock.dart';
 import '../../progress/data/study_store.dart';
 import '../../progress/domain/models/attempt.dart';
 import 'exam_navigator_sheet.dart';
@@ -71,7 +73,6 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   final _list = QuestionListController();
   late int _currentIndex;
   late final DateTime _startedAt;
-  late final DateTime _deadline;
   late int _remainingSeconds;
   late final int _totalSeconds = widget.durationSeconds ??
       ExamPacingConfig.sessionTimeSeconds(widget.questions.length);
@@ -81,6 +82,19 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   bool _runStarted = false;
   bool _isFinished = false;
   Timer? _ticker;
+
+  /// The time left when the exam was opened, by the date and time, which is
+  /// all that keeps running while the app is closed.
+  late final DateTime _openedAt;
+  late final Duration _leftAtOpening;
+
+  /// The first reading of [elapsedClockProvider]. From then on only that
+  /// clock counts, so changing the phone's time neither ends nor extends the
+  /// exam.
+  Duration? _elapsedAtOpening;
+
+  /// The deadline in the last stored draft.
+  DateTime? _savedDeadline;
 
   bool get _isExam => widget.mode == PracticeMode.exam;
 
@@ -101,10 +115,13 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     _currentIndex = (draft?.currentIndex ?? widget.initialIndex)
         .clamp(0, widget.questions.length - 1);
     _startedAt = draft?.startedAt ?? clock.now();
-    _deadline =
-        draft?.deadline ?? _startedAt.add(Duration(seconds: _totalSeconds));
-    _remainingSeconds = _secondsLeft();
+    _openedAt = clock.now();
+    final total = Duration(seconds: _totalSeconds);
+    final left = draft?.deadline.difference(_openedAt) ?? total;
+    _leftAtOpening = left > total ? total : left;
+    _remainingSeconds = _secondsLeft(null);
     if (_isExam) {
+      _tick();
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
       _saveDraft();
     }
@@ -118,20 +135,33 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
   // --- Clock ---
 
-  /// Counted against a deadline, not ticks: timers pause in the background.
-  int _secondsLeft() {
-    final left = _deadline.difference(clock.now()).inMilliseconds;
-    return left <= 0 ? 0 : (left / 1000).ceil();
+  /// Counted from the opening, not in ticks: timers pause in the background.
+  int _secondsLeft(Duration? elapsed) {
+    if (elapsed != null) _elapsedAtOpening ??= elapsed;
+    final since = _elapsedAtOpening;
+    final passed = elapsed != null && since != null
+        ? elapsed - since
+        : clock.now().difference(_openedAt);
+    final left = (_leftAtOpening - passed).inMilliseconds;
+    return left <= 0 ? 0 : min((left / 1000).ceil(), _totalSeconds);
   }
 
-  void _tick() {
+  Future<void> _tick() async {
     if (!_isExam) {
       setState(() {});
       return;
     }
-    setState(() => _remainingSeconds = _secondsLeft());
-    if (_remainingSeconds == 0) _handleTimeUp();
+    final elapsed = await ref.read(elapsedClockProvider)();
+    if (!mounted || _isFinished) return;
+    setState(() => _remainingSeconds = _secondsLeft(elapsed));
+    if (_remainingSeconds == 0) return _handleTimeUp();
+    // The phone's clock was changed: the stored deadline follows it.
+    final drift = _savedDeadline?.difference(_deadline).inSeconds.abs() ?? 0;
+    if (drift > 5) _saveDraft();
   }
+
+  DateTime get _deadline =>
+      clock.now().add(Duration(seconds: _remainingSeconds));
 
   void _handleTimeUp() {
     _ticker?.cancel();
@@ -183,40 +213,54 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     _persist(index);
   }
 
-  void _persist(int index) {
-    final state = _states[index];
-    if (state.selectedIndex == null) return;
-    final question = widget.questions[index];
-
-    _startRunOnce();
-    ref.read(attemptRepositoryProvider).insert(
-          Attempt(
-            id: 0, // auto-increment
-            questionId: question.dbQuestionId,
-            selectedChoiceIndex: state.selectedIndex!,
-            isCorrect: state.selectedIndex == question.correctIndex,
-            attemptedAt: clock.now().toUtc().toIso8601String(),
-            // Decision 030: the stored value set is practice | simulation.
-            mode: _isExam ? 'simulation' : 'practice',
-            subjectId: question.subjectId ?? widget.subjectId,
-            examId: question.examId ?? widget.examId,
+  Future<void> _persist(int index) async {
+    final isNewRun = widget.startsNewRun && !_runStarted;
+    _runStarted = true;
+    try {
+      await ref.read(studyStoreProvider).recordAnswers(
+        ref.read(attemptRepositoryProvider),
+        [_attemptAt(index)],
+        newRunOf: isNewRun ? widget.examId : null,
+      );
+    } catch (_) {
+      if (isNewRun) _runStarted = false;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'This answer could not be saved. Your phone may be out of space.',
+            ),
           ),
         );
+    }
   }
 
-  void _startRunOnce() {
-    if (!widget.startsNewRun || _runStarted || widget.examId == null) return;
-    _runStarted = true;
-    ref.read(studyStoreProvider).startRun(widget.examId!, _startedAt);
+  Attempt _attemptAt(int index) {
+    final question = widget.questions[index];
+    final selected = _states[index].selectedIndex!;
+    return Attempt(
+      id: 0, // auto-increment
+      questionId: question.dbQuestionId,
+      selectedChoiceIndex: selected,
+      isCorrect: selected == question.correctIndex,
+      attemptedAt: clock.now().toUtc().toIso8601String(),
+      // Decision 030: the stored value set is practice | simulation.
+      mode: _isExam ? 'simulation' : 'practice',
+      subjectId: question.subjectId ?? widget.subjectId,
+      examId: question.examId ?? widget.examId,
+    );
   }
 
   void _saveDraft() {
     if (!_isExam || _isFinished || widget.examId == null) return;
+    final deadline = _savedDeadline = _deadline;
     ref.read(studyStoreProvider).setExamDraft(
           ExamDraft(
             examId: widget.examId!,
             startedAt: _startedAt,
-            deadline: _deadline,
+            deadline: deadline,
             currentIndex: _currentIndex,
             answers: {
               for (var i = 0; i < _states.length; i++)
@@ -273,7 +317,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       MaterialPageRoute(
         builder: (_) => ExamReviewScreen(
           states: _states,
-          deadline: _deadline,
+          secondsLeft: () => _remainingSeconds,
           totalSeconds: _totalSeconds,
         ),
       ),
@@ -287,17 +331,46 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     }
   }
 
-  void _submitExam() {
+  Future<void> _submitExam() async {
     if (_isFinished) return;
     _isFinished = true;
     _ticker?.cancel();
-    // Recorded even when nothing was answered, so the score is this exam's.
-    _startRunOnce();
-    for (var i = 0; i < _states.length; i++) {
-      _persist(i);
+    // Until this succeeds the draft stays, so the answers are never lost.
+    while (!await _storeExam()) {
+      if (!mounted) return;
+      final again = await _confirm(
+        title: 'Your exam could not be saved',
+        message: 'Your phone may be out of space. Your answers are kept: free '
+            'some space and try again, or hand the exam in later from Home.',
+        stay: 'Later',
+        leave: 'Try again',
+      );
+      if (!mounted) return;
+      if (!again) {
+        _refreshProgress();
+        Navigator.of(context).pop();
+        return;
+      }
     }
-    ref.read(studyStoreProvider).setExamDraft(null);
-    _goToSummary();
+    if (mounted) _goToSummary();
+  }
+
+  Future<bool> _storeExam() async {
+    try {
+      await ref.read(studyStoreProvider).recordAnswers(
+        ref.read(attemptRepositoryProvider),
+        [
+          for (var i = 0; i < _states.length; i++)
+            if (_states[i].isAnswered) _attemptAt(i),
+        ],
+        // Also when nothing was answered, so the score is this exam's.
+        newRunOf: widget.startsNewRun ? widget.examId : null,
+        endsExam: true,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _finish() async {
@@ -374,8 +447,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           ],
           examId: widget.examId,
           subjectId: widget.subjectId,
-          totalTimeSeconds:
-              isResumed ? null : clock.now().difference(_startedAt).inSeconds,
+          totalTimeSeconds: isResumed
+              ? null
+              : _isExam
+                  ? _totalSeconds - _remainingSeconds
+                  : clock.now().difference(_startedAt).inSeconds,
         ),
       ),
     );

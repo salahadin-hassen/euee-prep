@@ -20,11 +20,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   bool _busy = false;
   String? _note;
 
-  void _bump() {
-    ref.read(accountRevisionProvider.notifier).state++;
-    ref.read(studyRevisionProvider.notifier).state++;
-  }
-
   Future<void> _sync() async {
     setState(() {
       _busy = true;
@@ -38,7 +33,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     } catch (e) {
       _note = accountErrorText(e);
     }
-    _bump();
     if (mounted) setState(() => _busy = false);
   }
 
@@ -65,7 +59,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     );
     if (ok != true) return;
     await ref.read(accountRepositoryProvider).signOut();
-    _bump();
   }
 
   @override

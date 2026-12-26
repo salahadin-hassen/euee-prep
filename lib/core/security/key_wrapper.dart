@@ -8,12 +8,14 @@ import 'package:flutter/services.dart';
 abstract interface class KeyWrapper {
   Future<Uint8List> wrap(Uint8List key);
 
-  /// Throws [KeyUnwrapException] when the wrapped key cannot be opened, e.g.
-  /// the database was restored onto another phone.
+  /// Throws [KeyUnwrapException] when the wrapped key can never be opened
+  /// again, e.g. the database was restored onto another phone, and
+  /// [KeystoreUnavailableException] when trying again later may work.
   Future<Uint8List> unwrap(Uint8List wrapped);
 }
 
-/// The platform offers no Keystore (not Android, or Android older than 6).
+/// The platform offers no Keystore (not Android, or Android older than 6), or
+/// it is not answering right now.
 class KeystoreUnavailableException implements Exception {
   const KeystoreUnavailableException();
 }
@@ -45,8 +47,11 @@ class AndroidKeystoreWrapper implements KeyWrapper {
     try {
       return await _call('unwrap', wrapped);
     } on PlatformException catch (e) {
-      if (e.code == 'unavailable') throw const KeystoreUnavailableException();
-      throw const KeyUnwrapException();
+      // Only MainActivity's 'lost' means the key is gone. The caller replaces a
+      // lost key, which makes every downloaded paper unreadable, so any other
+      // failure counts as a Keystore that is busy.
+      if (e.code == 'lost') throw const KeyUnwrapException();
+      throw const KeystoreUnavailableException();
     }
   }
 

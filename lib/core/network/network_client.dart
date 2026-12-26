@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -58,7 +59,8 @@ class HttpResult {
   }
 }
 
-/// Connection-level failure: DNS, TLS, socket reset, or no route to host.
+/// Connection-level failure: DNS, TLS, socket reset, no route to host, or a
+/// server that stopped answering.
 class NetworkRequestException implements Exception {
   NetworkRequestException(this.uri, [this.cause]);
 
@@ -93,27 +95,36 @@ const int _enospc = 28;
 
 /// [NetworkClient] implementation backed by `dart:io`'s [HttpClient].
 class IoNetworkClient implements NetworkClient {
-  IoNetworkClient({this.connectionTimeout = const Duration(seconds: 30)});
+  IoNetworkClient({
+    this.connectionTimeout = const Duration(seconds: 30),
+    this.stallTimeout = const Duration(seconds: 30),
+  });
 
   /// Timeout applied while establishing the connection.
   final Duration connectionTimeout;
+
+  /// Longest silence allowed once connected: before the answer starts, and
+  /// between two pieces of it. A slow download that keeps moving is never cut
+  /// off; a connection the phone has silently lost is.
+  final Duration stallTimeout;
 
   @override
   Future<String> getString(Uri uri) async {
     final client = _newClient();
     try {
-      final request = await client.getUrl(uri);
+      final request = await _open(client, 'GET', uri);
       request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-      final response = await request.close();
+      final response = await request.close().timeout(stallTimeout);
       if (response.statusCode != HttpStatus.ok) {
-        await response.drain<void>();
+        await response.timeout(stallTimeout).drain<void>();
         throw HttpStatusException(uri, response.statusCode);
       }
-      return await response.transform(utf8.decoder).join();
-    } on SocketException catch (e) {
-      throw NetworkRequestException(uri, e);
-    } on HttpException catch (e) {
-      throw NetworkRequestException(uri, e);
+      return await response
+          .timeout(stallTimeout)
+          .transform(utf8.decoder).join();
+    } on Exception catch (e) {
+      if (_isConnectionFailure(e)) throw NetworkRequestException(uri, e);
+      rethrow;
     } finally {
       client.close(force: true);
     }
@@ -128,7 +139,7 @@ class IoNetworkClient implements NetworkClient {
   }) async {
     final client = _newClient();
     try {
-      final request = await client.openUrl(method, uri);
+      final request = await _open(client, method, uri);
       request.followRedirects = false;
       request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
       headers.forEach(request.headers.set);
@@ -136,13 +147,14 @@ class IoNetworkClient implements NetworkClient {
         request.headers.contentType = ContentType.json;
         request.write(jsonEncode(jsonBody));
       }
-      final response = await request.close();
-      final body = await response.transform(utf8.decoder).join();
+      final response = await request.close().timeout(stallTimeout);
+      final body = await response
+          .timeout(stallTimeout)
+          .transform(utf8.decoder).join();
       return HttpResult(response.statusCode, body);
-    } on SocketException catch (e) {
-      throw NetworkRequestException(uri, e);
-    } on HttpException catch (e) {
-      throw NetworkRequestException(uri, e);
+    } on Exception catch (e) {
+      if (_isConnectionFailure(e)) throw NetworkRequestException(uri, e);
+      rethrow;
     } finally {
       client.close(force: true);
     }
@@ -167,21 +179,21 @@ class IoNetworkClient implements NetworkClient {
       var current = uri;
       late HttpClientResponse response;
       for (var hop = 0;; hop++) {
-        final request = await client.getUrl(current);
+        final request = await _open(client, 'GET', current);
         request.followRedirects = false;
         request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
         if (_sameOrigin(current, uri)) headers.forEach(request.headers.set);
-        response = await request.close();
+        response = await request.close().timeout(stallTimeout);
         if (!response.isRedirect) break;
         final location = response.headers.value(HttpHeaders.locationHeader);
-        await response.drain<void>();
+        await response.timeout(stallTimeout).drain<void>();
         if (location == null || hop >= maxRedirects) {
           throw HttpStatusException(uri, response.statusCode);
         }
         current = current.resolve(location);
       }
       if (response.statusCode != HttpStatus.ok) {
-        await response.drain<void>();
+        await response.timeout(stallTimeout).drain<void>();
         throw HttpStatusException(uri, response.statusCode);
       }
 
@@ -189,20 +201,19 @@ class IoNetworkClient implements NetworkClient {
       await destination.parent.create(recursive: true);
       handle = await destination.open(mode: FileMode.write);
       var received = 0;
-      await for (final chunk in response) {
+      await for (final chunk in response.timeout(stallTimeout)) {
         await handle.writeFrom(chunk);
         received += chunk.length;
         onProgress?.call(received, total);
       }
       await handle.flush();
-    } on SocketException catch (e) {
-      throw NetworkRequestException(uri, e);
-    } on HttpException catch (e) {
-      throw NetworkRequestException(uri, e);
     } on FileSystemException catch (e) {
       if (e.osError?.errorCode == _enospc) {
         throw const InsufficientStorageException();
       }
+      rethrow;
+    } on Exception catch (e) {
+      if (_isConnectionFailure(e)) throw NetworkRequestException(uri, e);
       rethrow;
     } finally {
       if (handle != null) {
@@ -215,6 +226,17 @@ class IoNetworkClient implements NetworkClient {
       client.close(force: true);
     }
   }
+
+  /// Also bounds the TLS handshake, which [HttpClient.connectionTimeout] does
+  /// not cover on every platform.
+  Future<HttpClientRequest> _open(HttpClient client, String method, Uri uri) =>
+      client.openUrl(method, uri).timeout(connectionTimeout + stallTimeout);
+
+  static bool _isConnectionFailure(Exception e) =>
+      e is SocketException ||
+      e is HttpException ||
+      e is TlsException ||
+      e is TimeoutException;
 
   static bool _sameOrigin(Uri a, Uri b) =>
       a.scheme == b.scheme && a.host == b.host && a.port == b.port;

@@ -118,6 +118,16 @@ void main() {
   Finder box(String start) => find.bySemanticsLabel(RegExp('^$start'));
   Finder arrow(String name) => find.bySemanticsLabel(name);
 
+  testWidgets('boxes and arrows can be tapped by accessibility services',
+      (tester) async {
+    await open(tester);
+    final semantics = tester.ensureSemantics();
+    for (final node in [box('Cells, 4 past questions'), arrow('Open Cells')]) {
+      expect(tester.getSemantics(node), isSemantics(isButton: true, hasTapAction: true));
+    }
+    semantics.dispose();
+  });
+
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.tap(finder);
     await tester.pumpAndSettle();

@@ -44,7 +44,8 @@ class AttemptLocalDataSource {
   Future<List<AttemptPersistenceModel>> getByQuestionId(int questionId) async {
     final rows = await (_database.select(_database.attempts)
           ..where((a) => a.questionId.equals(questionId))
-          ..orderBy([(a) => OrderingTerm(expression: a.attemptedAt)]))
+          // The order they were given in, even if the clock was changed.
+          ..orderBy([(a) => OrderingTerm(expression: a.id)]))
         .get();
 
     return rows.map(_mapRow).toList();
@@ -52,7 +53,8 @@ class AttemptLocalDataSource {
 
   Future<List<AttemptPersistenceModel>> getAll() async {
     final rows = await (_database.select(_database.attempts)
-          ..orderBy([(a) => OrderingTerm(expression: a.attemptedAt)]))
+          // The order they were given in, even if the clock was changed.
+          ..orderBy([(a) => OrderingTerm(expression: a.id)]))
         .get();
 
     return rows.map(_mapRow).toList();

@@ -102,5 +102,26 @@ void main() {
       expect(await protection.cipher(), isNull);
     });
 
+    test('a busy Keystore never replaces the key, and is asked again',
+        () async {
+      final wrapper = FakeKeyWrapper();
+      final sealed =
+          (await ContentProtection(db, wrapper).cipher())!.seal('x', 'c');
+      final before = (await db.select(db.deviceKeys).get()).single;
+
+      ContentProtection protection() =>
+          ContentProtection(db, wrapper, retryDelay: Duration.zero);
+
+      wrapper.busyUnwraps = 1;
+      expect((await protection().cipher())!.open(sealed, 'c'), 'x');
+
+      // Busy for longer than one call waits: the next call still recovers.
+      wrapper.busyUnwraps = 3;
+      final later = protection();
+      expect(await later.cipher(), isNull);
+      expect(later.keyReplaced, isFalse);
+      expect((await later.cipher())!.open(sealed, 'c'), 'x');
+      expect((await db.select(db.deviceKeys).get()).single, before);
+    });
   });
 }
