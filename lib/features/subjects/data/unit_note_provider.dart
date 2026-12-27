@@ -55,6 +55,7 @@ final noteStoreProvider = Provider<NoteStore>(
     temporaryDirectory: ref.watch(temporaryDirectoryProvider),
     installId: () => ref.read(installIdProvider.future),
     accessToken: () => ref.read(accountRepositoryProvider).accessToken(),
+    deviceId: () => ref.read(deviceIdProvider.future),
   ),
 );
 

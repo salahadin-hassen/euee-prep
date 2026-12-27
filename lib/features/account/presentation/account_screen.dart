@@ -42,7 +42,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
-          'Paid papers lock on this phone until you sign in again. Your '
+          'Paid papers lock on this phone until you sign in again. Keep your '
+          'password: you need it to come back. Your '
           'answers and free papers stay.',
         ),
         actions: [
@@ -84,17 +85,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       Text(
                         a == null
                             ? 'You do not need an account for free papers. '
-                                'Sign in to unlock every paper, or to restore '
-                                'an unlock you bought on another phone.'
+                                'You need one to unlock every paper.'
                             : 'Your sign-in has expired. Sign in again to '
                                 'download paid papers.',
                         style: AppTypography.typeBody,
                       ),
                       const SizedBox(height: AppSpacing.spaceMd),
-                      SignInForm(onSignedIn: _sync),
+                      SignInForm(onSignedIn: _sync, isNew: a == null),
                     ]
                   : [
-                      Text(a.email ?? 'Signed in',
+                      Text(a.phone ?? 'Signed in',
                           style: AppTypography.typeHeading3),
                       const SizedBox(height: AppSpacing.spaceXs),
                       Text(

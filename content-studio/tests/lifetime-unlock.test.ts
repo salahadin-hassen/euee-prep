@@ -5,14 +5,14 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { authorizePaper, bearerToken, paperAccessMode, type AccessDeps, type PaperTier } from "../lib/access-control.ts";
+import { authorizePaper, bearerToken, deviceHash, paperAccessMode, type AccessDeps, type PaperTier } from "../lib/access-control.ts";
 import { catalogEntries, catalogLinkKind } from "../lib/catalog.ts";
 import { handlePaperDownload, type DownloadDeps } from "../lib/paper-download.ts";
 import {
   handleCancelOrder, handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleSubmitPayment, submitPaymentOutcome, usableMethods,
   type EntitlementRow, type OrderRow, type PaymentMethodRow, type PurchaseDeps,
 } from "../lib/purchases.ts";
-import { handleRefresh, handleRequestCode, handleVerifyCode, normalisePhone, type AccountDeps } from "../lib/student-account.ts";
+import { handleRefresh, handleSignIn, handleSignUp, normalisePhone, type AccountDeps } from "../lib/student-account.ts";
 import type { PublishedPaperRow } from "../lib/published-papers.ts";
 
 const TOKEN_A = "token-of-student-a-xxxxxxxxxxxxxxxx";
@@ -23,7 +23,7 @@ const OPEN = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "s" };
 const PAY = { STUDIO_ALLOW_LOCAL_WRITES: "true" };
 
 const auth = (token?: string, extra: Record<string, string> = {}) =>
-  new Headers({ "x-forwarded-for": "196.188.1.1", ...(token ? { authorization: `Bearer ${token}` } : {}), ...extra });
+  new Headers({ "x-forwarded-for": "196.188.1.1", "x-device-id": "test-device-0001", ...(token ? { authorization: `Bearer ${token}` } : {}), ...extra });
 
 /** A tiny in-memory model of users, tiers, orders and entitlements. */
 class World {
@@ -43,12 +43,14 @@ class World {
   orders: (OrderRow & { user: string; key: string })[] = [];
   calls: string[] = [];
   limited = false;
+  phoneCheckDown = false;
 
   access(): AccessDeps {
     return {
       paperTier: async (id) => this.tiers.get(id) ?? "paid",
       resolveUser: async (t) => this.users.get(t) ?? null,
       hasEntitlement: async (u) => this.entitled.has(u),
+      holdsPhone: async (_u, hash) => this.phoneCheckDown ? { error: true } : hash === deviceHash(auth()),
     };
   }
 
@@ -56,6 +58,7 @@ class World {
   purchase(): PurchaseDeps {
     return {
       resolveUser: async (t) => this.users.get(t) ?? null,
+      holdsPhone: async (_u, hash) => this.phoneCheckDown ? { error: true } : hash === deviceHash(auth()),
       product: async () => ({ id: "all_papers_lifetime", title: "All papers", active: true, price_minor: this.price, currency: this.price ? "ETB" : null }),
       paymentMethods: async () => this.methods,
       createOrder: async (user, key) => {
@@ -171,7 +174,7 @@ describe("tiered paper downloads (server-enforced)", () => {
   });
 
   it("a tier lookup failure denies (fails closed)", async () => {
-    const deps: AccessDeps = { paperTier: async () => ({ error: true }), resolveUser: async () => null, hasEntitlement: async () => true };
+    const deps: AccessDeps = { paperTier: async () => ({ error: true }), resolveUser: async () => null, hasEntitlement: async () => true, holdsPhone: async () => true };
     const decision = await authorizePaper("x", auth(TOKEN_A), deps);
     assert.equal(decision.allowed, false);
   });
@@ -396,20 +399,83 @@ describe("restore on another device", () => {
   });
 });
 
-describe("student sign-in", () => {
-  function accounts(kinds: Record<string, "student" | "staff">, opts: { limited?: boolean; phoneFails?: boolean; send?: "limited" | "failed"; authDown?: boolean; limits?: Map<string, number> } = {}) {
+describe("one phone for each account", () => {
+  const PAID = "physics-2016-natural_science";
+  const other = { "x-device-id": "another-phone-0002" };
+
+  it("an unlocked account downloads on its own phone only", async () => {
+    const w = new World();
+    w.entitled.add("user-a");
+    assert.equal((await authorizePaper(PAID, auth(TOKEN_A), w.access())).allowed, true);
+    const refused = await authorizePaper(PAID, auth(TOKEN_A, other), w.access());
+    assert.ok(!refused.allowed && refused.status === 403 && refused.reason === "other_phone");
+  });
+  it("a phone that does not say which it is gets nothing, and a failed check is no access", async () => {
+    const w = new World();
+    w.entitled.add("user-a");
+    const silent = auth(TOKEN_A);
+    silent.delete("x-device-id");
+    assert.equal((await authorizePaper(PAID, silent, w.access())).allowed, false);
+    w.phoneCheckDown = true;
+    const down = await authorizePaper(PAID, auth(TOKEN_A), w.access());
+    assert.ok(!down.allowed && down.status === 502);
+    assert.equal((await handleEntitlements(auth(TOKEN_A), w.purchase())).status, 503);
+  });
+  it("free papers open on any phone, signed in or not", async () => {
+    const w = new World();
+    assert.equal((await authorizePaper("biology-2016-natural_science", auth(TOKEN_A, other), w.access())).allowed, true);
+    assert.equal((await authorizePaper("biology-2016-natural_science", new Headers(), w.access())).allowed, true);
+  });
+  it("another phone cannot read access, order or report a payment", async () => {
+    const w = new World();
+    const H = auth(TOKEN_A, other);
+    for (const r of [await handleEntitlements(H, w.purchase()), await handleCreatePurchase(H, { idempotency_key: "key-00000001" }, w.purchase(), PAY)]) {
+      assert.equal(r.status, 403);
+      assert.equal(r.body.reason, "other_phone");
+    }
+    assert.deepEqual(w.calls, []);
+  });
+});
+
+describe("student sign-up and sign-in", () => {
+  const ENV = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "s" };
+  const PHONE = "+251911223344";
+  const PASSWORD = "secret-1";
+  const on = (device: string, ip = "196.188.1.1") => new Headers({ "x-forwarded-for": ip, "x-device-id": device });
+  const HOME = on("home-phone-0001");
+  const FRIEND = on("friend-phone-0002");
+
+  /** Accounts, passwords and phones, by the database functions' rules (tested for real in phone_sign_in.sql). */
+  function accounts(opts: { limits?: Map<string, number>; limited?: boolean; authDown?: boolean; raceLost?: boolean; staff?: boolean } = {}) {
+    const users = new Map<string, { id: string; password: string; phone?: string; name?: string; device?: string | null }>();
+    const paid = new Set<string>();
     const log: string[] = [];
+    let n = 0;
+    const byId = (id: string) => [...users.values()].find((u) => u.id === id)!;
+    const session = (id: string) => ({ access_token: `acc-${id}`, refresh_token: `refresh-${id}`, expires_in: 3600, user: { id, isStudent: !opts.staff } });
     const deps: AccountDeps = {
-      accountKind: async (e) => kinds[e] ?? "none",
-      createStudent: async (e) => { log.push(`create:${e}`); kinds[e] = "student"; return true; },
-      sendCode: async (e) => { log.push(`send:${e}`); return opts.send ?? "sent"; },
-      verifyCode: async (e, c) => (opts.authDown ? { error: true } : c === "123456"
-        ? { access_token: "acc", refresh_token: "ref", expires_in: 3600, user: { id: "u", email: e, isStudent: kinds[e] === "student" } }
-        : null),
-      refresh: async (t) => (opts.authDown ? { error: true } : t === "good-refresh-token"
-        ? { access_token: "acc2", refresh_token: "ref2", expires_in: 3600, user: { id: "u", email: null, isStudent: true } }
-        : null),
-      setPhone: async (u, p) => { log.push(`phone:${u}:${p}`); return !opts.phoneFails; },
+      login: async (phone) => [...users].find(([, u]) => u.phone === phone)?.[0] ?? null,
+      createStudent: async (password) => {
+        const id = `u${++n}`;
+        users.set(`${id}@students.invalid`, { id, password });
+        return { id, email: `${id}@students.invalid` };
+      },
+      register: async (id, phone, name, device) => {
+        if (opts.raceLost) return "taken";
+        Object.assign(byId(id), { phone, name, device });
+        return "registered";
+      },
+      removeStudent: async (id) => { log.push(`remove:${id}`); users.delete(`${id}@students.invalid`); },
+      signIn: async (email, password) => (opts.authDown ? { error: true } : users.get(email)?.password === password ? session(users.get(email)!.id) : null),
+      claimPhone: async (id, device) => {
+        const u = byId(id);
+        if (u.device && u.device !== device && paid.has(id)) return "other_phone";
+        u.device = device;
+        return "ok";
+      },
+      holdsPhone: async (id, device) => byId(id).device === device,
+      endSession: async (token) => { log.push(`end:${token}`); },
+      refresh: async (t) => (opts.authDown ? { error: true } : /^refresh-u\d+$/.test(t) ? session(t.slice(8)) : null),
       // Counts for real when given a map, as rate_limit_take does.
       rateLimit: async (bucket, key, limit) => {
         if (!opts.limits) return !opts.limited;
@@ -419,10 +485,11 @@ describe("student sign-in", () => {
         return true;
       },
     };
-    return { deps, log };
+    return { deps, log, users, paid, release: (id: string) => { byId(id).device = null; } };
   }
-  const ENV = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "s" };
-  const PHONE = "+251911223344";
+  const signUp = (deps: AccountDeps, h = HOME, body: object = {}) => handleSignUp(h, { name: "Abebe", phone: PHONE, password: PASSWORD, ...body }, deps, ENV);
+  const signIn = (deps: AccountDeps, h = HOME, body: object = {}) => handleSignIn(h, { phone: PHONE, password: PASSWORD, ...body }, deps, ENV);
+  const refresh = (deps: AccountDeps, h = HOME, token = "refresh-u1") => handleRefresh(h, { refresh_token: token }, deps, ENV);
 
   it("normalises Ethiopian mobile numbers and refuses anything else", () => {
     for (const ok of ["0911223344", "0911 223 344", "+251911223344", "251911223344", "911223344", "0711-223344"]) {
@@ -433,113 +500,111 @@ describe("student sign-in", () => {
     }
   });
 
-  it("requires a phone number to ask for a code and to sign in, and saves it on success", async () => {
-    const { deps, log } = accounts({ "s@x.et": "student" });
-    assert.equal((await handleRequestCode(auth(), { email: "s@x.et" }, deps, ENV)).status, 400);
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", code: "123456" }, deps, ENV)).status, 400);
-    assert.deepEqual(log, [], "nothing sent or created without a phone");
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: "0911 223344", code: "123456" }, deps, ENV)).status, 200);
-    assert.deepEqual(log, ["phone:u:+251911223344"]);
+  it("signs up once, and is signed in at once", async () => {
+    const { deps, users } = accounts();
+    const r = await signUp(deps, HOME, { name: "  Abebe   Kebede ", phone: "0911 223344" });
+    assert.equal(r.status, 201);
+    assert.deepEqual(r.body.user, { id: "u1" });
+    const u = users.get("u1@students.invalid")!;
+    assert.deepEqual([u.phone, u.name], [PHONE, "Abebe Kebede"]);
+    const again = await signUp(deps, FRIEND);
+    assert.deepEqual([again.status, again.body.reason], [409, "number_taken"]);
+    assert.equal(users.size, 1);
   });
-
-  it("does not hand out a session when the phone cannot be saved", async () => {
-    const { deps } = accounts({ "s@x.et": "student" }, { phoneFails: true });
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 502);
+  it("refuses a missing name, number, password or phone id, and creates nothing", async () => {
+    const { deps, users } = accounts();
+    for (const bad of [{ name: " " }, { name: "x".repeat(61) }, { phone: "0811223344" }, { password: "12345" }, { password: "x".repeat(73) }, { password: undefined }]) {
+      assert.equal((await signUp(deps, HOME, bad)).status, 400, JSON.stringify(bad));
+    }
+    assert.equal((await signUp(deps, new Headers())).body.reason, "no_device");
+    assert.equal(users.size, 0);
   });
-
-  it("creates a student account on first use and sends a code", async () => {
-    const { deps, log } = accounts({});
-    const r = await handleRequestCode(auth(), { email: " New@Student.ET ", phone: "0911 223344" }, deps, ENV);
-    assert.equal(r.status, 202);
-    assert.deepEqual(log, ["create:new@student.et", "send:new@student.et"]);
+  it("two people taking one number at the same moment: the loser leaves nothing behind", async () => {
+    const { deps, users, log } = accounts({ raceLost: true });
+    assert.equal((await signUp(deps)).status, 409);
+    assert.deepEqual(log, ["remove:u1"]);
+    assert.equal(users.size, 0);
   });
-
-  it("never sends a code to a staff account, and answers the same way", async () => {
-    const { deps, log } = accounts({ "admin@euee.et": "staff" });
-    const staff = await handleRequestCode(auth(), { email: "admin@euee.et", phone: PHONE }, deps, ENV);
-    const student = await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, deps, ENV);
-    assert.deepEqual(staff, student);
-    assert.ok(!log.includes("send:admin@euee.et"));
+  it("a wrong password and an unknown number get the same answer", async () => {
+    const { deps } = accounts();
+    await signUp(deps);
+    assert.equal((await signIn(deps)).status, 200);
+    const wrong = await signIn(deps, HOME, { password: "secret-2" });
+    assert.equal(wrong.status, 401);
+    assert.deepEqual(wrong, await signIn(deps, HOME, { phone: "0922334455" }));
   });
-
-  it("returns a session for the right code only", async () => {
-    const { deps } = accounts({ "s@x.et": "student" });
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 200);
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "000000" }, deps, ENV)).status, 401);
+  it("without access the account moves to the new phone, and the old one is out", async () => {
+    const { deps } = accounts();
+    await signUp(deps);
+    assert.equal((await signIn(deps, FRIEND)).status, 200);
+    assert.equal((await refresh(deps, HOME)).body.reason, "other_phone");
+    assert.equal((await refresh(deps, FRIEND)).status, 200);
   });
-
+  it("with access a friend's phone is refused, and the student's own keeps working", async () => {
+    const { deps, paid, log, release } = accounts();
+    await signUp(deps);
+    paid.add("u1");
+    const r = await signIn(deps, FRIEND);
+    assert.deepEqual([r.status, r.body.reason, r.body.access_token], [403, "other_phone", undefined]);
+    assert.deepEqual(log, ["end:acc-u1"], "the refused session is ended");
+    assert.equal((await refresh(deps, HOME)).status, 200);
+    release("u1");
+    assert.equal((await refresh(deps, HOME)).status, 403, "after support releases it, the old phone is out");
+    assert.equal((await signIn(deps, FRIEND)).status, 200);
+    assert.equal((await signIn(deps, HOME)).status, 403, "and cannot take it back");
+  });
   it("refuses to sign a staff account into the student app", async () => {
-    const { deps } = accounts({ "admin@euee.et": "staff" });
-    assert.equal((await handleVerifyCode(auth(), { email: "admin@euee.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 401);
+    const { deps } = accounts();
+    await signUp(deps);
+    const staff = accounts({ staff: true });
+    await staff.deps.createStudent(PASSWORD);
+    await staff.deps.register("u1", PHONE, "Staff", "d");
+    assert.equal((await signIn(staff.deps)).status, 401);
   });
-
-  it("rate limits code requests and attempts", async () => {
-    const { deps, log } = accounts({}, { limited: true });
-    assert.equal((await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, deps, ENV)).status, 429);
-    assert.equal((await handleVerifyCode(auth(), { email: "s@x.et", phone: PHONE, code: "123456" }, deps, ENV)).status, 429);
-    assert.deepEqual(log, []);
-  });
-
-  it("refreshes a valid session and refuses a bad token", async () => {
-    const { deps } = accounts({});
-    assert.equal((await handleRefresh(auth(), { refresh_token: "good-refresh-token" }, deps, ENV)).status, 200);
-    assert.equal((await handleRefresh(auth(), { refresh_token: "bad-refresh-token" }, deps, ENV)).status, 401);
-  });
-
-  const from = (ip: string) => new Headers({ "x-forwarded-for": ip });
-  const verify = (ip: string, code: string, deps: AccountDeps) =>
-    handleVerifyCode(from(ip), { email: "s@x.et", phone: PHONE, code }, deps, ENV);
-
   it("someone guessing from one place cannot lock the owner out", async () => {
-    const { deps } = accounts({ "s@x.et": "student" }, { limits: new Map() });
+    const { deps } = accounts({ limits: new Map() });
+    await signUp(deps);
     const statuses: number[] = [];
-    for (let i = 0; i < 200; i++) statuses.push((await verify("10.0.0.1", "000000", deps)).status);
+    for (let i = 0; i < 200; i++) statuses.push((await signIn(deps, on("guesser-0001", "10.0.0.1"), { password: "guess-1" })).status);
     assert.equal(statuses.filter((s) => s === 401).length, 10, "ten guesses, then refused");
-    assert.equal((await verify("10.0.0.2", "123456", deps)).status, 200, "the owner, elsewhere, still signs in");
+    assert.equal((await signIn(deps, on("home-phone-0001", "10.0.0.2"))).status, 200);
   });
-
-  it("caps guesses at one email from everywhere together", async () => {
-    const { deps } = accounts({ "s@x.et": "student" }, { limits: new Map() });
+  it("caps guesses at one number from everywhere together", async () => {
+    const { deps } = accounts({ limits: new Map() });
+    await signUp(deps);
     let guesses = 0;
-    for (let i = 0; i < 300; i++) if ((await verify(`10.0.1.${i}`, "000000", deps)).status === 401) guesses++;
+    for (let i = 0; i < 200; i++) if ((await signIn(deps, on("guesser-0001", `10.0.1.${i}`), { password: "guess-1" })).status === 401) guesses++;
     assert.equal(guesses, 50);
   });
-
-  it("a class on one network can sign in together, and one email cannot be flooded", async () => {
-    const { deps, log } = accounts({}, { limits: new Map() });
-    for (let i = 0; i < 60; i++) {
-      assert.equal((await handleRequestCode(from("10.0.0.1"), { email: `s${i}@x.et`, phone: PHONE }, deps, ENV)).status, 202);
-    }
+  it("a class on one network can sign up together, and one phone cannot take many numbers", async () => {
+    const { deps } = accounts({ limits: new Map() });
+    for (let i = 0; i < 60; i++) assert.equal((await signUp(deps, on(`class-phone-${1000 + i}`), { phone: `09112200${10 + i}` })).status, 201);
     const one = [];
-    for (let i = 0; i < 5; i++) one.push((await handleRequestCode(from(`10.0.2.${i}`), { email: "one@x.et", phone: PHONE }, deps, ENV)).status);
-    assert.deepEqual(one, [202, 202, 202, 429, 429]);
-    assert.equal(log.filter((l) => l === "send:one@x.et").length, 3);
+    for (let i = 0; i < 7; i++) one.push((await signUp(deps, on("greedy-phone-1"), { phone: `09330000${10 + i}` })).status);
+    assert.deepEqual(one, [201, 201, 201, 201, 201, 429, 429]);
   });
-
-  it("all emails together have an hourly ceiling", async () => {
-    const { deps, log } = accounts({}, { limits: new Map() });
-    for (let i = 0; i < 1100; i++) await handleRequestCode(from(`10.1.${i >> 8}.${i & 255}`), { email: `f${i}@x.et`, phone: PHONE }, deps, ENV);
-    assert.equal(log.filter((l) => l.startsWith("send:")).length, 1000);
+  it("a refused limiter stops everything", async () => {
+    const { deps, users } = accounts({ limited: true });
+    for (const r of [await signUp(deps), await signIn(deps), await refresh(deps)]) assert.equal(r.status, 429);
+    assert.equal(users.size, 0);
   });
-
-  it("a sign-in service that is down is not a wrong code or an expired session", async () => {
-    const { deps } = accounts({ "s@x.et": "student" }, { authDown: true });
-    assert.equal((await verify("10.0.0.1", "123456", deps)).status, 503);
-    assert.equal((await handleRefresh(auth(), { refresh_token: "good-refresh-token" }, deps, ENV)).status, 503);
+  it("a sign-in service that is down is not a wrong password or an expired session", async () => {
+    const down = accounts({ authDown: true });
+    const made = await signUp(down.deps);
+    assert.deepEqual([made.status, made.body.reason], [503, "sign_in"], "the account exists; the student is told to sign in");
+    assert.equal((await signIn(down.deps)).status, 503);
+    assert.equal((await refresh(down.deps)).status, 503);
   });
-
-  it("the email service's own limit does not show which emails are students", async () => {
-    const { deps } = accounts({ "admin@euee.et": "staff", "s@x.et": "student" }, { send: "limited" });
-    const ask = (email: string) => handleRequestCode(auth(), { email, phone: PHONE }, deps, ENV);
-    assert.deepEqual(await ask("s@x.et"), await ask("admin@euee.et"));
-    const broken = accounts({ "s@x.et": "student" }, { send: "failed" });
-    assert.equal((await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, broken.deps, ENV)).status, 502);
+  it("a refresh that cannot check the phone still hands over the new token", async () => {
+    const { deps } = accounts();
+    await signUp(deps);
+    assert.equal((await refresh({ ...deps, holdsPhone: async () => ({ error: true }) })).status, 200);
+    assert.equal((await refresh(deps, HOME, "bad-refresh-token")).status, 401);
   });
-
   it("is refused on previews", async () => {
-    const { deps, log } = accounts({});
-    assert.equal((await handleRequestCode(auth(), { email: "s@x.et", phone: PHONE }, deps, { VERCEL_ENV: "preview" })).status, 403);
-    assert.deepEqual(log, []);
+    const { deps, users } = accounts();
+    assert.equal((await handleSignUp(HOME, { name: "Abebe", phone: PHONE, password: PASSWORD }, deps, { VERCEL_ENV: "preview" })).status, 403);
+    assert.equal(users.size, 0);
   });
 });
 

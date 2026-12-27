@@ -14,6 +14,10 @@ insert into auth.users (id, email, raw_app_meta_data, created_at, last_sign_in_a
   select ('10000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, 'student' || n || '@example.test', '{"account_type":"student"}',
          now() - (60 - n) * interval '21 hours', now() - (60 - n) * interval '9 hours' from generate_series(1, 60) n;
 insert into public.student_accounts (user_id, phone) select id, '+2519' || lpad((11000000 + row_number() over (order by created_at))::text, 8, '0') from auth.users where id::text like '10000000%';
+-- Every second one signs in with a phone number (Decision 064).
+update public.student_accounts set login_phone = phone, name = 'Student ' || right(phone, 3), device_hash = 'practice-device-' || user_id, device_bound_at = now()
+  where right(phone, 1) in ('0', '2', '4', '6', '8');
+update auth.users u set email = u.id || '@students.invalid' from public.student_accounts s where s.user_id = u.id and s.login_phone is not null;
 
 insert into public.published_papers (pack_id, subject_slug, subject_title, stream, year, title, question_count, pack_version, size_bytes, storage_path, minimum_app_version, published_at)
   select s.slug || '-' || y || '-' || st, s.slug, s.name, st, y, s.name || ' ' || y, 60, '1.0.0', 90000, s.slug || y || st, '1.0.0', now() - interval '40 days'

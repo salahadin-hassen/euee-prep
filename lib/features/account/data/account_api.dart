@@ -5,7 +5,16 @@ enum AccountErrorKind {
   network,
   invalidInput,
   tooManyAttempts,
-  invalidCode,
+  wrongPassword,
+
+  /// Someone already signed up with this number.
+  numberTaken,
+
+  /// The account is unlocked and lives on another phone; support can move it.
+  otherPhone,
+
+  /// Sign-in is not answering, or answered only halfway; the message says.
+  signInUnavailable,
   sessionExpired,
   unavailable,
   alreadyOwned,
@@ -38,14 +47,12 @@ class SessionTokens {
     required this.refreshToken,
     required this.expiresIn,
     required this.userId,
-    this.email,
   });
 
   final String accessToken;
   final String refreshToken;
   final int expiresIn;
   final String userId;
-  final String? email;
 }
 
 class RemoteEntitlement {
@@ -184,14 +191,21 @@ class PaymentReport {
 /// student made; only an administrator, after checking the account statement,
 /// approves it. Access comes from the entitlement list alone.
 class AccountApi {
-  AccountApi({required NetworkClient network, required String baseUrl})
-      : _network = network,
+  AccountApi({
+    required NetworkClient network,
+    required String baseUrl,
+    Future<String?> Function()? deviceId,
+  })  : _network = network,
+        _deviceId = deviceId,
         _base = baseUrl.endsWith('/')
             ? baseUrl.substring(0, baseUrl.length - 1)
             : baseUrl;
 
   final NetworkClient _network;
   final String _base;
+
+  /// Which phone this is. Sent only where an account is involved.
+  final Future<String?> Function()? _deviceId;
 
   Uri _uri(String path) {
     if (_base.isEmpty) {
@@ -209,20 +223,32 @@ class AccountApi {
     Map<String, String> headers = const {},
     Object? body,
   }) async {
+    final isAccountCall = headers.containsKey('Authorization') ||
+        path.startsWith('/api/account/');
+    final device = isAccountCall ? await _deviceId?.call() : null;
     try {
       return await _network.send(method, _uri(path),
-          headers: headers, jsonBody: body);
+          headers: {...headers, if (device != null) 'X-Device-Id': device},
+          jsonBody: body);
     } on NetworkRequestException {
       throw const AccountApiException(AccountErrorKind.network);
     }
   }
 
-  Never _fail(HttpResult r, {AccountErrorKind on401 = AccountErrorKind.sessionExpired}) {
+  Never _fail(
+    HttpResult r, {
+    AccountErrorKind on401 = AccountErrorKind.sessionExpired,
+    AccountErrorKind on503 = AccountErrorKind.unavailable,
+  }) {
     final message = r.json['error'] as String?;
     throw AccountApiException(
       switch (r.statusCode) {
         400 => AccountErrorKind.invalidInput,
         401 => on401,
+        403 when r.json['reason'] == 'other_phone' =>
+          AccountErrorKind.otherPhone,
+        409 when r.json['reason'] == 'number_taken' =>
+          AccountErrorKind.numberTaken,
         409 when r.json['reason'] == 'already_owned' =>
           AccountErrorKind.alreadyOwned,
         409 when r.json['reason'] == 'idempotency_conflict' =>
@@ -230,7 +256,7 @@ class AccountApi {
         404 => AccountErrorKind.notFound,
         409 => AccountErrorKind.conflict,
         429 => AccountErrorKind.tooManyAttempts,
-        503 => AccountErrorKind.unavailable,
+        503 => on503,
         _ => AccountErrorKind.server,
       },
       message,
@@ -250,20 +276,26 @@ class AccountApi {
       refreshToken: refresh,
       expiresIn: (json['expires_in'] as num?)?.toInt() ?? 3600,
       userId: id,
-      email: user['email'] as String?,
     );
   }
 
-  Future<void> requestCode(String email, String phone) async {
-    final r = await _send('POST', '/api/account/code',
-        body: {'email': email, 'phone': phone});
-    if (!r.isSuccess) _fail(r);
-  }
+  Future<SessionTokens> signUp(
+          {required String name,
+          required String phone,
+          required String password}) =>
+      _enter('signup', {'name': name, 'phone': phone, 'password': password});
 
-  Future<SessionTokens> verifyCode(String email, String phone, String code) async {
-    final r = await _send('POST', '/api/account/verify',
-        body: {'email': email, 'phone': phone, 'code': code});
-    if (!r.isSuccess) _fail(r, on401: AccountErrorKind.invalidCode);
+  Future<SessionTokens> signIn(
+          {required String phone, required String password}) =>
+      _enter('signin', {'phone': phone, 'password': password});
+
+  Future<SessionTokens> _enter(String path, Map<String, String> body) async {
+    final r = await _send('POST', '/api/account/$path', body: body);
+    if (!r.isSuccess) {
+      _fail(r,
+          on401: AccountErrorKind.wrongPassword,
+          on503: AccountErrorKind.signInUnavailable);
+    }
     return _tokens(r.json);
   }
 

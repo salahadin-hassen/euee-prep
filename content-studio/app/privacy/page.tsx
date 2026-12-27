@@ -11,12 +11,12 @@ export default function PrivacyPolicy() {
   return (
     <main className="policy">
       <h1>EUEE Prep privacy policy</h1>
-      <p className="soft">Last updated: 26 December 2026</p>
+      <p className="soft">Last updated: 27 December 2026</p>
 
       <p>
         EUEE Prep is an Android app for practising past Ethiopian university entrance exams. Free papers need no
-        account, and the app does not ask for your name, phone number or location. An email address and a phone number
-        are asked for only if you choose to unlock every paper or restore an unlock on a new phone.
+        account, and the app never asks for your location. Your name, a phone number and a password are asked for only if
+        you choose to make an account, which you need to unlock every paper.
       </p>
 
       <h2>What stays on your phone</h2>
@@ -45,15 +45,18 @@ export default function PrivacyPolicy() {
         app version, so we can fix it. It sends no question, answer, name or phone model.
       </p>
 
-      <h2>If you unlock every paper</h2>
+      <h2>If you make an account</h2>
       <p>
-        Unlocking needs an account so the unlock can come back on a new phone. We keep your email address, your phone
-        number, a record of each order (its reference, status and amount) and whether your account has the unlock.
+        We keep your name, your phone number, a scrambled form of your password that we cannot read, a record of each order (its reference, status and amount) and whether your account has the unlock.
         You pay by Telebirr or CBE transfer to our account. When you report the transfer we keep the method, the
         transaction reference, the amount, the time and, if you give it, the sender&apos;s name, so a person can match it
         to our account statement. We use this only to give you access, restore it and answer questions about a payment.
-        Sign-in codes are sent by email through Supabase. We send no SMS. We never ask for your PIN, password or a code
-        sent to your phone, and we do not store card or mobile-money credentials.
+        We send nothing to your phone number. We never ask for your Telebirr or bank PIN, password or codes, and we do
+        not store card or mobile-money credentials.
+      </p>
+      <p>
+        An unlocked account works on one phone. So when you are signed in, the app also sends the ID Android gives it
+        on your phone, and we keep a scrambled form of it with your account.
       </p>
 
       <h2>What we do not do</h2>
@@ -69,7 +72,7 @@ export default function PrivacyPolicy() {
       <h2>Students under 18</h2>
       <p>
         The app is made for secondary school students. Free papers need no personal information. An account holds
-        only an email address, a phone number and purchase records.
+        only a name, a phone number, a password and purchase records.
       </p>
 
       <h2>Changes and contact</h2>

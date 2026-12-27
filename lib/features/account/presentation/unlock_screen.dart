@@ -176,21 +176,24 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
               ..._price(offer),
               Text(
                 account == null
-                    ? 'Sign in with your email first. The unlock belongs to '
-                        'your account, so you can restore it on a new phone. '
-                        'Already paid? Sign in and it comes back.'
+                    ? 'You need an account first. The unlock belongs to it and '
+                        'works on one phone. Already paid? Sign in and it '
+                        'comes back.'
                     : 'Your sign-in has expired. Sign in again.',
                 style: AppTypography.typeBody,
               ),
               const SizedBox(height: AppSpacing.spaceMd),
-              SignInForm(onSignedIn: () {
-                setState(() {});
-                unawaited(_resume());
-              }),
+              SignInForm(
+                isNew: account == null,
+                onSignedIn: () {
+                  setState(() {});
+                  unawaited(_resume());
+                },
+              ),
             ] else if (_resuming)
               const Center(child: CircularProgressIndicator())
             else if (order == null || order.isClosed)
-              ..._startView(offer, account.email, order)
+              ..._startView(offer, account.phone, order)
             else if (order.stage == PurchaseStage.awaitingPayment)
               _PayAndReport(
                 order: order,
@@ -226,7 +229,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   }
 
   List<Widget> _startView(
-      AsyncValue<ProductOffer> offer, String? email, PurchaseOrder? closed) {
+      AsyncValue<ProductOffer> offer, String? phone, PurchaseOrder? closed) {
     final available = offer.valueOrNull?.available ?? false;
     return [
       if (closed?.stage == PurchaseStage.rejected) ...[
@@ -249,8 +252,8 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
       const _Explanation(),
       const SizedBox(height: AppSpacing.spaceLg),
       ..._price(offer),
-      if (email != null) ...[
-        Text('Signed in as $email', style: AppTypography.typeCaption),
+      if (phone != null) ...[
+        Text('Signed in as $phone', style: AppTypography.typeCaption),
         const SizedBox(height: AppSpacing.spaceMs),
       ],
       // Without a price or an account to pay to, there is nothing to press.

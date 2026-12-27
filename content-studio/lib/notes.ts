@@ -50,7 +50,7 @@ export function latestNotes<T extends { subject_slug: string; version: string }>
 
 export type NotesDownloadDeps = Pick<DownloadDeps, "recordDownload" | "signUrl" | "fast" | "warn"> & {
   findNotes(subject: string, version: string): Promise<{ found: boolean; error?: boolean; sizeBytes?: number }>;
-  access: Pick<AccessDeps, "resolveUser" | "hasEntitlement">;
+  access: Pick<AccessDeps, "resolveUser" | "hasEntitlement" | "holdsPhone">;
 };
 
 const NO_STORE = { "Cache-Control": "no-store" };

@@ -14,7 +14,7 @@
  *   - Every POST refuses on read-only (preview) deployments.
  */
 
-import { AUTH_UNAVAILABLE, bearerToken, LIFETIME_PRODUCT_ID, type VerifiedUser } from "./access-control.ts";
+import { AUTH_UNAVAILABLE, bearerToken, deviceHash, LIFETIME_PRODUCT_ID, OTHER_PHONE, supabaseHoldsPhone, type HoldsPhone, type VerifiedUser } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
 import { referenceFromInput } from "./payment-checker/receipts.ts";
 
@@ -73,6 +73,7 @@ type Failure = { error: true };
 
 export interface PurchaseDeps {
   resolveUser(token: string): Promise<VerifiedUser | null | { error: true }>;
+  holdsPhone: HoldsPhone;
   product(): Promise<ProductRow | null | Failure>;
   paymentMethods(): Promise<PaymentMethodRow[] | Failure>;
   createOrder(userId: string, idempotencyKey: string): Promise<{ result: string; orderId: string | null } | Failure>;
@@ -109,6 +110,10 @@ async function signedInUser(headers: Headers, deps: PurchaseDeps): Promise<Verif
   if (!user) return { status: 401, body: { error: "Your sign-in has expired. Sign in again." } };
   if ("error" in user) return { status: 503, body: { error: AUTH_UNAVAILABLE } };
   if (!user.isStudent) return { status: 403, body: { error: "Use a student account to buy." } };
+  const phone = deviceHash(headers);
+  const holds = phone ? await deps.holdsPhone(user.id, phone) : false;
+  if (isError(holds)) return { status: 503, body: { error: AUTH_UNAVAILABLE } };
+  if (!holds) return { status: 403, body: { error: OTHER_PHONE, reason: "other_phone" } };
   return user;
 }
 
@@ -327,6 +332,7 @@ const ORDER_COLUMNS =
 export function supabasePurchaseDeps(supabase: any, resolveUser: PurchaseDeps["resolveUser"]): PurchaseDeps {
   return {
     resolveUser,
+    holdsPhone: supabaseHoldsPhone(supabase),
     async product() {
       const { data, error } = await supabase.from("products").select("id, title, active, price_minor, currency")
         .eq("id", LIFETIME_PRODUCT_ID).maybeSingle();

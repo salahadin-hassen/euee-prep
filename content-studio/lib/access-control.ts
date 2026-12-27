@@ -14,6 +14,8 @@
  * the app cannot change a paper's tier or skip the entitlement check.
  */
 
+import { createHash } from "node:crypto";
+
 export type PaperAccessMode = "open" | "tiered";
 export type PaperTier = "trial" | "paid";
 export const LIFETIME_PRODUCT_ID = "all_papers_lifetime";
@@ -30,6 +32,31 @@ export function bearerToken(headers: Headers): string | null {
   if (!raw) return null;
   const match = /^Bearer\s+([A-Za-z0-9._~+/=-]{20,4096})$/.exec(raw.trim());
   return match ? match[1] : null;
+}
+
+const DEVICE_ID = /^[A-Za-z0-9-]{8,80}$/;
+
+/**
+ * Which phone is asking (X-Device-Id), hashed; null when it does not say. Not
+ * keyed: a changed key would lock every buyer out of their own phone, and the
+ * id is random, so its hash cannot be guessed back.
+ */
+export function deviceHash(headers: Headers): string | null {
+  const id = headers.get("x-device-id")?.trim();
+  return id && DEVICE_ID.test(id) ? createHash("sha256").update(`euee-phone:${id}`).digest("hex") : null;
+}
+
+export const OTHER_PHONE = "This account is used on another phone. Message support to move it to this one.";
+
+/** Does this account live on this phone (Decision 064)? */
+export type HoldsPhone = (userId: string, deviceHash: string) => Promise<boolean | { error: true }>;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function supabaseHoldsPhone(supabase: any): HoldsPhone {
+  return async (userId, hash) => {
+    const { data, error } = await supabase.rpc("is_student_phone", { p_user_id: userId, p_device_hash: hash });
+    return error || typeof data !== "boolean" ? { error: true } : data;
+  };
 }
 
 /** A user the server has verified from an access token. */
@@ -58,6 +85,7 @@ export interface AccessDeps {
   /** Verifies the token with Supabase Auth; null when invalid or expired, an error when Auth could not say. */
   resolveUser(token: string): Promise<VerifiedUser | null | { error: true }>;
   hasEntitlement(userId: string): Promise<boolean | { error: true }>;
+  holdsPhone: HoldsPhone;
 }
 
 export type AccessDecision =
@@ -90,7 +118,7 @@ export async function authorizePaper(
 /** Paid content: a verified account holding the lifetime entitlement. */
 export async function authorizePaid(
   headers: Headers,
-  deps: Pick<AccessDeps, "resolveUser" | "hasEntitlement">,
+  deps: Pick<AccessDeps, "resolveUser" | "hasEntitlement" | "holdsPhone">,
   what: string,
 ): Promise<AccessDecision> {
   const token = bearerToken(headers);
@@ -107,7 +135,12 @@ export async function authorizePaid(
   if (!user.isStudent) {
     return { allowed: false, status: 403, error: `Use a student account to download ${what}.`, reason: "not_entitled" };
   }
-  const entitled = await deps.hasEntitlement(user.id);
+  const phone = deviceHash(headers);
+  const [holds, entitled] = await Promise.all([phone ? deps.holdsPhone(user.id, phone) : false, deps.hasEntitlement(user.id)]);
+  if (typeof holds !== "boolean") {
+    return { allowed: false, status: 502, error: `Could not check access to ${what}.`, reason: "phone_lookup" };
+  }
+  if (!holds) return { allowed: false, status: 403, error: OTHER_PHONE, reason: "other_phone" };
   if (typeof entitled !== "boolean") {
     return { allowed: false, status: 502, error: `Could not check access to ${what}.`, reason: "entitlement_lookup" };
   }
@@ -121,6 +154,7 @@ export async function authorizePaid(
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function supabaseAccessDeps(supabase: any): AccessDeps {
   return {
+    holdsPhone: supabaseHoldsPhone(supabase),
     async paperTier(packId) {
       const { data, error } = await supabase.rpc("paper_tier", { p_pack_id: packId });
       if (error || (data !== "trial" && data !== "paid")) return { error: true };

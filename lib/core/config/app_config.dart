@@ -22,6 +22,12 @@ class AppConfig {
   /// open. Turn on with `--dart-define=PAYMENTS_ENABLED=true` once it does.
   static const bool paymentsEnabled = bool.fromEnvironment('PAYMENTS_ENABLED');
 
+  /// Telegram username that answers students, without the @. Injected at build
+  /// time (`--dart-define=SUPPORT_TELEGRAM=name`); the button is hidden when
+  /// empty.
+  static const String supportTelegram =
+      String.fromEnvironment('SUPPORT_TELEGRAM');
+
   /// The running app version, compared against each pack's
   /// `minimum_app_version` before and during import.
   static const String currentAppVersion = '1.0.0';

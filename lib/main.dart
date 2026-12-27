@@ -13,6 +13,7 @@ import 'core/logging/error_reporter.dart';
 import 'core/navigation/app_shell.dart';
 import 'core/network/network_client.dart';
 import 'core/providers.dart';
+import 'features/account/presentation/sign_up_screen.dart';
 import 'features/streams/domain/models/stream_model.dart';
 import 'features/streams/presentation/onboarding_screen.dart';
 import 'features/subjects/domain/services/subject_catalog.dart';
@@ -90,12 +91,20 @@ final _firstScreenProvider = FutureProvider.autoDispose<void>((ref) async {
   ).wait;
 });
 
-/// Onboarding until a Preferred Stream is chosen, then the tabs.
-class _AppHome extends ConsumerWidget {
+/// Sign-up (which can be skipped) and onboarding until a Preferred Stream is
+/// chosen, then the tabs.
+class _AppHome extends ConsumerStatefulWidget {
   const _AppHome();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AppHome> createState() => _AppHomeState();
+}
+
+class _AppHomeState extends ConsumerState<_AppHome> {
+  bool _isPastSignUp = false;
+
+  @override
+  Widget build(BuildContext context) {
     final seeded = ref.watch(_seedStreamsProvider);
     final streamId = ref.watch(preferredStreamIdProvider);
     if (seeded.hasError || streamId.hasError) {
@@ -117,6 +126,8 @@ class _AppHome extends ConsumerWidget {
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    return streamId.value == null ? const OnboardingScreen() : const AppShell();
+    if (streamId.value != null) return const AppShell();
+    if (_isPastSignUp) return const OnboardingScreen();
+    return SignUpScreen(onDone: () => setState(() => _isPastSignUp = true));
   }
 }

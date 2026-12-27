@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseMoney } from "@/lib/format";
+import { parseMoney, parsePhone } from "@/lib/format";
 import { MAX_NOTES_ZIP_BYTES, publishNotes } from "@/lib/notes-upload";
 import { DatabaseError, call, createClient } from "@/lib/supabase";
 import { writesAllowed } from "@/lib/writes";
@@ -85,6 +85,45 @@ export const setAccess: Action = async (_, form) =>
     paid_order: [false, "This student paid. Refund the payment instead."],
     own_account: [false, "You cannot give yourself access."],
   });
+
+const NO_REASON: [boolean, string] = [false, "Write a reason."];
+
+export const releasePhone: Action = async (_, form) =>
+  run("admin_release_phone", { p_user_id: text(form, "id"), p_reason: text(form, "reason") }, {
+    released: [true, "Released. The next phone the student signs in on becomes the account's phone."],
+    no_phone: [true, "No phone holds this account. The student can sign in on the new one."],
+    reason_required: NO_REASON,
+  });
+
+export const changeNumber: Action = async (_, form) => {
+  const free = text(form, "free") === "yes";
+  const phone = parsePhone(text(form, "phone"));
+  if (!free && !phone) return no("Enter an Ethiopian mobile number, for example 0911 223344.");
+  return run("admin_change_number", { p_user_id: text(form, "id"), p_phone: free ? null : phone, p_reason: text(form, "reason") }, {
+    changed: [true, "Changed. The student signs in with the new number and the same password."],
+    freed: [true, "The number is free. Its owner can sign up with it now."],
+    unchanged: [true, "That is the number already."],
+    taken: [false, "Another account has that number. Free it there first."],
+    has_access: [false, "This account has access or a payment waiting, so it must keep a number. Give it the buyer's right number instead."],
+    no_number: [false, "This account does not hold a number."],
+    reason_required: NO_REASON,
+  });
+};
+
+export const resetPassword: Action = async (_, form) => {
+  if (!writesAllowed()) return no("This copy of the site is read-only.");
+  let answer: { result: string; password?: string };
+  try {
+    answer = await call("admin_reset_password", { p_user_id: text(form, "id"), p_reason: text(form, "reason") });
+  } catch (e) {
+    if (e instanceof DatabaseError) return no(e.message);
+    throw e;
+  }
+  if (answer.result === "reason_required") return no("Write a reason.");
+  if (answer.result !== "reset" || !answer.password) return no("Nothing changed.");
+  // The page is not reloaded: this is the only time the password is shown.
+  return { ok: true, text: `New password: ${answer.password}  Send it to the student now. It is not shown again.` };
+};
 
 export const setHidden: Action = async (_, form) =>
   run("admin_set_hidden", { p_content_id: text(form, "id"), p_hidden: text(form, "hide") === "yes", p_reason: text(form, "reason") || null }, {

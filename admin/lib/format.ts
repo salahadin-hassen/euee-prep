@@ -38,3 +38,9 @@ export const size = (bytes: number): string =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 export const count = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+
+/** An Ethiopian mobile number as +2519XXXXXXXX or +2517XXXXXXXX; null for anything else. */
+export function parsePhone(raw: string): string | null {
+  const m = /^(?:\+?251|0)?([79]\d{8})$/.exec(raw.replace(/[\s-]/g, ""));
+  return m ? `+251${m[1]}` : null;
+}

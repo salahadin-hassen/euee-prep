@@ -28,6 +28,7 @@ export interface Order {
   status: OrderStatus;
   user_id: string;
   email: string | null;
+  name: string | null;
   phone: string | null;
   amount_minor: number;
   currency: string;
@@ -138,7 +139,7 @@ export function paymentsCsv(rows: Order[]): string {
   };
   const lines = rows.map((o) => [
     o.reference, STATUS[o.status], when(o.decided_at), (o.amount_minor / 100).toFixed(2), o.status === "revoked" ? when(o.revoked_at) : "",
-    o.method, o.check?.provider_reference ?? o.transaction_reference, o.check?.payer_name ?? o.payer_name, o.email, o.phone, o.decided_by,
+    o.method, o.check?.provider_reference ?? o.transaction_reference, o.check?.payer_name ?? o.payer_name, o.name ?? o.email, o.phone, o.decided_by,
   ].map(cell).join(","));
-  return `\ufeff${["Order,Status,Approved at,Amount (birr),Refunded at,Method,Transfer number,Sender,Student email,Student phone,Approved by", ...lines].join("\r\n")}\r\n`;
+  return `\ufeff${["Order,Status,Approved at,Amount (birr),Refunded at,Method,Transfer number,Sender,Student,Student phone,Approved by", ...lines].join("\r\n")}\r\n`;
 }

@@ -37,6 +37,13 @@ void main() {
 
     expect(find.text('EUEE Prep'), findsOneWidget);
 
+    // A new installation offers an account first; skipping leads on.
+    expect(find.text('Create your account'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Choose your stream'), findsOneWidget);
+
     await testDb.close();
   });
 }

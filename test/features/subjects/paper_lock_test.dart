@@ -216,7 +216,7 @@ void main() {
       await tester.tap(find.text('Unlock everything'));
       await tester.pumpAndSettle();
       expect(find.byType(UnlockScreen), findsOneWidget);
-      expect(find.text('Email me a code'), findsOneWidget);
+      expect(find.text('Sign Up'), findsOneWidget);
       expect(downloads.requested, isEmpty);
     });
 

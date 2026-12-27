@@ -25,7 +25,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
             <tbody>
               {rows.map((o) => (
                 <tr key={o.id} className="link">
-                  <td className="main"><Link className="cover" href={`/payments/${o.id}`}>{o.email ?? o.reference}</Link><span className="soft small num desk"><br />{o.reference}</span></td>
+                  <td className="main"><Link className="cover" href={`/payments/${o.id}`}>{o.name ?? o.email ?? o.reference}</Link><span className="soft small num desk"><br />{o.reference}</span></td>
                   <td className="num end">{money(o.amount_minor)}</td>
                   <td className="desk">{o.method ? (METHOD[o.method] ?? o.method) : "–"}</td>
                   <td className="num sub">{o.method && <span className="phone">{METHOD[o.method] ?? o.method}, </span>}{when(o.decided_at ?? o.submitted_at ?? o.created_at)}</td>

@@ -1,47 +1,55 @@
 /**
- * Student accounts for purchases and restore (docs/access-control.md).
+ * Student accounts (docs/access-control.md, Decision 064).
  *
- * Students sign in with an emailed one-time code. Accounts exist only to hold
- * the lifetime entitlement; the free trial never needs one.
+ * A student signs up with a name, a phone number and a password. Nothing is
+ * sent to the number: whoever signs up with it first holds it, and support
+ * frees it for its real owner. Free papers never need an account.
  *
- *   POST /api/account/code     {email, phone}       → sends a code (creates the student account if new)
- *   POST /api/account/verify   {email, phone, code} → session tokens; saves the phone number
+ *   POST /api/account/signup   {name, phone, password} → session tokens
+ *   POST /api/account/signin   {phone, password}       → session tokens
+ *   POST /api/account/refresh  {refresh_token}         → fresh session tokens
  *
- * The phone number is required but only stored: no SMS is sent, and it is not
- * a way to sign in. It helps match a Telebirr transfer to an account.
- *   POST /api/account/refresh  {refresh_token} → fresh session tokens
+ * Each says which phone is asking (X-Device-Id). An account with access works
+ * on one phone; the database decides, and only support can release it.
  *
  * Why through the studio server instead of straight to Supabase Auth:
  *   - public sign-up stays OFF; the server creates student accounts with the
  *     admin API and app_metadata.account_type = 'student', which the user
  *     cannot set, so students never receive a studio profile;
- *   - a staff account's email is never sent a code here, so a staff session
- *     can't end up inside the student app;
- *   - per-network and per-email rate limits sit in front of Supabase's own.
+ *   - Auth knows each account by a random address that receives no mail, so
+ *     no SMS service is needed and a number can move between accounts;
+ *   - per-network and per-number rate limits sit in front of Supabase's own.
  */
 
-import { AUTH_UNAVAILABLE, isTemporaryAuthError } from "./access-control.ts";
+import { randomUUID } from "node:crypto";
+import { AUTH_UNAVAILABLE, deviceHash, isTemporaryAuthError, OTHER_PHONE, supabaseHoldsPhone, type HoldsPhone } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
 import { clientIp, pseudonym } from "./paper-download.ts";
 
 type Env = Record<string, string | undefined>;
+type Failure = { error: true };
 
 export interface StudentSession {
   access_token: string;
   refresh_token: string;
   expires_in: number;
-  user: { id: string; email: string | null; isStudent: boolean };
+  user: { id: string; isStudent: boolean };
 }
 
 export interface AccountDeps {
-  accountKind(email: string): Promise<"none" | "student" | "staff" | { error: true }>;
-  createStudent(email: string): Promise<boolean>;
-  /** "limited" when the email service refused because too many were sent. */
-  sendCode(email: string): Promise<"sent" | "limited" | "failed">;
-  verifyCode(email: string, code: string): Promise<StudentSession | null | { error: true }>;
-  refresh(refreshToken: string): Promise<StudentSession | null | { error: true }>;
-  /** Saves the student's phone number (no SMS is ever sent to it). */
-  setPhone(userId: string, phone: string): Promise<boolean>;
+  /** The Auth address behind a number; null when nobody holds it. */
+  login(phone: string): Promise<string | null | Failure>;
+  createStudent(password: string): Promise<{ id: string; email: string } | Failure>;
+  /** Gives the number to the account; "taken" when someone else has it. */
+  register(userId: string, phone: string, name: string, deviceHash: string): Promise<"registered" | "taken" | Failure>;
+  /** Undoes createStudent when the number turned out to be taken. */
+  removeStudent(userId: string): Promise<void>;
+  signIn(email: string, password: string): Promise<StudentSession | null | Failure>;
+  /** May this phone hold the account? Moves it here when it has no access yet. */
+  claimPhone(userId: string, deviceHash: string): Promise<"ok" | "other_phone" | Failure>;
+  holdsPhone: HoldsPhone;
+  endSession(accessToken: string): Promise<void>;
+  refresh(refreshToken: string): Promise<StudentSession | null | Failure>;
   /** true = allowed. */
   rateLimit(bucket: string, keyHash: string, limit: number, windowSeconds: number): Promise<boolean>;
 }
@@ -53,26 +61,21 @@ export interface ApiResponse {
 
 export const ACCOUNT_LIMITS = {
   // A class or a whole mobile network can share one address.
-  codePerNetworkPerHour: 200,
-  codePerEmailPerHour: 3,
-  /** Everyone together: caps what an attack can cost in emails. */
-  codeTotalPerHour: 1000,
-  verifyPerNetworkPerHour: 600,
+  signUpPerNetworkPerHour: 200,
+  signUpPerDevicePerDay: 5,
+  signInPerNetworkPerHour: 600,
   /** One person guessing from one place. */
-  verifyPerEmailAndNetworkPerHour: 10,
-  /** The same email from many places; high, so others cannot lock its owner out cheaply. */
-  verifyPerEmailPerHour: 50,
+  signInPerPhoneAndNetworkPerHour: 10,
+  /** The same number from many places; high, so others cannot lock its owner out cheaply. */
+  signInPerPhonePerHour: 50,
   refreshPerNetworkPerHour: 1000,
 } as const;
 
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
-const CODE = /^[0-9]{6,8}$/;
+export const PASSWORD_MIN = 6;
+/** Auth ignores everything after 72 bytes, so longer ones are refused. */
+const PASSWORD_MAX_BYTES = 72;
 
-function normaliseEmail(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const email = value.trim().toLowerCase();
-  return EMAIL.test(email) && email.length <= 254 ? email : null;
-}
+const isError = (v: unknown): v is Failure => typeof v === "object" && v !== null && (v as { error?: unknown }).error === true;
 
 /**
  * An Ethiopian mobile number as +2519XXXXXXXX or +2517XXXXXXXX (Ethio telecom
@@ -85,88 +88,115 @@ export function normalisePhone(raw: unknown): string | null {
   return m ? `+251${m[1]}` : null;
 }
 
-const PHONE_ERROR = { status: 400, body: { error: "Enter your phone number, for example 0911 223344." } };
-
-const TOO_MANY = { status: 429, body: { error: "Too many attempts. Try again later." } };
-const UNAVAILABLE = { status: 503, body: { error: AUTH_UNAVAILABLE } };
-// The same answer whether or not a code was really sent, so the endpoint does
-// not reveal which emails belong to staff.
-const CODE_SENT = { status: 202, body: { sent: true, message: "If this email can be used, a code is on its way." } };
-
-export async function handleRequestCode(headers: Headers, body: unknown, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
-  const blocked = writeBlockedMessage(env);
-  if (blocked) return { status: 403, body: { error: blocked } };
-  const email = normaliseEmail((body as { email?: unknown } | null)?.email);
-  if (!email) return { status: 400, body: { error: "Enter a valid email address." } };
-  if (!normalisePhone((body as { phone?: unknown } | null)?.phone)) return PHONE_ERROR;
-
-  if (!(await deps.rateLimit("account_code_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.codePerNetworkPerHour, 3600))) return TOO_MANY;
-  if (!(await deps.rateLimit("account_code_email", pseudonym("email", email, env), ACCOUNT_LIMITS.codePerEmailPerHour, 3600))) return TOO_MANY;
-  if (!(await deps.rateLimit("account_code_all", "all", ACCOUNT_LIMITS.codeTotalPerHour, 3600))) return TOO_MANY;
-
-  const kind = await deps.accountKind(email);
-  if (typeof kind !== "string") return { status: 502, body: { error: "Could not send a code. Try again." } };
-  if (kind === "staff") return CODE_SENT;
-  if (kind === "none" && !(await deps.createStudent(email))) {
-    return { status: 502, body: { error: "Could not send a code. Try again." } };
-  }
-  const sent = await deps.sendCode(email);
-  if (sent === "failed") return { status: 502, body: { error: "Could not send a code. Try again." } };
-  // Answering differently here would show which emails are student accounts.
-  if (sent === "limited") console.warn("sign-in code not sent: the email service's own limit was reached");
-  return CODE_SENT;
+function validPassword(raw: unknown): raw is string {
+  return typeof raw === "string" && raw.length >= PASSWORD_MIN && Buffer.byteLength(raw) <= PASSWORD_MAX_BYTES;
 }
+
+function validName(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const name = raw.replace(/\s+/g, " ").trim();
+  return name.length >= 2 && name.length <= 60 && !/\p{Cc}/u.test(name) ? name : null;
+}
+
+const refuse = (status: number, error: string, reason?: string): ApiResponse => ({ status, body: reason ? { error, reason } : { error } });
+const PHONE_ERROR = refuse(400, "Enter your phone number, for example 0911 223344.");
+const NO_DEVICE = refuse(400, "Update the app, then try again.", "no_device");
+const TOO_MANY = refuse(429, "Too many attempts. Try again later.");
+const UNAVAILABLE = refuse(503, AUTH_UNAVAILABLE);
+const TAKEN = refuse(409, "This number already has an account. Sign in, or message support if the account is not yours.", "number_taken");
+// The same for an unknown number and a wrong password.
+const WRONG = refuse(401, "The phone number or password is not right.");
+const ELSEWHERE = refuse(403, OTHER_PHONE, "other_phone");
 
 function sessionBody(session: StudentSession): Record<string, unknown> {
   return {
     access_token: session.access_token,
     refresh_token: session.refresh_token,
     expires_in: session.expires_in,
-    user: { id: session.user.id, email: session.user.email },
+    user: { id: session.user.id },
   };
 }
 
-export async function handleVerifyCode(headers: Headers, body: unknown, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
+export async function handleSignUp(headers: Headers, body: unknown, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
   const blocked = writeBlockedMessage(env);
-  if (blocked) return { status: 403, body: { error: blocked } };
-  const email = normaliseEmail((body as { email?: unknown } | null)?.email);
-  const code = (body as { code?: unknown } | null)?.code;
-  if (!email || typeof code !== "string" || !CODE.test(code.trim())) {
-    return { status: 400, body: { error: "Enter the code from the email." } };
-  }
-  const phone = normalisePhone((body as { phone?: unknown } | null)?.phone);
+  if (blocked) return refuse(403, blocked);
+  const b = (body ?? {}) as { name?: unknown; phone?: unknown; password?: unknown };
+  const name = validName(b.name);
+  if (!name) return refuse(400, "Enter your name.");
+  const phone = normalisePhone(b.phone);
   if (!phone) return PHONE_ERROR;
+  if (!validPassword(b.password)) return refuse(400, `Choose a password of at least ${PASSWORD_MIN} characters.`);
+  const device = deviceHash(headers);
+  if (!device) return NO_DEVICE;
+
+  if (!(await deps.rateLimit("account_signup_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.signUpPerNetworkPerHour, 3600))) return TOO_MANY;
+
+  const held = await deps.login(phone);
+  if (isError(held)) return UNAVAILABLE;
+  if (held) return TAKEN;
+  // Counted after the number was found free: a mistyped number costs nothing.
+  if (!(await deps.rateLimit("account_signup_device", device, ACCOUNT_LIMITS.signUpPerDevicePerDay, 86400))) return TOO_MANY;
+
+  const created = await deps.createStudent(b.password);
+  if (isError(created)) return UNAVAILABLE;
+  const registered = await deps.register(created.id, phone, name, device);
+  if (registered !== "registered") {
+    await deps.removeStudent(created.id);
+    return registered === "taken" ? TAKEN : UNAVAILABLE;
+  }
+  const session = await deps.signIn(created.email, b.password);
+  if (!session || isError(session)) return refuse(503, "Your account is ready. Sign in with your phone number and password.", "sign_in");
+  return { status: 201, body: sessionBody(session) };
+}
+
+export async function handleSignIn(headers: Headers, body: unknown, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
+  const blocked = writeBlockedMessage(env);
+  if (blocked) return refuse(403, blocked);
+  const b = (body ?? {}) as { phone?: unknown; password?: unknown };
+  const phone = normalisePhone(b.phone);
+  if (!phone) return PHONE_ERROR;
+  if (typeof b.password !== "string" || !b.password) return refuse(400, "Enter your password.");
+  const device = deviceHash(headers);
+  if (!device) return NO_DEVICE;
   // Narrowest last, and each one only counted when the earlier ones allowed it:
   // someone guessing from one place runs out before touching the owner's limit.
   const ip = clientIp(headers);
-  if (!(await deps.rateLimit("account_verify_ip", pseudonym("ip", ip, env), ACCOUNT_LIMITS.verifyPerNetworkPerHour, 3600))) return TOO_MANY;
-  if (!(await deps.rateLimit("account_verify_pair", pseudonym("email", `${email}|${ip}`, env), ACCOUNT_LIMITS.verifyPerEmailAndNetworkPerHour, 3600))) return TOO_MANY;
-  if (!(await deps.rateLimit("account_verify_email", pseudonym("email", email, env), ACCOUNT_LIMITS.verifyPerEmailPerHour, 3600))) return TOO_MANY;
+  if (!(await deps.rateLimit("account_signin_ip", pseudonym("ip", ip, env), ACCOUNT_LIMITS.signInPerNetworkPerHour, 3600))) return TOO_MANY;
+  if (!(await deps.rateLimit("account_signin_pair", pseudonym("phone", `${phone}|${ip}`, env), ACCOUNT_LIMITS.signInPerPhoneAndNetworkPerHour, 3600))) return TOO_MANY;
+  if (!(await deps.rateLimit("account_signin_phone", pseudonym("phone", phone, env), ACCOUNT_LIMITS.signInPerPhonePerHour, 3600))) return TOO_MANY;
 
-  const kind = await deps.accountKind(email);
-  if (typeof kind !== "string") return UNAVAILABLE;
-  if (kind !== "student") return { status: 401, body: { error: "That code is not valid." } };
-  const session = await deps.verifyCode(email, code.trim());
-  if (session && "error" in session) return UNAVAILABLE;
-  if (!session || !session.user.isStudent) return { status: 401, body: { error: "That code is not valid." } };
-  // Saved only now that the code proved the email is theirs.
-  if (!(await deps.setPhone(session.user.id, phone))) {
-    return { status: 502, body: { error: "Could not finish signing in. Try again." } };
+  const email = await deps.login(phone);
+  if (isError(email)) return UNAVAILABLE;
+  if (!email || !validPassword(b.password)) return WRONG;
+  const session = await deps.signIn(email, b.password);
+  if (isError(session)) return UNAVAILABLE;
+  if (!session || !session.user.isStudent) return WRONG;
+
+  const claim = await deps.claimPhone(session.user.id, device);
+  if (claim !== "ok") {
+    await deps.endSession(session.access_token);
+    return isError(claim) ? UNAVAILABLE : ELSEWHERE;
   }
   return { status: 200, body: sessionBody(session) };
 }
 
 export async function handleRefresh(headers: Headers, body: unknown, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
   const blocked = writeBlockedMessage(env);
-  if (blocked) return { status: 403, body: { error: blocked } };
+  if (blocked) return refuse(403, blocked);
   const token = (body as { refresh_token?: unknown } | null)?.refresh_token;
-  if (typeof token !== "string" || token.length < 10 || token.length > 2048) {
-    return { status: 400, body: { error: "A refresh token is required." } };
-  }
+  if (typeof token !== "string" || token.length < 10 || token.length > 2048) return refuse(400, "A refresh token is required.");
   if (!(await deps.rateLimit("account_refresh_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.refreshPerNetworkPerHour, 3600))) return TOO_MANY;
   const session = await deps.refresh(token);
-  if (session && "error" in session) return UNAVAILABLE;
-  if (!session || !session.user.isStudent) return { status: 401, body: { error: "Sign in again." } };
+  if (isError(session)) return UNAVAILABLE;
+  if (!session || !session.user.isStudent) return refuse(401, "Sign in again.");
+  const device = deviceHash(headers);
+  const holds = device ? await deps.holdsPhone(session.user.id, device) : false;
+  // The refresh token was just used up, so the new one must reach the phone
+  // even when this check cannot answer; every request asks it again.
+  if (holds === false) {
+    await deps.endSession(session.access_token);
+    return ELSEWHERE;
+  }
   return { status: 200, body: sessionBody(session) };
 }
 
@@ -186,41 +216,51 @@ export function supabaseAccountDeps(admin: any, makePublicClient: () => any): Ac
       access_token: s.access_token,
       refresh_token: s.refresh_token,
       expires_in: s.expires_in ?? 3600,
-      user: { id: u.id, email: u.email ?? null, isStudent: u.app_metadata?.account_type === "student" },
+      user: { id: u.id, isStudent: u.app_metadata?.account_type === "student" },
     };
   };
   return {
-    async accountKind(email) {
-      const { data, error } = await admin.rpc("account_kind", { p_email: email });
-      if (error || !["none", "student", "staff"].includes(data)) return { error: true };
+    async login(phone) {
+      const { data, error } = await admin.rpc("student_login", { p_phone: phone });
+      if (error || (data !== null && typeof data !== "string")) return { error: true };
       return data;
     },
-    async createStudent(email) {
-      const { error } = await admin.auth.admin.createUser({
+    async createStudent(password) {
+      const email = `${randomUUID()}@students.invalid`;
+      const { data, error } = await admin.auth.admin.createUser({
         email,
+        password,
         email_confirm: true,
         app_metadata: { account_type: "student" },
       });
-      return !error;
+      return error || !data?.user?.id ? { error: true } : { id: data.user.id, email };
     },
-    async sendCode(email) {
-      const { error } = await makePublicClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-      if (!error) return "sent";
-      return error.status === 429 ? "limited" : "failed";
+    async register(userId, phone, name, hash) {
+      const { data, error } = await admin.rpc("register_student", { p_user_id: userId, p_phone: phone, p_name: name, p_device_hash: hash });
+      return !error && (data === "registered" || data === "taken") ? data : { error: true };
     },
-    async verifyCode(email, code) {
-      const { data, error } = await makePublicClient().auth.verifyOtp({ email, token: code, type: "email" });
+    async removeStudent(userId) {
+      const { error } = await admin.auth.admin.deleteUser(userId);
+      if (error) console.warn("an unused student account could not be removed");
+    },
+    async signIn(email, password) {
+      const { data, error } = await makePublicClient().auth.signInWithPassword({ email, password });
       if (error) return isTemporaryAuthError(error) ? { error: true } : null;
       return toSession(data);
+    },
+    async claimPhone(userId, hash) {
+      const { data, error } = await admin.rpc("claim_student_phone", { p_user_id: userId, p_device_hash: hash });
+      return !error && (data === "ok" || data === "other_phone") ? data : { error: true };
+    },
+    holdsPhone: supabaseHoldsPhone(admin),
+    async endSession(accessToken) {
+      const { error } = await admin.auth.admin.signOut(accessToken, "local");
+      if (error) console.warn("a refused session could not be ended");
     },
     async refresh(refreshToken) {
       const { data, error } = await makePublicClient().auth.refreshSession({ refresh_token: refreshToken });
       if (error) return isTemporaryAuthError(error) ? { error: true } : null;
       return toSession(data);
-    },
-    async setPhone(userId, phone) {
-      const { data, error } = await admin.rpc("set_student_phone", { p_user_id: userId, p_phone: phone });
-      return !error && data === true;
     },
     async rateLimit(bucket, keyHash, limit, windowSeconds) {
       const { data, error } = await admin.rpc("rate_limit_take", {

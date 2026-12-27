@@ -27,3 +27,7 @@ alter table auth.users add column if not exists raw_app_meta_data jsonb default 
 alter table auth.users add column if not exists email_confirmed_at timestamptz,
   add column if not exists last_sign_in_at timestamptz,
   add column if not exists invited_at timestamptz;
+-- What the phone sign-in functions touch (migration 20261231000000).
+alter table auth.users add column if not exists encrypted_password text,
+  add column if not exists updated_at timestamptz;
+create table if not exists auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade);
