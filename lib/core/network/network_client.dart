@@ -104,6 +104,7 @@ class IoNetworkClient implements NetworkClient {
     this.connectionTimeout = const Duration(seconds: 30),
     this.stallTimeout = const Duration(seconds: 30),
     this.fileHostTimeout = const Duration(seconds: 10),
+    this.firstConnectTimeout = const Duration(seconds: 6),
   });
 
   /// Timeout applied while establishing the connection.
@@ -117,6 +118,9 @@ class IoNetworkClient implements NetworkClient {
   /// The same limits for the first file host a download is sent to, while
   /// there is still another one to ask for.
   final Duration fileHostTimeout;
+
+  /// How long the first try to connect may take before a second one starts.
+  final Duration firstConnectTimeout;
 
   @override
   Future<String> getString(Uri uri) async {
@@ -287,8 +291,25 @@ class IoNetworkClient implements NetworkClient {
 
   /// Also bounds the TLS handshake, which [HttpClient.connectionTimeout] does
   /// not cover on every platform.
-  Future<HttpClientRequest> _open(HttpClient client, String method, Uri uri) =>
-      client.openUrl(method, uri).timeout(connectionTimeout + stallTimeout);
+  ///
+  /// Some connections hang for half a minute while the next one takes a
+  /// moment, so the first try is short. Nothing has been sent at this point,
+  /// so trying again is safe for every method.
+  Future<HttpClientRequest> _open(
+    HttpClient client,
+    String method,
+    Uri uri,
+  ) async {
+    final full = connectionTimeout + stallTimeout;
+    if (firstConnectTimeout < full) {
+      try {
+        return await client.openUrl(method, uri).timeout(firstConnectTimeout);
+      } on TimeoutException {
+        // Fall through to a new connection with all the time it may need.
+      }
+    }
+    return client.openUrl(method, uri).timeout(full);
+  }
 
   static bool _isConnectionFailure(Exception e) =>
       e is SocketException ||

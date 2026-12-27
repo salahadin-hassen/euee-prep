@@ -73,13 +73,18 @@ export async function authorizePaper(
   headers: Headers,
   deps: AccessDeps,
 ): Promise<AccessDecision> {
-  const tier = await deps.paperTier(packId);
+  // A phone sends its sign-in only with paid papers, so check both at once.
+  const signedIn = bearerToken(headers) !== null;
+  const [tier, early] = await Promise.all([
+    deps.paperTier(packId),
+    signedIn ? authorizePaid(headers, deps, "this paper") : null,
+  ]);
   if (typeof tier !== "string") {
     return { allowed: false, status: 502, error: "Could not check access to this paper.", reason: "tier_lookup" };
   }
   if (tier === "trial") return { allowed: true, tier, userId: null };
 
-  return authorizePaid(headers, deps, "this paper");
+  return early ?? authorizePaid(headers, deps, "this paper");
 }
 
 /** Paid content: a verified account holding the lifetime entitlement. */

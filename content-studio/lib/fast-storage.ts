@@ -73,7 +73,9 @@ export function fastStorage(deps: FastStorageDeps, env: Env = process.env, memor
         body: bytes as BodyInit,
         headers: { "content-type": "application/zip", "x-amz-content-sha256": createHash("sha256").update(bytes).digest("hex") },
       });
-      const answer = await call(request, { signal: AbortSignal.timeout(COPY_TIMEOUT_MS) });
+      // The bytes themselves, not the request: a request streams its body without
+      // saying how long it is, and R2 refuses that (411).
+      const answer = await call(request.url, { method: "PUT", headers: request.headers, body: bytes as BodyInit, signal: AbortSignal.timeout(COPY_TIMEOUT_MS) });
       if (!answer.ok) deps.warn(`copy to R2 answered ${answer.status}: ${path}`);
     } catch (e) {
       deps.warn(`copy to R2 failed (${(e as Error).name}): ${path}`);
@@ -84,7 +86,8 @@ export function fastStorage(deps: FastStorageDeps, env: Env = process.env, memor
 
   async function holds(path: string, sizeBytes: number): Promise<boolean> {
     if ((memory.trusted.get(path) ?? 0) > now()) return true;
-    const answer = await call(await aws.sign(urlOf(path), { method: "HEAD" }), { signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
+    const request = await aws.sign(urlOf(path), { method: "HEAD" });
+    const answer = await call(request.url, { method: "HEAD", headers: request.headers, signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
     if (answer.ok && Number(answer.headers.get("content-length")) === sizeBytes) {
       memory.trusted.set(path, now() + TRUST_MS);
       return true;
