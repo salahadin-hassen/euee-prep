@@ -194,21 +194,11 @@ class QuestionCard extends StatelessWidget {
               ),
             if (footer != null) Padding(padding: side, child: footer),
             if (outcome != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.spaceMs,
-                  AppSpacing.spaceSm,
-                  AppSpacing.spaceMs,
-                  AppSpacing.spaceXs,
-                ),
-                child: ExplanationBlock(
-                  outcome: outcome,
-                  correctLabel: _optionLabels[question.correctIndex],
-                  chosenLabel:
-                      selected == null ? null : _optionLabels[selected],
-                  explanation: question.explanation,
-                  textbookReference: question.textbookReference,
-                ),
+              ExplanationBlock(
+                outcome: outcome,
+                correctLabel: _optionLabels[question.correctIndex],
+                explanation: question.explanation,
+                textbookReference: question.textbookReference,
               ),
           ],
         ),

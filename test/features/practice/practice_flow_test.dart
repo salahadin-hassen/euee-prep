@@ -155,13 +155,16 @@ void main() {
 
     // Why stays closed until the student asks for it.
     expect(find.text('Because 1'), findsNothing);
-    await tester.tap(find.text('Show explanation'));
+    await tester.tap(find.text('Explanation'));
     await tester.pumpAndSettle();
     expect(find.text('Because 1').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Hide explanation'));
+    await tester.tap(find.text('Explanation'));
     await tester.pumpAndSettle();
     expect(find.text('Because 1'), findsNothing);
-    expect(find.text('The answer is B'), findsOneWidget);
+    // The coloured rows say it on screen; a screen reader still hears it.
+    expect(find.textContaining('The answer is'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Incorrect. The answer is B')),
+        findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Question 1 of 40, 1 answered')), findsOneWidget);
     expect(attempts.inserted.single.isCorrect, isFalse);
     expect(await container.read(studyStoreProvider).runStarts(), contains(7));

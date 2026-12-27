@@ -172,14 +172,14 @@ void main() {
     await tester.tap(find.text('Review answers'));
     await tester.pumpAndSettle();
     expect(find.text('Because 1'), findsNothing);
-    await tester.tap(find.text('Show explanation').first);
+    await tester.tap(find.text('Explanation').first);
     await tester.pumpAndSettle();
     expect(find.text('Because 1'), findsOneWidget);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
     await tester.pumpAndSettle();
-    expect(find.text('Not answered'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Not answered')), findsOneWidget);
     expect(find.text('Because 2'), findsNothing);
-    expect(find.text('Show explanation'), findsWidgets);
+    expect(find.text('Explanation'), findsWidgets);
   });
 
   test('streams are open while payments are off, locked when on', () async {
