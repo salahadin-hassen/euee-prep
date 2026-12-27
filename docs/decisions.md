@@ -1370,4 +1370,4 @@ Order for going live: the studio first, then the migration. The old studio canno
 
 Tradeoff: if the history table ever breaks, new orders, payment reports, approvals, prices and publishing stop until it is repaired. Downloads and sign-in go on.
 
-Status: tested locally. Not applied to staging or live.
+Status: tested locally and on staging (applied there 2026-12-27). The Studio part is live since 2026-12-27; the database change is not applied to the live project yet.
