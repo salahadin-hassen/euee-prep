@@ -1,6 +1,6 @@
 # Study notes
 
-Decision 050. Status: implemented and tested locally. The migration is not applied and the server code is not deployed, so no student can download notes yet. The free units work without either.
+Decision 050. Status: live since 2026-12-27 with nine subjects at version 1.0.0. A download needs an account with the unlock. The free units need neither.
 
 ## Guides
 
