@@ -26,6 +26,18 @@ export function catalogLinkKind(env: Env = process.env): "signed" | "controlled"
 }
 
 /**
+ * Lists are the same for every student, so Vercel keeps them for five minutes
+ * and refreshes them in the background: opening the app costs no database read.
+ * A list with signed links in it is never shared, because the links expire.
+ */
+export function listHeaders(shared: boolean): Record<string, string> {
+  return {
+    "Cache-Control": "public, max-age=60",
+    ...(shared ? { "Vercel-CDN-Cache-Control": "max-age=300, stale-while-revalidate=600" } : {}),
+  };
+}
+
+/**
  * Catalog entries. [signedUrls] is used only for "signed" links; [tiers] only
  * in tiered mode, where a paper missing from it is paid.
  */

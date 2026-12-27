@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
+import { fastStorage } from "@/lib/fast-storage";
 import { supabaseAccessDeps } from "@/lib/access-control";
 import { handleNotesDownload, supabaseFindNotes } from "@/lib/notes";
-import { supabaseDownloadDeps } from "@/lib/paper-download";
+import { supabaseDownloadDeps, supabaseOriginal } from "@/lib/paper-download";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +15,10 @@ export async function GET(
   try {
     const { subject, version } = await params;
     const supabase = createServiceClient();
+    const deps = supabaseDownloadDeps(supabase);
     const result = await handleNotesDownload(subject, version, request.headers, {
-      ...supabaseDownloadDeps(supabase),
+      ...deps,
+      fast: fastStorage({ original: supabaseOriginal(supabase), later: after, warn: deps.warn }),
       findNotes: supabaseFindNotes(supabase),
       access: supabaseAccessDeps(supabase),
     });

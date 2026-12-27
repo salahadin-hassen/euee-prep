@@ -184,6 +184,24 @@ and gives the evidence needed for a takedown. Pair it with provenance
 Nothing in this plan touches `published_papers`, the bucket, its visibility,
 pack ids, pack contents or anything on students' phones.
 
+## Fast downloads (Cloudflare R2, Decision 063)
+
+R2 charges nothing for downloads, so files served from it do not use Supabase's monthly transfer. Supabase stays the only original.
+
+| What goes wrong | What the student gets |
+|---|---|
+| The file is not on R2 yet, or is the wrong size there | The Supabase link at once. The server then copies the file to R2 |
+| A copy to R2 fails half way | Nothing changes: R2 stores a file whole, matching its SHA-256, or not at all. The next download tries again |
+| R2 is slow, down or refuses the key | The Supabase link after at most 0.8 seconds. Then R2 is left alone for a minute, so the next students do not wait |
+| R2 fails after the link was handed out | The app asks once more with `X-Download-Source: backup` and gets the Supabase link |
+| Supabase Storage is down | Files R2 confirmed keep working while the database answers |
+
+Publishing knows nothing about R2, so it cannot fail because of it. Access, limits and the log are checked before any link is made, exactly as before. Links last 60 seconds.
+
+**Setting it up:** create a private R2 bucket and an API token with Object Read & Write on that bucket only. Set `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` on Vercel production. **Switching it off:** remove `R2_BUCKET` and redeploy.
+
+The two lists (`/api/published-papers` and `/api/notes`) are kept by Vercel for five minutes, so opening the app reads nothing from the database. A new or hidden paper can take a few minutes to show. A hidden paper's download is refused at once.
+
 ## 3. Rate-limit store: options and cost
 
 | Option | How | Cost | Verdict |

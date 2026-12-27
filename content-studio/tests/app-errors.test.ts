@@ -38,7 +38,7 @@ describe("app error reports", () => {
 
 /** Enough of a Supabase client: every paper and note exists; `hidden` is content_hidden. */
 function db(hidden: string[], error: { code: string } | null = null) {
-  const found = { eq: () => found, maybeSingle: async () => ({ data: { id: 1 }, error: null }) };
+  const found = { eq: () => found, maybeSingle: async () => ({ data: { size_bytes: 1234 }, error: null }) };
   return { from: (t: string) => ({ select: () => (t === "content_hidden" ? Promise.resolve({ data: hidden.map((content_id) => ({ content_id })), error }) : found) }) };
 }
 
@@ -46,9 +46,9 @@ describe("hidden papers and notes", () => {
   it("cannot be downloaded, even with a link kept from before", async () => {
     const s = db(["physics-2016", "notes-chemistry"]);
     assert.deepEqual(await supabaseDownloadDeps(s).findPaper("physics-2016", "1.0.0"), { found: false });
-    assert.deepEqual(await supabaseDownloadDeps(s).findPaper("maths-2016", "1.0.0"), { found: true });
+    assert.deepEqual(await supabaseDownloadDeps(s).findPaper("maths-2016", "1.0.0"), { found: true, sizeBytes: 1234 });
     assert.deepEqual(await supabaseFindNotes(s)("chemistry", "1.0.0"), { found: false });
-    assert.deepEqual(await supabaseFindNotes(s)("physics", "1.0.0"), { found: true });
+    assert.deepEqual(await supabaseFindNotes(s)("physics", "1.0.0"), { found: true, sizeBytes: 1234 });
   });
   it("an unreadable list stops the download; a database without the table hides nothing", async () => {
     assert.equal(await hiddenContent(db([], { code: "08006" })), null);

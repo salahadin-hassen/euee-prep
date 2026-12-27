@@ -9,7 +9,8 @@
  *   - checks the paper exists,
  *   - records the download and applies rate limits in Postgres
  *     (`record_paper_download`, migration 20261222000003),
- *   - answers with a 302 to a 60-second signed Storage URL.
+ *   - answers with a 302 to a 60-second signed URL: the copy on R2 when it is
+ *     there and whole, otherwise Supabase Storage (lib/fast-storage.ts).
  *
  * The app's HTTP client follows redirects, so every installed version works
  * without an update. Nothing here needs an account, and downloaded papers stay
@@ -22,6 +23,7 @@
 import { createHmac } from "node:crypto";
 import { authorizePaper, paperAccessMode, supabaseAccessDeps, type AccessDeps } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
+import type { FastStorage } from "./fast-storage.ts";
 import { hiddenContent } from "./hidden-content.ts";
 import { PUBLISHED_PAPERS_BUCKET, publishedPaperStoragePath } from "./published-papers.ts";
 
@@ -105,14 +107,17 @@ export function installIdFrom(headers: Headers): string | null {
 
 /** The narrow slice of the Supabase client this endpoint uses. */
 export interface DownloadDeps {
-  findPaper(packId: string, version: string): Promise<{ found: boolean; error?: boolean }>;
+  findPaper(packId: string, version: string): Promise<{ found: boolean; error?: boolean; sizeBytes?: number }>;
   recordDownload(args: {
     packId: string;
     version: string;
     clientHash: string;
     installHash: string | null;
   }): Promise<{ allowed: boolean; reason: string | null } | { error: true }>;
+  /** A link to the original on Supabase. */
   signUrl(storagePath: string, ttlSeconds: number): Promise<string | null>;
+  /** The copy on R2; null or absent when R2 is not set up. */
+  fast?: FastStorage | null;
   /** Logged when the limiter is unavailable and the download goes ahead anyway. */
   warn(message: string): void;
   /** Paper tiers and entitlements; used when PAPER_ACCESS_MODE=tiered. */
@@ -188,13 +193,30 @@ export async function handlePaperDownload(
     );
   }
 
-  const url = await deps.signUrl(
-    publishedPaperStoragePath(params.packId, params.version),
-    DOWNLOAD_REDIRECT_TTL_SECONDS,
-  );
+  const url = await downloadLink(deps, publishedPaperStoragePath(params.packId, params.version), paper.sizeBytes, headers);
   if (!url) return json(502, { error: "Could not prepare the download." });
 
   return { status: 302, headers: { ...NO_STORE, Location: url }, body: null };
+}
+
+/** The app sends this after the first link failed on the phone. */
+export const BACKUP_HEADER = "x-download-source";
+
+/** The best link right now: R2 when it surely works, otherwise the original. */
+export async function downloadLink(
+  deps: Pick<DownloadDeps, "signUrl" | "fast">,
+  path: string,
+  sizeBytes: number | undefined,
+  headers: Headers,
+): Promise<string | null> {
+  if (deps.fast && sizeBytes) {
+    if (headers.get(BACKUP_HEADER) === "backup") deps.fast.distrust(path);
+    else {
+      const url = await deps.fast.link(path, sizeBytes, DOWNLOAD_REDIRECT_TTL_SECONDS);
+      if (url) return url;
+    }
+  }
+  return deps.signUrl(path, DOWNLOAD_REDIRECT_TTL_SECONDS);
 }
 
 /** Real dependencies over a service-role Supabase client. */
@@ -204,13 +226,13 @@ export function supabaseDownloadDeps(supabase: any): DownloadDeps {
     async findPaper(packId, version) {
       const { data, error } = await supabase
         .from("published_papers")
-        .select("id")
+        .select("size_bytes")
         .eq("pack_id", packId)
         .eq("pack_version", version)
         .maybeSingle();
       const hidden = await hiddenContent(supabase);
       if (error || !hidden) return { found: false, error: true };
-      return { found: Boolean(data) && !hidden.has(packId) };
+      return data && !hidden.has(packId) ? { found: true, sizeBytes: data.size_bytes } : { found: false };
     },
     async recordDownload({ packId, version, clientHash, installHash }) {
       const { data, error } = await supabase.rpc("record_paper_download", {
@@ -237,5 +259,14 @@ export function supabaseDownloadDeps(supabase: any): DownloadDeps {
       console.warn(message);
     },
     access: supabaseAccessDeps(supabase),
+  };
+}
+
+/** The original file, for copying it to R2. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function supabaseOriginal(supabase: any) {
+  return async (path: string): Promise<Uint8Array | null> => {
+    const { data, error } = await supabase.storage.from(PUBLISHED_PAPERS_BUCKET).download(path);
+    return error || !data ? null : new Uint8Array(await data.arrayBuffer());
   };
 }

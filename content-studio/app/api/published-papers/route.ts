@@ -9,7 +9,7 @@ import {
 import { writeBlockedMessage } from "@/lib/deployment-mode";
 import { hiddenContent } from "@/lib/hidden-content";
 import { latestPerPack } from "@/lib/pack-versioning";
-import { catalogEntries, catalogLinkKind } from "@/lib/catalog";
+import { catalogEntries, catalogLinkKind, listHeaders } from "@/lib/catalog";
 import { paperAccessMode, type PaperTier } from "@/lib/access-control";
 
 /**
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
     if (rows.length === 0) {
       return NextResponse.json(
         { papers: [] },
-        { headers: { "Cache-Control": "public, max-age=60" } },
+        { headers: listHeaders(false) },
       );
     }
 
@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       { papers: catalogEntries({ rows, origin: request.nextUrl.origin, signedUrls, tiers }) },
-      { headers: { "Cache-Control": "public, max-age=60" } },
+      { headers: listHeaders(kind === "controlled") },
     );
   } catch {
     return NextResponse.json({ error: "Could not load published papers" }, { status: 500 });
