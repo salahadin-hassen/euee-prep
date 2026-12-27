@@ -1,7 +1,6 @@
 -- Trial allocation (docs/access-control.md, "Trial allocation"): four free
--- papers, two subjects for each stream. Three were approved on 2026-12-24;
--- Mathematics for social science was proposed on 2026-12-26 and still needs
--- the founder's yes before this is applied.
+-- papers, two subjects for each stream. Three were approved on 2026-12-24
+-- and Mathematics for social science on 2026-12-27.
 -- Not a migration. Applying it to production is a separate, approved step.
 -- Every paper not listed here is paid. Safe to run again.
 begin;

@@ -48,6 +48,16 @@ flutter build apk --release -Pallow-debug-signing=true \
 
 That APK is debug-signed. It installs by USB, but it must never be uploaded or shared as the real app.
 
+## Before any build: the free notes
+
+The free notes and mind maps are not in this repository. In the private content repository run:
+
+```bash
+python3 tools/notes.py app <path to this repository>
+```
+
+It fills `assets/trial/`, which git ignores. A signed release stops without it. The GitHub job for the signed bundle stops too, so build the bundle on the machine that has both repositories.
+
 ## 3. Version numbers
 
 `pubspec.yaml` holds `version: <name>+<code>`, currently `1.0.0+1`.

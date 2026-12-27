@@ -8,11 +8,11 @@ English and SAT follow no textbook, so each has one skill guide instead of a not
 
 ## What is free
 
-The first unit of each grade in every subject, part 1 of a guide, the exam guide, and all of Grade 12 in Mathematics, Physics and Geography (Decision 060). The list is `free` in the private repository's `notes/catalog.json`; after changing it run `tools/notes.py sample`. The text of a free unit is public from then on.
+The first unit of each grade in every subject, part 1 of a guide, the exam guide, and all of Grade 12 in Mathematics, Physics and Geography (Decision 060). The list is `free` in the private repository's `notes/catalog.json`; after changing it run `tools/notes.py app <this folder>`. `maps` in the same file opens the mind maps of every grade of a subject. The text of a free unit ships in the app but is never committed here (Decision 061).
 
 ## Mind maps
 
-Decision 051. A subject's mind maps travel inside its notes: each unit may hold `map` (topics with their facts) and `asked` (its past questions). The format number stays 1, because an app that knows no maps ignores both. So maps share the notes' download, unlock, version and free units, and the server needs no change. A unit that is locked shows only its title and count.
+Decision 051. A subject's mind maps travel inside its notes: each unit may hold `map` (topics with their facts) and `asked` (its past questions). The format number stays 1, because an app that knows no maps ignores both. So maps share the notes' download, unlock, version and free units, and the server needs no change. A map that is locked shows only its title and count.
 
 - `MindMapScreen` (More, Mind maps) shows one grade. `MindMapLayout` places the boxes and `MindMapView` draws and moves them.
 - A topic lists its questions by pack id and number, so "Practise" opens exactly those that are on the phone. `mind_map_test.dart` checks the counts of every unit against `assets/chapters/chapters.json`: after adding a paper, sort its questions into the maps too.
@@ -36,7 +36,8 @@ All nine subjects have flashcards. English and SAT are guides without mind maps,
 | What | Where |
 |---|---|
 | Source text of every note, and the tool that builds it | the private content repository, `notes/` and `tools/notes.py` |
-| Free units and the titles of the rest | `assets/notes/<subject>-<grade>.json`, written by `tools/notes.py sample` |
+| Titles and counts of every unit | `assets/notes/<subject>-<grade>.json`, written by `tools/notes.py app` |
+| Text of the free units and maps | `assets/trial/<subject>-<grade>.json`, written by the same command and ignored by git |
 | Paid notes | `notes/<subject>/<version>.zip` in the private `published-papers` bucket |
 | List of versions | table `note_packs` (migration `20261226000000_note_packs.sql`) |
 | Notes on the phone | `notes/<subject>.sealed` in the app's private folder |

@@ -14,17 +14,25 @@ import '../../domain/models/unit_note.dart';
 
 /// Offers the rest of a subject whose first units are free.
 class NotesUnlockCard extends StatelessWidget {
-  const NotesUnlockCard({super.key, required this.notes, this.grade});
+  const NotesUnlockCard({
+    super.key,
+    required this.notes,
+    this.grade,
+    this.isUnitLocked,
+  });
 
   final SubjectNotes notes;
 
   /// Counts the units of one grade only.
   final int? grade;
 
+  /// Whether the note is locked, unless the screen shows something else.
+  final bool Function(UnitNote unit)? isUnitLocked;
+
   @override
   Widget build(BuildContext context) {
     final units = grade == null ? notes.units : notes.grades[grade]!;
-    final count = units.where((unit) => unit.isLocked).length;
+    final count = units.where(isUnitLocked ?? (unit) => unit.isLocked).length;
     final name = notes.isGuide ? 'part' : 'unit';
     return UnlockCard(
       title: count == 1 ? '1 $name is locked' : '$count ${name}s are locked',

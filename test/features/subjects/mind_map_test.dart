@@ -21,6 +21,8 @@ import 'package:euee_prep/features/subjects/domain/models/unit_note.dart';
 import 'package:euee_prep/features/subjects/presentation/mind_maps_screen.dart';
 import 'package:euee_prep/features/subjects/presentation/widgets/mind_map_layout.dart';
 
+import 'support/shipped_notes.dart';
+
 MapTopic _topic(String title, int section) => MapTopic(
       title: title,
       text: 'About $title',
@@ -246,10 +248,9 @@ void main() {
         jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
     final papers = read('assets/chapters/chapters.json')['papers'] as Map;
     var maps = 0;
-    for (final file in Directory('assets/notes').listSync().cast<File>()) {
-      final name = file.uri.pathSegments.last.split('.').first;
+    for (final MapEntry(key: name, value: units) in shippedUnits().entries) {
       final [slug, grade] = name.split('-');
-      for (final unit in SubjectNotes.unitsFrom(read(file.path))) {
+      for (final unit in units) {
         if (unit.asked == null) continue;
         maps++;
         final code = '$grade-${unit.number}';
@@ -261,8 +262,14 @@ void main() {
         };
         expect(unit.asked, expected.length, reason: '$name $code');
         // Paid units give away only how much is asked.
-        expect(unit.map.isEmpty, unit.isLocked, reason: '$name $code');
-        if (unit.isLocked) continue;
+        if (hasTrial) {
+          expect(
+            unit.isMapLocked,
+            unit.isLocked && !trialSubjects.contains(slug),
+            reason: '$name $code',
+          );
+        }
+        if (unit.isMapLocked) continue;
         expect(
           {
             for (final topic in unit.map)
@@ -277,6 +284,7 @@ void main() {
             topic.section,
             for (final fact in topic.facts) fact.section ?? topic.section,
           ]) {
+            if (unit.isLocked) continue;
             expect(section, inInclusiveRange(1, unit.sections.length));
           }
         }

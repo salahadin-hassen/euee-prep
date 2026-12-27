@@ -29,6 +29,10 @@ const IMAGE_FOLDERS = [
 
 /** Names that only the paper pipeline produces, and environment files. */
 const PIPELINE_NAMES = /(^|\/)(content-pack\.json|content-pack\.sig|review\.html)$|(^|\/)euee-papers-[^/]+\//;
+/** Text of notes, mind maps or flashcards: titles and counts only may be public. */
+const FREE_TEXT_FOLDER = /^assets\/trial\/(?!\.gitkeep$)/;
+const NOTES_FOLDER = /^assets\/notes\//;
+const NOTE_TEXT = /"(intro|sections|map|cards|blocks|facts)"\s*:/;
 const ENV_FILE = /(^|\/)\.env(\.[^/]*)?$/;
 const ENV_EXAMPLE = /(^|\/)\.env\.example$/;
 const KEY_PROPERTIES = /(^|\/)key\.properties$/;
@@ -58,6 +62,8 @@ export const SECRET_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
 export function forbiddenReason(path: string, text?: string): string | null {
   if (FORBIDDEN_TYPES.test(path)) return "scan, archive, database, document or key file";
   if (PIPELINE_NAMES.test(path)) return "paper pipeline output";
+  if (FREE_TEXT_FOLDER.test(path)) return "text of the free notes (it ships in the app, not in this repository)";
+  if (NOTES_FOLDER.test(path) && text !== undefined && NOTE_TEXT.test(text)) return "text of notes, where only titles belong";
   if (ENV_FILE.test(path) && !ENV_EXAMPLE.test(path)) return "environment file";
   if (KEY_PROPERTIES.test(path)) return "signing key properties";
   if (IMAGE.test(path) && !IMAGE_FOLDERS.some((re) => re.test(path))) {

@@ -104,6 +104,8 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           test -n "$API_BASE_URL"
+          # Not in this repository, so a bundle can only be built where they are.
+          ls assets/trial/*.json > /dev/null
           flutter build appbundle --release \
             --build-number="$BUILD_NUMBER" \
             --dart-define=API_BASE_URL="$API_BASE_URL"

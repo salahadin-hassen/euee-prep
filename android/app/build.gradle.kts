@@ -106,6 +106,15 @@ gradle.taskGraph.whenReady {
             (n.startsWith("assemble") || n.startsWith("bundle") || n.startsWith("package")) && n.contains("release")
         }
     }
+    // The free notes are not in the public repository. Without them every note
+    // in the app would be locked, so nothing signed for students goes out so.
+    val freeNotes = rootProject.file("../assets/trial").listFiles { f -> f.extension == "json" }
+    if (wantsRelease && hasReleaseKey && freeNotes.isNullOrEmpty()) {
+        throw GradleException(
+            "assets/trial has no notes. Run tools/notes.py app <this folder> in the private " +
+                "content repository first. See docs/release-process.md."
+        )
+    }
     if (wantsRelease && !hasReleaseKey && !allowDebugSigning) {
         throw GradleException(
             "Release signing is not configured. Create android/key.properties " +

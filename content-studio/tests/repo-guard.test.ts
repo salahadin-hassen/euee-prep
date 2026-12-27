@@ -42,6 +42,12 @@ describe("file names", () => {
   for (const path of [".env", "content-studio/.env.local", "content-studio/.env.production", "android/key.properties", "certs/app.pem"]) {
     it(`refuses ${path}`, () => assert.notEqual(forbiddenReason(path), null));
   }
+  it("keeps the text of notes out", () => {
+    assert.notEqual(forbiddenReason("assets/trial/biology-9.json", "{}"), null);
+    assert.equal(forbiddenReason("assets/trial/.gitkeep", ""), null);
+    assert.notEqual(forbiddenReason("assets/notes/biology-9.json", '{"units": [{"unit": 1, "sections": []}]}'), null);
+    assert.equal(forbiddenReason("assets/notes/biology-9.json", '{"units": [{"unit": 1, "title": "Cells", "asked": 3}]}'), null);
+  });
   it("allows .env.example", () => assert.equal(forbiddenReason("content-studio/.env.example", "A=\nB=\n"), null));
 });
 

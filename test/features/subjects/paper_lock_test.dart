@@ -216,8 +216,6 @@ void main() {
       await tester.tap(find.text('Unlock everything'));
       await tester.pumpAndSettle();
       expect(find.byType(UnlockScreen), findsOneWidget);
-      expect(find.text('Buying is not open yet'), findsNothing,
-          reason: 'signed out: the screen asks for sign-in first');
       expect(find.text('Email me a code'), findsOneWidget);
       expect(downloads.requested, isEmpty);
     });

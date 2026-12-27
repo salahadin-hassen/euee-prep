@@ -16,7 +16,7 @@ String accountErrorText(Object error) {
     AccountErrorKind.invalidCode =>
       'That code is not right or has expired. Request a new one.',
     AccountErrorKind.sessionExpired => 'Sign in again to continue.',
-    AccountErrorKind.unavailable => 'Buying is not open yet.',
+    AccountErrorKind.unavailable => 'The order could not be started. Try again later.',
     AccountErrorKind.alreadyOwned => 'This account already has every paper.',
     AccountErrorKind.conflict ||
     AccountErrorKind.notFound ||

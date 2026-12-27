@@ -79,9 +79,9 @@ Every way into a paper's questions goes through `practice_launcher.dart`: practi
 
 ## Trial allocation (Decision 060)
 
-Four of the 52 published papers are free, two subjects for each stream: Mathematics 2016 (both streams), Physics 2016 (natural science) and Geography 2016 (social science). Every other paper needs the unlock. Mathematics for social science is new and still needs the founder's yes; the other three were approved on 2026-12-24.
+Four of the published papers are free, two subjects for each stream: Mathematics 2016 (both streams), Physics 2016 (natural science) and Geography 2016 (social science). Every other paper needs the unlock. The founder approved three on 2026-12-24 and Mathematics for social science on 2026-12-27.
 
-The same three subjects have all of Grade 12 free in notes, mind maps and flashcards. Every subject keeps its first unit of each grade free, and the exam guide is free as a whole.
+The same three subjects have all of Grade 12 free in notes and flashcards, and their mind maps for all four grades. Every subject keeps its first unit of each grade free, and the exam guide is free as a whole.
 
 - All four have every question, an explanation for each, and figures. The build scripts recalculate 37 of the 60 mathematics answers and 22 of the 60 physics answers.
 - Geography and Mathematics for social science have no such record. No official answer key was available for any of them, so a person should check all 280 answers before launch.

@@ -148,17 +148,17 @@ void main() {
     expect(find.byKey(const Key('account-code')), findsNothing);
   });
 
-  testWidgets('buying is closed when the server has no price or account',
+  testWidgets('without a price or an account there is nothing to press, and no excuse',
       (tester) async {
     tall(tester);
     await tester.pumpWidget(screen(
         offer: const ProductOffer(
             productId: 'all_papers_lifetime', title: 't', available: false)));
     await tester.pumpAndSettle();
-    expect(find.text('Buying is not open yet'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('unlock-start')));
-    await tester.pumpAndSettle();
-    expect(purchases.starts, 0);
+    expect(find.textContaining('not open'), findsNothing);
+    expect(find.textContaining('not set'), findsNothing);
+    expect(find.byKey(const Key('unlock-start')), findsNothing);
+    expect(find.text('I already paid: check my access'), findsOneWidget);
   });
 
   testWidgets(

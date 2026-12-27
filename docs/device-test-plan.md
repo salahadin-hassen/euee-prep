@@ -39,7 +39,7 @@ Nothing in this plan has been run yet for the manual payment flow. On 22 Decembe
 
 | # | Step | Expected | Result |
 |---|---|---|---|
-| 13 | Before a price or method is set | "Buying is not open yet"; no account details shown | |
+| 13 | Before a price or method is set | No price, no buy button and no account details; "I already paid: check my access" is there | |
 | 14 | After setting them, tap "Buy lifetime access" twice quickly | One order, with reference `EUEE-…` | |
 | 15 | Copy buttons for the reference and number | Copied; snackbar shown | |
 | 16 | Submit an empty form | Error shown; nothing sent | |

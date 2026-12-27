@@ -1308,6 +1308,18 @@ The free trial is two whole subjects to try in each stream, not a little of ever
 - What is free comes first under "Free to try", then the one offer, then what is locked. A locked subject still opens, to show what is in it.
 - Nothing is called locked until the app knows what is offered and whether the student has paid. With the unlock, or while the server has every paper open, the lists look as before.
 
-Tradeoff: the Grade 12 text of three subjects ships in the app and becomes public with this repository. The trial papers are only free on the server once `seed/trial_papers.sql` is applied.
+Changed by Decision 061: the free text is no longer in this repository, and the mind maps of the three subjects are free for all four grades.
 
-Status: app and seed file changed locally. Nothing applied to production.
+---
+
+# Decision 061 (NEW)
+
+Free means free to try in the app, not public. No text of a note, mind map or flashcard is in this repository, free or paid.
+
+- `assets/notes/` holds titles and counts only. The text of the free units is written to `assets/trial/`, which git ignores, by `tools/notes.py app <this folder>` in the private content repository.
+- Without that folder the app still builds and its tests pass, with every note locked. A build signed for students stops instead, so nobody gets an app without its free part.
+- The repository guard refuses note text in either folder.
+- Mind maps of Mathematics, Physics and Geography are open for all four grades. Their notes and flashcards stay free for Grade 12 only, plus the first unit of each other grade.
+- The unlock screen shows the price and the buy button only when there is something to pay and somewhere to pay it. Otherwise it leaves them out and says nothing about it.
+
+Tradeoff: GitHub cannot build the signed bundle any more, because it does not have the free text. The bundle is built where both repositories are.
