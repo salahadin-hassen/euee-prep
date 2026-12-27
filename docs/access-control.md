@@ -111,7 +111,7 @@ If Android restores the app's database from a Google backup, the cached entitlem
 
 | Variable | Where | Meaning |
 |---|---|---|
-| `PAPER_ACCESS_MODE` | Vercel | `tiered` turns tiers on: the catalog sends `access`, paid downloads need the entitlement, and links go through the controlled endpoint. Unset or anything else: every paper is open, as today. |
+| `PAPER_ACCESS_MODE` | Vercel | `tiered` turns tiers on: the catalog sends `access`, paid downloads need the entitlement, and links go through the controlled endpoint. Unset or mistyped counts as `tiered`. Only the exact word `open` makes every paper free (Decision 065). |
 | `DOWNLOAD_LOG_SECRET` | Vercel | Already exists; also keys the email pseudonyms used by the account rate limits. |
 
 The app needs no new build flags. It reads `access` from the catalog when present. Payments need no variables: the price and the Telebirr and CBE details are set in the studio and stored in the database.
@@ -149,7 +149,7 @@ Release, once approved (in this order):
 5. Set `PAPER_ACCESS_MODE=tiered` on Vercel production.
 6. Only after the price, accounts and terms are approved: set them in the studio (Payments → Price and accounts) and enable the method. Buying opens at once; turning the method off closes it again.
 
-Rollback: unset `PAPER_ACCESS_MODE`. Every paper is open again at once, and no app update is needed. Entitlements and orders stay in the database. Paid papers already on phones keep their sealing and still open for entitled accounts. For signed-out students they stay locked until the server stops tiering and the paper is downloaded again (it is then recorded as `open`).
+Rollback: set `PAPER_ACCESS_MODE=open` and redeploy. Every paper is open again at once, and no app update is needed. Entitlements and orders stay in the database. Paid papers already on phones keep their sealing and still open for entitled accounts. For signed-out students they stay locked until the server stops tiering and the paper is downloaded again (it is then recorded as `open`).
 
 ## Superseded
 

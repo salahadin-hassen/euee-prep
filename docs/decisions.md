@@ -1355,3 +1355,19 @@ Students sign in with a phone number and a password. Nothing is verified, and an
 Tradeoffs: a forgotten password, a lost phone and a wrong number all need a person to answer. A phone that stays offline after its account moved keeps opening the papers it already has.
 
 Status: tested locally. Not applied to staging or live.
+
+---
+
+# Decision 065 (NEW)
+
+Three safety rules for papers and history.
+
+- **Papers need both sign-in steps.** The studio asks for the authenticator code, and the database refuses a password alone for `published_papers` and its files.
+- **A lost setting never gives papers away.** `PAPER_ACCESS_MODE` opens every paper only when it is exactly `open`. The daily check fails when a paper is not marked free or paid.
+- **No change without a history entry.** When the entry cannot be written, the change fails too. Before, it was only a warning.
+
+Order for going live: the studio first, then the migration. The old studio cannot publish once the migration is applied.
+
+Tradeoff: if the history table ever breaks, new orders, payment reports, approvals, prices and publishing stop until it is repaired. Downloads and sign-in go on.
+
+Status: tested locally. Not applied to staging or live.

@@ -12,14 +12,22 @@ function fakeFetch(papers: object[], pack: { status: number; bytes: number } = {
 }
 const paper = (i: number, extra: object = {}) => ({ pack_id: `p${i}`, pack_version: "1.0.0", size_bytes: 10, download_url: `https://x.invalid/${i}`, ...extra });
 const catalog = (n: number, extra: (i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => paper(i, extra(i)));
+const free = (n: number) => catalog(n, () => ({ access: "trial" }));
 
 describe("production canary", () => {
-  it("passes a healthy open catalog", async () => assert.deepEqual(await checkProduction("https://s.invalid", fakeFetch(catalog(52))), []));
+  it("passes a healthy catalog", async () => assert.deepEqual(await checkProduction("https://s.invalid", fakeFetch(free(52))), []));
+  it("fails when papers are not marked free or paid", async () => {
+    for (const [marked, count] of [[0, 52], [51, 1]]) {
+      const f = await checkProduction("https://s.invalid", fakeFetch(catalog(52, (i) => (i < marked ? { access: "trial" } : {}))));
+      assert.equal(f.length, 1);
+      assert.match(f[0], new RegExp(`^${count} papers are not marked free or paid`));
+    }
+  });
   it("fails a shrunken catalog", async () => {
-    assert.match((await checkProduction("https://s.invalid", fakeFetch(catalog(40))))[0], /40 papers/);
+    assert.match((await checkProduction("https://s.invalid", fakeFetch(free(40))))[0], /40 papers/);
   });
   it("fails a pack of the wrong size", async () => {
-    assert.match((await checkProduction("https://s.invalid", fakeFetch(catalog(52), { status: 200, bytes: 3 })))[0], /3 bytes/);
+    assert.match((await checkProduction("https://s.invalid", fakeFetch(free(52), { status: 200, bytes: 3 })))[0], /3 bytes/);
   });
   it("fails tiered mode with no free paper", async () => {
     const f = await checkProduction("https://s.invalid", fakeFetch(catalog(52, () => ({ access: "paid", download_url: undefined }))));
@@ -32,7 +40,7 @@ describe("production canary", () => {
     assert.deepEqual(await checkProduction("https://s.invalid", guarded), []);
   });
   it("fails when nothing can be downloaded", async () => {
-    const f = await checkProduction("https://s.invalid", fakeFetch(catalog(52, () => ({ download_url: undefined }))));
+    const f = await checkProduction("https://s.invalid", fakeFetch(catalog(52, () => ({ access: "trial", download_url: undefined }))));
     assert.ok(f.some((m) => /no pack was tried/.test(m)), f.join("; "));
   });
 });

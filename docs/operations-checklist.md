@@ -61,7 +61,7 @@ For the founder, and anyone else who runs EUEE Prep day to day. Each item takes 
 
 ## Rollback
 
-- **Paid access.** Unset `PAPER_ACCESS_MODE` on Vercel. Every paper is open again at once, and no app update is needed.
+- **Paid access.** Set `PAPER_ACCESS_MODE=open` on Vercel and redeploy. Every paper is open again at once, and no app update is needed.
 - **Buying.** Turn off the payment methods in Payments → Price and accounts. Open orders stay, and you can still review them.
 - **Studio.** Promote the previous deployment in Vercel.
 - **Database.** Migrations are additive. Don't drop tables to roll back: switch the features off as above. Restore from a backup only for data loss, and only after copying the current state.

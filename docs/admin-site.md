@@ -23,7 +23,7 @@ Not here: editing questions, publishing papers (both need the review and rights 
 1. Email and password of an owner or admin account.
 2. A 6-digit code from an authenticator app. The first sign-in sets it up. **Do that right after deploying**: until it is set up, the password alone could set it up.
 
-The database asks for both steps (`require_payment_admin`, `is_verified_admin`), so a stolen password reads and changes nothing, on the site or against the API. The site holds only the public key and refuses to start with the secret one. The sign-in lives in cookies that scripts cannot read and ends after 12 hours without a visit. Only the production deployment can change anything or sign in.
+The database asks for both steps (`require_payment_admin`, `is_verified_admin`), so a stolen password reads and changes nothing, on the site or against the API. The studio asks for the same code, and the database for papers too (`20270101000000_papers_second_step.sql`). The authenticator is linked here only. The site holds only the public key and refuses to start with the secret one. The sign-in lives in cookies that scripts cannot read and ends after 12 hours without a visit. Only the production deployment can change anything or sign in.
 
 Lost the authenticator phone: in Supabase, Authentication, Users, open the account and remove its MFA factor. The next sign-in sets up a new one.
 

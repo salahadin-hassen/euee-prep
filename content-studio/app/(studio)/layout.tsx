@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
 import { Nav } from "@/components/nav";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireAdmin, signInStep } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function StudioLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (await signInStep(supabase) !== "done") redirect("/login");
   // Signing in is not enough. RLS guards every table as well; this keeps the
   // pages from rendering at all for students, reviewers and new sign-ups.
   const { error } = await requireAdmin(supabase, "open the Studio");

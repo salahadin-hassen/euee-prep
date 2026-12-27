@@ -18,8 +18,8 @@ describe("safeNextPath (SEC-1)", () => {
     });
   }
   it("the login page uses it", () => {
-    const page = readFileSync(new URL("../app/login/login-form.tsx", import.meta.url), "utf8");
-    assert.match(page, /safeNextPath\(next\)/);
+    const page = readFileSync(new URL("../app/login/page.tsx", import.meta.url), "utf8");
+    assert.match(page, /const to = safeNextPath\(/);
     assert.doesNotMatch(page, /router\.push\(next/);
   });
 });

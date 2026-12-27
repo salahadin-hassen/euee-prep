@@ -3,9 +3,9 @@
  * (docs/access-control.md).
  *
  * PAPER_ACCESS_MODE:
- *   - unset / anything else → "open": every paper downloads as today. Nothing
- *     here reads the new tables, so this code can ship before the migration.
- *   - "tiered" → the catalog marks each paper trial or paid, every download goes
+ *   - "open" → every paper downloads without an account. Only this exact word:
+ *     a lost or mistyped setting must not give the paid papers away.
+ *   - anything else, also unset → "tiered": the catalog marks each paper trial or paid, every download goes
  *     through /api/papers/.../download, and paid papers need a signed-in
  *     account holding the all_papers_lifetime entitlement. Requires migration
  *     20261223000000 and 20261222000003.
@@ -23,7 +23,7 @@ export const LIFETIME_PRODUCT_ID = "all_papers_lifetime";
 type Env = Record<string, string | undefined>;
 
 export function paperAccessMode(env: Env = process.env): PaperAccessMode {
-  return env.PAPER_ACCESS_MODE === "tiered" ? "tiered" : "open";
+  return env.PAPER_ACCESS_MODE === "open" ? "open" : "tiered";
 }
 
 /** `Authorization: Bearer <token>` → token, or null. */

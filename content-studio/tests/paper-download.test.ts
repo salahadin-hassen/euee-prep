@@ -16,7 +16,7 @@ import {
   type DownloadDeps,
 } from "../lib/paper-download.ts";
 
-const PRODUCTION = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "test-secret" };
+const PRODUCTION = { VERCEL_ENV: "production", PAPER_ACCESS_MODE: "open", DOWNLOAD_LOG_SECRET: "test-secret" };
 const PREVIEW = { VERCEL_ENV: "preview", DOWNLOAD_LOG_SECRET: "test-secret" };
 const PACK = "biology-2017-natural_science";
 

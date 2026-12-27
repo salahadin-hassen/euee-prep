@@ -338,7 +338,7 @@ Then run, in a browser, and record each result with a screenshot:
 2. **App repository:** push the stack to a branch, open a pull request into `master`, and let the new CI run. Vercel builds a preview, read-only by code. Turn on Deployment Protection first (H-2).
 3. **Before merging:** back up the production database; turn off public sign-up (H-1); confirm the applied migration list, and rerun `upgrade-rehearsal.sh` with the matching base if it is not exactly `origin/master`'s 28.
 4. **Migrations, in order, one at a time:** `20261222000000` … `20261225000002`, following [security-migrations.md](security-migrations.md) for the first two. Each new one is privilege-only or replaces a function. Run its verification query each time.
-5. **Merge to `master`:** Vercel deploys. Leave `PAPER_ACCESS_MODE` unset (all papers open, as today) until payments are ready. Run the canary. Check Operations. Run `account-audit.sql` and remove accounts you don't recognise (H-1b).
+5. **Merge to `master`:** Vercel deploys. Set `PAPER_ACCESS_MODE=open` (all papers open) until payments are ready. Run the canary. Check Operations. Run `account-audit.sql` and remove accounts you don't recognise (H-1b).
 6. **Paid launch:** SMTP (H-4), staging run (§7), device run. Apply the approved `seed/trial_papers.sql` (TIER-1), check that the catalog shows 4 free papers, then set `PAPER_ACCESS_MODE=tiered`.
 
 ### Rollback SQL

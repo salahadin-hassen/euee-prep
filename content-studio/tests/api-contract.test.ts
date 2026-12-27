@@ -23,7 +23,7 @@ import {
 import { handleRefresh, handleSignIn, handleSignUp, type AccountDeps } from "../lib/student-account.ts";
 
 const FIXTURE = new URL("../../test/fixtures/api_contract.json", import.meta.url);
-const ENV = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "contract", STUDIO_ALLOW_LOCAL_WRITES: "true" };
+const ENV = { VERCEL_ENV: "production", PAPER_ACCESS_MODE: "open", DOWNLOAD_LOG_SECRET: "contract", STUDIO_ALLOW_LOCAL_WRITES: "true" };
 const TOKEN = "contract-access-token-xxxxxxxxxxxxxxxx";
 const ORDER_ID = "00000000-0000-4000-8000-00000000c0de";
 const headers = (token?: string) => new Headers({ "x-forwarded-for": "196.188.1.1", "x-device-id": "contract-device-0001", ...(token ? { authorization: `Bearer ${token}` } : {}) });

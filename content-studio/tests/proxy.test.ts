@@ -8,7 +8,8 @@ const { NextRequest } = await import("next/server.js");
 const { proxy } = await import("../proxy.ts");
 
 const b64 = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
-const token = (exp: number) => `${b64({ alg: "HS256" })}.${b64({ sub: "u1", exp })}.c2ln`;
+let aal = "aal2";
+const token = (exp: number) => `${b64({ alg: "HS256" })}.${b64({ sub: "u1", exp, aal, amr: [] })}.c2ln`;
 /** A stored session that expired an hour ago, so Supabase refreshes it. */
 const expired = () => {
   const exp = Math.floor(Date.now() / 1000) - 3600;
@@ -48,5 +49,16 @@ describe("proxy", () => {
     const r = await visit("/login", expired());
     assert.equal(new URL(r.headers.get("location")!).pathname, "/papers");
     assert.match(r.headers.get("set-cookie") ?? "", /sb-proxytest-auth-token/);
+  });
+  it("does not count a password alone as signed in", async () => {
+    aal = "aal1";
+    try {
+      const page = await visit("/papers/add", expired());
+      assert.equal(new URL(page.headers.get("location")!).pathname, "/login");
+      assert.match(page.headers.get("set-cookie") ?? "", /sb-proxytest-auth-token/);
+      assert.equal((await visit("/login", expired())).headers.get("location"), null);
+    } finally {
+      aal = "aal2";
+    }
   });
 });

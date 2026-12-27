@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server.js";
+import { signInStep } from "./lib/auth/staff.ts";
 import { readOnlyRejection } from "./lib/deployment-mode.ts";
 
 export async function proxy(request: NextRequest) {
@@ -29,13 +30,12 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Password and authenticator code: only both together count as signed in.
+  const signedIn = await signInStep(supabase) === "done";
   const pathname = request.nextUrl.pathname;
   const isProtected = pathname === "/papers" || pathname.startsWith("/papers/");
 
-  if (!user && isProtected) {
+  if (!signedIn && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
@@ -43,7 +43,7 @@ export async function proxy(request: NextRequest) {
     return redirectKeepingSession(url, response);
   }
 
-  if (user && pathname === "/login") {
+  if (signedIn && pathname === "/login") {
     return redirectKeepingSession(new URL("/papers", request.url), response);
   }
 
