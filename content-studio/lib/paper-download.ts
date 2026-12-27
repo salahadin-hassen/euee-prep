@@ -162,13 +162,17 @@ export async function handlePaperDownload(
   const params = parseDownloadParams(rawPackId, rawVersion);
   if (!params) return json(400, { error: "Invalid paper or version." });
 
-  const paper = await deps.findPaper(params.packId, params.version);
+  // Asked together, judged in order: a student waits for each round trip.
+  const tiered = paperAccessMode(env) === "tiered";
+  const [paper, decision] = await Promise.all([
+    deps.findPaper(params.packId, params.version),
+    tiered && deps.access ? authorizePaper(params.packId, headers, deps.access) : null,
+  ]);
   if (paper.error) return json(502, { error: "Could not load the paper." });
   if (!paper.found) return json(404, { error: "This paper version is not available." });
 
-  if (paperAccessMode(env) === "tiered") {
-    if (!deps.access) return json(502, { error: "Could not check access to this paper." });
-    const decision = await authorizePaper(params.packId, headers, deps.access);
+  if (tiered) {
+    if (!decision) return json(502, { error: "Could not check access to this paper." });
     if (!decision.allowed) {
       return json(decision.status, { error: decision.error, reason: decision.reason });
     }
@@ -224,13 +228,15 @@ export async function downloadLink(
 export function supabaseDownloadDeps(supabase: any): DownloadDeps {
   return {
     async findPaper(packId, version) {
-      const { data, error } = await supabase
-        .from("published_papers")
-        .select("size_bytes")
-        .eq("pack_id", packId)
-        .eq("pack_version", version)
-        .maybeSingle();
-      const hidden = await hiddenContent(supabase);
+      const [{ data, error }, hidden] = await Promise.all([
+        supabase
+          .from("published_papers")
+          .select("size_bytes")
+          .eq("pack_id", packId)
+          .eq("pack_version", version)
+          .maybeSingle(),
+        hiddenContent(supabase),
+      ]);
       if (error || !hidden) return { found: false, error: true };
       return data && !hidden.has(packId) ? { found: true, sizeBytes: data.size_bytes } : { found: false };
     },

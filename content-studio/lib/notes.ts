@@ -103,13 +103,15 @@ export async function handleNotesDownload(
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function supabaseFindNotes(supabase: any): NotesDownloadDeps["findNotes"] {
   return async (subject, version) => {
-    const { data, error } = await supabase
-      .from("note_packs")
-      .select("size_bytes")
-      .eq("subject_slug", subject)
-      .eq("version", version)
-      .maybeSingle();
-    const hidden = await hiddenContent(supabase);
+    const [{ data, error }, hidden] = await Promise.all([
+      supabase
+        .from("note_packs")
+        .select("size_bytes")
+        .eq("subject_slug", subject)
+        .eq("version", version)
+        .maybeSingle(),
+      hiddenContent(supabase),
+    ]);
     if (error || !hidden) return { found: false, error: true };
     return data && !hidden.has(`notes-${subject}`) ? { found: true, sizeBytes: data.size_bytes } : { found: false };
   };

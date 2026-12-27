@@ -1336,4 +1336,6 @@ Files are downloaded from a copy on Cloudflare R2, with Supabase Storage as the 
 
 Tradeoff: one more service and one more secret. A second free Supabase account was refused: accounts and payments cannot move between two databases.
 
-Status: tested locally against a stand-in for R2. Not yet tried on a real bucket.
+Status: tested against a real bucket on 2026-12-27. The first try showed that R2 refuses an upload that does not say its length (411); the tests now use a real connection.
+
+The app gives a new connection six seconds, then starts another one. From an Ethiopian connection about 1 in 15 connections to Vercel hung for 15 to 30 seconds while the next one opened at once.

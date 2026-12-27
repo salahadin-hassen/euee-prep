@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { describe, it } from "node:test";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { after, before, describe, it } from "node:test";
 import { listHeaders } from "../lib/catalog.ts";
 import { CHECK_TIMEOUT_MS, fastStorage, newMemory } from "../lib/fast-storage.ts";
 import { downloadLink } from "../lib/paper-download.ts";
@@ -9,31 +11,49 @@ const ENV = { R2_ACCOUNT_ID: "a".repeat(32), R2_BUCKET: "papers", R2_ACCESS_KEY_
 const PATH = "physics-2016-natural_science/1.0.0.zip";
 const FILE = new TextEncoder().encode("a whole paper");
 
+let base = "";
+let current: { files: Map<string, Uint8Array>; broken: string | null };
+/** As strict as R2: signed, with a length, and whole or not at all. */
+const server = createServer(async (req, res) => {
+  const { files, broken } = current;
+  if (broken === "hangs") return;
+  const answer = (status: number, headers = {}) => res.writeHead(status, headers).end();
+  const path = req.url!.replace("/papers/", "");
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  if (broken === "status") return answer(503);
+  if (!/^AWS4-HMAC-SHA256 /.test(req.headers.authorization ?? "")) return answer(403);
+  if (req.method === "PUT") {
+    if (!req.headers["content-length"]) return answer(411);
+    const bytes = Buffer.concat(chunks);
+    if (createHash("sha256").update(bytes).digest("hex") !== req.headers["x-amz-content-sha256"]) return answer(400);
+    files.set(path, new Uint8Array(bytes));
+    return answer(200);
+  }
+  const file = files.get(path);
+  return file ? answer(200, { "content-length": file.byteLength }) : answer(404);
+});
+before(async () => {
+  await new Promise<void>((ready) => { server.listen(0, "127.0.0.1", ready); });
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+after(() => { server.closeAllConnections(); server.close(); });
+
 /** R2 as a map of files, with switches for what can go wrong. */
 function world() {
   const w = {
     files: new Map<string, Uint8Array>(), calls: [] as string[], warnings: [] as string[], later: [] as (() => Promise<void>)[],
     clock: 1_000_000, broken: null as null | "status" | "throws" | "hangs", original: FILE as Uint8Array | null, memory: newMemory(),
   };
-  const fakeFetch = (async (input: Request, init?: RequestInit) => {
-    const path = new URL(input.url).pathname.replace("/papers/", "");
-    w.calls.push(input.method);
-    assert.match(input.headers.get("authorization") ?? "", /^AWS4-HMAC-SHA256 /);
-    if (w.broken === "status") return new Response(null, { status: 503 });
+  // Every call goes over a real connection, so what R2 would see is what is checked.
+  const toServer = (async (url: string, init: RequestInit) => {
+    w.calls.push(init.method!);
     if (w.broken === "throws") throw new TypeError("fetch failed");
-    if (w.broken === "hangs") return new Promise((_, no) => init!.signal!.addEventListener("abort", () => no(init!.signal!.reason)));
-    if (input.method === "PUT") {
-      const bytes = new Uint8Array(await input.arrayBuffer());
-      const isWhole = createHash("sha256").update(bytes).digest("hex") === input.headers.get("x-amz-content-sha256");
-      if (!isWhole) return new Response(null, { status: 400 });
-      w.files.set(path, bytes);
-      return new Response(null, { status: 200 });
-    }
-    const file = w.files.get(path);
-    return file ? new Response(null, { status: 200, headers: { "content-length": String(file.byteLength) } }) : new Response(null, { status: 404 });
+    current = w;
+    return fetch(base + new URL(url).pathname, init);
   }) as unknown as typeof fetch;
   const store = (env: Record<string, string> = ENV) => fastStorage({
-    original: async () => w.original, later: (work) => { w.later.push(work); }, warn: (m) => { w.warnings.push(m); }, fetch: fakeFetch, now: () => w.clock,
+    original: async () => w.original, later: (work) => { w.later.push(work); }, warn: (m) => { w.warnings.push(m); }, fetch: toServer, now: () => w.clock,
   }, env, w.memory);
   const get = (headers = {}) => downloadLink({ fast: store(), signUrl: async (p) => `supabase:${p}` }, PATH, FILE.byteLength, new Headers(headers));
   const settle = async () => { for (const work of w.later.splice(0)) await work(); };

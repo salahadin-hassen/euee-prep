@@ -147,6 +147,32 @@ void main() {
     });
   });
 
+  test('a connection that hangs is replaced by a new one, and sent once',
+      () async {
+    // Speaks HTTP only from the second connection on; the first hangs in its
+    // TLS handshake, as a bad route does.
+    final raw = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(raw.close);
+    var connections = 0;
+    final secure = <Socket>[];
+    raw.listen((s) {
+      connections++;
+      secure.add(s);
+      if (connections > 1) s.destroy();
+    });
+    client = IoNetworkClient(
+      connectionTimeout: const Duration(seconds: 5),
+      firstConnectTimeout: const Duration(milliseconds: 200),
+    );
+    final watch = Stopwatch()..start();
+    await expectLater(
+      client.send('POST', Uri.parse('https://127.0.0.1:${raw.port}/x')),
+      throwsA(isA<NetworkRequestException>()),
+    );
+    expect(connections, 2);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 3)));
+  });
+
   group('a connection that fails half way', () {
     setUp(() => client = IoNetworkClient(
           connectionTimeout: const Duration(seconds: 5),
