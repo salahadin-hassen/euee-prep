@@ -114,7 +114,8 @@
       "refresh_token": "contract-refresh-token",
       "expires_in": 3600,
       "user": {
-        "id": "student-1"
+        "id": "student-1",
+        "name": "Test Student"
       }
     }
   },
@@ -132,7 +133,8 @@
       "refresh_token": "contract-refresh-token",
       "expires_in": 3600,
       "user": {
-        "id": "student-1"
+        "id": "student-1",
+        "name": "Test Student"
       }
     }
   },
@@ -149,7 +151,8 @@
       "refresh_token": "contract-refresh-token-2",
       "expires_in": 3600,
       "user": {
-        "id": "student-1"
+        "id": "student-1",
+        "name": "Test Student"
       }
     }
   },

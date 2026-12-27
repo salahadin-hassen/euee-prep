@@ -48,6 +48,8 @@ export interface AccountDeps {
   /** May this phone hold the account? Moves it here when it has no access yet. */
   claimPhone(userId: string, deviceHash: string): Promise<"ok" | "other_phone" | Failure>;
   holdsPhone: HoldsPhone;
+  /** The name the student signed up with; null when it cannot be read. */
+  studentName(userId: string): Promise<string | null>;
   endSession(accessToken: string): Promise<void>;
   refresh(refreshToken: string): Promise<StudentSession | null | Failure>;
   /** true = allowed. */
@@ -108,12 +110,13 @@ const TAKEN = refuse(409, "This number already has an account. Sign in, or messa
 const WRONG = refuse(401, "The phone number or password is not right.");
 const ELSEWHERE = refuse(403, OTHER_PHONE, "other_phone");
 
-function sessionBody(session: StudentSession): Record<string, unknown> {
+/** The name is only shown back to the student, so a missing one is left out. */
+function sessionBody(session: StudentSession, name: string | null): Record<string, unknown> {
   return {
     access_token: session.access_token,
     refresh_token: session.refresh_token,
     expires_in: session.expires_in,
-    user: { id: session.user.id },
+    user: { id: session.user.id, ...(name ? { name } : {}) },
   };
 }
 
@@ -146,7 +149,7 @@ export async function handleSignUp(headers: Headers, body: unknown, deps: Accoun
   }
   const session = await deps.signIn(created.email, b.password);
   if (!session || isError(session)) return refuse(503, "Your account is ready. Sign in with your phone number and password.", "sign_in");
-  return { status: 201, body: sessionBody(session) };
+  return { status: 201, body: sessionBody(session, name) };
 }
 
 export async function handleSignIn(headers: Headers, body: unknown, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
@@ -177,7 +180,7 @@ export async function handleSignIn(headers: Headers, body: unknown, deps: Accoun
     await deps.endSession(session.access_token);
     return isError(claim) ? UNAVAILABLE : ELSEWHERE;
   }
-  return { status: 200, body: sessionBody(session) };
+  return { status: 200, body: sessionBody(session, await deps.studentName(session.user.id)) };
 }
 
 export async function handleRefresh(headers: Headers, body: unknown, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
@@ -197,7 +200,7 @@ export async function handleRefresh(headers: Headers, body: unknown, deps: Accou
     await deps.endSession(session.access_token);
     return ELSEWHERE;
   }
-  return { status: 200, body: sessionBody(session) };
+  return { status: 200, body: sessionBody(session, await deps.studentName(session.user.id)) };
 }
 
 /**
@@ -253,6 +256,14 @@ export function supabaseAccountDeps(admin: any, makePublicClient: () => any): Ac
       return !error && (data === "ok" || data === "other_phone") ? data : { error: true };
     },
     holdsPhone: supabaseHoldsPhone(admin),
+    async studentName(userId) {
+      try {
+        const { data, error } = await admin.from("student_accounts").select("name").eq("user_id", userId).maybeSingle();
+        return !error && typeof data?.name === "string" ? data.name : null;
+      } catch {
+        return null; // never a reason to refuse a sign-in
+      }
+    },
     async endSession(accessToken) {
       const { error } = await admin.auth.admin.signOut(accessToken, "local");
       if (error) console.warn("a refused session could not be ended");

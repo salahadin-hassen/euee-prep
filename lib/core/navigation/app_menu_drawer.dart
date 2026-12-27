@@ -4,14 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import '../design/tokens.dart';
 import '../providers.dart';
+import '../utilities/device.dart';
+import '../../features/account/domain/account_repository.dart';
 import '../../features/account/presentation/account_screen.dart';
+import '../../features/settings/presentation/common_questions_screen.dart';
 import '../../features/settings/presentation/privacy_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 
-/// The side menu behind the three bars in each tab's header: the student's
-/// account first, then settings and facts about the app.
+/// The side menu behind the three bars in each tab's header: who is signed
+/// in, the app's own pages, then ways to reach us.
 class AppMenuDrawer extends ConsumerWidget {
-  const AppMenuDrawer({super.key});
+  const AppMenuDrawer({
+    super.key,
+    this.supportTelegram = AppConfig.supportTelegram,
+    this.channelTelegram = AppConfig.channelTelegram,
+    this.shareLink = AppConfig.shareLink,
+  });
+
+  /// Each row below is left out while it has nowhere to go.
+  final String supportTelegram;
+  final String channelTelegram;
+  final String shareLink;
 
   void _push(BuildContext context, Widget screen) {
     Navigator.of(context)
@@ -19,53 +32,109 @@ class AppMenuDrawer extends ConsumerWidget {
       ..push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
+  /// Leaves the app through [open], or says that the phone could not.
+  Future<void> _leave(
+    BuildContext context,
+    Future<bool> Function() open,
+    String failure,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    if (await open()) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(failure)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final streamId = ref.watch(preferredStreamIdProvider).valueOrNull;
-    final streams = ref.watch(allStreamsProvider).valueOrNull ?? const [];
-    final stream = streams.where((s) => s.id == streamId).firstOrNull;
+    final account = ref.watch(accountSummaryProvider);
+    final isSignedOut = account.hasValue && account.value == null;
+
+    final reachUs = [
+      if (supportTelegram.isNotEmpty)
+        _Item(
+          icon: Icons.support_agent_rounded,
+          label: 'Contact support',
+          onTap: () => _leave(
+            context,
+            () => openTelegram(supportTelegram),
+            'Could not open Telegram. Message @$supportTelegram there.',
+          ),
+        ),
+      if (channelTelegram.isNotEmpty)
+        _Item(
+          icon: Icons.send_rounded,
+          label: 'Join us on Telegram',
+          onTap: () => _leave(
+            context,
+            () => openTelegram(channelTelegram),
+            'Could not open Telegram. Search for @$channelTelegram there.',
+          ),
+        ),
+      if (shareLink.isNotEmpty)
+        _Item(
+          icon: Icons.share_rounded,
+          label: 'Share the app',
+          onTap: () => _leave(
+            context,
+            () => shareText('Practise past Grade 12 entrance exam papers with '
+                'EUEE Prep: $shareLink'),
+            'Could not open the share list.',
+          ),
+        ),
+    ];
 
     return Drawer(
       backgroundColor: AppColors.colorBackground,
-      shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.horizontal(right: Radius.circular(AppRadius.radiusLg)),
-      ),
-      // Scrolls as one when a small or sideways phone has no room for it all.
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: _AccountHeader(
-              onTap: () => _push(context, const AccountScreen()),
-            ),
+      shape: const RoundedRectangleBorder(),
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          _Header(account: account.valueOrNull, isSignedOut: isSignedOut),
+          const SizedBox(height: AppSpacing.spaceSm),
+          _Item(
+            icon: Icons.person_rounded,
+            label: isSignedOut ? 'Sign up or sign in' : 'Account',
+            onTap: () => _push(context, const AccountScreen()),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.spaceSm),
-            sliver: SliverList.list(
-              children: [
-                _Item(
-                  icon: Icons.settings_outlined,
-                  label: 'Settings',
-                  detail: stream == null
-                      ? 'Your stream'
-                      : streamDisplayName(stream.slug),
-                  onTap: () => _push(context, const SettingsScreen()),
-                ),
-                _Item(
-                  icon: Icons.shield_outlined,
-                  label: 'Privacy',
-                  detail: 'What the app saves and sends',
-                  onTap: () => _push(context, const PrivacyScreen()),
-                ),
-              ],
-            ),
+          _Item(
+            icon: Icons.settings_rounded,
+            label: 'Settings',
+            onTap: () => _push(context, const SettingsScreen()),
           ),
-          const SliverFillRemaining(
-            hasScrollBody: false,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: _Footer(),
+          _Item(
+            icon: Icons.help_outline_rounded,
+            label: 'Common questions',
+            onTap: () => _push(context, const CommonQuestionsScreen()),
+          ),
+          _Item(
+            icon: Icons.shield_rounded,
+            label: 'Privacy',
+            onTap: () => _push(context, const PrivacyScreen()),
+          ),
+          if (reachUs.isNotEmpty) ...[
+            const Divider(
+              height: AppSpacing.spaceMd,
+              color: AppColors.colorBorder,
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.spaceSm,
+                AppSpacing.screen,
+                AppSpacing.spaceXs,
+              ),
+              child: Text(
+                'Communicate',
+                style: AppTypography.typeBody
+                    .copyWith(color: AppColors.colorTextSecondary),
+              ),
+            ),
+            ...reachUs,
+          ],
+          SizedBox(
+            height: MediaQuery.paddingOf(context).bottom + AppSpacing.spaceMd,
           ),
         ],
       ),
@@ -73,78 +142,58 @@ class AppMenuDrawer extends ConsumerWidget {
   }
 }
 
-/// Who is signed in and what they can open; the whole block opens Account.
-class _AccountHeader extends ConsumerWidget {
-  const _AccountHeader({required this.onTap});
+/// The app's name, then the student's name and number, and the version.
+class _Header extends StatelessWidget {
+  const _Header({required this.account, required this.isSignedOut});
 
-  final VoidCallback onTap;
+  final AccountSummary? account;
+  final bool isSignedOut;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final summary = ref.watch(accountSummaryProvider);
-    final account = summary.valueOrNull;
-    final (title, detail) = switch (account) {
-      // Not known yet, or unreadable: the Account screen says more.
-      null when !summary.hasValue => ('Account', null),
-      null => ('Sign up or sign in', 'To unlock every paper'),
-      _ when account.needsSignIn => ('Sign in again', 'Your sign-in expired'),
-      _ => (
-          _localNumber(account.phone) ?? 'Your account',
-          account.hasLifetimeAccess ? 'Every paper unlocked' : 'Free papers',
-        ),
-    };
+  Widget build(BuildContext context) {
+    final name = account?.name;
+    final phone = _localNumber(account?.phone);
+    final small = AppTypography.typeBody.copyWith(color: AppColors.colorTint);
 
-    return Material(
+    return ColoredBox(
       color: AppColors.colorPrimary,
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          onTap: onTap,
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen,
-                AppSpacing.spaceLg,
-                AppSpacing.spaceMs,
-                AppSpacing.spaceLg,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            AppSpacing.spaceLg,
+            AppSpacing.screen,
+            AppSpacing.spaceMd,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'EUEE Prep',
+                style: AppTypography.typeDisplay.copyWith(color: Colors.white),
               ),
-              child: Row(
+              const SizedBox(height: AppSpacing.spaceLg),
+              if (name != null)
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      AppTypography.typeHeading3.copyWith(color: Colors.white),
+                ),
+              Row(
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(
-                      color: AppColors.colorPrimaryRaised,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.person_rounded,
-                        color: Colors.white, size: 26),
-                  ),
-                  const SizedBox(width: AppSpacing.spaceMs),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: AppTypography.typeHeading3
-                              .copyWith(color: Colors.white),
-                        ),
-                        if (detail != null)
-                          Text(
-                            detail,
-                            style: AppTypography.typeCaption
-                                .copyWith(color: AppColors.colorTint),
-                          ),
-                      ],
+                    child: Text(
+                      phone ?? (isSignedOut ? 'Not signed in' : ''),
+                      style: small,
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: AppColors.colorTint),
+                  Text('v${AppConfig.currentAppVersion}', style: small),
                 ],
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -158,76 +207,23 @@ class _AccountHeader extends ConsumerWidget {
   }
 }
 
-/// Small print: rarely needed, so it stays out of the way at the bottom.
-class _Footer extends StatelessWidget {
-  const _Footer();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screen,
-          0,
-          AppSpacing.spaceSm,
-          AppSpacing.spaceSm,
-        ),
-        child: Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Version ${AppConfig.currentAppVersion}',
-                style: AppTypography.typeCaption,
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                showLicensePage(
-                  context: context,
-                  applicationName: 'EUEE Prep',
-                  applicationVersion: AppConfig.currentAppVersion,
-                );
-              },
-              child: Text(
-                'Licences',
-                style: AppTypography.typeCaption
-                    .copyWith(color: AppColors.colorSecondary),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _Item extends StatelessWidget {
-  const _Item({
-    required this.icon,
-    required this.label,
-    required this.detail,
-    required this.onTap,
-  });
+  const _Item({required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;
-  final String detail;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-      // As wide as the header's badge, so every label starts on one edge.
-      horizontalTitleGap: AppSpacing.spaceMs,
-      leading: SizedBox(
-        width: 48,
-        child: Icon(icon, color: AppColors.colorPrimary),
+      horizontalTitleGap: AppSpacing.spaceLg,
+      leading: Icon(icon, color: AppColors.colorTextSecondary),
+      title: Text(
+        label,
+        style: AppTypography.typeBody.copyWith(fontWeight: FontWeight.w600),
       ),
-      title: Text(label, style: AppTypography.typeHeading3),
-      subtitle: Text(detail, style: AppTypography.typeCaption),
       onTap: onTap,
     );
   }

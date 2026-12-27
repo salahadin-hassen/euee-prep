@@ -8,7 +8,11 @@ const _channel = MethodChannel('com.sahelyon.eueeprep/device');
 /// a factory reset. Null where there is none (tests, desktop).
 Future<String?> androidDeviceId() => _call<String>('id');
 
-/// Opens a chat with [username]; false when nothing on the phone can.
+/// Opens the phone's share list with [text]; false when there is none.
+Future<bool> shareText(String text) async =>
+    await _call<bool>('share', text) ?? false;
+
+/// Opens a chat with [username], or the channel of that name; false when nothing on the phone can.
 Future<bool> openTelegram(String username) async =>
     await _call<bool>('openTelegram', username) ?? false;
 

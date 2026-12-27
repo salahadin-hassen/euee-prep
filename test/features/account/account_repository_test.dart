@@ -102,6 +102,7 @@ class FakeServer {
 
   final FakeNetworkClient network;
   final users = {'+251911000001': 'user-a', '+251911000002': 'user-b'};
+  final names = <String, String>{};
   final owners = <String>{};
   final accessTokens = <String, String>{};
   final refreshTokens = <String, String>{};
@@ -131,7 +132,7 @@ class FakeServer {
       'access_token': 'at$_n',
       'refresh_token': 'rt-$user-$_n',
       'expires_in': 3600,
-      'user': {'id': user},
+      'user': {'id': user, if (names[user] != null) 'name': names[user]},
     }));
   }
 }
@@ -195,6 +196,22 @@ void main() {
       final later = repo();
       await later.requireToken();
       expect((await later.current())!.phone, '+251911000001');
+    });
+
+    test('the name comes from the server, and leaves with the account',
+        () async {
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      expect((await repo().current())!.name, isNull,
+          reason: 'signed in before the server sent names');
+      server.names['user-a'] = 'Abebe';
+      final r = repo();
+      await r.requireToken();
+      expect((await r.current())!.name, 'Abebe');
+      await repo().signIn(phone: '+251911000002', password: 'secret-1');
+      expect((await repo().current())!.name, isNull,
+          reason: 'never the last student\'s name');
+      await repo().signOut();
+      expect(await db.getSetting('account_name'), isNull);
     });
 
     test('an unlocked account on another phone signs nobody in here', () async {

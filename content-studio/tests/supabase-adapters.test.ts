@@ -78,6 +78,16 @@ describe("accounts", () => {
     assert.deepEqual(await deps.claimPhone("u", "h"), { error: true });
     assert.deepEqual(await deps.holdsPhone("u", "h"), { error: true });
   });
+  it("a name that cannot be read is left out, not an error", async () => {
+    const name = (a: () => Promise<Answer>) => {
+      const row = { select: () => row, eq: () => row, maybeSingle: a };
+      return supabaseAccountDeps({ ...admin(), from: () => row }, publicClient({})).studentName("u");
+    };
+    assert.equal(await name(async () => ({ data: { name: "Abebe" } })), "Abebe");
+    assert.equal(await name(async () => ({ data: { name: null } })), null);
+    assert.equal(await name(async () => ({ data: null, error: { message: "down" } })), null);
+    assert.equal(await name(async () => { throw new Error("network"); }), null);
+  });
   it("the limiter refuses when it cannot count", async () => {
     const take = (a: Answer) => supabaseAccountDeps(admin({ rate_limit_take: a }), publicClient({})).rateLimit("b", "k", 1, 60);
     assert.equal(await take({ data: true }), true);

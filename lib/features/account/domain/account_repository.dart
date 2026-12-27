@@ -9,12 +9,14 @@ class AccountSummary {
   const AccountSummary({
     required this.userId,
     required this.phone,
+    this.name,
     required this.hasLifetimeAccess,
     required this.needsSignIn,
   });
 
   final String userId;
   final String? phone;
+  final String? name;
 
   /// From the cache of the server's last answer: holds offline.
   final bool hasLifetimeAccess;
@@ -65,6 +67,7 @@ class AccountRepository {
     return AccountSummary(
       userId: session.userId,
       phone: session.phone,
+      name: session.name,
       hasLifetimeAccess: await _store.hasActive(session.userId, lifetimeProductId),
       needsSignIn: session.refreshToken == null || _refreshRejected,
     );
@@ -205,6 +208,7 @@ class AccountRepository {
     await _store.saveSession(
       userId: tokens.userId,
       phone: phone ?? (await _store.session())?.phone,
+      name: tokens.name,
       refreshToken: tokens.refreshToken,
       isCurrent: () => generation == _generation,
     );

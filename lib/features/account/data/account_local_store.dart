@@ -9,13 +9,18 @@ class StoredSession {
   const StoredSession({
     required this.userId,
     required this.phone,
+    required this.name,
     required this.refreshToken,
   });
 
   final String userId;
+
   /// What the student signs in with. Kept in the column named `email`, which
   /// held an address until Decision 064.
   final String? phone;
+
+  /// Null for an account signed in before the app kept names.
+  final String? name;
 
   /// Null when the stored token cannot be read on this phone (the database was
   /// restored from another phone, whose Keystore key did not come with it).
@@ -34,6 +39,7 @@ class AccountLocalStore {
   final ContentProtection? _protection;
 
   static const int _row = 1;
+  static const String _nameKey = 'account_name';
   static String _context(String userId) => 'session|refresh|$userId';
 
   Future<StoredSession?> session() async {
@@ -53,6 +59,7 @@ class AccountLocalStore {
     return StoredSession(
       userId: row.userId,
       phone: row.email,
+      name: await _db.getSetting(_nameKey),
       refreshToken: token,
     );
   }
@@ -63,6 +70,7 @@ class AccountLocalStore {
   Future<void> saveSession({
     required String userId,
     required String? phone,
+    required String? name,
     required String refreshToken,
     bool Function()? isCurrent,
   }) async {
@@ -80,6 +88,7 @@ class AccountLocalStore {
               signedInAt: DateTime.now().toUtc().toIso8601String(),
             ),
           );
+      if (name != null) await _db.setSetting(_nameKey, name);
     });
   }
 
@@ -87,6 +96,8 @@ class AccountLocalStore {
   Future<void> clear() => _db.transaction(() async {
         await _db.delete(_db.accountSessions).go();
         await _db.delete(_db.accountEntitlements).go();
+        await (_db.delete(_db.settings)..where((s) => s.key.equals(_nameKey)))
+            .go();
       });
 
   /// Replaces the cache with the server's answer for [userId]; rows of any
