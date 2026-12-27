@@ -85,3 +85,7 @@ content-pack.sig
 *.csv
 *.tsv
 *.epub
+
+# Free notes, mind maps and flashcards. They ship in the app but are not
+# public here: tools/notes.py in the private content repository writes them.
+/assets/trial/*.json

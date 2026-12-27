@@ -48,6 +48,7 @@ class MindMapsScreen extends ConsumerWidget {
                   [final last, ...final most] =>
                     'Grades ${most.reversed.join(', ')} and $last',
                 },
+                isUnitLocked: (unit) => unit.isMapLocked,
                 freeTextOf: (notes) => _freeText(notes.units),
                 onOpen: (subject) => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -66,9 +67,12 @@ class MindMapsScreen extends ConsumerWidget {
   }
 }
 
+bool _isOpen(Iterable<UnitNote> units) =>
+    !units.any((unit) => unit.isMapLocked);
+
 /// "1 of 7 units free".
 String _freeText(Iterable<UnitNote> units) =>
-    '${units.where((unit) => !unit.isLocked).length} of ${units.length} '
+    '${units.where((unit) => !unit.isMapLocked).length} of ${units.length} '
     'units free';
 
 /// Grade 12 first.
@@ -133,21 +137,18 @@ class SubjectMindMapsScreen extends ConsumerWidget {
                 rows: [
                   for (final grade in _gradesWithMap(notes))
                     AppListRow(
-                      leading:
-                          hasAccess || SubjectNotes.isFree(notes.grades[grade]!)
-                              ? const AppIconBadge(
-                                  icon: Icons.account_tree_outlined,
-                                )
-                              : const AppIconBadge.locked(
-                                  icon: Icons.account_tree_outlined,
-                                ),
+                      leading: hasAccess || _isOpen(notes.grades[grade]!)
+                          ? const AppIconBadge(
+                              icon: Icons.account_tree_outlined,
+                            )
+                          : const AppIconBadge.locked(
+                              icon: Icons.account_tree_outlined,
+                            ),
                       title: 'Grade $grade',
-                      subtitle:
-                          hasAccess || SubjectNotes.isFree(notes.grades[grade]!)
-                              ? _summary(notes.grades[grade]!)
-                              : _freeText(notes.grades[grade]!),
-                      isLocked: !hasAccess &&
-                          !SubjectNotes.isFree(notes.grades[grade]!),
+                      subtitle: hasAccess || _isOpen(notes.grades[grade]!)
+                          ? _summary(notes.grades[grade]!)
+                          : _freeText(notes.grades[grade]!),
+                      isLocked: !hasAccess && !_isOpen(notes.grades[grade]!),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => MindMapScreen(
@@ -160,9 +161,12 @@ class SubjectMindMapsScreen extends ConsumerWidget {
                     ),
                 ],
               ),
-              if (!hasAccess && notes.hasLocked) ...[
+              if (!hasAccess && !_isOpen(notes.units)) ...[
                 const SizedBox(height: AppSpacing.spaceMd),
-                NotesUnlockCard(notes: notes),
+                NotesUnlockCard(
+                  notes: notes,
+                  isUnitLocked: (unit) => unit.isMapLocked,
+                ),
               ],
             ],
           ),

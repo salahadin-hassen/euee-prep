@@ -50,9 +50,6 @@ class SubjectNotes {
   /// Units, or parts of a guide.
   Iterable<UnitNote> get units => grades.values.expand((units) => units);
 
-  /// Whether a whole grade can be read as it is.
-  bool get hasFreeGrade => grades.values.any(isFree);
-
   static bool isFree(List<UnitNote> units) =>
       units.every((unit) => !unit.isLocked);
 
@@ -121,6 +118,9 @@ class UnitNote {
   final int cardCount;
 
   bool get isLocked => sections.isEmpty;
+
+  /// A subject on trial can have all its maps open and only some notes.
+  bool get isMapLocked => map.isEmpty;
 }
 
 List<NoteBlock> _blocks(Object? json) =>

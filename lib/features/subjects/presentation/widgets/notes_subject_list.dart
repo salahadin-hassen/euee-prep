@@ -23,6 +23,7 @@ class NotesSubjectList extends ConsumerWidget {
     required this.detailOf,
     required this.freeTextOf,
     required this.onOpen,
+    this.isUnitLocked = _isNoteLocked,
     this.freeRows = const [],
   });
 
@@ -40,6 +41,17 @@ class NotesSubjectList extends ConsumerWidget {
   /// How much of it is free: "4 of 24 units free".
   final String Function(SubjectNotes notes) freeTextOf;
   final ValueChanged<Subject> onOpen;
+
+  /// Whether this part of a unit needs the unlock.
+  final bool Function(UnitNote unit) isUnitLocked;
+
+  static bool _isNoteLocked(UnitNote unit) => unit.isLocked;
+
+  bool _hasLocked(SubjectNotes notes) => notes.units.any(isUnitLocked);
+
+  /// Whether a whole grade can be used as it is.
+  bool _hasFreeGrade(SubjectNotes notes) =>
+      notes.grades.values.any((units) => !units.any(isUnitLocked));
 
   /// Rows that are free for everyone, above the subjects.
   final List<Widget> freeRows;
@@ -60,9 +72,9 @@ class NotesSubjectList extends ConsumerWidget {
         title: subject.title,
         subtitle: detail == null
             ? emptyText
-            : isLocked == null
+            : isLocked == null || !_hasLocked(of!)
                 ? detail
-                : freeTextOf(of!),
+                : freeTextOf(of),
         isLocked: isLocked ?? false,
         onTap: detail == null ? null : () => onOpen(subject),
       );
@@ -72,10 +84,10 @@ class NotesSubjectList extends ConsumerWidget {
       if (!hasAccess)
         for (final subject in subjects)
           if (notes[subject.slug] case final of?
-              when of.hasLocked && !of.hasFreeGrade && detailOf(of) != null)
+              when detailOf(of) != null && _hasLocked(of) && !_hasFreeGrade(of))
             subject,
     ];
-    if (hasAccess || !notes.values.any((of) => of.hasLocked)) {
+    if (hasAccess || !notes.values.any(_hasLocked)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

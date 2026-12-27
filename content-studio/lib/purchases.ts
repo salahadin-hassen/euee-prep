@@ -201,7 +201,7 @@ export async function handleCreatePurchase(
     case "not_for_sale":
     case "no_payment_method":
     case "unknown_product":
-      return { status: 503, body: { error: "Buying is not open yet.", reason: created.result } };
+      return { status: 503, body: { error: "The order could not be started. Try again later.", reason: created.result } };
     case "idempotency_conflict":
       return { status: 409, body: { error: "This request was already used.", reason: created.result } };
     default:

@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:euee_prep/features/subjects/domain/models/unit_note.dart';
 import 'package:euee_prep/features/subjects/presentation/widgets/note_view.dart';
 
+import 'support/shipped_notes.dart';
+
 void main() {
   test('bold, subscripts and superscripts become runs', () {
     expect(parseNoteText('**One H^{+}.** K_{a}'), [
@@ -96,11 +98,17 @@ void main() {
     expect(find.text('Because.'), findsOneWidget);
   });
 
-  for (final file in Directory('assets/notes').listSync().cast<File>()) {
-    final key = file.uri.pathSegments.last.replaceFirst('.json', '');
-    final notes = SubjectNotes.unitsFrom(
-      jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
-    );
+  test('the public repository holds titles, never text', () {
+    for (final MapEntry(:key, value: units) in publicUnits().entries) {
+      for (final unit in units) {
+        expect(unit.isLocked, isTrue, reason: '$key ${unit.number}');
+        expect(unit.isMapLocked, isTrue, reason: '$key ${unit.number}');
+        expect(unit.cards, isEmpty, reason: '$key ${unit.number}');
+      }
+    }
+  });
+
+  for (final MapEntry(:key, value: notes) in shippedUnits().entries) {
 
     test('$key has the right units, some free and the rest without text', () {
       final [slug, grade] = key.split('-');
@@ -115,18 +123,18 @@ void main() {
       }
       expect([for (final unit in notes) unit.number],
           List.generate(notes.length, (i) => i + 1));
-      // Paid text must never ship in the app or in this public repository.
+      // Paid text must never ship in the app.
       // The exam guide is free as a whole, and Grade 12 of the trial subjects
       // (Decision 060).
       expect(
         notes.where((unit) => !unit.isLocked),
         hasLength(
           slug == SubjectNotes.examSlug ||
-                  const {'mathematics-12', 'physics-12', 'geography-12'}
-                      .contains(key)
+                  (trialSubjects.contains(slug) && grade == '12')
               ? notes.length
               : 1,
         ),
+        skip: !hasTrial,
       );
     });
 

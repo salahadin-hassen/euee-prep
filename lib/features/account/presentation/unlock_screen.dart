@@ -160,7 +160,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         backgroundColor: AppColors.colorBackground,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Unlock every paper', style: AppTypography.typeHeading3),
+        title: const Text('Unlock everything', style: AppTypography.typeHeading3),
       ),
       body: SafeArea(
         child: ListView(
@@ -173,8 +173,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
             else if (account == null || account.needsSignIn) ...[
               const _Explanation(),
               const SizedBox(height: AppSpacing.spaceLg),
-              _price(offer),
-              const SizedBox(height: AppSpacing.spaceLg),
+              ..._price(offer),
               Text(
                 account == null
                     ? 'Sign in with your email first. The unlock belongs to '
@@ -249,23 +248,21 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
       ],
       const _Explanation(),
       const SizedBox(height: AppSpacing.spaceLg),
-      _price(offer),
-      const SizedBox(height: AppSpacing.spaceLg),
+      ..._price(offer),
       if (email != null) ...[
         Text('Signed in as $email', style: AppTypography.typeCaption),
         const SizedBox(height: AppSpacing.spaceMs),
       ],
-      AppButton(
-        key: const Key('unlock-start'),
-        label: _busy
-            ? 'Preparing your order…'
-            : available
-                ? 'Buy lifetime access'
-                : 'Buying is not open yet',
-        onPressed: available && !_busy ? _start : null,
-        isFullWidth: true,
-      ),
-      const SizedBox(height: AppSpacing.spaceSm),
+      // Without a price or an account to pay to, there is nothing to press.
+      if (available) ...[
+        AppButton(
+          key: const Key('unlock-start'),
+          label: _busy ? 'Preparing your order…' : 'Buy lifetime access',
+          onPressed: _busy ? null : _start,
+          isFullWidth: true,
+        ),
+        const SizedBox(height: AppSpacing.spaceSm),
+      ],
       AppButton(
         label: 'I already paid: check my access',
         variant: AppButtonVariant.text,
@@ -274,13 +271,19 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     ];
   }
 
-  Widget _price(AsyncValue<ProductOffer> offer) {
+  /// The price with the space under it, or nothing while there is none.
+  List<Widget> _price(AsyncValue<ProductOffer> offer) {
     final text = offer.when(
-      data: (o) => priceText(o.priceMinor, o.currency) ?? 'Price not set yet',
+      data: (o) => priceText(o.priceMinor, o.currency),
       loading: () => 'Loading price…',
       error: (_, __) => 'Price unavailable offline',
     );
-    return Text(text, style: AppTypography.typeHeading2);
+    return [
+      if (text != null) ...[
+        Text(text, style: AppTypography.typeHeading2),
+        const SizedBox(height: AppSpacing.spaceLg),
+      ],
+    ];
   }
 }
 

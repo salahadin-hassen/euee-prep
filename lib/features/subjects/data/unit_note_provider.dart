@@ -12,22 +12,36 @@ import '../../exams/presentation/paper_download_controller.dart';
 import '../domain/models/unit_note.dart';
 import 'note_store.dart';
 
-const _folder = 'assets/notes/';
+const _titles = 'assets/notes/';
+const _trial = 'assets/trial/';
 
 /// The free units, and the titles of the paid ones, by subject. They ship in
-/// the app as `<subject>-<grade>.json`.
+/// the app as `<subject>-<grade>.json`: the titles in one folder, and the text
+/// of the free units in another, which this public repository does not hold.
+/// Built without it, the app shows every unit as locked.
 final sampleNotesProvider =
     FutureProvider<Map<String, SubjectNotes>>((ref) async {
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
   final grades = <String, Map<int, List<UnitNote>>>{};
-  for (final path in manifest.listAssets()) {
-    if (!path.startsWith(_folder) || !path.endsWith('.json')) continue;
-    final name = path.substring(_folder.length, path.length - '.json'.length);
+  final assets = manifest.listAssets().toSet();
+  Future<List<UnitNote>> units(String path) async => SubjectNotes.unitsFrom(
+        jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>,
+      );
+  for (final path in assets) {
+    if (!path.startsWith(_titles) || !path.endsWith('.json')) continue;
+    final file = path.substring(_titles.length);
+    final name = file.substring(0, file.length - '.json'.length);
     final dash = name.lastIndexOf('-');
-    final json = jsonDecode(await rootBundle.loadString(path));
-    grades.putIfAbsent(name.substring(0, dash),
-            () => {})[int.parse(name.substring(dash + 1))] =
-        SubjectNotes.unitsFrom(json as Map<String, dynamic>);
+    final free = {
+      if (assets.contains('$_trial$file'))
+        for (final unit in await units('$_trial$file')) unit.number: unit,
+    };
+    grades.putIfAbsent(
+      name.substring(0, dash),
+      () => {},
+    )[int.parse(name.substring(dash + 1))] = [
+      for (final unit in await units(path)) free[unit.number] ?? unit,
+    ];
   }
   return grades.map((slug, notes) => MapEntry(slug, SubjectNotes(notes)));
 });

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +22,8 @@ import 'package:euee_prep/features/subjects/domain/models/unit_note.dart';
 import 'package:euee_prep/features/subjects/domain/services/card_deck.dart';
 import 'package:euee_prep/features/subjects/presentation/flashcard_decks_screen.dart';
 import 'package:euee_prep/features/subjects/presentation/widgets/flashcard.dart';
+
+import 'support/shipped_notes.dart';
 
 const _notes = SubjectNotes({
   12: [
@@ -322,10 +323,9 @@ void main() {
 
   test('the cards in the app fit their topics, and paid ones stay out', () {
     var units = 0;
-    for (final file in Directory('assets/notes').listSync().cast<File>()) {
-      final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
-      for (final unit in SubjectNotes.unitsFrom(json)) {
-        final name = '${file.path} ${unit.number}';
+    for (final MapEntry(:key, value: all) in shippedUnits().entries) {
+      for (final unit in all) {
+        final name = '$key ${unit.number}';
         expect(unit.cards.length, unit.isLocked ? 0 : unit.cardCount,
             reason: name);
         if (unit.cardCount == 0) continue;
