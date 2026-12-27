@@ -48,6 +48,105 @@ void main() {
     });
   });
 
+  group('a file host that does not deliver', () {
+    late HttpServer fast;
+    late HttpServer original;
+    late List<String?> asked;
+    final file = List.filled(5000, 7);
+
+    /// The server sends the phone to [fast], and to [original] when asked to.
+    setUp(() async {
+      client = IoNetworkClient(
+        connectionTimeout: const Duration(seconds: 5),
+        stallTimeout: const Duration(seconds: 5),
+        fileHostTimeout: const Duration(milliseconds: 200),
+      );
+      fast = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      original = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      asked = [];
+      final (fastPort, originalPort) = (fast.port, original.port);
+      server.listen((request) async {
+        final source = request.headers.value('x-download-source');
+        asked.add(source);
+        final port = source == 'backup' ? originalPort : fastPort;
+        expect(request.headers.value('authorization'), 'Bearer t');
+        await request.response
+            .redirect(Uri.parse('http://127.0.0.1:$port/file'));
+      });
+      original.listen((request) async {
+        expect(request.headers.value('authorization'), isNull);
+        request.response.contentLength = file.length;
+        request.response.add(file);
+        await request.response.close();
+      });
+    });
+    tearDown(() async {
+      await fast.close(force: true);
+      await original.close(force: true);
+    });
+
+    Future<List<int>> download(List<int> progress) async {
+      final to = File('${tempDir.path}/f.zip');
+      await client.downloadToFile(uri('/d'),
+          destination: to,
+          headers: const {'Authorization': 'Bearer t'},
+          onProgress: (received, _) => progress.add(received));
+      return to.readAsBytes();
+    }
+
+    final failures = <String, void Function(HttpRequest)>{
+      'answers with an error': (r) {
+        r.response.statusCode = 503;
+        r.response.close();
+      },
+      'never answers': (_) {},
+      'stops half way': (r) async {
+        r.response.contentLength = file.length;
+        r.response.add(file.sublist(0, 3000));
+        await r.response.flush();
+      },
+      'cuts the connection half way': (r) async {
+        r.response.contentLength = file.length;
+        r.response.add(file.sublist(0, 3000));
+        await r.response.flush();
+        await fast.close(force: true);
+      },
+    };
+    for (final MapEntry(key: name, value: answer) in failures.entries) {
+      test('$name: the original arrives whole and nobody notices', () async {
+        fast.listen(answer);
+        final progress = <int>[];
+        final watch = Stopwatch()..start();
+        expect(await download(progress), file);
+        expect(watch.elapsed, lessThan(const Duration(seconds: 3)));
+        expect(asked, [null, 'backup']);
+        expect(progress, [...progress]..sort(), reason: 'never backwards');
+        expect(progress.last, file.length);
+      });
+    }
+
+    test('a closed host is replaced too', () async {
+      await fast.close(force: true);
+      expect(await download([]), file);
+    });
+
+    test('a host that works is asked once', () async {
+      fast.listen((r) {
+        r.response.add(file);
+        r.response.close();
+      });
+      expect(await download([]), file);
+      expect(asked, [null]);
+    });
+
+    test('when both fail the student is told, after one retry', () async {
+      await fast.close(force: true);
+      await original.close(force: true);
+      await expectLater(download([]), throwsA(isA<NetworkRequestException>()));
+      expect(asked, [null, 'backup']);
+    });
+  });
+
   group('a connection that fails half way', () {
     setUp(() => client = IoNetworkClient(
           connectionTimeout: const Duration(seconds: 5),

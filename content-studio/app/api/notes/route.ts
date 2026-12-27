@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { listHeaders } from "@/lib/catalog";
 import { hiddenContent } from "@/lib/hidden-content";
 import { latestNotes, type NotePackRow } from "@/lib/notes";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -16,7 +17,7 @@ export async function GET() {
     if (error || !hidden) return NextResponse.json({ error: "Could not load notes" }, { status: 502 });
     return NextResponse.json(
       { notes: latestNotes((data ?? []) as NotePackRow[]).filter((n) => !hidden.has(`notes-${n.subject_slug}`)) },
-      { headers: { "Cache-Control": "public, max-age=60" } },
+      { headers: listHeaders(true) },
     );
   } catch {
     return NextResponse.json({ error: "Could not load notes" }, { status: 500 });

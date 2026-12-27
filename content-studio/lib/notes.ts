@@ -13,8 +13,8 @@ import { authorizePaid, type AccessDeps } from "./access-control.ts";
 import { writeBlockedMessage } from "./deployment-mode.ts";
 import { comparePackVersions } from "./pack-versioning.ts";
 import {
-  DOWNLOAD_REDIRECT_TTL_SECONDS,
   clientIp,
+  downloadLink,
   installIdFrom,
   pseudonym,
   type DownloadDeps,
@@ -48,8 +48,8 @@ export function latestNotes<T extends { subject_slug: string; version: string }>
   return [...latest.values()];
 }
 
-export type NotesDownloadDeps = Pick<DownloadDeps, "recordDownload" | "signUrl" | "warn"> & {
-  findNotes(subject: string, version: string): Promise<{ found: boolean; error?: boolean }>;
+export type NotesDownloadDeps = Pick<DownloadDeps, "recordDownload" | "signUrl" | "fast" | "warn"> & {
+  findNotes(subject: string, version: string): Promise<{ found: boolean; error?: boolean; sizeBytes?: number }>;
   access: Pick<AccessDeps, "resolveUser" | "hasEntitlement">;
 };
 
@@ -95,7 +95,7 @@ export async function handleNotesDownload(
     );
   }
 
-  const url = await deps.signUrl(notesStoragePath(subject, version), DOWNLOAD_REDIRECT_TTL_SECONDS);
+  const url = await downloadLink(deps, notesStoragePath(subject, version), notes.sizeBytes, headers);
   if (!url) return json(502, { error: "Could not prepare the download." });
   return { status: 302, headers: { ...NO_STORE, Location: url }, body: null };
 }
@@ -105,12 +105,12 @@ export function supabaseFindNotes(supabase: any): NotesDownloadDeps["findNotes"]
   return async (subject, version) => {
     const { data, error } = await supabase
       .from("note_packs")
-      .select("version")
+      .select("size_bytes")
       .eq("subject_slug", subject)
       .eq("version", version)
       .maybeSingle();
     const hidden = await hiddenContent(supabase);
     if (error || !hidden) return { found: false, error: true };
-    return { found: Boolean(data) && !hidden.has(`notes-${subject}`) };
+    return data && !hidden.has(`notes-${subject}`) ? { found: true, sizeBytes: data.size_bytes } : { found: false };
   };
 }

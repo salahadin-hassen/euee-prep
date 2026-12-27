@@ -1323,3 +1323,17 @@ Free means free to try in the app, not public. No text of a note, mind map or fl
 - The unlock screen shows the price and the buy button only when there is something to pay and somewhere to pay it. Otherwise it leaves them out and says nothing about it.
 
 Tradeoff: GitHub cannot build the signed bundle any more, because it does not have the free text. The bundle is built where both repositories are.
+
+---
+
+# Decision 063 (NEW)
+
+Files are downloaded from a copy on Cloudflare R2, with Supabase Storage as the original and the fallback.
+
+- R2 is used only for a file it has confirmed whole. Everything else falls back to Supabase, and R2 repairs itself in the background.
+- The app retries once from Supabase when the first host fails, without telling the student.
+- The paper and notes lists are shared by all students for five minutes.
+
+Tradeoff: one more service and one more secret. A second free Supabase account was refused: accounts and payments cannot move between two databases.
+
+Status: tested locally against a stand-in for R2. Not yet tried on a real bucket.

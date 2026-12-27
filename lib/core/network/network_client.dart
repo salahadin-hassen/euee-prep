@@ -90,6 +90,11 @@ class InsufficientStorageException implements Exception {
   String toString() => 'InsufficientStorageException: no space left on device';
 }
 
+/// The host the server sent a download to did not deliver the file.
+class _FileHostException implements Exception {
+  const _FileHostException();
+}
+
 /// POSIX `ENOSPC` — the errno reported when a write fails for lack of space.
 const int _enospc = 28;
 
@@ -98,6 +103,7 @@ class IoNetworkClient implements NetworkClient {
   IoNetworkClient({
     this.connectionTimeout = const Duration(seconds: 30),
     this.stallTimeout = const Duration(seconds: 30),
+    this.fileHostTimeout = const Duration(seconds: 10),
   });
 
   /// Timeout applied while establishing the connection.
@@ -107,6 +113,10 @@ class IoNetworkClient implements NetworkClient {
   /// between two pieces of it. A slow download that keeps moving is never cut
   /// off; a connection the phone has silently lost is.
   final Duration stallTimeout;
+
+  /// The same limits for the first file host a download is sent to, while
+  /// there is still another one to ask for.
+  final Duration fileHostTimeout;
 
   @override
   Future<String> getString(Uri uri) async {
@@ -163,6 +173,11 @@ class IoNetworkClient implements NetworkClient {
   /// Most redirects followed for one download.
   static const int maxRedirects = 5;
 
+  /// Asks the download endpoint for the original instead of the fast copy.
+  static const Map<String, String> _backupHeaders = {
+    'X-Download-Source': 'backup',
+  };
+
   @override
   Future<void> downloadToFile(
     Uri uri, {
@@ -170,8 +185,45 @@ class IoNetworkClient implements NetworkClient {
     void Function(int receivedBytes, int? totalBytes)? onProgress,
     Map<String, String> headers = const {},
   }) async {
+    // Progress never runs backwards when the second try starts over.
+    var shown = 0;
+    void report(int received, int? total) {
+      if (received <= shown) return;
+      shown = received;
+      onProgress?.call(received, total);
+    }
+
+    try {
+      await _download(uri, destination, report, headers, hasBackup: true);
+    } on _FileHostException {
+      // The server answered and the file host did not deliver. The server can
+      // name another one, so the student never sees this.
+      await _download(
+        uri,
+        destination,
+        report,
+        {...headers, ..._backupHeaders},
+        hasBackup: false,
+      );
+    }
+  }
+
+  Future<void> _download(
+    Uri uri,
+    File destination,
+    void Function(int receivedBytes, int? totalBytes) onProgress,
+    Map<String, String> headers, {
+    required bool hasBackup,
+  }) async {
     final client = _newClient();
     RandomAccessFile? handle;
+    // Whether the server has sent us on to the host that holds the file.
+    var atFileHost = false;
+    // With another host to turn to, a silent one is given up on sooner.
+    Duration patience(Duration usual) =>
+        atFileHost && hasBackup && usual > fileHostTimeout
+            ? fileHostTimeout
+            : usual;
     try {
       // Redirects are followed here rather than by HttpClient, so [headers]
       // (which may carry a sign-in token) go only to the original origin and
@@ -179,11 +231,12 @@ class IoNetworkClient implements NetworkClient {
       var current = uri;
       late HttpClientResponse response;
       for (var hop = 0;; hop++) {
-        final request = await _open(client, 'GET', current);
+        final request = await _open(client, 'GET', current)
+            .timeout(patience(connectionTimeout + stallTimeout));
         request.followRedirects = false;
         request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
         if (_sameOrigin(current, uri)) headers.forEach(request.headers.set);
-        response = await request.close().timeout(stallTimeout);
+        response = await request.close().timeout(patience(stallTimeout));
         if (!response.isRedirect) break;
         final location = response.headers.value(HttpHeaders.locationHeader);
         await response.timeout(stallTimeout).drain<void>();
@@ -191,9 +244,10 @@ class IoNetworkClient implements NetworkClient {
           throw HttpStatusException(uri, response.statusCode);
         }
         current = current.resolve(location);
+        atFileHost = !_sameOrigin(current, uri);
       }
       if (response.statusCode != HttpStatus.ok) {
-        await response.timeout(stallTimeout).drain<void>();
+        await response.timeout(patience(stallTimeout)).drain<void>();
         throw HttpStatusException(uri, response.statusCode);
       }
 
@@ -201,10 +255,10 @@ class IoNetworkClient implements NetworkClient {
       await destination.parent.create(recursive: true);
       handle = await destination.open(mode: FileMode.write);
       var received = 0;
-      await for (final chunk in response.timeout(stallTimeout)) {
+      await for (final chunk in response.timeout(patience(stallTimeout))) {
         await handle.writeFrom(chunk);
         received += chunk.length;
-        onProgress?.call(received, total);
+        onProgress(received, total);
       }
       await handle.flush();
     } on FileSystemException catch (e) {
@@ -213,7 +267,11 @@ class IoNetworkClient implements NetworkClient {
       }
       rethrow;
     } on Exception catch (e) {
-      if (_isConnectionFailure(e)) throw NetworkRequestException(uri, e);
+      final isConnection = _isConnectionFailure(e);
+      if (atFileHost && hasBackup && (isConnection || e is HttpStatusException)) {
+        throw const _FileHostException();
+      }
+      if (isConnection) throw NetworkRequestException(uri, e);
       rethrow;
     } finally {
       if (handle != null) {

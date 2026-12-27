@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
+import { fastStorage } from "@/lib/fast-storage";
 import { createServiceClient } from "@/lib/supabase/service";
-import { handlePaperDownload, supabaseDownloadDeps } from "@/lib/paper-download";
+import { handlePaperDownload, supabaseDownloadDeps, supabaseOriginal } from "@/lib/paper-download";
 
 export const dynamic = "force-dynamic";
 
@@ -14,11 +15,13 @@ export async function GET(
 ) {
   try {
     const { packId, version } = await params;
+    const supabase = createServiceClient();
+    const deps = supabaseDownloadDeps(supabase);
     const result = await handlePaperDownload(
       packId,
       version,
       request.headers,
-      supabaseDownloadDeps(createServiceClient()),
+      { ...deps, fast: fastStorage({ original: supabaseOriginal(supabase), later: after, warn: deps.warn }) },
     );
     if (result.status === 302) {
       return new NextResponse(null, { status: 302, headers: result.headers });
