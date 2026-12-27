@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { ago, day, money, parseMoney, today, when } from "../lib/format.ts";
+import { ago, day, money, parseMoney, parsePhone, today, when } from "../lib/format.ts";
 import { serverHealth, tasks, type Home, type ServerHealth } from "../lib/health.ts";
 import { historyText } from "../lib/history.ts";
 import { CHECK_REASONS, checkSummary, compare, paymentsCsv, type BankCheck, type Order } from "../lib/payments.ts";
@@ -91,7 +91,7 @@ const check = (o: Partial<BankCheck> = {}): BankCheck => ({
   payer_name: "A", receiver_name: "TEST ACCOUNT", receiver_account: "2519****0000", note_matches: true, checked_at: hours(0), ...o,
 });
 const order = (o: Partial<Order> = {}): Order => ({
-  id: "1", reference: "EUEE-TEST2345", status: "submitted", user_id: "u", email: "s@example.test", phone: "+251911000000", amount_minor: 10000, currency: "ETB", method: "telebirr",
+  id: "1", reference: "EUEE-TEST2345", status: "submitted", user_id: "u", name: null, email: "s@example.test", phone: "+251911000000", amount_minor: 10000, currency: "ETB", method: "telebirr",
   transaction_reference: "CLQ1TEST01", declared_amount_minor: 10000, paid_at: hours(1), payer_name: "=HYPERLINK(1)", submitted_at: hours(1), created_at: hours(2), decided_at: null, decided_by: null,
   rejection_reason: null, admin_note: null, revoked_at: null, revoke_reason: null, has_access: false, check: check(), ...o,
 });
@@ -125,6 +125,11 @@ describe("one payment", () => {
     assert.match(csv, /"a""b@example.test"/);
     assert.match(csv, /"100\.00"/);
   });
+});
+
+it("phone numbers are read the way the app reads them", () => {
+  for (const ok of ["0911223344", "0711 223344", "+251911223344", "911223344"]) assert.match(parsePhone(ok) ?? "", /^\+251[79]\d{8}$/, ok);
+  for (const bad of ["", "0811223344", "09112233445", "abc"]) assert.equal(parsePhone(bad), null, bad);
 });
 
 it("history reads as sentences", () => {

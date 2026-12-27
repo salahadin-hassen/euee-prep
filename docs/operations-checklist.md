@@ -41,8 +41,10 @@ For the founder, and anyone else who runs EUEE Prep day to day. Each item takes 
 
 ## Account recovery
 
-- **A student lost their phone or reinstalled the app.** They sign in with the same email, and the unlock comes back. Nothing for you to do.
-- **A student lost access to their email.** Don't move an unlock to a new email on a message alone. Ask for the order reference and the transaction reference, and match them to the statement. Then grant access through a new approved order, so it is recorded.
+- **A student reinstalled the app.** They sign in with the same number and password. Nothing for you to do.
+- **A paid student has a new phone.** Ask for the transaction number of their payment and compare it with the one on that payment in the admin site (their student page links to it). Then use "Release the phone". A sign-in alone proves nothing: friends can share a password.
+- **A student forgot their password.** Make the same check, then use "Make a new password" and send it to them. It is shown once. For a student who has not paid there is nothing to compare; a new password gives access to nothing.
+- **"This number already has an account", but it is not theirs.** Find the number under Students. Without access: "Free the number". With access: the buyer typed a wrong number, so give that account the right one, which frees this one.
 - **A staff member left.** Set their role to `pending`, or delete the user in Supabase Auth.
 - **You (the owner) are locked out.** Reset your password from the Supabase dashboard. Keep the Supabase account itself protected with two-factor sign-in and a recovery code stored offline.
 
@@ -54,7 +56,7 @@ For the founder, and anyone else who runs EUEE Prep day to day. Each item takes 
 | Service key or database password leaked | Rotate the service key (Supabase → Settings → API) and redeploy Vercel with the new value | Check the audit log for role changes and entitlement grants since the leak |
 | Studio account taken over | Set its role to `pending`; reset its password | Check the audit log for its actions |
 | Papers leaked publicly | Note where they are and when | Encryption can't take back readable content. Consider a takedown request; check the download log for heavy users |
-| Sign-in emails stop | Check the SMTP provider and the Supabase Auth logs | Tell students on your channel; free papers keep working |
+| Student sign-in stops | Check the Supabase Auth logs, and that its email provider is still on | Tell students on your channel; free papers keep working |
 | A bad studio deploy | In Vercel, open Deployments, find the last good one, and choose "Promote to Production" | Fix on a branch |
 
 ## Rollback

@@ -6,14 +6,15 @@ import { handleNotesDownload, latestNotes, type NotesDownloadDeps } from "../lib
 const PRODUCTION = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "s" };
 const TOKEN = "student-token-aaaaaaaaaaaaaaaaaaaa";
 
-const auth = (token?: string) => new Headers(token ? { authorization: `Bearer ${token}` } : {});
+const auth = (token?: string) => new Headers(token ? { authorization: `Bearer ${token}`, "x-device-id": "test-device-0001" } : {});
 
-function deps(o: { entitled?: boolean | { error: true }; found?: boolean; verdict?: Awaited<ReturnType<NotesDownloadDeps["recordDownload"]>> } = {}) {
+function deps(o: { holds?: boolean; entitled?: boolean | { error: true }; found?: boolean; verdict?: Awaited<ReturnType<NotesDownloadDeps["recordDownload"]>> } = {}) {
   const calls: string[] = [];
   const d: NotesDownloadDeps = {
     access: {
       resolveUser: async (t) => (t === TOKEN ? { id: "user-a", email: null, isStudent: true } : null),
       hasEntitlement: async () => o.entitled ?? true,
+      holdsPhone: async () => o.holds ?? true,
     },
     findNotes: async (s, v) => { calls.push(`find:${s}@${v}`); return { found: o.found ?? true }; },
     recordDownload: async (a) => { calls.push(`record:${a.packId}`); return o.verdict ?? { allowed: true, reason: null }; },
@@ -43,6 +44,14 @@ describe("notes download", () => {
         assert.deepEqual(calls, []);
       }
     }
+  });
+
+  it("refuses a phone the account does not live on", async () => {
+    const { d, calls } = deps({ holds: false });
+    const r = await handleNotesDownload("chemistry", "1.0.0", auth(TOKEN), d, PRODUCTION);
+    assert.equal(r.status, 403);
+    assert.equal((r.body as { reason: string }).reason, "other_phone");
+    assert.deepEqual(calls, []);
   });
 
   it("refuses bad names, unknown versions, previews and floods", async () => {

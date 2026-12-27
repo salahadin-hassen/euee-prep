@@ -83,31 +83,61 @@ void main() {
   });
 
   group('sign-in', () {
-    test('code, verify and refresh round-trip', () async {
+    AccountErrorKind? kindOf(Object? e) =>
+        e is AccountApiException ? e.kind : null;
+
+    test('sign-up, sign-in and refresh round-trip', () async {
       final client = ReplayClient({
-        'POST /api/account/code': 'code',
-        'POST /api/account/verify': 'verify',
+        'POST /api/account/signup': 'signup',
+        'POST /api/account/signin': 'signin',
         'POST /api/account/refresh': 'refresh',
       });
-      final a = api(const {}, client);
-      await a.requestCode('student@example.invalid', '0911223344');
-      final session = await a.verifyCode('student@example.invalid', '0911223344', '123456');
+      final a = AccountApi(
+          network: client,
+          baseUrl: 'https://studio.example',
+          deviceId: () async => 'contract-device-0001');
+      final made = await a.signUp(
+          name: 'Test Student',
+          phone: '+251911223344',
+          password: 'contract-password');
+      expect(made.userId, 'student-1');
+      final session = await a.signIn(
+          phone: '+251911223344', password: 'contract-password');
       expect(session.accessToken, isNotEmpty);
-      expect(session.userId, 'student-1');
       final refreshed = await a.refresh(session.refreshToken);
       expect(refreshed.accessToken, isNotEmpty);
-      expect(client.sent['POST /api/account/code'], requests['code']);
-      expect(client.sent['POST /api/account/verify'], requests['verify']);
-      expect(client.sent['POST /api/account/refresh'], requests['refresh']);
+      for (final path in ['signup', 'signin', 'refresh']) {
+        expect(client.sent['POST /api/account/$path'], requests[path]);
+        expect(client.sentHeaders['POST /api/account/$path'],
+            containsPair('X-Device-Id', 'contract-device-0001'));
+      }
     });
 
-    test('a wrong code is reported as a wrong code', () async {
-      final a = api({'POST /api/account/verify': 'verify_wrong_code'});
-      await expectLater(
-        a.verifyCode('student@example.invalid', '0911223344', '000000'),
-        throwsA(isA<AccountApiException>()
-            .having((e) => e.kind, 'kind', AccountErrorKind.invalidCode)),
-      );
+    test('each refusal is told apart', () async {
+      Future<Object?> caught(Future<Object?> f) =>
+          f.then<Object?>((_) => null, onError: (Object e) => e);
+      Future<Object?> signIn(String response) => caught(
+          api({'POST /api/account/signin': response})
+              .signIn(phone: '+251911223344', password: 'x'));
+      expect(kindOf(await signIn('signin_wrong_password')),
+          AccountErrorKind.wrongPassword);
+      expect(kindOf(await signIn('signin_other_phone')),
+          AccountErrorKind.otherPhone);
+      expect(
+          kindOf(await caught(
+              api({'POST /api/account/signup': 'signup_number_taken'}).signUp(
+                  name: 'A B', phone: '+251922334455', password: 'secret-1'))),
+          AccountErrorKind.numberTaken);
+      expect(
+          kindOf(await caught(
+              api({'POST /api/account/refresh': 'refresh_other_phone'})
+                  .refresh('t'))),
+          AccountErrorKind.otherPhone);
+      expect(
+          kindOf(await caught(
+              api({'GET /api/me/entitlements': 'entitlements_other_phone'})
+                  .entitlements('t'))),
+          AccountErrorKind.otherPhone);
     });
   });
 

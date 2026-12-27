@@ -38,14 +38,17 @@ class PrivacyScreen extends StatelessWidget {
           'It sends no question, answer, name or phone model.',
     ),
     (
-      'If you unlock every paper',
-      'Free papers need no account. Unlocking every paper needs an email '
-          'address and a phone number, so the unlock can come back on a new '
-          'phone and we can reach you about a payment. We send no SMS. When '
-          'you report a Telebirr or CBE transfer we keep its method, '
+      'If you make an account',
+      'Free papers need no account. Unlocking every paper does. We keep your '
+          'name, phone number and a scrambled form of your password that we '
+          'cannot read. We send nothing to the number. An unlocked account '
+          'works on one phone, so when you are signed in the app also sends '
+          'the ID Android gives it on this phone, and we keep a scrambled '
+          'form of it.\n\n'
+          'When you report a Telebirr or CBE transfer we keep its method, '
           'transaction reference, amount, time and, if you give it, the '
           'sender\'s name, so we can match it to our account statement. We '
-          'never ask for your PIN, password or a code sent to your phone, and '
+          'never ask for your Telebirr or bank PIN, password or codes, and '
           'never store them.',
     ),
     (

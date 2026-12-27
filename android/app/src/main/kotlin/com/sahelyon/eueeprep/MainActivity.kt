@@ -1,7 +1,12 @@
 package com.sahelyon.eueeprep
 
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
@@ -25,6 +30,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         setUpClock(flutterEngine)
+        setUpDevice(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
                 result.error("unavailable", "Android Keystore AES needs Android 6", null)
@@ -59,6 +65,24 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 // Counts through sleep and ignores changes to the date and time.
                 "elapsedRealtime" -> result.success(SystemClock.elapsedRealtime())
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    // An unlocked account lives on one phone, which this id tells apart. Android
+    // makes it for this app alone, and it stays the same after a reinstall.
+    @SuppressLint("HardwareIds")
+    private fun setUpDevice(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "id" -> result.success(Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID))
+                "openTelegram" -> try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/${call.arguments as String}")))
+                    result.success(true)
+                } catch (e: ActivityNotFoundException) {
+                    result.success(false)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -99,6 +123,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "com.sahelyon.eueeprep/keystore"
+        private const val DEVICE_CHANNEL = "com.sahelyon.eueeprep/device"
         private const val CLOCK_CHANNEL = "com.sahelyon.eueeprep/clock"
         private const val KEYSTORE = "AndroidKeyStore"
         private const val ALIAS = "euee_content_kek_v1"

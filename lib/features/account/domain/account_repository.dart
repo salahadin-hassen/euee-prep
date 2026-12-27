@@ -8,13 +8,13 @@ const String lifetimeProductId = 'all_papers_lifetime';
 class AccountSummary {
   const AccountSummary({
     required this.userId,
-    required this.email,
+    required this.phone,
     required this.hasLifetimeAccess,
     required this.needsSignIn,
   });
 
   final String userId;
-  final String? email;
+  final String? phone;
 
   /// From the cache of the server's last answer: holds offline.
   final bool hasLifetimeAccess;
@@ -64,7 +64,7 @@ class AccountRepository {
     if (session == null) return null;
     return AccountSummary(
       userId: session.userId,
-      email: session.email,
+      phone: session.phone,
       hasLifetimeAccess: await _store.hasActive(session.userId, lifetimeProductId),
       needsSignIn: session.refreshToken == null || _refreshRejected,
     );
@@ -77,21 +77,28 @@ class AccountRepository {
     return _store.hasActive(session.userId, lifetimeProductId);
   }
 
-  /// [phone] must already be normalised (see [normalisePhone]). It is sent
-  /// for the record only: no SMS is ever sent to it.
-  Future<void> requestCode(String email, String phone) =>
-      _api.requestCode(email.trim(), phone);
+  /// [phone] must already be normalised (see [normalisePhone]). Nothing is
+  /// sent to it.
+  Future<AccountSummary> signUp(
+          {required String name,
+          required String phone,
+          required String password}) async =>
+      _enter(await _api.signUp(name: name, phone: phone, password: password),
+          phone);
 
-  /// Signs in with the emailed code, then restores access from the server.
-  /// Signing in as someone else replaces the previous account and its access.
-  Future<AccountSummary> signIn(String email, String phone, String code) async {
-    final tokens = await _api.verifyCode(email.trim(), phone, code.trim());
+  /// Signs in, then restores access from the server. Signing in as someone
+  /// else replaces the previous account and its access.
+  Future<AccountSummary> signIn(
+          {required String phone, required String password}) async =>
+      _enter(await _api.signIn(phone: phone, password: password), phone);
+
+  Future<AccountSummary> _enter(SessionTokens tokens, String phone) async {
     final generation = _startGeneration();
     final previous = await _store.session();
     if (previous != null && previous.userId != tokens.userId) {
       await _store.clear();
     }
-    await _adopt(tokens, generation);
+    await _adopt(tokens, generation, phone: phone);
     _onChanged?.call();
     try {
       await syncEntitlements();
@@ -107,6 +114,12 @@ class AccountRepository {
     _startGeneration();
     await _store.clear();
     _onChanged?.call();
+  }
+
+  /// The account now lives on another phone: this one forgets it, and the paid
+  /// papers here lock.
+  Future<void> _leave(int generation) async {
+    if (generation == _generation) await signOut();
   }
 
   int _startGeneration() {
@@ -159,6 +172,7 @@ class AccountRepository {
     try {
       tokens = await _api.refresh(refreshToken);
     } on AccountApiException catch (e) {
+      if (e.kind == AccountErrorKind.otherPhone) await _leave(generation);
       final isRejected = e.kind == AccountErrorKind.sessionExpired ||
           e.kind == AccountErrorKind.invalidInput;
       if (e.kind == AccountErrorKind.unavailable) {
@@ -180,7 +194,8 @@ class AccountRepository {
     return tokens.accessToken;
   }
 
-  Future<void> _adopt(SessionTokens tokens, int generation) async {
+  Future<void> _adopt(SessionTokens tokens, int generation,
+      {String? phone}) async {
     _refreshRejected = false;
     _accessToken = tokens.accessToken;
     _accessUserId = tokens.userId;
@@ -189,7 +204,7 @@ class AccountRepository {
     _accessExpiry = _now().add(Duration(seconds: life));
     await _store.saveSession(
       userId: tokens.userId,
-      email: tokens.email,
+      phone: phone ?? (await _store.session())?.phone,
       refreshToken: tokens.refreshToken,
       isCurrent: () => generation == _generation,
     );
@@ -213,6 +228,7 @@ class AccountRepository {
     try {
       remote = await _api.entitlements(token);
     } on AccountApiException catch (e) {
+      if (e.kind == AccountErrorKind.otherPhone) await _leave(generation);
       if (e.kind == AccountErrorKind.sessionExpired &&
           generation == _generation) {
         _forgetToken();

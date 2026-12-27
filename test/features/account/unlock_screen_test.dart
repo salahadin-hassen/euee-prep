@@ -114,7 +114,7 @@ void main() {
           accountSummaryProvider.overrideWith((ref) async => signedIn
               ? const AccountSummary(
                   userId: 'user-a',
-                  email: 'a@x.test',
+                  phone: '+251911000001',
                   hasLifetimeAccess: false,
                   needsSignIn: false)
               : null),
@@ -125,7 +125,7 @@ void main() {
         ),
       );
 
-  testWidgets('signed out: asks for phone and email before anything else',
+  testWidgets('signed out: asks for an account before anything else',
       (tester) async {
     tall(tester);
     await tester.pumpWidget(screen(signedIn: false));
@@ -133,19 +133,6 @@ void main() {
     expect(find.byType(SignInForm), findsOneWidget);
     expect(find.byKey(const Key('account-phone')), findsOneWidget);
     expect(find.byKey(const Key('unlock-start')), findsNothing);
-  });
-
-  testWidgets('signing in without a valid phone number sends nothing',
-      (tester) async {
-    tall(tester);
-    await tester.pumpWidget(screen(signedIn: false));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('account-email')), 'a@x.test');
-    await tester.tap(find.text('Email me a code'));
-    await tester.pumpAndSettle();
-    expect(find.text('Enter your phone number, for example 0911 223344.'),
-        findsOneWidget);
-    expect(find.byKey(const Key('account-code')), findsNothing);
   });
 
   testWidgets('without a price or an account there is nothing to press, and no excuse',

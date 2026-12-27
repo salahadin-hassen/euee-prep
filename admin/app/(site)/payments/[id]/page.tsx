@@ -28,7 +28,7 @@ export default async function Payment({ params }: { params: Promise<{ id: string
       <section>
         <p><Link href="/payments">Payments</Link></p>
         <div className="head"><h1 className="num">{money(o.amount_minor)}, order {o.reference}</h1><StatusTag status={o.status} /></div>
-        <p><Link href={`/students/${o.user_id}`}>{o.email ?? "Student"}</Link>{o.phone && <span className="num">, {o.phone}</span>}{o.has_access && o.status !== "approved" && ". This student already has access."}</p>
+        <p><Link href={`/students/${o.user_id}`}>{o.name ?? o.email ?? "Student"}</Link>{o.phone && <span className="num">, {o.phone}</span>}{o.has_access && o.status !== "approved" && ". This student already has access."}</p>
       </section>
 
       {o.submitted_at && (

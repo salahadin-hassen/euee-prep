@@ -1,13 +1,13 @@
 {
   "requests": {
-    "code": {
-      "email": "student@example.invalid",
-      "phone": "0911223344"
+    "signup": {
+      "name": "Test Student",
+      "phone": "+251911223344",
+      "password": "contract-password"
     },
-    "verify": {
-      "email": "student@example.invalid",
-      "phone": "0911223344",
-      "code": "123456"
+    "signin": {
+      "phone": "+251911223344",
+      "password": "contract-password"
     },
     "refresh": {
       "refresh_token": "contract-refresh-token"
@@ -107,29 +107,39 @@
       ]
     }
   },
-  "code": {
-    "status": 202,
+  "signup": {
+    "status": 201,
     "body": {
-      "sent": true,
-      "message": "If this email can be used, a code is on its way."
+      "access_token": "contract-access-token-xxxxxxxxxxxxxxxx",
+      "refresh_token": "contract-refresh-token",
+      "expires_in": 3600,
+      "user": {
+        "id": "student-1"
+      }
     }
   },
-  "verify": {
+  "signup_number_taken": {
+    "status": 409,
+    "body": {
+      "error": "This number already has an account. Sign in, or message support if the account is not yours.",
+      "reason": "number_taken"
+    }
+  },
+  "signin": {
     "status": 200,
     "body": {
       "access_token": "contract-access-token-xxxxxxxxxxxxxxxx",
       "refresh_token": "contract-refresh-token",
       "expires_in": 3600,
       "user": {
-        "id": "student-1",
-        "email": "student@example.invalid"
+        "id": "student-1"
       }
     }
   },
-  "verify_wrong_code": {
+  "signin_wrong_password": {
     "status": 401,
     "body": {
-      "error": "That code is not valid."
+      "error": "The phone number or password is not right."
     }
   },
   "refresh": {
@@ -139,8 +149,7 @@
       "refresh_token": "contract-refresh-token-2",
       "expires_in": 3600,
       "user": {
-        "id": "student-1",
-        "email": null
+        "id": "student-1"
       }
     }
   },
@@ -269,6 +278,27 @@
     "body": {
       "error": "You already have lifetime access.",
       "reason": "already_owned"
+    }
+  },
+  "signin_other_phone": {
+    "status": 403,
+    "body": {
+      "error": "This account is used on another phone. Message support to move it to this one.",
+      "reason": "other_phone"
+    }
+  },
+  "refresh_other_phone": {
+    "status": 403,
+    "body": {
+      "error": "This account is used on another phone. Message support to move it to this one.",
+      "reason": "other_phone"
+    }
+  },
+  "entitlements_other_phone": {
+    "status": 403,
+    "body": {
+      "error": "This account is used on another phone. Message support to move it to this one.",
+      "reason": "other_phone"
     }
   }
 }

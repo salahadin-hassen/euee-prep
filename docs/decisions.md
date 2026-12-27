@@ -1339,3 +1339,19 @@ Tradeoff: one more service and one more secret. A second free Supabase account w
 Status: tested against a real bucket on 2026-12-27. The first try showed that R2 refuses an upload that does not say its length (411); the tests now use a real connection.
 
 The app gives a new connection six seconds, then starts another one. From an Ethiopian connection about 1 in 15 connections to Vercel hung for 15 to 30 seconds while the next one opened at once.
+
+---
+
+# Decision 064 (NEW)
+
+Students sign in with a phone number and a password. Nothing is verified, and an unlocked account works on one phone.
+
+- Sign-up asks for a name, a +251 number (09 or 07) and a password. It is offered at the first open and can be skipped.
+- Replaces the emailed code of Decision 046 for students. Staff sign-in is unchanged.
+- An unlocked account never moves to another phone by itself. Support releases it, after comparing the payment's transaction number.
+- Whoever signs up with a number first holds it, and support frees it for its real owner.
+- Supabase Auth knows each account by a made-up address, so no SMS service and no new Auth setting is needed.
+
+Tradeoffs: a forgotten password, a lost phone and a wrong number all need a person to answer. A phone that stays offline after its account moved keeps opening the papers it already has.
+
+Status: tested locally. Not applied to staging or live.

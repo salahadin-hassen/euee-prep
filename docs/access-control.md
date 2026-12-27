@@ -39,8 +39,8 @@ The app follows the redirect itself and sends the `Authorization` header only to
 Sign-in and purchase:
 
 ```
-POST /api/account/code    {email, phone}       → emails a one-time code (students only; staff get the same answer and no email)
-POST /api/account/verify  {email, phone, code} → access token, refresh token, user id; stores the phone (no SMS)
+POST /api/account/signup  {name, phone, password} → access token, refresh token, user id (nothing is sent to the number)
+POST /api/account/signin  {phone, password}       → the same; 403 other_phone when the account is unlocked and lives on another phone
 POST /api/account/refresh {refresh_token} → new tokens (the refresh token rotates)
 GET  /api/me/entitlements  (Bearer)       → what this account owns
 GET  /api/purchases/product               → price, available, payment_methods (only when available)
@@ -87,12 +87,23 @@ The same three subjects have all of Grade 12 free in notes and flashcards, and t
 - Geography and Mathematics for social science have no such record. No official answer key was available for any of them, so a person should check all 280 answers before launch.
 - Live since 2026-12-27, together with `PAPER_ACCESS_MODE=tiered`: 55 papers, 4 free. The seed refuses to finish if any other paper is already free.
 
+## One phone for each unlocked account (Decision 064)
+
+- The app sends the ID Android gives it (`X-Device-Id`) with every request that involves an account. The server keeps only a hash of it, in `student_accounts.device_hash`. The hash is not keyed, so changing a server secret cannot lock buyers out.
+- Without an unlock, signing in on another phone moves the account there and the first phone is signed out.
+- With an unlock, another phone is refused at sign-in. Only an administrator can release the account (admin site, student page, "Release the phone"). The next phone to sign in then holds it.
+- The old phone loses its session and its paid access the next time it is online. Until then, papers already on it still open. Nothing expires offline.
+- The ID survives a reinstall. It changes after a factory reset, and between builds signed with different keys, so support has to release the account then.
+- A modified app can lie about its ID. This stops ordinary sharing, not a determined attacker.
+
 ## Restore
 
-Purchases belong to the account, not the phone. On a new phone, or after reinstalling:
-1. Account (side menu) → enter phone number and email → enter the emailed code.
+Purchases belong to the account. After reinstalling on the same phone:
+1. Account (side menu) → phone number and password.
 2. The app reads `/api/me/entitlements` and caches the answer.
-3. Paid papers download again (the server checks the entitlement each time).
+3. Paid papers download again (the server checks the entitlement and the phone each time).
+
+On a new phone, support releases the account first.
 
 If Android restores the app's database from a Google backup, the cached entitlement comes with it. The Keystore key does not, so the stored session and the sealed papers (all of them, free and paid) cannot be read. The app then asks the student to sign in again, and re-downloading a paper reseals it with the new phone's key (see `content-protection-offline.md`).
 
@@ -121,7 +132,9 @@ The app needs no new build flags. It reads `access` from the catalog when presen
 | Double orders from double taps | `unique(user_id, idempotency_key)`; the app keeps the key until the order settles | both suites |
 | Reusing a signed link | Short expiry; per-network and per-install limits; download log | existing download tests |
 | A student account gaining studio access | Students are created server-side with `account_type=student`; no profile; studio endpoints check profiles | `access.sql` |
-| Email enumeration and code spam | Same answer for any email; per-email and per-network limits; limiter fails closed | `lifetime-unlock.test.ts` |
+| Guessing passwords | 10 tries an hour per number and network, 50 per number, 600 per network; the same answer for an unknown number and a wrong password; limiter fails closed | `lifetime-unlock.test.ts` |
+| Finding out whether a number has an account | Not hidden: sign-up has to say the number is taken. Limited per network and per phone | accepted |
+| Sharing one unlock between friends | One phone per unlocked account, checked on every request; see below | `phone_sign_in.sql`, `lifetime-unlock.test.ts` |
 | Token leaking to Storage or redirects | Authorization sent only to the studio origin | `io_network_client_test.dart` |
 | Editing the phone's database to fake the unlock | Reopens only papers already downloaded while entitled; new paid downloads still need the server. Not preventable on a rooted phone | documented limitation |
 | Copying readable content off the phone | Not preventable. See `content-protection-offline.md` | documented limitation |
@@ -131,7 +144,7 @@ The app needs no new build flags. It reads `access` from the catalog when presen
 Release, once approved (in this order):
 1. Apply the migration to production Supabase (after `npm run test:db` passes on the release branch).
 2. Approve and apply the trial list.
-3. Turn off public sign-up in Supabase Auth if it is still on. Students are created by the server's admin API, so they are unaffected. Make sure the email template includes the code (`{{ .Token }}`), and check the email-sending limits (the built-in Supabase sender is rate-limited and not meant for production; a custom SMTP is needed).
+3. Turn off public sign-up in Supabase Auth if it is still on. Students are created by the server's admin API, so they are unaffected. The email provider must stay on: student accounts sign in through it with made-up addresses. No email or SMS is sent to students.
 4. Ship the app build that reads `access`.
 5. Set `PAPER_ACCESS_MODE=tiered` on Vercel production.
 6. Only after the price, accounts and terms are approved: set them in the studio (Payments → Price and accounts) and enable the method. Buying opens at once; turning the method off closes it again.
@@ -148,4 +161,3 @@ The per-stream, install-bound manual payment flow (Decisions 012, 013, 032 and 0
 - Refund policy, and how long purchase records are kept
 - The final trial list
 - Account deletion process (the privacy text says "contact us")
-- Production email sender (SMTP) for sign-in codes

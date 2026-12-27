@@ -13,8 +13,16 @@ String accountErrorText(Object error) {
       error.message ?? 'Check what you entered and try again.',
     AccountErrorKind.tooManyAttempts =>
       'Too many attempts. Wait an hour, then try again.',
-    AccountErrorKind.invalidCode =>
-      'That code is not right or has expired. Request a new one.',
+    AccountErrorKind.wrongPassword =>
+      'The phone number or password is not right.',
+    AccountErrorKind.numberTaken =>
+      'This number already has an account. Sign in, or message support if the '
+          'account is not yours.',
+    AccountErrorKind.otherPhone =>
+      'This account is used on another phone. Message support to move it to '
+          'this one.',
+    AccountErrorKind.signInUnavailable =>
+      error.message ?? 'Sign-in is not answering. Try again in a minute.',
     AccountErrorKind.sessionExpired => 'Sign in again to continue.',
     AccountErrorKind.unavailable => 'The order could not be started. Try again later.',
     AccountErrorKind.alreadyOwned => 'This account already has every paper.',

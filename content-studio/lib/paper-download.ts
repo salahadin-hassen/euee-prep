@@ -93,7 +93,7 @@ export function clientIp(headers: Headers): string {
  * secret; HMAC does not reveal it). Without any key the hash would be
  * reversible for IPv4, so refuse.
  */
-export function pseudonym(kind: "ip" | "install" | "email", value: string, env: Env = process.env): string {
+export function pseudonym(kind: "ip" | "install" | "phone", value: string, env: Env = process.env): string {
   const key = env.DOWNLOAD_LOG_SECRET || env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("DOWNLOAD_LOG_SECRET (or the service key) is required to log downloads");
   return createHmac("sha256", key).update(`${kind}:${value}`).digest("hex").slice(0, 32);

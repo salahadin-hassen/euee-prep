@@ -8,12 +8,14 @@ import '../../../core/security/content_protection.dart';
 class StoredSession {
   const StoredSession({
     required this.userId,
-    required this.email,
+    required this.phone,
     required this.refreshToken,
   });
 
   final String userId;
-  final String? email;
+  /// What the student signs in with. Kept in the column named `email`, which
+  /// held an address until Decision 064.
+  final String? phone;
 
   /// Null when the stored token cannot be read on this phone (the database was
   /// restored from another phone, whose Keystore key did not come with it).
@@ -50,7 +52,7 @@ class AccountLocalStore {
     }
     return StoredSession(
       userId: row.userId,
-      email: row.email,
+      phone: row.email,
       refreshToken: token,
     );
   }
@@ -60,7 +62,7 @@ class AccountLocalStore {
   /// transaction, so a sign-out that comes later also clears this row.
   Future<void> saveSession({
     required String userId,
-    required String? email,
+    required String? phone,
     required String refreshToken,
     bool Function()? isCurrent,
   }) async {
@@ -73,7 +75,7 @@ class AccountLocalStore {
             AccountSessionsCompanion.insert(
               id: const Value(_row),
               userId: userId,
-              email: Value(email),
+              email: Value(phone),
               refreshToken: stored,
               signedInAt: DateTime.now().toUtc().toIso8601String(),
             ),

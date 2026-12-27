@@ -40,13 +40,15 @@ class NoteStore {
     required Future<Directory> Function() temporaryDirectory,
     required Future<String?> Function() installId,
     required Future<String?> Function() accessToken,
+    Future<String?> Function()? deviceId,
   })  : _network = network,
         _base = baseUrl.replaceFirst(RegExp(r'/$'), ''),
         _protection = protection,
         _folder = folder,
         _temporaryDirectory = temporaryDirectory,
         _installId = installId,
-        _accessToken = accessToken;
+        _accessToken = accessToken,
+        _deviceId = deviceId;
 
   static const _entryName = 'notes.json';
 
@@ -57,6 +59,7 @@ class NoteStore {
   final Future<Directory> Function() _temporaryDirectory;
   final Future<String?> Function() _installId;
   final Future<String?> Function() _accessToken;
+  final Future<String?> Function()? _deviceId;
 
   Future<List<NotePack>> available() async {
     final json = jsonDecode(await _network.getString(_uri('/api/notes')));
@@ -84,8 +87,10 @@ class NoteStore {
         destination: zip,
         headers: {
           if (await _installId() case final id?) 'X-Install-Id': id,
-          if (await _accessToken() case final token?)
+          if (await _accessToken() case final token?) ...{
             'Authorization': 'Bearer $token',
+            if (await _deviceId?.call() case final id?) 'X-Device-Id': id,
+          },
         },
         onProgress: (received, total) =>
             onProgress?.call(received / (total ?? pack.sizeBytes)),

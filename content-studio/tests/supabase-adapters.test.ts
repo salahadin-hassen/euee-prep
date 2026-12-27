@@ -25,7 +25,7 @@ function admin(answers: Record<string, Answer> = {}) {
   };
 }
 const publicClient = (answers: Record<string, Answer>) => () => ({
-  auth: Object.fromEntries(["signInWithOtp", "verifyOtp", "refreshSession"].map((n) => [n, async () => ({ data: null, error: null, ...answers[n] })])),
+  auth: Object.fromEntries(["signInWithPassword", "refreshSession"].map((n) => [n, async () => ({ data: null, error: null, ...answers[n] })])),
 });
 const session = (type?: string) => ({
   session: { access_token: "a", refresh_token: "r", expires_in: 3600 },
@@ -57,23 +57,26 @@ describe("access", () => {
 });
 
 describe("accounts", () => {
-  it("creates students with the type set by the server", async () => {
-    const db = admin();
-    assert.equal(await supabaseAccountDeps(db, publicClient({})).createStudent("s@x.et"), true);
-    assert.deepEqual(db.calls, [["createUser", { email: "s@x.et", email_confirm: true, app_metadata: { account_type: "student" } }]]);
+  it("creates students with the type set by the server and an address nobody has", async () => {
+    const db = admin({ createUser: { data: { user: { id: "u1" } } } });
+    const made = await supabaseAccountDeps(db, publicClient({})).createStudent("secret-1");
+    assert.ok(!("error" in made) && made.id === "u1");
+    assert.match(made.email, /^[0-9a-f-]{36}@students\.invalid$/);
+    assert.deepEqual(db.calls, [["createUser", { email: made.email, password: "secret-1", email_confirm: true, app_metadata: { account_type: "student" } }]]);
   });
-  it("reads the email service's answers", async () => {
-    const send = (error: Answer["error"]) => supabaseAccountDeps(admin(), publicClient({ signInWithOtp: { error } })).sendCode("s@x.et");
-    assert.equal(await send(null), "sent");
-    assert.equal(await send({ status: 429 }), "limited");
-    assert.equal(await send({ status: 500 }), "failed");
-  });
-  it("wrong code, service down and a good code are three different things", async () => {
-    const verify = (a: Answer) => supabaseAccountDeps(admin(), publicClient({ verifyOtp: a, refreshSession: a })).verifyCode("s@x.et", "123456");
-    assert.equal(await verify({ error: { status: 403 } }), null);
-    assert.deepEqual(await verify({ error: { status: 502 } }), { error: true });
-    const good = await verify({ data: session("student") });
+  it("wrong password, service down and a good one are three different things", async () => {
+    const signIn = (a: Answer) => supabaseAccountDeps(admin(), publicClient({ signInWithPassword: a })).signIn("s@students.invalid", "secret-1");
+    assert.equal(await signIn({ error: { status: 400 } }), null);
+    assert.deepEqual(await signIn({ error: { status: 502 } }), { error: true });
+    const good = await signIn({ data: session("student") });
     assert.ok(good && !("error" in good) && good.user.isStudent && good.access_token === "a");
+  });
+  it("an unexpected answer about a number or a phone is an error, never a yes", async () => {
+    const deps = supabaseAccountDeps(admin({ student_login: { data: 1 }, register_student: { data: "invalid" }, claim_student_phone: { data: "not_found" }, is_student_phone: { data: null } }), publicClient({}));
+    assert.deepEqual(await deps.login("+251911223344"), { error: true });
+    assert.deepEqual(await deps.register("u", "+251911223344", "Abebe", "h"), { error: true });
+    assert.deepEqual(await deps.claimPhone("u", "h"), { error: true });
+    assert.deepEqual(await deps.holdsPhone("u", "h"), { error: true });
   });
   it("the limiter refuses when it cannot count", async () => {
     const take = (a: Answer) => supabaseAccountDeps(admin({ rate_limit_take: a }), publicClient({})).rateLimit("b", "k", 1, 60);

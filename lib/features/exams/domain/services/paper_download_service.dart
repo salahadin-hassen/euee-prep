@@ -138,9 +138,11 @@ class PaperDownloadService {
     required Future<Directory> Function() temporaryDirectory,
     Future<String?> Function()? installId,
     Future<String?> Function()? accessToken,
+    Future<String?> Function()? deviceId,
     Future<void> Function(String packId, PaperAccess access)? recordAccess,
   })  : _installId = installId,
         _accessToken = accessToken,
+        _deviceId = deviceId,
         _recordAccess = recordAccess,
         _repository = repository,
         _contentPackRepository = contentPackRepository,
@@ -158,6 +160,7 @@ class PaperDownloadService {
   final Future<Directory> Function() _temporaryDirectory;
   final Future<String?> Function()? _installId;
   final Future<String?> Function()? _accessToken;
+  final Future<String?> Function()? _deviceId;
   final Future<void> Function(String packId, PaperAccess access)? _recordAccess;
 
   /// Downloads and imports [paper]; never throws for expected failures.
@@ -336,6 +339,8 @@ class PaperDownloadService {
         final token = await _accessToken?.call();
         if (token != null && token.isNotEmpty) {
           headers['Authorization'] = 'Bearer $token';
+          final device = await _deviceId?.call();
+          if (device != null) headers['X-Device-Id'] = device;
         }
       } catch (_) {
         // the server answers 401 and the app asks the student to sign in

@@ -1,7 +1,7 @@
 import { accountDeps } from "@/lib/api-deps";
 import { failed, jsonBody, refused, respond } from "@/lib/api-response";
 import { writeBlockedMessage } from "@/lib/deployment-mode";
-import { handleVerifyCode } from "@/lib/student-account";
+import { handleSignIn } from "@/lib/student-account";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   const blocked = writeBlockedMessage();
   if (blocked) return refused(blocked);
   try {
-    return respond(await handleVerifyCode(request.headers, await jsonBody(request), accountDeps()));
+    return respond(await handleSignIn(request.headers, await jsonBody(request), accountDeps()));
   } catch {
     return failed();
   }

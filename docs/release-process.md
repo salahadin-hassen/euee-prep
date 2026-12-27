@@ -43,7 +43,8 @@ For a test APK on your own phone without the key:
 
 ```bash
 flutter build apk --release -Pallow-debug-signing=true \
-  --dart-define=API_BASE_URL=https://euee-prep-ajd8.vercel.app
+  --dart-define=API_BASE_URL=https://euee-prep-ajd8.vercel.app \
+  --dart-define=SUPPORT_TELEGRAM=<username, without the @>
 ```
 
 That APK is debug-signed. It installs by USB, but it must never be uploaded or shared as the real app.
@@ -67,7 +68,8 @@ It fills `assets/trial/`, which git ignores. A signed release stops without it. 
 
 ```bash
 flutter build appbundle --release --build-number=<n> \
-  --dart-define=API_BASE_URL=https://euee-prep-ajd8.vercel.app
+  --dart-define=API_BASE_URL=https://euee-prep-ajd8.vercel.app \
+  --dart-define=SUPPORT_TELEGRAM=<username, without the @>
 ```
 
 CI uses the GitHub run number (`--build-number=${{ github.run_number }}`), which only increases. For a local build, use a number above the last one uploaded; Play Console → App bundle explorer shows it.

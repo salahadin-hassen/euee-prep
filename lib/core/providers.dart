@@ -54,6 +54,7 @@ import 'database/app_database.dart';
 import 'network/network_client.dart';
 import 'security/content_protection.dart';
 import 'security/key_wrapper.dart';
+import 'utilities/device.dart';
 
 /// Singleton AppDatabase — one instance for the app's lifetime.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -194,6 +195,13 @@ final installIdProvider = FutureProvider<String>((ref) async {
   final identity = await repo.ensureCreated();
   return identity.installId;
 });
+
+/// Tells this phone from others for an unlocked account (Decision 064). The
+/// install id stands in where Android gives none.
+final deviceIdProvider = FutureProvider<String>(
+  (ref) async =>
+      await androidDeviceId() ?? await ref.watch(installIdProvider.future),
+);
 
 // ---------------------------------------------------------------------------
 // Entitlements
@@ -358,6 +366,7 @@ final paperDownloadServiceProvider = Provider<PaperDownloadService>(
     temporaryDirectory: ref.watch(temporaryDirectoryProvider),
     installId: () => ref.read(installIdProvider.future),
     accessToken: () => ref.read(accountRepositoryProvider).accessToken(),
+    deviceId: () => ref.read(deviceIdProvider.future),
     recordAccess: (packId, access) => recordPackAccess(
       ref.read(databaseProvider),
       packId,
@@ -531,6 +540,7 @@ final accountApiProvider = Provider<AccountApi>(
   (ref) => AccountApi(
     network: ref.watch(networkClientProvider),
     baseUrl: AppConfig.apiBaseUrl,
+    deviceId: () => ref.read(deviceIdProvider.future),
   ),
 );
 

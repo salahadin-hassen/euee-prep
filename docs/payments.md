@@ -31,7 +31,7 @@ awaiting_payment ──student reports──▶ submitted ──admin opens─�
 ## Student flow (app)
 
 1. **Unlock screen.** It explains the one-time lifetime unlock and shows the server's price.
-2. **Sign-in.** The student signs in with phone number, email, then the emailed code. The phone number is required, stored only, and never sent an SMS.
+2. **Sign-in.** The student signs up with a name, phone number and password, or signs in with the last two. Nothing is sent to the number, so nobody has proved it is theirs.
 3. **Buy lifetime access.** The server creates the order and returns:
    - the order reference, `EUEE-XXXXXXXX`;
    - the amount and currency;
