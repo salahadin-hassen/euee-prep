@@ -83,6 +83,14 @@ class MainActivity : FlutterActivity() {
                 } catch (e: ActivityNotFoundException) {
                     result.success(false)
                 }
+                "share" -> try {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, call.arguments as String)
+                    startActivity(Intent.createChooser(send, null))
+                    result.success(true)
+                } catch (e: ActivityNotFoundException) {
+                    result.success(false)
+                }
                 else -> result.notImplemented()
             }
         }

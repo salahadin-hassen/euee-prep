@@ -79,6 +79,7 @@ function world() {
     removeStudent: async () => {},
     signIn: async (_e, p) => (p === "contract-password" ? session("contract-refresh-token") : null),
     claimPhone: async () => (onThisPhone ? "ok" as const : "other_phone" as const),
+    studentName: async () => "Test Student",
     holdsPhone: async () => onThisPhone,
     endSession: async () => {},
     refresh: async (t) => (t === "contract-refresh-token" ? session("contract-refresh-token-2") : null),

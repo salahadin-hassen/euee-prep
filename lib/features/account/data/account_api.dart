@@ -47,12 +47,16 @@ class SessionTokens {
     required this.refreshToken,
     required this.expiresIn,
     required this.userId,
+    this.name,
   });
 
   final String accessToken;
   final String refreshToken;
   final int expiresIn;
   final String userId;
+
+  /// Null when the server could not read it.
+  final String? name;
 }
 
 class RemoteEntitlement {
@@ -276,6 +280,7 @@ class AccountApi {
       refreshToken: refresh,
       expiresIn: (json['expires_in'] as num?)?.toInt() ?? 3600,
       userId: id,
+      name: user['name'] as String?,
     );
   }
 

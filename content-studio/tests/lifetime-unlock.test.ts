@@ -474,6 +474,7 @@ describe("student sign-up and sign-in", () => {
         return "ok";
       },
       holdsPhone: async (id, device) => byId(id).device === device,
+      studentName: async () => "Abebe",
       endSession: async (token) => { log.push(`end:${token}`); },
       refresh: async (t) => (opts.authDown ? { error: true } : /^refresh-u\d+$/.test(t) ? session(t.slice(8)) : null),
       // Counts for real when given a map, as rate_limit_take does.
@@ -504,7 +505,7 @@ describe("student sign-up and sign-in", () => {
     const { deps, users } = accounts();
     const r = await signUp(deps, HOME, { name: "  Abebe   Kebede ", phone: "0911 223344" });
     assert.equal(r.status, 201);
-    assert.deepEqual(r.body.user, { id: "u1" });
+    assert.deepEqual(r.body.user, { id: "u1", name: "Abebe Kebede" });
     const u = users.get("u1@students.invalid")!;
     assert.deepEqual([u.phone, u.name], [PHONE, "Abebe Kebede"]);
     const again = await signUp(deps, FRIEND);

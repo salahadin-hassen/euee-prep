@@ -28,6 +28,16 @@ class AppConfig {
   static const String supportTelegram =
       String.fromEnvironment('SUPPORT_TELEGRAM');
 
+  /// Public Telegram channel or group, without the @
+  /// (`--dart-define=CHANNEL_TELEGRAM=name`). Hidden when empty.
+  static const String channelTelegram =
+      String.fromEnvironment('CHANNEL_TELEGRAM');
+
+  /// What "Share the app" sends: the app's Google Play page
+  /// (`--dart-define=SHARE_LINK=https://…`). Hidden when empty, as there is
+  /// nothing to share before the app is listed.
+  static const String shareLink = String.fromEnvironment('SHARE_LINK');
+
   /// The running app version, compared against each pack's
   /// `minimum_app_version` before and during import.
   static const String currentAppVersion = '1.0.0';
