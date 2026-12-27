@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:euee_prep/core/navigation/app_intro.dart';
+import 'package:euee_prep/core/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,14 +11,14 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    required bool isFirst,
+    int? streamId,
     bool reduceMotion = false,
     Future<void>? content,
   }) async {
     art = (await tester.runAsync<IntroArt?>(IntroArt.load))!;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [isFirstOpenProvider.overrideWith((ref) => isFirst)],
+        overrides: [preferredStreamIdProvider.overrideWith((ref) => streamId)],
         child: MaterialApp(
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
@@ -51,7 +52,7 @@ void main() {
 
   testWidgets('a frame that takes long holds the intro, not skips it',
       (tester) async {
-    await open(tester, isFirst: true);
+    await open(tester);
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(intro, findsOneWidget);
@@ -62,9 +63,9 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
-  testWidgets('the first opening plays the long intro, then the app',
+  testWidgets('the intro plays, then the app comes in',
       (tester) async {
-    await open(tester, isFirst: true);
+    await open(tester);
     await play(tester, 2600);
     expect(intro, findsOneWidget);
     await play(tester, 300);
@@ -73,17 +74,19 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
-  testWidgets('later openings are short', (tester) async {
-    await open(tester, isFirst: false);
+  testWidgets('it plays in full for a student who has used the app before',
+      (tester) async {
+    await open(tester, streamId: 1);
+    await play(tester, 2600);
     expect(intro, findsOneWidget);
-    await play(tester, 1080);
+    await play(tester, 300);
     await tester.pump();
     expect(intro, findsNothing);
   });
 
   testWidgets('the app comes in from the right and keeps its state',
       (tester) async {
-    await open(tester, isFirst: true);
+    await open(tester);
     await play(tester, 2000);
     final waiting = tester.element(find.text('Home'));
     await play(tester, 240);
@@ -98,8 +101,8 @@ void main() {
 
   testWidgets('the app comes in once its content is there', (tester) async {
     final content = Completer<void>();
-    await open(tester, isFirst: false, content: content.future);
-    await play(tester, 1500);
+    await open(tester, content: content.future);
+    await play(tester, 3200);
     expect(intro, findsOneWidget);
     content.complete();
     await play(tester, 700);
@@ -109,13 +112,13 @@ void main() {
 
   testWidgets('content that never comes does not lock the app',
       (tester) async {
-    await open(tester, isFirst: false, content: Completer<void>().future);
-    await play(tester, 3200);
+    await open(tester, content: Completer<void>().future);
+    await play(tester, 5000);
     expect(intro, findsNothing);
   });
 
   testWidgets('a tap skips to the app', (tester) async {
-    await open(tester, isFirst: true);
+    await open(tester);
     await play(tester, 300);
     await tester.tapAt(const Offset(100, 100));
     await tester.pump();
@@ -125,7 +128,7 @@ void main() {
   });
 
   testWidgets('reduced motion opens the app at once', (tester) async {
-    await open(tester, isFirst: true, reduceMotion: true);
+    await open(tester, reduceMotion: true);
     expect(intro, findsNothing);
   });
 
