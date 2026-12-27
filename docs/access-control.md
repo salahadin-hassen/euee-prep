@@ -74,7 +74,7 @@ Every way into a paper's questions goes through `practice_launcher.dart`: practi
 ## Schema and migrations
 
 - **Server:** `content-studio/supabase/migrations/20261223000000_lifetime_unlock.sql` (not applied). It adds `paper_access_tiers`, `products` (seeded `all_papers_lifetime` with no price), `payment_methods` (`telebirr`, `cbe`, seeded disabled with no details), `purchase_orders`, `user_entitlements`, `student_accounts` (phone), `rate_limit_events`, and the functions listed in `payments.md` plus `paper_tier`, `has_entitlement`, `account_kind`, `set_student_phone` and `rate_limit_take`. `20261223000001_pending_role.sql` and `20261223000002_least_privilege_signup.sql` give self-signups the `pending` role instead of `reviewer`, and let only an owner change administrator roles (never the service key, never one's own role). Tested by `npm run test:db` (throwaway Postgres, `supabase/tests/access.sql`).
-- **Trial list:** `content-studio/supabase/seed/trial_papers.sql`. Not a migration. The list was approved on 2026-12-24; applying it to production still needs its own approval.
+- **Trial list:** `content-studio/supabase/seed/trial_papers.sql`. Not a migration. Applied to production on 2026-12-27.
 - **App:** Drift schema 13 → 14 adds `pack_access_tiers`, `account_sessions`, `account_entitlements` and `device_keys`. The migration only creates tables; existing rows are untouched.
 
 ## Trial allocation (Decision 060)
@@ -85,7 +85,7 @@ The same three subjects have all of Grade 12 free in notes and flashcards, and t
 
 - All four have every question, an explanation for each, and figures. The build scripts recalculate 37 of the 60 mathematics answers and 22 of the 60 physics answers.
 - Geography and Mathematics for social science have no such record. No official answer key was available for any of them, so a person should check all 280 answers before launch.
-- Not yet applied to production. The seed refuses to finish if any other paper is already free.
+- Live since 2026-12-27, together with `PAPER_ACCESS_MODE=tiered`: 55 papers, 4 free. The seed refuses to finish if any other paper is already free.
 
 ## Restore
 
