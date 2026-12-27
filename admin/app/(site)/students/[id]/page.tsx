@@ -63,7 +63,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       {s.signs_in_by_phone && (
         <section>
           <h2>Help this student</h2>
-          <p>Nobody has checked who owns this number. {active ? "Before you change anything, ask for the transaction number of the payment and compare it with the one above." : "This account has not paid."}</p>
+          <p>Nobody has checked who owns this number. {active ? "Before you change anything, ask for the transaction number of the payment, then open the payment above and compare." : "This account has not paid."}</p>
           <h3>New phone</h3>
           <p>{active ? "The account stops on the old phone and moves to the next one that signs in." : "Not needed: without access the account moves by itself."}</p>
           {active && (

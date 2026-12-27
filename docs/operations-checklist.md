@@ -42,7 +42,7 @@ For the founder, and anyone else who runs EUEE Prep day to day. Each item takes 
 ## Account recovery
 
 - **A student reinstalled the app.** They sign in with the same number and password. Nothing for you to do.
-- **A paid student has a new phone.** Ask for the transaction number of their payment and compare it with the one on their student page in the admin site. Then use "Release the phone". A sign-in alone proves nothing: friends can share a password.
+- **A paid student has a new phone.** Ask for the transaction number of their payment and compare it with the one on that payment in the admin site (their student page links to it). Then use "Release the phone". A sign-in alone proves nothing: friends can share a password.
 - **A student forgot their password.** Make the same check, then use "Make a new password" and send it to them. It is shown once. For a student who has not paid there is nothing to compare; a new password gives access to nothing.
 - **"This number already has an account", but it is not theirs.** Find the number under Students. Without access: "Free the number". With access: the buyer typed a wrong number, so give that account the right one, which frees this one.
 - **A staff member left.** Set their role to `pending`, or delete the user in Supabase Auth.
