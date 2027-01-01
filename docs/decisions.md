@@ -1374,6 +1374,21 @@ Status: tested locally and on staging (applied there 2026-12-27). The Studio par
 
 ---
 
+# Decision 066 (NEW)
+
+A corrected paper never mis-marks an old answer, and a timed exam's result never changes.
+
+- **Results are stored when the exam is handed in:** score, answers, time used and the version of the paper. Practising the mistakes afterwards has its own score. The paper then shows both.
+- **Answers are marked by the newest key.** An answer follows its option when the options were reordered. When the question was reworded or the option is gone, the question is open again; the stored answer stays in history.
+- **A paper started again stays started again** through any number of updates.
+- **An upgrade of the phone's database is all or nothing,** and brings back the indexes that earlier upgrades left out (schema 15).
+
+Tradeoffs: fixing a typo in a question opens it again for students who had answered it. Exams handed in before this version have no stored result, so they are still shown from the answers.
+
+Status: tested locally. Not released.
+
+---
+
 # Decision 067 (NEW)
 
 Three rules for payments, staff and student passwords (migration `20270102000000_security_fixes.sql`).

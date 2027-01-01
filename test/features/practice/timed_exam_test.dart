@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/seed_exam.dart';
+
 class _RecordingAttempts implements AttemptRepository {
   final inserted = <Attempt>[];
   bool isFull = false;
@@ -48,6 +50,7 @@ void main() {
     attempts = _RecordingAttempts();
     database = db.AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
+    await seedExam(database);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

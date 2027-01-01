@@ -33,6 +33,8 @@ part 'app_database.g.dart';
     AccountSessions,
     AccountEntitlements,
     DeviceKeys,
+    ExamResults,
+    QuestionLinks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -44,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.connection);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,17 +58,14 @@ class AppDatabase extends _$AppDatabase {
         // also repairs one left half made by an older version.
         onCreate: (Migrator m) => transaction(() async {
           for (final entity in allSchemaEntities) {
-            if (entity is Index) {
-              await customStatement(entity
-                  .createStatementsByDialect[SqlDialect.sqlite]!
-                  .replaceFirst(' INDEX ', ' INDEX IF NOT EXISTS '));
-            } else {
-              await m.create(entity);
-            }
+            if (entity is! Index) await m.create(entity);
           }
+          await _createIndexes();
           await customStatement('PRAGMA user_version = $schemaVersion');
         }),
-        onUpgrade: (Migrator m, int from, int to) async {
+        // All or nothing as well: an upgrade that stops half way (a full phone)
+        // leaves the old version, which the next start upgrades again.
+        onUpgrade: (Migrator m, int from, int to) => transaction(() async {
           if (from < 2) {
             await m.createTable(grades);
             await m.createTable(streams);
@@ -128,11 +127,27 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(accountEntitlements);
             await m.createTable(deviceKeys);
           }
-        },
+          if (from < 15) {
+            // Decision 066: exam results of their own, and answers that follow
+            // a corrected question. Older upgrades also never made the indexes.
+            await m.createTable(examResults);
+            await m.createTable(questionLinks);
+            await _createIndexes();
+          }
+          await customStatement('PRAGMA user_version = $to');
+        }),
       );
 }
 
 extension on AppDatabase {
+  Future<void> _createIndexes() async {
+    for (final index in allSchemaEntities.whereType<Index>()) {
+      await customStatement(index
+          .createStatementsByDialect[SqlDialect.sqlite]!
+          .replaceFirst(' INDEX ', ' INDEX IF NOT EXISTS '));
+    }
+  }
+
   Future<bool> _hasTable(String name) async => (await customSelect(
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
         variables: [Variable.withString(name)],
@@ -528,6 +543,45 @@ class DeviceKeys extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {name};
+}
+
+/// One timed exam as it was handed in (Decision 066). Append-only: practising
+/// the paper afterwards never changes it, and it stays with the version of the
+/// paper it was taken on.
+@TableIndex(name: 'idx_exam_results_exam_id', columns: {#examId})
+class ExamResults extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  IntColumn get examId => integer().references(Exams, #id)();
+
+  TextColumn get handedInAt => text()();
+
+  /// Chosen option by question id, as JSON. Blank questions are absent.
+  TextColumn get answersJson => text()();
+
+  IntColumn get correctCount => integer()();
+
+  IntColumn get totalCount => integer()();
+
+  IntColumn get secondsUsed => integer()();
+}
+
+/// What became of a question in the newest installed version of its paper, so
+/// that answers to the old one can follow it (Decision 066). Worked out once
+/// from the two texts, which never change.
+class QuestionLinks extends Table {
+  IntColumn get oldQuestionId => integer().references(Questions, #id)();
+
+  IntColumn get newQuestionId => integer().references(Questions, #id)();
+
+  /// For each old option its place in the new question, or null where it is
+  /// gone, as JSON. Null when the question itself was replaced.
+  TextColumn get choicesJson => text().nullable()();
+
+  IntColumn get correctChoiceIndex => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {oldQuestionId};
 }
 
 LazyDatabase _openConnection() {

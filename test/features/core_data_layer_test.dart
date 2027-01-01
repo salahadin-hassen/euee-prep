@@ -16,41 +16,6 @@ import 'package:euee_prep/features/subjects/domain/models/subject.dart';
 void main() {
   late db.AppDatabase database;
 
-  test('migrates an empty v1 database to v14', () async {
-    final oldDatabase = db.AppDatabase.forTesting(
-      NativeDatabase.memory(
-        setup: (rawDatabase) {
-          rawDatabase.execute('PRAGMA user_version = 1');
-        },
-      ),
-    );
-
-    await oldDatabase.customSelect('SELECT 1').get();
-
-    expect(oldDatabase.schemaVersion, 14);
-    expect(
-        oldDatabase.allTables.map((table) => table.actualTableName),
-        containsAll(<String>[
-          'grades',
-          'streams',
-          'subjects',
-          'content_packs',
-          'chapters',
-          'topics',
-          'questions',
-          'question_topics',
-          'exams',
-          'exam_questions',
-          'resources',
-          'attempts',
-          'install_identities',
-          'entitlements',
-          'payment_requests',
-          'settings',
-        ]));
-    await oldDatabase.close();
-  });
-
   group('repositories', () {
     setUp(() {
       database = db.AppDatabase.forTesting(NativeDatabase.memory());

@@ -3,6 +3,7 @@ import 'package:clock/clock.dart';
 import '../../../content/domain/models/exam.dart';
 import '../../../subjects/domain/models/subject.dart';
 import 'attempt.dart';
+import 'exam_result.dart';
 
 /// Where one downloaded paper stands in its current run.
 class PaperProgress {
@@ -11,6 +12,7 @@ class PaperProgress {
     required this.subject,
     required this.answers,
     this.lastTouchedAt,
+    this.lastExam,
   });
 
   final Exam exam;
@@ -20,12 +22,24 @@ class PaperProgress {
   final Map<int, Attempt> answers;
   final String? lastTouchedAt;
 
+  /// The timed exam handed in last. Practice never changes it.
+  final ExamResult? lastExam;
+
   int get total => exam.questionIds.length;
   int get answered => answers.length;
-  int get correct => answers.values.where((a) => a.isCorrect).length;
+  int get correct => isHandedIn
+      ? lastExam!.correct
+      : answers.values.where((a) => a.isCorrect).length;
 
-  bool get isStarted => answered > 0;
-  bool get isFinished => total > 0 && answered >= total;
+  /// Nothing was practised since the timed exam: the paper is done, its blank
+  /// questions included, and its score is the exam's.
+  bool get isHandedIn =>
+      lastExam != null &&
+      lastExam!.total == total &&
+      answers.values.every((a) => a.mode == 'simulation');
+
+  bool get isStarted => answered > 0 || isHandedIn;
+  bool get isFinished => total > 0 && (answered >= total || isHandedIn);
   bool get isInProgress => isStarted && !isFinished;
 
   /// 0-based position of the first question without an answer, or null when
@@ -110,6 +124,15 @@ class RunStart {
       ? attempt.attemptedAt.compareTo(_time!) >= 0
       : attempt.id > _attemptId;
 
+  /// Whether this run began after [other]. One noted by id is always newer
+  /// than one noted by time, which only older versions of the app wrote.
+  bool isAfter(RunStart other) {
+    final id = _attemptId, otherId = other._attemptId;
+    if (id != null && otherId != null) return id > otherId;
+    if (id != null || otherId != null) return id != null;
+    return _time!.compareTo(other._time!) > 0;
+  }
+
   Object toJson() => _attemptId ?? _time!;
 }
 
@@ -135,24 +158,39 @@ class StudyOverview {
     required List<Attempt> attempts,
     Map<int, RunStart> runStarts = const {},
     VersionAliases aliases = VersionAliases.none,
+    List<ExamResult> examResults = const [],
   }) {
     final subjectById = {for (final s in subjects) s.id: s};
     final streamExams = latestVersions(exams)
         .where((e) => subjectById.containsKey(e.subjectId))
         .toList();
 
+    // A paper started again under any of its versions was started again.
+    final startOf = <int, RunStart>{};
+    for (final MapEntry(key: id, value: start) in runStarts.entries) {
+      final examId = aliases.exam(id);
+      final known = startOf[examId];
+      if (known == null || start.isAfter(known)) startOf[examId] = start;
+    }
+    // Oldest first as well, so the last one stays.
+    final lastExamOf = {
+      for (final result in examResults) aliases.exam(result.examId): result,
+    };
+
     // Attempts come oldest first, so a later one replaces an earlier one.
     final latestByQuestion = <int, Attempt>{};
     final currentByExam = <int, Map<int, Attempt>>{};
-    for (final attempt in attempts) {
+    for (final given in attempts) {
       // An answer to an older version of a paper counts for the same
-      // question in the version now installed.
-      final questionId = aliases.question(attempt.questionId);
+      // question in the version now installed, marked by its key.
+      final attempt = aliases.attempt(given);
+      if (attempt == null) continue;
+      final questionId = attempt.questionId;
       latestByQuestion[questionId] = attempt;
       final givenExamId = attempt.examId;
       if (givenExamId == null) continue;
       final examId = aliases.exam(givenExamId);
-      final start = runStarts[examId] ?? runStarts[givenExamId];
+      final start = startOf[examId];
       if (start != null && !start.includes(attempt)) continue;
       currentByExam.putIfAbsent(examId, () => {})[questionId] = attempt;
     }
@@ -179,12 +217,15 @@ class StudyOverview {
           lastTouchedAt = attempt.attemptedAt;
         }
       }
+      final lastExam = lastExamOf[exam.id];
       papers.add(
         PaperProgress(
           exam: exam,
           subject: subjectById[exam.subjectId]!,
           answers: answers,
-          lastTouchedAt: lastTouchedAt,
+          // An exam handed in blank has no answers to date it by.
+          lastTouchedAt: lastTouchedAt ?? lastExam?.handedInAt,
+          lastExam: lastExam,
         ),
       );
     }
@@ -212,7 +253,7 @@ class StudyOverview {
     mistakes.sort((a, b) => b.attemptedAt.compareTo(a.attemptedAt));
 
     final mistakeIds = [
-      for (final a in mistakes) aliases.question(a.questionId),
+      for (final a in mistakes) a.questionId,
     ];
     final mistakesBySubject = <int, List<int>>{};
     for (final id in mistakeIds) {
@@ -309,6 +350,53 @@ List<Exam> latestVersions(List<Exam> exams) {
   return latest.values.toList();
 }
 
+/// How a question changed between an older version of its paper and the newest.
+class QuestionLink {
+  const QuestionLink({
+    required this.newId,
+    required this.choices,
+    required this.correctIndex,
+  });
+
+  /// Compares the texts as the student saw them; only spacing is ignored. A
+  /// reworded question counts as another one: whether the old answer still
+  /// fits can't be told, and a wrong mark is worse than an open question.
+  factory QuestionLink.between({
+    required String oldPrompt,
+    required List<String> oldChoices,
+    required int newId,
+    required String newPrompt,
+    required List<String> newChoices,
+    required int correctIndex,
+  }) {
+    final from = oldChoices.map(_plain).toList();
+    final to = newChoices.map(_plain).toList();
+    int? place(int i) {
+      if (i < to.length && to[i] == from[i]) return i;
+      final at = to.indexOf(from[i]);
+      return at < 0 ? null : at;
+    }
+
+    return QuestionLink(
+      newId: newId,
+      choices: _plain(oldPrompt) != _plain(newPrompt)
+          ? null
+          : [for (var i = 0; i < from.length; i++) place(i)],
+      correctIndex: correctIndex,
+    );
+  }
+
+  static String _plain(String text) =>
+      text.trim().replaceAll(RegExp(r'\s+'), ' ');
+
+  final int newId;
+
+  /// For each old option its place now, or null where it is gone. Null when
+  /// the question was replaced.
+  final List<int?>? choices;
+  final int correctIndex;
+}
+
 /// Where an older installed version of a paper points in the newest one.
 ///
 /// Updating a paper keeps the old version beside the new one, with new
@@ -317,12 +405,17 @@ List<Exam> latestVersions(List<Exam> exams) {
 /// update. A question is the same across versions when its pack-local id
 /// (such as `biology-2017-natural_science-q12`) is.
 class VersionAliases {
-  const VersionAliases._(this._questions, this._exams);
+  const VersionAliases._(this._questions, this._exams, this._links);
 
-  static const none = VersionAliases._({}, {});
+  static const none = VersionAliases._({}, {}, {});
 
-  /// [localIdOf] has the pack-local id of every question, by question id.
-  factory VersionAliases.from(List<Exam> exams, Map<int, String> localIdOf) {
+  /// [localIdOf] has the pack-local id of every question, by question id;
+  /// [links] what is known about how a question changed, by its old id.
+  factory VersionAliases.from(
+    List<Exam> exams,
+    Map<int, String> localIdOf, {
+    Map<int, QuestionLink> links = const {},
+  }) {
     final groups = <String, List<Exam>>{};
     for (final exam in exams) {
       final key =
@@ -348,11 +441,52 @@ class VersionAliases {
         }
       }
     }
-    return VersionAliases._(questionAliases, examAliases);
+    return VersionAliases._(questionAliases, examAliases, links);
   }
 
   final Map<int, int> _questions;
   final Map<int, int> _exams;
+  final Map<int, QuestionLink> _links;
+
+  /// The question now in the place of each older one, by old id.
+  Map<int, int> get questions => _questions;
+
+  /// Where option [choice] of question [id] is in the newest version, or null
+  /// when the question was replaced or the option is gone. Without a link (the
+  /// old text can't be read on this phone) it is taken to be where it was.
+  int? choice(int id, int choice) {
+    final link = _linkOf(id);
+    if (link == null) return choice;
+    final places = link.choices;
+    return places == null || choice >= places.length ? null : places[choice];
+  }
+
+  /// [attempt] as an answer to the newest version, marked by its key, or null
+  /// when it does not answer that question any more. The stored row stays.
+  Attempt? attempt(Attempt attempt) {
+    final target = _questions[attempt.questionId];
+    if (target == null) return attempt;
+    final chosen = choice(attempt.questionId, attempt.selectedChoiceIndex);
+    if (chosen == null) return null;
+    final link = _linkOf(attempt.questionId);
+    return Attempt(
+      id: attempt.id,
+      questionId: target,
+      selectedChoiceIndex: chosen,
+      isCorrect: link == null ? attempt.isCorrect : chosen == link.correctIndex,
+      attemptedAt: attempt.attemptedAt,
+      mode: attempt.mode,
+      durationSeconds: attempt.durationSeconds,
+      subjectId: attempt.subjectId,
+      chapterId: attempt.chapterId,
+      examId: attempt.examId,
+    );
+  }
+
+  QuestionLink? _linkOf(int id) {
+    final link = _links[id];
+    return link != null && link.newId == _questions[id] ? link : null;
+  }
 
   int question(int id) => _questions[id] ?? id;
   int exam(int id) => _exams[id] ?? id;

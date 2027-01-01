@@ -38,6 +38,7 @@ import '../features/exams/domain/services/paper_download_service.dart';
 import '../features/exams/presentation/paper_download_controller.dart';
 import '../features/progress/data/local_data_sources/attempt_local_data_source.dart';
 import '../features/progress/data/repositories/attempt_repository_impl.dart';
+import '../features/progress/data/question_links.dart';
 import '../features/progress/data/study_store.dart';
 import '../features/progress/domain/models/study_overview.dart';
 import '../features/progress/domain/repositories/attempt_repository.dart';
@@ -112,6 +113,7 @@ final studyOverviewProvider =
       attempts: await ref.watch(attemptRepositoryProvider).getAll(),
       runStarts: await ref.watch(studyStoreProvider).runStarts(),
       aliases: await ref.watch(versionAliasesProvider.future),
+      examResults: await ref.watch(studyStoreProvider).examResults(),
     );
   },
 );
@@ -125,14 +127,18 @@ final examDraftProvider = FutureProvider<ExamDraft?>((ref) async {
       .inNewestVersion(await ref.watch(versionAliasesProvider.future));
 });
 
-/// Ids of saved questions, newest first.
 /// How older installed versions of papers map onto the newest ones.
 final versionAliasesProvider = FutureProvider<VersionAliases>((ref) async {
   ref.watch(studyRevisionProvider);
-  return VersionAliases.from(
-    await ref.watch(examRepositoryProvider).getAll(),
-    await ref.watch(questionRepositoryProvider).getPackLocalIds(),
+  final questions = ref.watch(questionRepositoryProvider);
+  final exams = await ref.watch(examRepositoryProvider).getAll();
+  final localIds = await questions.getPackLocalIds();
+  final links = await readQuestionLinks(
+    ref.watch(databaseProvider),
+    questions,
+    VersionAliases.from(exams, localIds).questions,
   );
+  return VersionAliases.from(exams, localIds, links: links);
 });
 
 /// Saved questions, pointing at the newest installed version of each.

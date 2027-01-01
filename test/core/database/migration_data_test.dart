@@ -48,7 +48,7 @@ void main() {
         .getSingle();
     expect(subject.read<String>('slug'), 'sat');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 14);
+    expect(version.read<int>('user_version'), 15);
     // Schema 14 adds the unlock tables, empty: no paper is locked on upgrade.
     final tiers = await db
         .customSelect('SELECT COUNT(*) AS n FROM pack_access_tiers')

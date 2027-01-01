@@ -11,25 +11,6 @@ void main() {
   late db.AppDatabase database;
   late ResourceRepositoryImpl repository;
 
-  test('migrates a v6 database to v8 with Resource table', () async {
-    final oldDatabase = db.AppDatabase.forTesting(
-      NativeDatabase.memory(
-        setup: (rawDatabase) {
-          rawDatabase.execute('PRAGMA user_version = 6');
-        },
-      ),
-    );
-
-    await oldDatabase.customSelect('SELECT 1').get();
-
-    expect(oldDatabase.schemaVersion, 14);
-    expect(
-      oldDatabase.allTables.map((table) => table.actualTableName),
-      contains('resources'),
-    );
-    await oldDatabase.close();
-  });
-
   group('repository', () {
     setUp(() async {
       database = db.AppDatabase.forTesting(NativeDatabase.memory());

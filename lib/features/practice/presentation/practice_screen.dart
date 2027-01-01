@@ -12,6 +12,7 @@ import '../../../core/providers.dart';
 import '../../../core/utilities/elapsed_clock.dart';
 import '../../progress/data/study_store.dart';
 import '../../progress/domain/models/attempt.dart';
+import '../../progress/domain/models/exam_result.dart';
 import 'exam_navigator_sheet.dart';
 import 'exam_review_screen.dart';
 import 'models/practice_models.dart';
@@ -355,6 +356,23 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     if (mounted) _goToSummary();
   }
 
+  ExamResult? _examResult() {
+    final examId = widget.examId;
+    if (examId == null) return null;
+    final answered = [
+      for (var i = 0; i < _states.length; i++)
+        if (_states[i].isAnswered) _attemptAt(i),
+    ];
+    return ExamResult(
+      examId: examId,
+      handedInAt: clock.now().toUtc().toIso8601String(),
+      answers: {for (final a in answered) a.questionId: a.selectedChoiceIndex},
+      correct: answered.where((a) => a.isCorrect).length,
+      total: widget.questions.length,
+      secondsUsed: _totalSeconds - _remainingSeconds,
+    );
+  }
+
   Future<bool> _storeExam() async {
     try {
       await ref.read(studyStoreProvider).recordAnswers(
@@ -366,6 +384,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         // Also when nothing was answered, so the score is this exam's.
         newRunOf: widget.startsNewRun ? widget.examId : null,
         endsExam: true,
+        examResult: _examResult(),
       );
       return true;
     } catch (_) {

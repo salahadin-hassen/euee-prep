@@ -22,7 +22,7 @@ void main() {
     // Executing any query forces the connection (and migration) to run.
     await database.customSelect('SELECT 1').get();
 
-    expect(database.schemaVersion, 14);
+    expect(database.schemaVersion, 15);
   });
 
   test('a first launch that was cut off half way is finished at the next',
@@ -73,6 +73,8 @@ void main() {
       'account_sessions',
       'account_entitlements',
       'device_keys',
+      'exam_results',
+      'question_links',
     });
   });
 }

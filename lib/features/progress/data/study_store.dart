@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import '../../../core/database/app_database.dart' hide Attempt;
+import '../../../core/database/app_database.dart' hide Attempt, ExamResult;
 import '../domain/models/attempt.dart';
+import '../domain/models/exam_result.dart';
 import '../domain/models/study_overview.dart';
 import '../domain/repositories/attempt_repository.dart';
 
@@ -50,7 +51,9 @@ class ExamDraft {
         deadline: deadline,
         currentIndex: currentIndex,
         answers: {
-          for (final e in answers.entries) aliases.question(e.key): e.value,
+          for (final MapEntry(key: id, value: chosen) in answers.entries)
+            if (aliases.choice(id, chosen) case final now?)
+              aliases.question(id): now,
         },
         flaggedQuestionIds: flaggedQuestionIds.map(aliases.question).toSet(),
       );
@@ -118,20 +121,58 @@ class StudyStore {
 
   /// Stores [answers] in one go: all of them or, when the phone is full for
   /// example, none, and the call throws. With [newRunOf] the paper starts over
-  /// first; with [endsExam] the exam draft is cleared too.
+  /// first; with [endsExam] the exam draft is cleared too, and [examResult]
+  /// is what the student will always find as that exam's result.
   Future<void> recordAnswers(
     AttemptRepository attempts,
     List<Attempt> answers, {
     int? newRunOf,
     bool endsExam = false,
+    ExamResult? examResult,
   }) =>
       _database.transaction(() async {
         if (newRunOf != null) await _startRun(newRunOf);
         for (final answer in answers) {
           await attempts.insert(answer);
         }
+        if (examResult != null) await _insertResult(examResult);
         if (endsExam) await setExamDraft(null);
       });
+
+  Future<void> _insertResult(ExamResult result) =>
+      _database.into(_database.examResults).insert(
+            ExamResultsCompanion.insert(
+              examId: result.examId,
+              handedInAt: result.handedInAt,
+              answersJson: jsonEncode({
+                for (final e in result.answers.entries) '${e.key}': e.value,
+              }),
+              correctCount: result.correct,
+              totalCount: result.total,
+              secondsUsed: result.secondsUsed,
+            ),
+          );
+
+  /// Every timed exam handed in, oldest first.
+  Future<List<ExamResult>> examResults() async {
+    final rows = await (_database.select(_database.examResults)
+          ..orderBy([(r) => OrderingTerm(expression: r.id)]))
+        .get();
+    return [
+      for (final row in rows)
+        ExamResult(
+          examId: row.examId,
+          handedInAt: row.handedInAt,
+          answers: {
+            for (final e in (jsonDecode(row.answersJson) as Map).entries)
+              int.parse(e.key as String): e.value as int,
+          },
+          correct: row.correctCount,
+          total: row.totalCount,
+          secondsUsed: row.secondsUsed,
+        ),
+    ];
+  }
 
   Future<void> _startRun(int examId) async {
     final lastId = _database.attempts.id.max();

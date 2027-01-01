@@ -98,27 +98,6 @@ void main() {
         );
   }
 
-  group('schema migration', () {
-    test('migrates a v7 database to v8 with Attempts table', () async {
-      final oldDatabase = db.AppDatabase.forTesting(
-        NativeDatabase.memory(
-          setup: (rawDatabase) {
-            rawDatabase.execute('PRAGMA user_version = 7');
-          },
-        ),
-      );
-
-      await oldDatabase.customSelect('SELECT 1').get();
-
-      expect(oldDatabase.schemaVersion, 14);
-      expect(
-        oldDatabase.allTables.map((table) => table.actualTableName),
-        contains('attempts'),
-      );
-      await oldDatabase.close();
-    });
-  });
-
   group('repository', () {
     setUp(() async {
       database = db.AppDatabase.forTesting(NativeDatabase.memory());

@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/seed_exam.dart';
+
 class _Attempts implements AttemptRepository {
   final inserted = <Attempt>[];
 
@@ -38,9 +40,10 @@ void main() {
   late db.AppDatabase database;
   late ProviderContainer container;
 
-  setUp(() {
+  setUp(() async {
     attempts = _Attempts();
     database = db.AppDatabase.forTesting(NativeDatabase.memory());
+    await seedExam(database);
     container = ProviderContainer(
       overrides: [
         attemptRepositoryProvider.overrideWithValue(attempts),

@@ -7,6 +7,7 @@ import '../../account/presentation/unlock_screen.dart';
 import '../../content/domain/models/exam.dart';
 import '../../entitlements/domain/services/paper_access_policy.dart';
 import '../../progress/data/study_store.dart';
+import '../../progress/domain/models/exam_result.dart';
 import '../../progress/domain/models/study_overview.dart';
 import '../../subjects/domain/models/subject.dart';
 import 'models/practice_models.dart';
@@ -223,6 +224,8 @@ Future<void> openPaperResults(
   WidgetRef ref,
   PaperProgress paper,
 ) async {
+  // Untouched since the exam: that result, as it was handed in.
+  if (paper.isHandedIn) return openExamResult(context, ref, paper);
   if (!await _mayOpen(context, ref, paper.exam)) return;
   final questions = await _loadPaper(ref, paper.exam, paper.subject.title);
   if (questions.isEmpty || !context.mounted) return;
@@ -232,6 +235,38 @@ Future<void> openPaperResults(
         title: '${paper.subject.title} ${paper.exam.examYearEc}',
         questions: questions,
         states: _statesOf(questions, paper),
+      ),
+    ),
+  );
+}
+
+/// Opens the last timed exam on [paper] as it was handed in, on the version of
+/// the paper it was taken on.
+Future<void> openExamResult(
+  BuildContext context,
+  WidgetRef ref,
+  PaperProgress paper,
+) async {
+  final ExamResult? result = paper.lastExam;
+  if (result == null || !await _mayOpen(context, ref, paper.exam)) return;
+  final exams = await ref.read(examRepositoryProvider).getAll();
+  final exam = exams.where((e) => e.id == result.examId).firstOrNull;
+  if (exam == null) return;
+  final questions = await _loadPaper(ref, exam, paper.subject.title);
+  if (questions.isEmpty || !context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => SessionSummaryScreen(
+        title: '${paper.subject.title} ${exam.examYearEc}',
+        questions: questions,
+        states: [
+          for (final q in questions)
+            QuestionAttemptState(
+              selectedIndex: result.answers[q.dbQuestionId],
+              isSubmitted: result.answers.containsKey(q.dbQuestionId),
+            ),
+        ],
+        totalTimeSeconds: result.secondsUsed,
       ),
     ),
   );

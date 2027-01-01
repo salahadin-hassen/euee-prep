@@ -205,6 +205,29 @@ CREATE TABLE attempts (
 -- Deliberately no updated_at, no is_deleted. If it needs one, something upstream is wrong (Decision 016).
 ```
 
+```sql
+-- What a timed exam came to when it was handed in (Decision 066). Append-only;
+-- practice and corrected papers never change it.
+CREATE TABLE exam_results (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  exam_id        INTEGER NOT NULL REFERENCES exams(id),  -- the version it was taken on
+  handed_in_at   TEXT NOT NULL,                          -- ISO8601
+  answers_json   TEXT NOT NULL,                          -- {"<question id>": <choice index>}
+  correct_count  INTEGER NOT NULL,
+  total_count    INTEGER NOT NULL,                       -- blank questions included
+  seconds_used   INTEGER NOT NULL
+);
+
+-- How a question changed in the newest version of its paper (Decision 066).
+-- Derived from both texts, so it can be rebuilt.
+CREATE TABLE question_links (
+  old_question_id       INTEGER PRIMARY KEY REFERENCES questions(id),
+  new_question_id       INTEGER NOT NULL REFERENCES questions(id),
+  choices_json          TEXT,                            -- new place of each old option; NULL = another question
+  correct_choice_index  INTEGER NOT NULL
+);
+```
+
 ## Local settings (local-only — Decision 017; personalization only — Decision 012)
 
 ```sql
@@ -267,6 +290,7 @@ CREATE INDEX idx_attempts_attempted_at   ON attempts(attempted_at);
 CREATE INDEX idx_attempts_subject_id     ON attempts(subject_id);   -- supports Decision 028's future analytics
 CREATE INDEX idx_attempts_chapter_id     ON attempts(chapter_id);   -- supports Decision 028's future analytics
 CREATE INDEX idx_attempts_exam_id        ON attempts(exam_id);      -- supports simulation analytics (Decisions 028/038)
+CREATE INDEX idx_exam_results_exam_id    ON exam_results(exam_id);
 CREATE INDEX idx_entitlements_install    ON entitlements(install_id, stream_id);
 CREATE INDEX idx_payment_requests_install ON payment_requests(install_id);
 ```

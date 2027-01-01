@@ -579,6 +579,8 @@ class _PaperListState extends ConsumerState<_PaperList> {
               );
             case _StartChoice.results:
               openPaperResults(context, ref, paper);
+            case _StartChoice.examResult:
+              openExamResult(context, ref, paper);
           }
         },
       ),
@@ -899,6 +901,14 @@ class _PaperCard extends StatelessWidget {
                                   ? '${local.answered} / ${local.total}'
                                   : '–',
                         ),
+                        if (!local.isHandedIn)
+                          if (local.lastExam case final exam?) ...[
+                            const SizedBox(height: AppSpacing.spaceXs),
+                            _Fact(
+                              label: 'Last exam',
+                              value: '${exam.correct} / ${exam.total}',
+                            ),
+                          ],
                       ] else
                         Text(
                           hasFailed
@@ -1065,7 +1075,7 @@ class _Fact extends StatelessWidget {
   }
 }
 
-enum _StartChoice { practice, startAgain, exam, results }
+enum _StartChoice { practice, startAgain, exam, results, examResult }
 
 /// How to work through the paper: practice, or under exam conditions.
 class _PaperStartSheet extends StatelessWidget {
@@ -1128,6 +1138,15 @@ class _PaperStartSheet extends StatelessWidget {
                         : 'Your answers so far',
                     onTap: () => onChoose(_StartChoice.results),
                   ),
+                if (!paper.isHandedIn)
+                  if (paper.lastExam case final exam?)
+                    AppListRow(
+                      leading:
+                          const AppIconBadge(icon: Icons.assignment_turned_in_outlined),
+                      title: 'Last timed exam',
+                      subtitle: '${exam.correct} of ${exam.total} correct',
+                      onTap: () => onChoose(_StartChoice.examResult),
+                    ),
                 AppListRow(
                   leading: AppIconBadge(
                     icon: paper.isStarted

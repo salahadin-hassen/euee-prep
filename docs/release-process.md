@@ -91,10 +91,11 @@ CI uses the GitHub run number (`--build-number=${{ github.run_number }}`), which
 Run these from the repository root. All must pass:
 
 ```bash
-flutter analyze
-flutter test
+bash tools/release/check-app.sh
 (cd content-studio && npm test && npm run typecheck && npm run build)
 ```
+
+`check-app.sh` runs `flutter analyze` and every Flutter test, and stops when a test was skipped. Run it on the machine that builds the bundle: GitHub has no `assets/trial`, so its run leaves out the tests that need the free notes.
 
 Then on a real phone:
 

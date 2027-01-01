@@ -1,6 +1,4 @@
 import 'package:clock/clock.dart';
-import 'package:drift/native.dart';
-import 'package:euee_prep/core/database/app_database.dart' as db;
 import 'package:euee_prep/features/content/domain/models/exam.dart';
 import 'package:euee_prep/features/progress/domain/models/attempt.dart';
 import 'package:euee_prep/features/progress/domain/models/study_overview.dart';
@@ -158,29 +156,6 @@ void main() {
       attempts: const [],
     );
     expect(overview.papers.single.exam.id, 2);
-  });
-
-  test('an install from before v13 gets its SAT subject back', () async {
-    final old = db.AppDatabase.forTesting(
-      NativeDatabase.memory(
-        setup: (raw) {
-          raw.execute('CREATE TABLE subjects (id INTEGER PRIMARY KEY, '
-              'stream_id INTEGER, slug TEXT, title TEXT)');
-          raw.execute("INSERT INTO subjects VALUES "
-              "(1, 1, 'sat-aptitude', 'SAT (Aptitude)'), "
-              "(2, 2, 'sat-aptitude', 'SAT (Aptitude)'), (3, 2, 'sat', 'SAT')");
-          raw.execute('PRAGMA user_version = 12');
-        },
-      ),
-    );
-    final rows =
-        await old.customSelect('SELECT id, slug, title FROM subjects').get();
-    expect(
-      {for (final r in rows) r.read<int>('id'): r.read<String>('slug')},
-      {1: 'sat', 3: 'sat'},
-    );
-    expect(rows.every((r) => r.read<String>('title') == 'SAT'), isTrue);
-    await old.close();
   });
 
   group('pack updates', () {

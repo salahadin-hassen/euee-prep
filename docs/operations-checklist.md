@@ -29,7 +29,7 @@ For the founder, and anyone else who runs EUEE Prep day to day. Each item takes 
 1. **Backup check.**
    - Download one recent database backup (or `pg_dump` from the dashboard connection string) and one published pack.
    - Restore them on your own machine and open the pack in a debug build.
-   - A backup you have never restored isn't verified. See `source-material-backup.md`.
+   - A backup you have never restored isn't verified. See `database-backup.md` and `source-material-backup.md`.
 2. **Secrets.** Confirm that nothing in the repository holds a key: run the studio tests, which include `tracks no exam material`, and search for the service key's first characters.
 3. **Dependencies.** Run `npm audit` in `content-studio` and `flutter pub outdated`. Update on a branch and run every suite.
 

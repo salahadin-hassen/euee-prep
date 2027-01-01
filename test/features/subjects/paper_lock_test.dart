@@ -26,6 +26,7 @@ import 'package:euee_prep/features/progress/data/repositories/attempt_repository
 import 'package:euee_prep/features/progress/data/saved_questions.dart';
 import 'package:euee_prep/features/progress/data/study_store.dart';
 import 'package:euee_prep/features/progress/domain/models/attempt.dart';
+import 'package:euee_prep/features/progress/domain/models/exam_result.dart';
 import 'package:euee_prep/features/streams/data/local_data_sources/stream_local_data_source.dart';
 import 'package:euee_prep/features/streams/data/repositories/stream_repository_impl.dart';
 import 'package:euee_prep/features/streams/domain/models/stream_model.dart';
@@ -195,6 +196,47 @@ void main() {
       );
 
   group('paper list', () {
+    testWidgets('a paper practised after its timed exam still shows the exam',
+        (tester) async {
+      final exam = await install(2016, 'trial');
+      final store = StudyStore(database);
+      final attempts =
+          AttemptRepositoryImpl(AttemptLocalDataSource(database));
+      Attempt answer(int i, int choice, String mode) => Attempt(
+            id: 0,
+            questionId: exam.questionIds[i],
+            selectedChoiceIndex: choice,
+            isCorrect: choice == 0,
+            attemptedAt: '2026-05-01T09:00:00Z',
+            mode: mode,
+            subjectId: 1,
+            examId: exam.id,
+          );
+      await store.recordAnswers(attempts, [answer(0, 0, 'simulation')],
+          newRunOf: exam.id,
+          examResult: ExamResult(
+            examId: exam.id,
+            handedInAt: '2026-05-01T09:00:00Z',
+            answers: {exam.questionIds[0]: 0},
+            correct: 1,
+            total: 3,
+            secondsUsed: 60,
+          ));
+      await store.recordAnswers(attempts, [answer(1, 0, 'practice')]);
+
+      await tester.pumpWidget(detail([_paper(2016, PaperAccess.trial)]));
+      await tester.pumpAndSettle();
+      expect(find.text('Last exam'), findsOneWidget);
+      expect(find.text('1 / 3'), findsOneWidget);
+
+      await tester.tap(find.text('Last exam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Last timed exam'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 3 correct'), findsOneWidget);
+      expect(find.text('2 not answered'), findsOneWidget);
+    });
+
     testWidgets('a free paper is offered to try and downloads without an account',
         (tester) async {
       await tester.pumpWidget(detail([_paper(2016, PaperAccess.trial)]));
@@ -501,6 +543,51 @@ void main() {
       expect(tester.widget<PracticeScreen>(find.byType(PracticeScreen)).draft,
           isNotNull);
       expect((await store.examDraft())!.answers, hasLength(1));
+    });
+
+    testWidgets('aside, practice comes back with the answers already given',
+        (tester) async {
+      await AttemptRepositoryImpl(AttemptLocalDataSource(database)).insert(
+        Attempt(
+          id: 0,
+          questionId: biology2016.questionIds.first,
+          selectedChoiceIndex: 2,
+          isCorrect: false,
+          attemptedAt: '2026-01-01T00:00:00Z',
+          mode: 'practice',
+          subjectId: 1,
+          examId: biology2016.id,
+        ),
+      );
+      await tester.pumpWidget(ProviderScope(
+        overrides: overrides(const []),
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, ref, _) => Scaffold(
+              body: TextButton(
+                onPressed: () async => openPaperPractice(
+                  context,
+                  ref,
+                  (await ref.read(studyOverviewProvider(1).future))
+                      .papers
+                      .single,
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      final screen =
+          tester.widget<PracticeScreen>(find.byType(PracticeScreen));
+      expect(
+        screen.initialStates!.map((s) => (s.selectedIndex, s.isSubmitted)),
+        [(2, true), (null, false), (null, false)],
+      );
+      expect(screen.initialIndex, 1);
+      expect(screen.startsNewRun, isFalse);
     });
 
     testWidgets('is kept until the student agrees to lose it', (tester) async {

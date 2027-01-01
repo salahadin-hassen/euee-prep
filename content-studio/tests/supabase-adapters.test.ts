@@ -108,4 +108,17 @@ describe("purchases", () => {
       p_declared_amount_minor: 10000, p_paid_at: "2026-12-26T09:00:00.000Z", p_payer_name: null,
     }]]);
   });
+  it("reads an order only together with its owner", async () => {
+    const filters: [string, unknown][] = [];
+    const query = {
+      select: () => query,
+      eq: (column: string, value: unknown) => { filters.push([column, value]); return query; },
+      maybeSingle: async () => ({ data: null, error: null }),
+    };
+    const tables: string[] = [];
+    const db = { from: (table: string) => { tables.push(table); return query; } };
+    assert.equal(await supabasePurchaseDeps(db, async () => null).orderForUser("o1", "u1"), null);
+    assert.deepEqual(tables, ["purchase_orders"]);
+    assert.deepEqual(filters, [["id", "o1"], ["user_id", "u1"]]);
+  });
 });
