@@ -20,7 +20,7 @@ import {
   handleCancelOrder, handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleSubmitPayment,
   type OrderRow, type PurchaseDeps,
 } from "../lib/purchases.ts";
-import { handleRefresh, handleSignIn, handleSignUp, type AccountDeps } from "../lib/student-account.ts";
+import { handleRefresh, handleReturn, handleSignIn, handleSignOut, handleSignUp, type AccountDeps } from "../lib/student-account.ts";
 
 const FIXTURE = new URL("../../test/fixtures/api_contract.json", import.meta.url);
 const ENV = { VERCEL_ENV: "production", PAPER_ACCESS_MODE: "open", DOWNLOAD_LOG_SECRET: "contract", STUDIO_ALLOW_LOCAL_WRITES: "true" };
@@ -42,6 +42,7 @@ function world() {
   let entitled = false;
   let onThisPhone = true;
   let registered = false;
+  let signedOut = false;
   const session = (refresh_token: string) => ({ access_token: TOKEN, refresh_token, expires_in: 3600, user: { id: "student-1", isStudent: true } });
   const purchase: PurchaseDeps = {
     resolveUser: async (t) => (t === TOKEN ? { id: "student-1", email: "student@example.invalid", isStudent: true } : null),
@@ -82,6 +83,9 @@ function world() {
     studentName: async () => "Test Student",
     holdsPhone: async () => onThisPhone,
     endSession: async () => {},
+    returning: async () => (signedOut || !onThisPhone ? null : { email: "s1@students.invalid", phone: "+251911223344" }),
+    enter: async () => session("contract-refresh-token"),
+    forgetPhone: async () => { signedOut = true; return true as const; },
     refresh: async (t) => (t === "contract-refresh-token" ? session("contract-refresh-token-2") : null),
     rateLimit: async () => true,
   };
@@ -108,6 +112,9 @@ async function record() {
   out.signin = await handleSignIn(headers(), REQUESTS.signin, w.account, ENV);
   out.signin_wrong_password = await handleSignIn(headers(), { ...REQUESTS.signin, password: "wrong-password" }, w.account, ENV);
   out.refresh = await handleRefresh(headers(), REQUESTS.refresh, w.account, ENV);
+  out.return = await handleReturn(headers(), w.account, ENV);
+  out.signout = await handleSignOut(headers(), w.account, ENV);
+  out.return_no_account = await handleReturn(headers(), w.account, ENV);
   out.product = await handleProduct(w.purchase);
   out.entitlements_none = await handleEntitlements(H, w.purchase);
   out.create_purchase = await handleCreatePurchase(H, REQUESTS.create_purchase, w.purchase, ENV);
@@ -139,7 +146,7 @@ describe("app ↔ studio API contract", () => {
 
   it("the app's request bodies are accepted", async () => {
     const r = await record();
-    for (const key of ["signup", "signin", "refresh", "create_purchase", "submit"]) {
+    for (const key of ["signup", "signin", "refresh", "return", "signout", "create_purchase", "submit"]) {
       const status = (r[key] as { status: number }).status;
       assert.ok(status >= 200 && status < 300, `${key}: ${status}`);
     }
@@ -153,6 +160,7 @@ describe("app ↔ studio API contract", () => {
       assert.equal(r[name].status, 403, name);
       assert.equal(r[name].body.reason, "other_phone", name);
     }
+    assert.deepEqual([r.return_no_account.status, r.return_no_account.body.reason], [404, "no_account"]);
     assert.equal(r.submit_reference_in_use.status, 409);
     assert.equal(r.create_purchase_already_owned.status, 409);
     assert.equal(r.create_purchase_already_owned.body.reason, "already_owned");

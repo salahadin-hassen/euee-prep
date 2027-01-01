@@ -1388,3 +1388,21 @@ Tradeoff: one more field to fill in for some CBE payments.
 Order for going live: migration `20270101000000` and this one together, then the admin site and the studio.
 
 Status: tested locally and on staging. The database change is live since 2027-01-01; the sites follow.
+
+---
+
+# Decision 068 (NEW)
+
+A student signs up once. The app never asks for the password again on that phone (migration `20270103000000_one_time_sign_in.sql`).
+
+- **The phone is the proof.** After a reinstall, or when its session is lost, the app sends the phone's own ID and the server signs the account it holds back in. This is the ID that already decides which phone may use an account (Decision 064).
+- **The password is for a new phone,** and after signing out.
+- **Signing out is respected,** also after a reinstall, until the next sign-in. On a shared phone the last student to sign in is the one who comes back.
+- **A released phone never comes back in.**
+- Sign-up can still be skipped.
+
+Tradeoffs: someone who gets a used phone that was not reset, and installs the app, enters the old owner's account; a factory reset changes the ID. Signing out without internet and uninstalling before the app was online again signs the student back in. A new installation now sends the ID once, before there is an account; the privacy policy says so.
+
+Order for going live: the migration, then the studio, then the app. An app that is ahead of the server works as before.
+
+Status: tested locally. Not applied to staging or live. The sign-in without a password uses Supabase's own login links, which only a real project can prove: try it on staging first.

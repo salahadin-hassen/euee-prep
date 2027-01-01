@@ -23,6 +23,7 @@ String accountErrorText(Object error) {
           'this one.',
     AccountErrorKind.signInUnavailable =>
       error.message ?? 'Sign-in is not answering. Try again in a minute.',
+    AccountErrorKind.noAccount ||
     AccountErrorKind.sessionExpired => 'Sign in again to continue.',
     AccountErrorKind.unavailable => 'The order could not be started. Try again later.',
     AccountErrorKind.alreadyOwned => 'This account already has every paper.',

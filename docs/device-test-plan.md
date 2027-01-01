@@ -35,7 +35,10 @@ Nothing in this plan has been run yet for the manual payment flow. On 22 Decembe
 | 11 | Sign up, sign out, sign in with a wrong and then the right password | Wrong: error; right: signed in | |
 | 12 | Unlocked account: sign in on a second phone | Refused, "used on another phone"; the first phone keeps working | |
 | 12a | Admin site: release the phone, sign in on the second, then open the first online | Second: every paper; first: signed out and paid papers locked | |
-| 12b | Uninstall and reinstall the same build, sign in | Works without support | |
+| 12b | Uninstall and reinstall the same build, open it with internet on | "Welcome back", no password asked, paid papers can be downloaded | |
+| 12c | Sign out, then uninstall and reinstall | The sign-up screen; signing in works | |
+| 12d | Sign out in airplane mode, open the app again online, then reinstall | The sign-up screen | |
+| 12e | Admin site: make a new password, then use the signed-in app | Keeps working without asking for it | |
 
 ## Manual payment
 

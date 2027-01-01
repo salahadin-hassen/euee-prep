@@ -38,6 +38,19 @@ class FakeServer {
       if (user == null) return const HttpResult(401, '{}');
       return _session(user);
     };
+    network.routes['POST /api/account/return'] = (_, __) {
+      if (returnDown) throw NetworkRequestException(Uri.parse('x'));
+      final user = holder;
+      if (user == null || movedAway) {
+        return const HttpResult(404, '{"reason":"no_account"}');
+      }
+      return _session(user, phone: '+251911000001');
+    };
+    network.routes['POST /api/account/signout'] = (_, __) {
+      if (returnDown) throw NetworkRequestException(Uri.parse('x'));
+      holder = null;
+      return const HttpResult(200, '{"signed_out":true}');
+    };
     network.routes['GET /api/me/entitlements'] = (headers, _) {
       final user = _bearer(headers);
       if (user == null) return const HttpResult(401, '{}');
@@ -113,6 +126,10 @@ class FakeServer {
   final rejection = <String, String>{};
   final submitted = <String, Map<String, Object?>>{};
 
+  /// The account this phone is signed back in to (Decision 068).
+  String? holder;
+  bool returnDown = false;
+
   /// Support moved the account to another phone.
   bool movedAway = false;
   static const elsewhere = HttpResult(403, '{"reason":"other_phone"}');
@@ -124,7 +141,7 @@ class FakeServer {
     return h == null ? null : accessTokens[h.substring(7)];
   }
 
-  HttpResult _session(String user) {
+  HttpResult _session(String user, {String? phone}) {
     _n++;
     accessTokens['at$_n'] = user;
     refreshTokens['rt-$user-$_n'] = user;
@@ -132,7 +149,11 @@ class FakeServer {
       'access_token': 'at$_n',
       'refresh_token': 'rt-$user-$_n',
       'expires_in': 3600,
-      'user': {'id': user, if (names[user] != null) 'name': names[user]},
+      'user': {
+        'id': user,
+        if (names[user] != null) 'name': names[user],
+        if (phone != null) 'phone': phone,
+      },
     }));
   }
 }
@@ -297,6 +318,160 @@ void main() {
       server.offline = true;
       await expectLater(r.syncEntitlements(), throwsA(isA<AccountApiException>()));
       expect(await r.hasLifetimeAccess(), isTrue);
+    });
+  });
+
+  group('signing up once is enough', () {
+    const back = 'POST /api/account/return';
+    const out = 'POST /api/account/signout';
+    int asked(String route) => network.sent.where((s) => s == route).length;
+
+    test('a reinstalled app finds its account, name and access', () async {
+      server
+        ..holder = 'user-a'
+        ..names['user-a'] = 'Abebe'
+        ..owners.add('user-a');
+      expect(await repo().comeBack(), isTrue);
+      final me = (await repo().current())!;
+      expect((me.userId, me.phone, me.name), ('user-a', '+251911000001', 'Abebe'));
+      expect(me.hasLifetimeAccess, isTrue);
+      expect(await repo().comeBack(), isFalse, reason: 'already here');
+      expect(asked(back), 1);
+    });
+
+    test('a new student is asked about once; an unanswered question again',
+        () async {
+      server.returnDown = true;
+      expect(await repo().comeBack(), isFalse);
+      server.returnDown = false;
+      network.routes[back] = (_, __) => const HttpResult(404, '<html>');
+      expect(await repo().comeBack(), isFalse, reason: 'an older server');
+      network.routes[back] =
+          (_, __) => const HttpResult(404, '{"reason":"no_account"}');
+      expect(await repo().comeBack(), isFalse);
+      expect(asked(back), 3);
+      expect(await repo().comeBack(), isFalse);
+      expect(asked(back), 3);
+    });
+
+    test('a session the server dropped comes back unnoticed', () async {
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server
+        ..holder = 'user-a'
+        ..refreshTokens.clear();
+      final r = repo();
+      expect(await r.accessToken(), isNotNull);
+      expect((await r.current())!.needsSignIn, isFalse);
+      expect(await repo().accessToken(), isNotNull,
+          reason: 'the new session is stored');
+    });
+
+    test('so does one this phone can no longer read', () async {
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server.holder = 'user-a';
+      wrapper.lost = true;
+      final r = repo();
+      expect((await r.current())!.needsSignIn, isTrue);
+      expect(await r.comeBack(), isFalse, reason: 'nobody new');
+      expect((await r.current())!.needsSignIn, isFalse);
+    });
+
+    test('a server that does not answer is no reason to sign in again',
+        () async {
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server
+        ..refreshTokens.clear()
+        ..returnDown = true;
+      final r = repo();
+      await expectLater(
+          r.requireToken(),
+          throwsA(isA<AccountApiException>()
+              .having((e) => e.kind, 'kind', AccountErrorKind.network)));
+      expect((await r.current())!.needsSignIn, isFalse);
+      server
+        ..returnDown = false
+        ..holder = 'user-a';
+      expect(await r.accessToken(), isNotNull);
+    });
+
+    test("never turns one student into another", () async {
+      server.owners.add('user-a');
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server
+        ..holder = 'user-b'
+        ..refreshTokens.clear();
+      final r = repo();
+      expect(await r.accessToken(), isNull);
+      final me = (await r.current())!;
+      expect((me.userId, me.needsSignIn), ('user-a', true));
+    });
+
+    test('signing out lasts, until signing in', () async {
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server.holder = 'user-a';
+      await repo().signOut();
+      await pumpEventQueue();
+      expect(server.holder, isNull, reason: 'the server was told');
+      server.holder = 'user-a';
+      expect(await repo().comeBack(), isFalse);
+      expect(asked(back), 0);
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server.refreshTokens.clear();
+      expect(await repo().accessToken(), isNotNull);
+    });
+
+    test('signing out offline is told to the server later', () async {
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server
+        ..holder = 'user-a'
+        ..returnDown = true;
+      await repo().signOut();
+      await pumpEventQueue();
+      expect(await repo().current(), isNull);
+      server.returnDown = false;
+      expect(await repo().comeBack(), isFalse);
+      expect(server.holder, isNull);
+      expect(await repo().comeBack(), isFalse);
+      expect((asked(out), asked(back)), (2, 0));
+    });
+
+    test('an account moved to another phone does not come back', () async {
+      await repo().signIn(phone: '+251911000001', password: 'secret-1');
+      server
+        ..holder = 'user-a'
+        ..movedAway = true;
+      expect(await repo().accessToken(), isNull);
+      expect(await repo().current(), isNull);
+      expect(await repo().comeBack(), isFalse);
+      expect(asked(out), 0, reason: 'the student did not sign out');
+    });
+
+    test('a late answer never replaces who signed in meanwhile', () async {
+      server.holder = 'user-a';
+      final gate = Completer<void>();
+      network.gates[back] = gate.future;
+      final r = repo();
+      final late = r.comeBack();
+      await pumpEventQueue();
+      await r.signIn(phone: '+251911000002', password: 'secret-1');
+      gate.complete();
+      expect(await late, isFalse);
+      expect((await repo().current())!.userId, 'user-b');
+    });
+
+    test('a sign-out still on its way cannot undo the next sign-in', () async {
+      final r = repo();
+      await r.signIn(phone: '+251911000001', password: 'secret-1');
+      final gate = Completer<void>();
+      network.gates[out] = gate.future;
+      await r.signOut();
+      final again = r.signIn(phone: '+251911000001', password: 'secret-1');
+      await pumpEventQueue();
+      expect(network.sent.where((s) => s.endsWith('/signin')), hasLength(1));
+      gate.complete();
+      await again;
+      expect(network.sent.lastIndexOf(out),
+          lessThan(network.sent.lastIndexOf('POST /api/account/signin')));
     });
   });
 

@@ -28,6 +28,15 @@ class StoredSession {
   final String? refreshToken;
 }
 
+/// Why the server is not asked for this phone's account (Decision 068).
+enum NoReturn {
+  /// The student signed out, and the server does not know yet.
+  signingOut,
+
+  /// The student signed out, or there never was an account.
+  settled,
+}
+
 /// Session and entitlement rows (Decision 046). The refresh token is sealed
 /// with the device key when the phone has a Keystore; the access token is
 /// never written down.
@@ -40,6 +49,7 @@ class AccountLocalStore {
 
   static const int _row = 1;
   static const String _nameKey = 'account_name';
+  static const String _noReturnKey = 'account_no_return';
   static String _context(String userId) => 'session|refresh|$userId';
 
   Future<StoredSession?> session() async {
@@ -89,6 +99,7 @@ class AccountLocalStore {
             ),
           );
       if (name != null) await _db.setSetting(_nameKey, name);
+      await _deleteSetting(_noReturnKey);
     });
   }
 
@@ -96,9 +107,18 @@ class AccountLocalStore {
   Future<void> clear() => _db.transaction(() async {
         await _db.delete(_db.accountSessions).go();
         await _db.delete(_db.accountEntitlements).go();
-        await (_db.delete(_db.settings)..where((s) => s.key.equals(_nameKey)))
-            .go();
+        await _deleteSetting(_nameKey);
       });
+
+  Future<void> _deleteSetting(String key) =>
+      (_db.delete(_db.settings)..where((s) => s.key.equals(key))).go();
+
+  /// Null when the server may be asked. The next sign-in clears it.
+  Future<NoReturn?> noReturn() async =>
+      NoReturn.values.asNameMap()[await _db.getSetting(_noReturnKey)];
+
+  Future<void> setNoReturn(NoReturn reason) =>
+      _db.setSetting(_noReturnKey, reason.name);
 
   /// Replaces the cache with the server's answer for [userId]; rows of any
   /// other account are dropped, so switching accounts never carries access over.

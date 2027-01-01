@@ -8,6 +8,10 @@
  *   POST /api/account/signup   {name, phone, password} → session tokens
  *   POST /api/account/signin   {phone, password}       → session tokens
  *   POST /api/account/refresh  {refresh_token}         → fresh session tokens
+ *   POST /api/account/return                           → session tokens for the
+ *        account this phone holds, without the password (Decision 068)
+ *   POST /api/account/signout                          → no more of that, until
+ *        the next sign-in
  *
  * Each says which phone is asking (X-Device-Id). An account with access works
  * on one phone; the database decides, and only support can release it.
@@ -52,6 +56,12 @@ export interface AccountDeps {
   studentName(userId: string): Promise<string | null>;
   endSession(accessToken: string): Promise<void>;
   refresh(refreshToken: string): Promise<StudentSession | null | Failure>;
+  /** The account signed in on this phone; null when there is none, or it signed out. */
+  returning(deviceHash: string): Promise<{ email: string; phone: string } | null | Failure>;
+  /** A session without the password. Only for an account [returning] named. */
+  enter(email: string): Promise<StudentSession | Failure>;
+  /** Stops [returning] from naming an account on this phone until the next sign-in. */
+  forgetPhone(deviceHash: string): Promise<true | Failure>;
   /** true = allowed. */
   rateLimit(bucket: string, keyHash: string, limit: number, windowSeconds: number): Promise<boolean>;
 }
@@ -71,6 +81,9 @@ export const ACCOUNT_LIMITS = {
   /** The same number from many places; high, so others cannot lock its owner out cheaply. */
   signInPerPhonePerHour: 50,
   refreshPerNetworkPerHour: 1000,
+  // Every new installation asks once.
+  returnPerNetworkPerHour: 1000,
+  returnPerDevicePerHour: 20,
 } as const;
 
 export const PASSWORD_MIN = 6;
@@ -228,6 +241,42 @@ export async function handleRefresh(headers: Headers, body: unknown, deps: Accou
 }
 
 /**
+ * Signs the phone's own account back in, after a reinstall or a lost session.
+ * The id Android gives the app on this phone is the proof: it is long and
+ * random, other apps cannot read it, and it already decides which phone may
+ * use an account. Support releasing the phone ends it.
+ */
+export async function handleReturn(headers: Headers, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
+  const blocked = writeBlockedMessage(env);
+  if (blocked) return refuse(403, blocked);
+  const device = deviceHash(headers);
+  if (!device) return NO_DEVICE;
+  if (!(await deps.rateLimit("account_return_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.returnPerNetworkPerHour, 3600))) return TOO_MANY;
+  if (!(await deps.rateLimit("account_return_device", device, ACCOUNT_LIMITS.returnPerDevicePerHour, 3600))) return TOO_MANY;
+  const account = await deps.returning(device);
+  if (isError(account)) return UNAVAILABLE;
+  if (!account) return refuse(404, "Sign in with your phone number and password.", "no_account");
+  const session = await deps.enter(account.email);
+  if (isError(session)) return UNAVAILABLE;
+  if (!session.user.isStudent) {
+    await deps.endSession(session.access_token);
+    return WRONG;
+  }
+  const body = sessionBody(session, await deps.studentName(session.user.id));
+  return { status: 200, body: { ...body, user: { ...(body.user as object), phone: account.phone } } };
+}
+
+/** The phone itself has already forgotten the account; this keeps it from coming back. */
+export async function handleSignOut(headers: Headers, deps: AccountDeps, env: Env = process.env): Promise<ApiResponse> {
+  const blocked = writeBlockedMessage(env);
+  if (blocked) return refuse(403, blocked);
+  const device = deviceHash(headers);
+  if (!device) return NO_DEVICE;
+  if (!(await deps.rateLimit("account_signout_ip", pseudonym("ip", clientIp(headers), env), ACCOUNT_LIMITS.returnPerNetworkPerHour, 3600))) return TOO_MANY;
+  return isError(await deps.forgetPhone(device)) ? UNAVAILABLE : { status: 200, body: { signed_out: true } };
+}
+
+/**
  * Real dependencies. [admin] is a service-role client; [makePublicClient]
  * returns a fresh publishable-key client (no stored session) for the user-facing
  * auth calls.
@@ -296,6 +345,25 @@ export function supabaseAccountDeps(admin: any, makePublicClient: () => any): Ac
       const { data, error } = await makePublicClient().auth.refreshSession({ refresh_token: refreshToken });
       if (error) return isTemporaryAuthError(error) ? { error: true } : null;
       return toSession(data);
+    },
+    async returning(hash) {
+      const { data, error } = await admin.rpc("returning_student", { p_device_hash: hash });
+      if (error || !Array.isArray(data)) return { error: true };
+      if (data.length === 0) return null;
+      const { email, phone } = data[0];
+      return typeof email === "string" && typeof phone === "string" ? { email, phone } : { error: true };
+    },
+    async enter(email) {
+      // Makes the link and uses it here; nothing is sent to anyone.
+      const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+      const token_hash = data?.properties?.hashed_token;
+      if (error || typeof token_hash !== "string") return { error: true };
+      const entered = await makePublicClient().auth.verifyOtp({ token_hash, type: "magiclink" });
+      return (entered.error ? null : toSession(entered.data)) ?? { error: true };
+    },
+    async forgetPhone(hash) {
+      const { error } = await admin.rpc("forget_student_phone", { p_device_hash: hash });
+      return error ? { error: true } : true;
     },
     async rateLimit(bucket, keyHash, limit, windowSeconds) {
       const { data, error } = await admin.rpc("rate_limit_take", {
