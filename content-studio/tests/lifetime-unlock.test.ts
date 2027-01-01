@@ -19,7 +19,7 @@ const TOKEN_A = "token-of-student-a-xxxxxxxxxxxxxxxx";
 const TOKEN_B = "token-of-student-b-xxxxxxxxxxxxxxxx";
 const TOKEN_STAFF = "token-of-staff-member-xxxxxxxxxxxx";
 const TIERED = { VERCEL_ENV: "production", PAPER_ACCESS_MODE: "tiered", DOWNLOAD_LOG_SECRET: "s" };
-const OPEN = { VERCEL_ENV: "production", DOWNLOAD_LOG_SECRET: "s" };
+const OPEN = { VERCEL_ENV: "production", PAPER_ACCESS_MODE: "open", DOWNLOAD_LOG_SECRET: "s" };
 const PAY = { STUDIO_ALLOW_LOCAL_WRITES: "true" };
 
 const auth = (token?: string, extra: Record<string, string> = {}) =>
@@ -185,7 +185,7 @@ describe("tiered paper downloads (server-enforced)", () => {
     assert.equal(r.status, 502);
   });
 
-  it("open mode (today) is unchanged: no sign-in needed", async () => {
+  it("open mode has to be asked for by name: no sign-in needed", async () => {
     const w = new World(); const d = w.download();
     const r = await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(), d, OPEN);
     assert.equal(r.status, 302);
@@ -195,7 +195,17 @@ describe("tiered paper downloads (server-enforced)", () => {
     assert.equal(bearerToken(new Headers({ authorization: `Bearer ${TOKEN_A}` })), TOKEN_A);
     assert.equal(bearerToken(new Headers({ authorization: "Basic abc" })), null);
     assert.equal(bearerToken(new Headers({ authorization: "Bearer short" })), null);
-    assert.equal(paperAccessMode({}), "open");
+  });
+
+  it("a missing or mistyped setting never opens the paid papers", async () => {
+    assert.equal(paperAccessMode({ PAPER_ACCESS_MODE: "open" }), "open");
+    for (const PAPER_ACCESS_MODE of [undefined, "", "tierd", "Tiered", "OPEN", " open", "false"]) {
+      const env = { ...TIERED, PAPER_ACCESS_MODE };
+      assert.equal(paperAccessMode(env), "tiered", String(PAPER_ACCESS_MODE));
+      assert.equal(catalogLinkKind(env), "controlled");
+      const w = new World(); const d = w.download();
+      assert.equal((await handlePaperDownload("biology-2017-natural_science", "1.0.0", auth(), d, env)).status, 401);
+    }
   });
 });
 
@@ -519,6 +529,26 @@ describe("student sign-up and sign-in", () => {
     }
     assert.equal((await signUp(deps, new Headers())).body.reason, "no_device");
     assert.equal(users.size, 0);
+  });
+  it("refuses a password anyone would guess, and creates nothing", async () => {
+    const { deps, users } = accounts();
+    for (const password of ["123456", "1234567890", "987654321", "000000", "aaaaaaaa", "abcdef", "123123", "qwerty", "Password", "password1", "P@ssw0rd", "ethiopia", "Abebe123", "0911223344", "911223344", "251911223344", "223344"]) {
+      const r = await signUp(deps, HOME, { password });
+      assert.equal(r.status, 400, password);
+      assert.match(String(r.body.error), /too easy to guess/, password);
+    }
+    assert.equal(users.size, 0);
+  });
+  it("accepts an ordinary password", async () => {
+    for (const password of ["secret-1", "buna4me", "192837", "kokeb tsehay", "ሰላም ለሁሉም"]) {
+      assert.equal((await signUp(accounts().deps, HOME, { password })).status, 201, password);
+    }
+  });
+  it("an account made before that rule still signs in", async () => {
+    const { deps, users } = accounts();
+    await signUp(deps);
+    users.get("u1@students.invalid")!.password = "123456";
+    assert.equal((await signIn(deps, HOME, { password: "123456" })).status, 200);
   });
   it("two people taking one number at the same moment: the loser leaves nothing behind", async () => {
     const { deps, users, log } = accounts({ raceLost: true });

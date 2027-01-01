@@ -11,11 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../design/tokens.dart';
 import '../providers.dart';
 
-/// Whether the long intro plays: until a stream is chosen, so once per phone.
-final isFirstOpenProvider = FutureProvider<bool>(
-  (ref) async => await ref.watch(preferredStreamIdProvider.future) == null,
-);
-
 /// The logo, and which cells of a bubble sheet laid over it are filled in.
 class IntroArt {
   IntroArt._(this.logo, this.bubble, this._pixels);
@@ -73,8 +68,8 @@ class IntroArt {
 /// Covers [child] while it loads: a sheet of answer bubbles that fill in
 /// from the middle and become the ibex. Then the app comes in from the side.
 ///
-/// After the first time only the logo and that entrance are shown. A tap skips it,
-/// and phones set to reduce motion never see it.
+/// It plays at every opening. A tap skips it, and phones set to reduce motion
+/// never see it.
 class AppIntro extends ConsumerStatefulWidget {
   const AppIntro({
     super.key,
@@ -96,13 +91,13 @@ class AppIntro extends ConsumerStatefulWidget {
 
 class _AppIntroState extends ConsumerState<AppIntro>
     with SingleTickerProviderStateMixin {
-  static const _long = 2170 + _enter;
-  static const _short = 420 + _enter;
+  static const _enterAt = 2170;
 
-  /// How long the app takes to come in, at the end of either.
+  /// How long the app takes to come in, at the end.
   static const _enter = 600;
+  static const _total = _enterAt + _enter;
 
-  /// The long intro has drawn everything by now and holds still, so the work of
+  /// The intro has drawn everything by now and holds still, so the work of
   /// building the app under it does not show.
   static const _drawn = 1870;
 
@@ -118,34 +113,22 @@ class _AppIntroState extends ConsumerState<AppIntro>
   Duration? _waitingSince;
   ProviderSubscription<AsyncValue<void>>? _content;
 
-  bool _isLong = false;
+  bool _hasStarted = false;
   bool _hasChild = false;
   bool _isEntering = false;
   bool _isDone = false;
 
-  int get _total => _isLong ? _long : _short;
-  int get _enterAt => _total - _enter;
-
   @override
-  void initState() {
-    super.initState();
-    unawaited(_start());
-  }
-
-  Future<void> _start() async {
-    var isLong = false;
-    try {
-      isLong = await ref.read(isFirstOpenProvider.future);
-    } catch (_) {
-      // The app under the intro says what is wrong.
-    }
-    if (!mounted) return;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hasStarted) return;
+    _hasStarted = true;
     if (MediaQuery.disableAnimationsOf(context)) {
-      setState(() => _isDone = _hasChild = true);
+      _isDone = _hasChild = true;
       return;
     }
-    setState(() => _isLong = isLong);
-    if (!isLong) _addChild();
+    // Opens the database now, so that the app under the intro finds it ready.
+    ref.read(preferredStreamIdProvider);
     unawaited(_ticker.start());
   }
 
@@ -166,7 +149,7 @@ class _AppIntroState extends ConsumerState<AppIntro>
     final step = (elapsed - _last).inMicroseconds / 1000;
     _last = elapsed;
     var time = _time.value + min(step, _maxStep);
-    if (time >= (_isLong ? _drawn : 0)) _addChild();
+    if (time >= _drawn) _addChild();
     if (!_isEntering && time >= _enterAt) {
       if (_isWaiting(elapsed)) {
         time = _enterAt.toDouble();
@@ -210,8 +193,6 @@ class _AppIntroState extends ConsumerState<AppIntro>
               painter: IntroPainter(
                 art: widget.art,
                 time: _time,
-                isLong: _isLong,
-                enterAt: _enterAt,
               ),
             ),
           ),
@@ -227,7 +208,6 @@ class _AppIntroState extends ConsumerState<AppIntro>
         excluding: !_isDone,
         child: _Entrance(
           time: _time,
-          enterAt: _enterAt,
           isMoving: _isEntering && !_isDone,
           child: widget.child,
         ),
@@ -246,20 +226,19 @@ class _AppIntroState extends ConsumerState<AppIntro>
 }
 
 /// Fast off the edge, then a long, soft stop.
-double _entered(double time, int enterAt) => Curves.fastEaseInToSlowEaseOut
-    .transform(((time - enterAt) / _AppIntroState._enter).clamp(0, 1));
+double _entered(double time) => Curves.fastEaseInToSlowEaseOut.transform(
+      ((time - _AppIntroState._enterAt) / _AppIntroState._enter).clamp(0, 1),
+    );
 
 /// Brings the app in from the right, as a page over the intro.
 class _Entrance extends StatelessWidget {
   const _Entrance({
     required this.time,
-    required this.enterAt,
     required this.isMoving,
     required this.child,
   });
 
   final ValueListenable<double> time;
-  final int enterAt;
   final bool isMoving;
   final Widget child;
 
@@ -272,7 +251,7 @@ class _Entrance extends StatelessWidget {
       // Moved as one picture, not drawn again for every frame.
       child: RepaintBoundary(child: child),
       builder: (context, page) {
-        final left = isMoving ? 1 - _entered(time.value, enterAt) : 0.0;
+        final left = isMoving ? 1 - _entered(time.value) : 0.0;
         // The same widgets at rest too, so the app keeps its state.
         return Transform.translate(
           // On whole pixels, or the pale page shows as a line beside its header.
@@ -296,21 +275,14 @@ class _Entrance extends StatelessWidget {
 }
 
 class IntroPainter extends CustomPainter {
-  IntroPainter({
-    required this.art,
-    required this.time,
-    required this.isLong,
-    required this.enterAt,
-  }) : super(repaint: time);
+  IntroPainter({required this.art, required this.time}) : super(repaint: time);
 
   final IntroArt art;
-  final bool isLong;
 
   /// Milliseconds since the start.
   final ValueListenable<double> time;
-  final int enterAt;
 
-  /// The times of the long intro below are written for a faster one, and it
+  /// The times below are written for a faster one, and it
   /// starts a little way in: the sheet is there on the first frame.
   static const _pace = 0.8;
   static const _from = 200;
@@ -329,7 +301,7 @@ class IntroPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     var t = time.value;
-    final entered = _entered(t, enterAt);
+    final entered = _entered(t);
     if (entered >= 1) return;
 
     // The app passes in front, so what is behind it moves the same way, less.
@@ -350,30 +322,20 @@ class IntroPainter extends CustomPainter {
     );
     final fade = 1 - _part(entered, 0.1, 0.8);
 
-    if (isLong) {
-      t = _from + t * _pace;
-      _paintSheet(canvas, size, logo, t);
-      _paintLogo(canvas, logo, _part(t, 1080, 1350, Curves.easeOut) * fade, 1);
-      _paintName(canvas, size, logo, _part(t, 1230, 1680), fade);
-    } else {
-      final arrival = _part(t, 0, 320, Curves.easeOutCubic);
-      _paintLogo(canvas, logo, arrival * fade, 0.94 + 0.06 * arrival);
-      _paintName(canvas, size, logo, _part(t, 40, 400), fade);
-    }
+    t = _from + t * _pace;
+    _paintSheet(canvas, size, logo, t);
+    _paintLogo(canvas, logo, _part(t, 1080, 1350, Curves.easeOut) * fade);
+    _paintName(canvas, size, logo, _part(t, 1230, 1680), fade);
     canvas.restore();
   }
 
-  void _paintLogo(Canvas canvas, Rect logo, double opacity, double scale) {
+  void _paintLogo(Canvas canvas, Rect logo, double opacity) {
     if (opacity <= 0) return;
     final image = art.logo;
     canvas.drawImageRect(
       image,
       Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-      Rect.fromCenter(
-        center: logo.center,
-        width: logo.width * scale,
-        height: logo.height * scale,
-      ),
+      logo,
       Paint()
         ..color = Colors.white.withValues(alpha: opacity)
         ..filterQuality = FilterQuality.medium,
@@ -500,7 +462,7 @@ class IntroPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(IntroPainter old) => old.isLong != isLong;
+  bool shouldRepaint(IntroPainter old) => false;
 }
 
 /// The bubbles around and inside the logo, measured once.

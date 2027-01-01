@@ -1213,7 +1213,7 @@ Status: implemented and tested locally. Three listed papers are not published ye
 
 # Decision 054 (NEW)
 
-The app opens with an intro of its own (`AppIntro`): the bubbles of an answer sheet fill in from the middle and become the ibex, and the app comes in from the right over it. It takes 2.8 seconds until a stream is chosen, and 1 at every start after that. A slow frame holds it instead of skipping a part, and in the long one the app is built only once the logo stands. It comes in when its first screen has its content, or after 2 seconds. The app loads under it, a tap skips it, and reduced motion leaves it out. The Android launch screen is plain navy, so nothing flashes before it.
+The app opens with an intro of its own (`AppIntro`): the bubbles of an answer sheet fill in from the middle and become the ibex, and the app comes in from the right over it. It takes 2.8 seconds and plays in full at every start (until 2026-12-27, a 1 second version played once a stream was chosen). A slow frame holds it instead of skipping a part, and the app is built only once the logo stands. It comes in when its first screen has its content, or after 2 seconds. The app loads under it, a tap skips it, and reduced motion leaves it out. The Android launch screen is plain navy, so nothing flashes before it.
 
 Status: implemented and tested locally.
 
@@ -1355,3 +1355,36 @@ Students sign in with a phone number and a password. Nothing is verified, and an
 Tradeoffs: a forgotten password, a lost phone and a wrong number all need a person to answer. A phone that stays offline after its account moved keeps opening the papers it already has.
 
 Status: tested locally. Not applied to staging or live.
+
+---
+
+# Decision 065 (NEW)
+
+Three safety rules for papers and history.
+
+- **Papers need both sign-in steps.** The studio asks for the authenticator code, and the database refuses a password alone for `published_papers` and its files.
+- **A lost setting never gives papers away.** `PAPER_ACCESS_MODE` opens every paper only when it is exactly `open`. The daily check fails when a paper is not marked free or paid.
+- **No change without a history entry.** When the entry cannot be written, the change fails too. Before, it was only a warning.
+
+Order for going live: the studio first, then the migration. The old studio cannot publish once the migration is applied.
+
+Tradeoff: if the history table ever breaks, new orders, payment reports, approvals, prices and publishing stop until it is repaired. Downloads and sign-in go on.
+
+Status: tested locally and on staging (applied there 2026-12-27). The Studio part is live since 2026-12-27, the database change since 2027-01-01.
+
+---
+
+# Decision 067 (NEW)
+
+Three rules for payments, staff and student passwords (migration `20270102000000_security_fixes.sql`).
+
+- **One transfer is one transfer,** with or without dashes in its number, also after a refund.
+- **A CBE receipt link is approved by hand only with the bank's FT number.** The link does not say which transfer it is. The admin site asks for the number when neither the student nor the checker gave it.
+- **The authenticator code is part of being an administrator.** `is_admin_or_owner()` itself asks for it, so drafts, their pictures and every rule written later are covered.
+- **Passwords anyone would guess are refused at sign-up:** runs, repeats, famous words, the student's own name or number. Existing accounts are not asked to change.
+
+Tradeoff: one more field to fill in for some CBE payments.
+
+Order for going live: migration `20270101000000` and this one together, then the admin site and the studio.
+
+Status: tested locally and on staging. The database change is live since 2027-01-01; the sites follow.

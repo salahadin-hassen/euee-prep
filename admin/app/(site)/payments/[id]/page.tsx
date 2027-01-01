@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/forms";
 import { StatusTag } from "@/components/status";
 import { money, when } from "@/lib/format";
 import { historyText, type LogEntry } from "@/lib/history";
-import { STATUS, checkSummary, compare, isWaiting, type Order, type OrderStatus } from "@/lib/payments";
+import { STATUS, checkSummary, compare, isWaiting, needsBankNumber, type Order, type OrderStatus } from "@/lib/payments";
 import type { Settings } from "@/lib/settings";
 import { call } from "@/lib/supabase";
 
@@ -59,6 +59,7 @@ export default async function Payment({ params }: { params: Promise<{ id: string
             <ActionForm action={approve} button="Approve and unlock" busy="Approving">
               <input type="hidden" name="id" value={o.id} />
               <label>Amount you saw arrive, in birr<input name="amount" inputMode="decimal" autoComplete="off" required /></label>
+              {needsBankNumber(o) && <label>Transfer number in your CBE statement <span className="hint">Starts with FT. The student gave a receipt link, which does not show it.</span><input name="bank" autoComplete="off" maxLength={20} required /></label>}
               <label>Note for yourself <span className="hint">Optional. The student does not see it in the app.</span><input name="note" maxLength={1000} /></label>
               <label className="tick"><input type="checkbox" name="confirm" value="yes" required />I found this transfer in the account.</label>
             </ActionForm>

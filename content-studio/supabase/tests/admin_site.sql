@@ -75,6 +75,33 @@ select pg_temp.expect('a password alone cannot ' || w, pg_temp.by('password', q)
   ('switch the checker on', 'with u as (update public.payment_checker_settings set mode = ''on'' returning 1) select count(*)::text from u'),
   ('make a paper free', 'with u as (insert into public.paper_access_tiers (pack_id, tier) values (''admin-test-paper'', ''trial'') returning 1) select count(*)::text from u'),
   ('promote someone', 'with u as (update public.profiles set role = ''admin'' where role = ''reviewer'' returning 1) select count(*)::text from u')) c(w, q);
+
+-- Papers and their files: the second step for every kind of change.
+insert into storage.objects (bucket_id, name) values ('published-papers', 'admin-test-paper/1.0.9.zip');
+insert into calls values
+  ('paper: change a paper', 'with u as (update public.published_papers set title = title where pack_id = ''admin-test-paper'' returning 1) select count(*)::text from u'),
+  ('paper: read the papers', 'select count(*)::text from public.published_papers where pack_id = ''admin-test-paper'''),
+  ('paper: read the files', 'select count(*)::text from storage.objects where name = ''admin-test-paper/1.0.9.zip'''),
+  ('paper: replace a file', 'with u as (update storage.objects set metadata = ''{}'' where name = ''admin-test-paper/1.0.9.zip'' returning 1) select count(*)::text from u'),
+  ('paper: list a paper', 'with u as (insert into public.published_papers (pack_id, subject_slug, subject_title, stream, year, title, question_count, pack_version, size_bytes, storage_path, minimum_app_version) values (''second-step'', ''x'', ''x'', ''natural_science'', 2017, ''x'', 1, ''1.0.0'', 1, ''second-step/1.0.0.zip'', ''1.0.0'') returning 1) select count(*)::text from u'),
+  ('paper: store a file', 'with u as (insert into storage.objects (bucket_id, name) values (''published-papers'', ''second-step/1.0.0.zip'') returning 1) select count(*)::text from u'),
+  ('paper: remove a file', 'with u as (delete from storage.objects where name = ''second-step/1.0.0.zip'' returning 1) select count(*)::text from u'),
+  ('paper: remove a paper', 'with u as (delete from public.published_papers where pack_id = ''second-step'' returning 1) select count(*)::text from u');
+set storage.allow_delete_query = 'true';
+select pg_temp.expect(who || ' cannot ' || f, pg_temp.by(who, q), '^(0|denied.*)$') from calls, unnest(array['password', 'reviewer', 'student', 'anon']) who where f like 'paper: %';
+select pg_temp.expect('the owner with both steps can ' || f, pg_temp.by('owner', q), '^[12]$') from (select * from calls where f like 'paper: %') c;
+delete from calls where f like 'paper: %';
+delete from storage.objects where name = 'admin-test-paper/1.0.9.zip';
+
+-- A change that cannot be written into the history does not happen.
+alter table public.content_audit_log add constraint history_is_full check (action = 'never') not valid;
+select pg_temp.expect('without a history entry: ' || w, pg_temp.by('owner', q), 'history_is_full') from (values
+  ('no approval', format('select public.approve_payment(%L, 50000)', :'o1')),
+  ('no new price', 'select public.admin_save_price(12345)'),
+  ('no paper made free', 'select public.admin_set_free(''admin-test-paper'', true)')) c(w, q);
+alter table public.content_audit_log drop constraint history_is_full;
+select pg_temp.expect('and nothing changed', (select o.status || ':' || (select count(*) from public.products where price_minor = 12345) || ':' || public.paper_tier('admin-test-paper')
+  from public.purchase_orders o where o.id = :'o1'), '^submitted:0:paid$');
 select pg_temp.expect('a student still reads their own order', pg_temp.by('student', 'select count(*)::text from public.purchase_orders'), '^1$');
 select pg_temp.expect('and their own phone, nobody else''s', pg_temp.by('student', 'select count(*)::text from public.student_accounts'), '^1$');
 select pg_temp.expect('nobody writes hidden papers directly: ' || who, pg_temp.by(who, 'with u as (delete from public.content_hidden returning 1) select count(*)::text from u'), '^denied')

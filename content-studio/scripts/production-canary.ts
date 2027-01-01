@@ -6,7 +6,8 @@
  *   node --experimental-strip-types scripts/production-canary.ts https://<studio host>
  *
  * Fails when the catalog is unreachable, slow, malformed or smaller than
- * expected, or when a freely downloadable pack is missing or the wrong size.
+ * expected, when a paper does not say whether it is free or
+ * paid, or when a freely downloadable pack is missing or the wrong size.
  * Prints pack ids and sizes only: no question content, no signed URLs.
  */
 const EXPECTED_MINIMUM_PAPERS = Number(process.env.EXPECTED_MINIMUM_PAPERS ?? 52);
@@ -55,8 +56,12 @@ export async function checkProduction(base: string, fetchImpl: typeof fetch = fe
   // Tiered catalog: an unlisted paper counts as paid, so a catalog with tiers
   // but no free paper means every paper is locked (the trial list is missing).
   const tiered = papers.filter((p) => p.access !== undefined);
+  // Without tiers the server gives every paper away, paid ones included.
+  if (tiered.length < papers.length) {
+    failures.push(`${papers.length - tiered.length} papers are not marked free or paid: check PAPER_ACCESS_MODE at once, paid papers may be open to everyone`);
+  }
   if (tiered.length > 0 && !tiered.some((p) => p.access === "trial")) {
-    failures.push(`paid access is on but none of ${tiered.length} papers is free: apply the trial list or unset PAPER_ACCESS_MODE`);
+    failures.push(`paid access is on but none of ${tiered.length} papers is free: apply the trial list`);
   }
 
   // One pack anyone may download (paid ones answer 401 without an account), chosen by the day so every pack is tried over time.

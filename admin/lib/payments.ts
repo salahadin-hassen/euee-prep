@@ -84,6 +84,13 @@ export const CHECK_REASONS: Record<string, string> = {
   checker_failed: "The checker stopped several times on this transfer.",
 };
 
+/**
+ * A CBE receipt link does not say which transfer it is. Unless the checker read
+ * the number, the administrator copies it from the statement (approve_payment).
+ */
+export const needsBankNumber = (o: Order): boolean =>
+  o.method === "cbe" && !o.check?.provider_reference && !/^FT[A-Z0-9]{10}$/.test((o.transaction_reference ?? "").replaceAll("-", ""));
+
 /** One line about what the automatic check found. */
 export function checkSummary(check: BankCheck | null): string {
   if (!check) return "Not checked automatically.";

@@ -72,7 +72,7 @@ Through the studio only: review, rights gate, release candidate, publish. See [c
 | What | How | Time |
 |---|---|---|
 | Studio | Vercel → Deployments → previous good deployment → Promote to Production | minutes |
-| A feature switch | Unset `PAPER_ACCESS_MODE` (all papers open) or disable payment methods in the studio | minutes |
+| A feature switch | Set `PAPER_ACCESS_MODE=open` (all papers open) or disable payment methods in the studio | minutes |
 | A migration | Migrations are additive; switch the feature off instead of dropping objects. Privilege-only migrations have explicit reverse SQL in [production-hardening.md](production-hardening.md#rollback-sql) | minutes |
 | A published pack | Publish the previous content as a higher version (students update forward); never delete a version students hold | an hour |
 | An app release | Halt the staged rollout in Play Console; ship a fixed build with a higher version code | hours to days (Play review) |

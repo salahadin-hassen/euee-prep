@@ -120,7 +120,7 @@ export interface DownloadDeps {
   fast?: FastStorage | null;
   /** Logged when the limiter is unavailable and the download goes ahead anyway. */
   warn(message: string): void;
-  /** Paper tiers and entitlements; used when PAPER_ACCESS_MODE=tiered. */
+  /** Paper tiers and entitlements; used unless PAPER_ACCESS_MODE=open. */
   access?: AccessDeps;
 }
 
@@ -141,7 +141,7 @@ function json(status: number, body: Record<string, unknown>, extra: Record<strin
  *  1. read-only deployments (previews) refuse: they share production data and
  *     must neither hand out papers nor write to the download log;
  *  2. bad parameters → 400, unknown paper → 404 (nothing logged);
- *  3. with PAPER_ACCESS_MODE=tiered: a paid paper needs a verified account
+ *  3. unless PAPER_ACCESS_MODE=open: a paid paper needs a verified account
  *     with the lifetime entitlement → otherwise 401/403 (nothing signed);
  *  4. record + rate limit; over a limit → 429 with Retry-After;
  *  5. 302 to a short signed URL.

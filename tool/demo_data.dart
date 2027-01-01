@@ -49,8 +49,6 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(database),
-        // Every start is the first one: the long intro always plays.
-        isFirstOpenProvider.overrideWith((ref) => true),
         networkClientProvider.overrideWithValue(_DemoNetwork()),
       ],
       child: EueePrepApp(intro: intro),

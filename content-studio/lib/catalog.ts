@@ -3,9 +3,9 @@
  *
  * | PAPER_ACCESS_MODE | CATALOG_DOWNLOAD_MODE | download_url                       | access field |
  * |-------------------|-----------------------|------------------------------------|--------------|
- * | open (default)    | signed (default)      | 1-hour signed Storage URL (today)  | absent       |
+ * | open              | signed (default)      | 1-hour signed Storage URL (today)  | absent       |
  * | open              | controlled            | /api/papers/{id}/{version}/download | absent       |
- * | tiered            | (ignored)             | /api/papers/{id}/{version}/download | trial / paid |
+ * | tiered (default)  | (ignored)             | /api/papers/{id}/{version}/download | trial / paid |
  *
  * In tiered mode no paper, trial or paid, gets a signed URL in the catalog:
  * every download is authorised, limited and logged by the download endpoint.

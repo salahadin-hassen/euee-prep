@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { ADMIN_SITE } from "@/lib/admin-site";
 import { createClient } from "@/lib/supabase/client";
-
-const ADMIN_SITE = "https://euee-prep-admin.vercel.app";
 
 export function Nav() {
   const path = usePathname();
