@@ -45,10 +45,11 @@ export const approve: Action = async (_, form) => {
   const seen = parseMoney(text(form, "amount"));
   if (seen === null) return no("Enter the amount you saw arrive.");
   if (text(form, "confirm") !== "yes") return no("Tick the box once you have found the transfer in your account.");
-  return run("approve_payment", { p_order_id: text(form, "id"), p_verified_amount_minor: seen, p_note: text(form, "note") || null }, {
+  return run("approve_payment", { p_order_id: text(form, "id"), p_verified_amount_minor: seen, p_note: text(form, "note") || null, ...(text(form, "bank") && { p_bank_reference: text(form, "bank") }) }, {
     approved: [true, "Approved. The student has every paper and note now."],
     already_approved: [true, "This was already approved."],
     amount_mismatch: [false, "That is not the price of this order. Approve only when the full amount arrived."],
+    bank_number_needed: [false, "Enter the bank's number for this transfer, FT and 10 letters or digits. It is in your CBE statement."],
     own_order: [false, "You cannot approve your own order."],
     invalid_state: [false, DECIDED],
   });

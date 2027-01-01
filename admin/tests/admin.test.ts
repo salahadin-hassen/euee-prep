@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
 import { ago, day, money, parseMoney, parsePhone, today, when } from "../lib/format.ts";
 import { serverHealth, tasks, type Home, type ServerHealth } from "../lib/health.ts";
 import { historyText } from "../lib/history.ts";
-import { CHECK_REASONS, checkSummary, compare, paymentsCsv, type BankCheck, type Order } from "../lib/payments.ts";
+import { CHECK_REASONS, checkSummary, compare, needsBankNumber, paymentsCsv, type BankCheck, type Order } from "../lib/payments.ts";
 import { sessionCookie, supabaseEnv } from "../lib/session.ts";
 import { writesAllowed } from "../lib/writes.ts";
 
@@ -106,6 +106,14 @@ describe("one payment", () => {
     assert.deepEqual(wrong(order({ check: check({ reason: "transfer_already_used" }) })), ["Transfer number"]);
     assert.deepEqual(wrong(order({ check: check({ note_matches: false }) })), ["Note on the transfer"]);
     assert.deepEqual(wrong(order({ check: check({ provider_status: "FAILED" }) })), ["Status at the bank"]);
+  });
+  it("asks for the bank's number only when nothing names it", () => {
+    const cbe = (transaction_reference: string, c: BankCheck | null = null) => needsBankNumber(order({ method: "cbe", transaction_reference, check: c }));
+    assert.equal(cbe("v2-receiptLink0001"), true);
+    assert.equal(cbe("v2-receiptLink0001", check({ provider_reference: null })), true);
+    assert.equal(cbe("v2-receiptLink0001", check({ provider_reference: "FT26362ABCDE" })), false);
+    assert.equal(cbe("FT26362ABCDE"), false);
+    assert.equal(needsBankNumber(order({ check: null })), false);
   });
   it("before the bank answers, only the student's own words are compared", () => {
     const waiting = check({ state: "queued", outcome: null, checked_at: null, provider_reference: null });

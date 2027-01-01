@@ -88,7 +88,7 @@ Functions:
 | `submit_payment` | server, service role | Record the student's transfer report. |
 | `cancel_purchase_order` | server, service role | Cancel an unpaid order. |
 | `start_payment_review` | administrator sign-in | Mark an order under review. |
-| `approve_payment` | administrator sign-in | Approve and grant the unlock. |
+| `approve_payment` | administrator sign-in | Approve and grant the unlock. A CBE receipt link also needs the bank's FT number (`bank_number_needed`). |
 | `reject_payment` | administrator sign-in | Reject, with a reason. |
 | `revoke_payment` | administrator sign-in | Revoke after a refund, chargeback or fraud. |
 | `payment_review_list` | administrator sign-in | The review queue. |

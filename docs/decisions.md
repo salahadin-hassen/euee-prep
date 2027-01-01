@@ -1371,3 +1371,20 @@ Order for going live: the studio first, then the migration. The old studio canno
 Tradeoff: if the history table ever breaks, new orders, payment reports, approvals, prices and publishing stop until it is repaired. Downloads and sign-in go on.
 
 Status: tested locally and on staging (applied there 2026-12-27). The Studio part is live since 2026-12-27; the database change is not applied to the live project yet.
+
+---
+
+# Decision 067 (NEW)
+
+Three rules for payments, staff and student passwords (migration `20270102000000_security_fixes.sql`).
+
+- **One transfer is one transfer,** with or without dashes in its number, also after a refund.
+- **A CBE receipt link is approved by hand only with the bank's FT number.** The link does not say which transfer it is. The admin site asks for the number when neither the student nor the checker gave it.
+- **The authenticator code is part of being an administrator.** `is_admin_or_owner()` itself asks for it, so drafts, their pictures and every rule written later are covered.
+- **Passwords anyone would guess are refused at sign-up:** runs, repeats, famous words, the student's own name or number. Existing accounts are not asked to change.
+
+Tradeoff: one more field to fill in for some CBE payments.
+
+Order for going live: migration `20270101000000` and this one together, then the admin site and the studio.
+
+Status: tested locally.

@@ -94,6 +94,29 @@ function validPassword(raw: unknown): raw is string {
   return typeof raw === "string" && raw.length >= PASSWORD_MIN && Buffer.byteLength(raw) <= PASSWORD_MAX_BYTES;
 }
 
+const COMMON = new Set([
+  "password", "pass", "passcode", "qwerty", "qwertyuiop", "asdfgh", "asdfghjkl", "zxcvbn", "zxcvbnm", "iloveyou", "welcome", "letmein", "admin",
+  "student", "teacher", "school", "exam", "euee", "ethiopia", "ethiopian", "addis", "addisababa", "habesha", "jesus", "football", "arsenal", "chelsea",
+  "112233", "123321", "121212", "102030", "159753", "147258", "147258369", "123654",
+]);
+
+/**
+ * Passwords someone would try first: runs like 123456, repeats, famous words
+ * with digits after them, and the student's own number or name. Asked only
+ * when signing up, so nobody is locked out of an account they have.
+ */
+function easyToGuess(password: string, phone: string, name: string): boolean {
+  const p = password.toLowerCase();
+  if (/^(.{1,3})\1+$/u.test(p)) return true;
+  const steps = [...p].slice(1).map((c, i) => c.charCodeAt(0) - p.charCodeAt(i));
+  // 9 is followed by 0 on a keypad.
+  if (steps.every((d) => d === 1 || d === -9) || steps.every((d) => d === -1 || d === 9)) return true;
+  if (/^\d+$/.test(p) && (phone.includes(p) || `0${phone.slice(4)}`.includes(p))) return true;
+  const word = p.replace(/\P{L}+$/u, "");
+  const plain = p.replaceAll("@", "a").replaceAll("0", "o").replaceAll("$", "s").replace(/\P{L}+$/u, "");
+  return [p, word, plain].some((w) => COMMON.has(w)) || (word !== "" && name.toLowerCase().split(" ").includes(word));
+}
+
 function validName(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const name = raw.replace(/\s+/g, " ").trim();
@@ -129,6 +152,7 @@ export async function handleSignUp(headers: Headers, body: unknown, deps: Accoun
   const phone = normalisePhone(b.phone);
   if (!phone) return PHONE_ERROR;
   if (!validPassword(b.password)) return refuse(400, `Choose a password of at least ${PASSWORD_MIN} characters.`);
+  if (easyToGuess(b.password, phone, name)) return refuse(400, "That password is too easy to guess. Choose another one.");
   const device = deviceHash(headers);
   if (!device) return NO_DEVICE;
 

@@ -530,6 +530,26 @@ describe("student sign-up and sign-in", () => {
     assert.equal((await signUp(deps, new Headers())).body.reason, "no_device");
     assert.equal(users.size, 0);
   });
+  it("refuses a password anyone would guess, and creates nothing", async () => {
+    const { deps, users } = accounts();
+    for (const password of ["123456", "1234567890", "987654321", "000000", "aaaaaaaa", "abcdef", "123123", "qwerty", "Password", "password1", "P@ssw0rd", "ethiopia", "Abebe123", "0911223344", "911223344", "251911223344", "223344"]) {
+      const r = await signUp(deps, HOME, { password });
+      assert.equal(r.status, 400, password);
+      assert.match(String(r.body.error), /too easy to guess/, password);
+    }
+    assert.equal(users.size, 0);
+  });
+  it("accepts an ordinary password", async () => {
+    for (const password of ["secret-1", "buna4me", "192837", "kokeb tsehay", "ሰላም ለሁሉም"]) {
+      assert.equal((await signUp(accounts().deps, HOME, { password })).status, 201, password);
+    }
+  });
+  it("an account made before that rule still signs in", async () => {
+    const { deps, users } = accounts();
+    await signUp(deps);
+    users.get("u1@students.invalid")!.password = "123456";
+    assert.equal((await signIn(deps, HOME, { password: "123456" })).status, 200);
+  });
   it("two people taking one number at the same moment: the loser leaves nothing behind", async () => {
     const { deps, users, log } = accounts({ raceLost: true });
     assert.equal((await signUp(deps)).status, 409);

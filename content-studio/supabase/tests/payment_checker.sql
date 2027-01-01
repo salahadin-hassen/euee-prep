@@ -139,7 +139,7 @@ select pg_temp.expect('refunded money does not unlock again', pg_temp.settle(pg_
 -- Approved by hand from its link, before the bank's number was known; refunded; tried again.
 select pg_temp.reported('cbe', 'v2-byHandFirst00001') as o_hand \gset
 select pg_temp.expect('an admin approves by hand', pg_temp.as_role('authenticated', '00000000-0000-0000-0000-00000000000a',
-  format('select public.approve_payment(%L, 50000)', :'o_hand')), '^approved$');
+  format('select public.approve_payment(%L, 50000, null, %L)', :'o_hand', 'FTBYHAND0001')), '^approved$');
 select pg_temp.expect('the queue drops what an admin decided', pg_temp.settle(:'o_hand'), '^not claimed$');
 select pg_temp.expect('and says so', (select outcome || ':' || reason from public.payment_checks where order_id = :'o_hand'), '^needs_review:taken_by_admin$');
 select pg_temp.as_role('authenticated', '00000000-0000-0000-0000-00000000000a', format('select public.revoke_payment(%L, %L)', :'o_hand', 'refunded'));
