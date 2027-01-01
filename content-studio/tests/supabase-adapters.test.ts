@@ -21,11 +21,11 @@ function admin(answers: Record<string, Answer> = {}) {
   return {
     calls,
     rpc: (name: string, args: unknown) => reply(name, args),
-    auth: { getUser: (t: string) => reply("getUser", t), admin: { createUser: (a: unknown) => reply("createUser", a) } },
+    auth: { getUser: (t: string) => reply("getUser", t), admin: { createUser: (a: unknown) => reply("createUser", a), generateLink: (a: unknown) => reply("generateLink", a) } },
   };
 }
 const publicClient = (answers: Record<string, Answer>) => () => ({
-  auth: Object.fromEntries(["signInWithPassword", "refreshSession"].map((n) => [n, async () => ({ data: null, error: null, ...answers[n] })])),
+  auth: Object.fromEntries(["signInWithPassword", "refreshSession", "verifyOtp"].map((n) => [n, async () => ({ data: null, error: null, ...answers[n] })])),
 });
 const session = (type?: string) => ({
   session: { access_token: "a", refresh_token: "r", expires_in: 3600 },
@@ -77,6 +77,26 @@ describe("accounts", () => {
     assert.deepEqual(await deps.register("u", "+251911223344", "Abebe", "h"), { error: true });
     assert.deepEqual(await deps.claimPhone("u", "h"), { error: true });
     assert.deepEqual(await deps.holdsPhone("u", "h"), { error: true });
+  });
+  it("the account of a phone: found, none, or could not say", async () => {
+    const back = (a: Answer) => supabaseAccountDeps(admin({ returning_student: a }), publicClient({})).returning("h");
+    assert.deepEqual(await back({ data: [{ email: "s@students.invalid", phone: "+251911223344" }] }), { email: "s@students.invalid", phone: "+251911223344" });
+    assert.equal(await back({ data: [] }), null);
+    for (const a of [{ data: null }, { data: [{ email: null, phone: null }] }, { data: [], error: { message: "down" } }]) assert.deepEqual(await back(a), { error: true });
+  });
+  it("enters without the password through a link that is never sent", async () => {
+    const db = admin({ generateLink: { data: { properties: { hashed_token: "hash" } } } });
+    const good = await supabaseAccountDeps(db, publicClient({ verifyOtp: { data: session("student") } })).enter("s@students.invalid");
+    assert.ok(good && !("error" in good) && good.user.isStudent && good.refresh_token === "r");
+    assert.deepEqual(db.calls, [["generateLink", { type: "magiclink", email: "s@students.invalid" }]]);
+    for (const [link, otp] of [[{ data: null, error: { status: 500 } }, {}], [{ data: { properties: {} } }, {}], [{ data: { properties: { hashed_token: "x" } } }, { error: { status: 403 } }]] as [Answer, Answer][]) {
+      assert.deepEqual(await supabaseAccountDeps(admin({ generateLink: link }), publicClient({ verifyOtp: otp })).enter("s@students.invalid"), { error: true });
+    }
+  });
+  it("forgetting a phone says when it could not", async () => {
+    const forget = (a: Answer) => supabaseAccountDeps(admin({ forget_student_phone: a }), publicClient({})).forgetPhone("h");
+    assert.equal(await forget({ data: null }), true);
+    assert.deepEqual(await forget({ error: { message: "down" } }), { error: true });
   });
   it("a name that cannot be read is left out, not an error", async () => {
     const name = (a: () => Promise<Answer>) => {

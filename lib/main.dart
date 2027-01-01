@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -102,6 +103,27 @@ class _AppHome extends ConsumerStatefulWidget {
 
 class _AppHomeState extends ConsumerState<_AppHome> {
   bool _isPastSignUp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_comeBack());
+  }
+
+  /// A student who signed up on this phone before never has to again
+  /// (Decision 068). Nothing waits for the answer.
+  Future<void> _comeBack() async {
+    final account = ref.read(accountRepositoryProvider);
+    if (!await account.comeBack()) return;
+    final name = (await account.current())?.name;
+    if (!mounted) return;
+    setState(() => _isPastSignUp = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(name == null ? 'Welcome back' : 'Welcome back, $name'),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

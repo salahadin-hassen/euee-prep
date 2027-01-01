@@ -91,6 +91,8 @@ void main() {
         'POST /api/account/signup': 'signup',
         'POST /api/account/signin': 'signin',
         'POST /api/account/refresh': 'refresh',
+        'POST /api/account/return': 'return',
+        'POST /api/account/signout': 'signout',
       });
       final a = AccountApi(
           network: client,
@@ -106,6 +108,14 @@ void main() {
       expect(session.accessToken, isNotEmpty);
       final refreshed = await a.refresh(session.refreshToken);
       expect(refreshed.accessToken, isNotEmpty);
+      final back = await a.comeBack();
+      expect((back.userId, back.phone, back.name),
+          ('student-1', '+251911223344', 'Test Student'));
+      await a.signOut();
+      for (final path in ['return', 'signout']) {
+        expect(client.sentHeaders['POST /api/account/$path'],
+            containsPair('X-Device-Id', 'contract-device-0001'));
+      }
       for (final path in ['signup', 'signin', 'refresh']) {
         expect(client.sent['POST /api/account/$path'], requests[path]);
         expect(client.sentHeaders['POST /api/account/$path'],
@@ -133,6 +143,11 @@ void main() {
               api({'POST /api/account/refresh': 'refresh_other_phone'})
                   .refresh('t'))),
           AccountErrorKind.otherPhone);
+      expect(
+          kindOf(await caught(
+              api({'POST /api/account/return': 'return_no_account'})
+                  .comeBack())),
+          AccountErrorKind.noAccount);
       expect(
           kindOf(await caught(
               api({'GET /api/me/entitlements': 'entitlements_other_phone'})

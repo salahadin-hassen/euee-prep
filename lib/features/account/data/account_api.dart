@@ -13,6 +13,9 @@ enum AccountErrorKind {
   /// The account is unlocked and lives on another phone; support can move it.
   otherPhone,
 
+  /// No account is signed in on this phone, as far as the server knows.
+  noAccount,
+
   /// Sign-in is not answering, or answered only halfway; the message says.
   signInUnavailable,
   sessionExpired,
@@ -48,6 +51,7 @@ class SessionTokens {
     required this.expiresIn,
     required this.userId,
     this.name,
+    this.phone,
   });
 
   final String accessToken;
@@ -57,6 +61,9 @@ class SessionTokens {
 
   /// Null when the server could not read it.
   final String? name;
+
+  /// Sent only by [AccountApi.comeBack], where the student typed no number.
+  final String? phone;
 }
 
 class RemoteEntitlement {
@@ -257,6 +264,7 @@ class AccountApi {
           AccountErrorKind.alreadyOwned,
         409 when r.json['reason'] == 'idempotency_conflict' =>
           AccountErrorKind.keyAlreadyUsed,
+        404 when r.json['reason'] == 'no_account' => AccountErrorKind.noAccount,
         404 => AccountErrorKind.notFound,
         409 => AccountErrorKind.conflict,
         429 => AccountErrorKind.tooManyAttempts,
@@ -281,6 +289,7 @@ class AccountApi {
       expiresIn: (json['expires_in'] as num?)?.toInt() ?? 3600,
       userId: id,
       name: user['name'] as String?,
+      phone: user['phone'] as String?,
     );
   }
 
@@ -309,6 +318,20 @@ class AccountApi {
         body: {'refresh_token': refreshToken});
     if (!r.isSuccess) _fail(r);
     return _tokens(r.json);
+  }
+
+  /// The account this phone holds, without its password (Decision 068).
+  /// Throws noAccount when there is none, or the student signed out here.
+  Future<SessionTokens> comeBack() async {
+    final r = await _send('POST', '/api/account/return');
+    if (!r.isSuccess) _fail(r);
+    return _tokens(r.json);
+  }
+
+  /// Ends [comeBack] on this phone until the next sign-in.
+  Future<void> signOut() async {
+    final r = await _send('POST', '/api/account/signout');
+    if (!r.isSuccess) _fail(r);
   }
 
   Future<List<RemoteEntitlement>> entitlements(String accessToken) async {

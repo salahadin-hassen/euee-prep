@@ -43,7 +43,7 @@ class SignUpScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.spaceMd),
             const Text(
               'Free papers work without one. You need an account to unlock '
-              'every paper.',
+              'every paper. You sign up once and stay signed in.',
               style: AppTypography.typeBody,
             ),
             const SizedBox(height: AppSpacing.spaceXl),

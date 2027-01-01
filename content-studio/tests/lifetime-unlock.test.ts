@@ -12,7 +12,7 @@ import {
   handleCancelOrder, handleCreatePurchase, handleEntitlements, handleOrderStatus, handleProduct, handleSubmitPayment, submitPaymentOutcome, usableMethods,
   type EntitlementRow, type OrderRow, type PaymentMethodRow, type PurchaseDeps,
 } from "../lib/purchases.ts";
-import { handleRefresh, handleSignIn, handleSignUp, normalisePhone, type AccountDeps } from "../lib/student-account.ts";
+import { handleRefresh, handleReturn, handleSignIn, handleSignOut, handleSignUp, normalisePhone, type AccountDeps } from "../lib/student-account.ts";
 import type { PublishedPaperRow } from "../lib/published-papers.ts";
 
 const TOKEN_A = "token-of-student-a-xxxxxxxxxxxxxxxx";
@@ -456,8 +456,8 @@ describe("student sign-up and sign-in", () => {
   const FRIEND = on("friend-phone-0002");
 
   /** Accounts, passwords and phones, by the database functions' rules (tested for real in phone_sign_in.sql). */
-  function accounts(opts: { limits?: Map<string, number>; limited?: boolean; authDown?: boolean; raceLost?: boolean; staff?: boolean } = {}) {
-    const users = new Map<string, { id: string; password: string; phone?: string; name?: string; device?: string | null }>();
+  function accounts(opts: { limits?: Map<string, number>; limited?: boolean; authDown?: boolean; raceLost?: boolean; staff?: boolean; enterDown?: boolean } = {}) {
+    const users = new Map<string, { id: string; password: string; phone?: string; name?: string; device?: string | null; out?: boolean }>();
     const paid = new Set<string>();
     const log: string[] = [];
     let n = 0;
@@ -472,7 +472,7 @@ describe("student sign-up and sign-in", () => {
       },
       register: async (id, phone, name, device) => {
         if (opts.raceLost) return "taken";
-        Object.assign(byId(id), { phone, name, device });
+        Object.assign(byId(id), { phone, name, device, out: false });
         return "registered";
       },
       removeStudent: async (id) => { log.push(`remove:${id}`); users.delete(`${id}@students.invalid`); },
@@ -480,13 +480,24 @@ describe("student sign-up and sign-in", () => {
       claimPhone: async (id, device) => {
         const u = byId(id);
         if (u.device && u.device !== device && paid.has(id)) return "other_phone";
-        u.device = device;
+        Object.assign(u, { device, out: false });
         return "ok";
       },
       holdsPhone: async (id, device) => byId(id).device === device,
       studentName: async () => "Abebe",
       endSession: async (token) => { log.push(`end:${token}`); },
       refresh: async (t) => (opts.authDown ? { error: true } : /^refresh-u\d+$/.test(t) ? session(t.slice(8)) : null),
+      returning: async (device) => {
+        if (opts.authDown) return { error: true };
+        const found = [...users].find(([, u]) => u.device === device && !u.out);
+        return found ? { email: found[0], phone: found[1].phone! } : null;
+      },
+      enter: async (email) => (opts.enterDown ? { error: true } : session(users.get(email)!.id)),
+      forgetPhone: async (device) => {
+        if (opts.authDown) return { error: true };
+        for (const u of users.values()) if (u.device === device) u.out = true;
+        return true;
+      },
       // Counts for real when given a map, as rate_limit_take does.
       rateLimit: async (bucket, key, limit) => {
         if (!opts.limits) return !opts.limited;
@@ -521,6 +532,58 @@ describe("student sign-up and sign-in", () => {
     const again = await signUp(deps, FRIEND);
     assert.deepEqual([again.status, again.body.reason], [409, "number_taken"]);
     assert.equal(users.size, 1);
+  });
+  it("the phone that holds the account comes back without a password", async () => {
+    const { deps } = accounts();
+    await signUp(deps);
+    const r = await handleReturn(HOME, deps, ENV);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.user, { id: "u1", name: "Abebe", phone: PHONE });
+    assert.equal(r.body.refresh_token, "refresh-u1");
+    for (const other of [FRIEND, new Headers({ "x-forwarded-for": "196.188.1.1" })]) {
+      const no = await handleReturn(other, deps, ENV);
+      assert.ok(no.status >= 400 && !("access_token" in no.body), JSON.stringify(no));
+    }
+    assert.deepEqual([(await handleReturn(FRIEND, deps, ENV)).status, (await handleReturn(FRIEND, deps, ENV)).body.reason], [404, "no_account"]);
+  });
+  it("signing out stops that until the next sign-in", async () => {
+    const { deps } = accounts();
+    await signUp(deps);
+    assert.equal((await handleSignOut(FRIEND, deps, ENV)).status, 200);
+    assert.equal((await handleReturn(HOME, deps, ENV)).status, 200, "another phone cannot sign this one out");
+    assert.equal((await handleSignOut(HOME, deps, ENV)).status, 200);
+    assert.equal((await handleReturn(HOME, deps, ENV)).body.reason, "no_account");
+    assert.equal((await signIn(deps)).status, 200);
+    assert.equal((await handleReturn(HOME, deps, ENV)).status, 200);
+  });
+  it("a released phone is not let back in", async () => {
+    const { deps, paid, release } = accounts();
+    await signUp(deps);
+    paid.add("u1");
+    release("u1");
+    assert.equal((await handleReturn(HOME, deps, ENV)).body.reason, "no_account");
+  });
+  it("a service that is down, or a limit, is never 'no account'", async () => {
+    const down = accounts({ authDown: true });
+    assert.equal((await handleReturn(HOME, down.deps, ENV)).status, 503);
+    assert.equal((await handleSignOut(HOME, down.deps, ENV)).status, 503);
+    const half = accounts({ enterDown: true });
+    await signUp(half.deps);
+    assert.equal((await handleReturn(HOME, half.deps, ENV)).status, 503);
+    const busy = accounts({ limited: true });
+    assert.equal((await handleReturn(HOME, busy.deps, ENV)).status, 429);
+    assert.equal((await handleSignOut(HOME, busy.deps, ENV)).status, 429);
+  });
+  it("comes back only as a student, and never from a preview", async () => {
+    const staff = accounts({ staff: true });
+    await signUp(staff.deps);
+    const r = await handleReturn(HOME, staff.deps, ENV);
+    assert.ok(r.status >= 400 && !("access_token" in r.body));
+    assert.deepEqual(staff.log, ["end:acc-u1"]);
+    const { deps } = accounts();
+    await signUp(deps);
+    assert.equal((await handleReturn(HOME, deps, { VERCEL_ENV: "preview" })).status, 403);
+    assert.equal((await handleSignOut(HOME, deps, { VERCEL_ENV: "preview" })).status, 403);
   });
   it("refuses a missing name, number, password or phone id, and creates nothing", async () => {
     const { deps, users } = accounts();

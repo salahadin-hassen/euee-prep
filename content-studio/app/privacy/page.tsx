@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
   return (
     <main className="policy">
       <h1>EUEE Prep privacy policy</h1>
-      <p className="soft">Last updated: 27 December 2026</p>
+      <p className="soft">Last updated: 2 January 2027</p>
 
       <p>
         EUEE Prep is an Android app for practising past Ethiopian university entrance exams. Free papers need no
@@ -56,7 +56,9 @@ export default function PrivacyPolicy() {
       </p>
       <p>
         An unlocked account works on one phone. So when you are signed in, the app also sends the ID Android gives it
-        on your phone, and we keep a scrambled form of it with your account.
+        on your phone, and we keep a scrambled form of it with your account. A new installation sends it once too, to
+        find the account you already have on this phone and sign you in. If there is none, we do not keep it with any
+        name or number. Signing out stops this until you sign in again.
       </p>
 
       <h2>What we do not do</h2>

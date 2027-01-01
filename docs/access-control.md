@@ -42,6 +42,8 @@ Sign-in and purchase:
 POST /api/account/signup  {name, phone, password} → access token, refresh token, user id (nothing is sent to the number)
 POST /api/account/signin  {phone, password}       → the same; 403 other_phone when the account is unlocked and lives on another phone
 POST /api/account/refresh {refresh_token} → new tokens (the refresh token rotates)
+POST /api/account/return                  → a session for the account this phone holds, no password; 404 no_account
+POST /api/account/signout                 → ends that on this phone until the next sign-in
 GET  /api/me/entitlements  (Bearer)       → what this account owns
 GET  /api/purchases/product               → price, available, payment_methods (only when available)
 POST /api/purchases {idempotency_key} (Bearer) → order: reference, amount, currency, status
@@ -99,13 +101,13 @@ The same three subjects have all of Grade 12 free in notes and flashcards, and t
 ## Restore
 
 Purchases belong to the account. After reinstalling on the same phone:
-1. Account (side menu) → phone number and password.
+1. The app signs the student back in by itself (Decision 068). Only after signing out, or without internet at that moment, does the student type the number and password.
 2. The app reads `/api/me/entitlements` and caches the answer.
 3. Paid papers download again (the server checks the entitlement and the phone each time).
 
 On a new phone, support releases the account first.
 
-If Android restores the app's database from a Google backup, the cached entitlement comes with it. The Keystore key does not, so the stored session and the sealed papers (all of them, free and paid) cannot be read. The app then asks the student to sign in again, and re-downloading a paper reseals it with the new phone's key (see `content-protection-offline.md`).
+If Android restores the app's database from a Google backup, the cached entitlement comes with it. The Keystore key does not, so the stored session and the sealed papers (all of them, free and paid) cannot be read. On the same phone the app gets a new session by itself; on another it asks the student to sign in. Re-downloading a paper reseals it with the new phone's key (see `content-protection-offline.md`).
 
 ## Configuration
 
