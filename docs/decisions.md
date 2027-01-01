@@ -1370,7 +1370,7 @@ Order for going live: the studio first, then the migration. The old studio canno
 
 Tradeoff: if the history table ever breaks, new orders, payment reports, approvals, prices and publishing stop until it is repaired. Downloads and sign-in go on.
 
-Status: tested locally and on staging (applied there 2026-12-27). The Studio part is live since 2026-12-27; the database change is not applied to the live project yet.
+Status: tested locally and on staging (applied there 2026-12-27). The Studio part is live since 2026-12-27, the database change since 2027-01-01.
 
 ---
 
@@ -1387,4 +1387,4 @@ Tradeoff: one more field to fill in for some CBE payments.
 
 Order for going live: migration `20270101000000` and this one together, then the admin site and the studio.
 
-Status: tested locally.
+Status: tested locally and on staging. The database change is live since 2027-01-01; the sites follow.
