@@ -1405,4 +1405,4 @@ Tradeoffs: someone who gets a used phone that was not reset, and installs the ap
 
 Order for going live: the migration, then the studio, then the app. An app that is ahead of the server works as before.
 
-Status: tested locally. Not applied to staging or live. The sign-in without a password uses Supabase's own login links, which only a real project can prove: try it on staging first.
+Status: tested locally and on staging with real sign-ins (2027-01-02). Not live.
